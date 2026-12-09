@@ -24,12 +24,13 @@ export function fullScreenTriangle(): BufferGeometry {
 }
 
 /** Load and decode an image, ready to upload as a texture. */
-export function loadImage(src: string, crossOrigin?: string | null): Promise<HTMLImageElement> {
+export async function loadImage(src: string, crossOrigin?: string | null): Promise<HTMLImageElement> {
   const img = new Image();
   if (crossOrigin) img.crossOrigin = crossOrigin;
   img.decoding = 'async';
   img.src = src;
-  return img.decode().then(() => img);
+  await img.decode();
+  return img;
 }
 
 /** 2D simplex noise for shaders (Ashima Arts / Stefan Gustavson, MIT). Returns about -1 to 1. */

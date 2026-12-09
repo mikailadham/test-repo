@@ -196,6 +196,162 @@ test.describe('warped grid', () => {
   });
 });
 
+test.describe('rift transition', () => {
+  test('panels tear forward and seal back, with the buttons and the arrow keys', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/c/rift-transition');
+    const rift = await mountedInView(page, '.rp');
+    const status = rift.locator('.rp-status');
+    const current = rift.locator('.rp-stage > .rp-panel[data-current]');
+    await expect(status).toHaveText('1 / 4: Sand');
+
+    await rift.locator('.rp-next').click();
+    // Mid-tear: two cut copies of the first panel and the rip.
+    await expect(rift).toHaveAttribute('data-animating', '');
+    await expect(rift.locator('.rp-half')).toHaveCount(2);
+    await expect(rift.locator('.rp-rip')).toHaveCount(1);
+    await expect(status).toHaveText('2 / 4: Night shift');
+    await expect(rift).not.toHaveAttribute('data-animating', { timeout: 5000 });
+    await expect(rift.locator('.rp-half, .rp-rip')).toHaveCount(0);
+    await expect(current).toHaveAttribute('aria-label', '2 of 4: Night shift');
+    await expect(rift.locator('.rp-stage > .rp-panel').first()).toHaveJSProperty('inert', true);
+
+    // Back seals the first panel over the second.
+    await rift.locator('.rp-next').focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(rift.locator('.rp-half')).toHaveCount(2);
+    await expect(status).toHaveText('1 / 4: Sand');
+    await expect(rift).not.toHaveAttribute('data-animating', { timeout: 5000 });
+    await expect(current).toHaveAttribute('aria-label', '1 of 4: Sand');
+
+    // It loops: back from the first is the last.
+    await page.keyboard.press('ArrowLeft');
+    await expect(status).toHaveText('4 / 4: First light');
+    await expect(rift).not.toHaveAttribute('data-animating', { timeout: 5000 });
+    expect(errors).toEqual([]);
+  });
+
+  test('a swipe changes the panel', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Touch only');
+    await page.goto('/c/rift-transition');
+    const rift = await mountedInView(page, '.rp');
+    const box = (await rift.locator('.rp-stage').boundingBox())!;
+    await touchDrag(page, { x: box.x + box.width * 0.8, y: box.y + box.height / 2 }, { x: -box.width * 0.5, y: 0 });
+    await expect(rift.locator('.rp-status')).toHaveText('2 / 4: Night shift');
+  });
+
+  test('a page tears open to the next and seals shut going back', async ({ page }) => {
+    const errors = watchErrors(page);
+    // Record every tear: its direction and the keyframes it generated.
+    await page.addInitScript(() => {
+      const seen: { dir: string | undefined; css: string }[] = [];
+      (window as unknown as { __tears: typeof seen }).__tears = seen;
+      new MutationObserver(() => {
+        const style = document.getElementById('rift-page-style');
+        if (style && !seen.some((t) => t.css === style.textContent)) {
+          seen.push({ dir: document.documentElement.dataset.rift, css: style.textContent ?? '' });
+        }
+      }).observe(document, { subtree: true, childList: true, attributes: true });
+    });
+    await page.goto('/c/rift-transition');
+    await page.locator('a[data-rift]').click();
+    await expect(page).toHaveURL(/\/c\/rift-transition\/next$/);
+    await expect(page.locator('h1')).toHaveText('The other side');
+    // Cleaned up once the transition has finished.
+    await expect(page.locator('html')).not.toHaveAttribute('data-rift', { timeout: 5000 });
+    await expect(page.locator('#rift-page-style')).toHaveCount(0);
+
+    await page.locator('[data-rift-back]').click();
+    await expect(page).toHaveURL(/\/c\/rift-transition$/);
+    await expect(page.locator('html')).not.toHaveAttribute('data-rift', { timeout: 5000 });
+    await expect(page.locator('#rift-page-style')).toHaveCount(0);
+
+    const tears = await page.evaluate(() => (window as unknown as { __tears: { dir: string; css: string }[] }).__tears);
+    expect(tears.map((t) => t.dir)).toEqual(['forward', 'back']);
+    expect(tears[0].css).not.toEqual(tears[1].css); // a new line every time
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('particle morph', () => {
+  test('the buttons morph between shapes, and clicks during a morph are queued', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/c/particle-morph');
+    const morph = await mountedInView(page, '.pm');
+    await expect(morph).toHaveAttribute('data-gl', 'ready', { timeout: 10_000 });
+    await expect(morph.locator('canvas')).toHaveCount(1);
+
+    const button = (i: number) => morph.locator(`.pm-controls [data-index="${i}"]`);
+    await button(4).click();
+    await expect(morph).toHaveAttribute('data-shape', '4');
+    await expect(button(4)).toHaveAttribute('aria-pressed', 'true');
+    await expect(morph.locator('.pm-current')).toHaveText('Bye');
+    await expect(morph).toHaveAttribute('data-morphing', '');
+
+    // Two clicks while it's still moving: it finishes, then goes to the last one asked for.
+    await button(2).click();
+    await button(3).click();
+    await expect(morph).toHaveAttribute('data-shape', '3', { timeout: 10_000 });
+    await expect(morph.locator('.pm-current')).toHaveText('Wave');
+    await expect(morph).not.toHaveAttribute('data-morphing', { timeout: 10_000 });
+    await expect(morph.locator('[aria-pressed="true"]')).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('walkthrough zoom', () => {
+  test('scrolling zooms through the scenes, settles on one, and runs backwards', async ({ page, viewport }) => {
+    const errors = watchErrors(page);
+    await page.goto('/c/walkthrough-zoom');
+    const walk = page.locator('.wz');
+    await expect(walk).toHaveAttribute('data-mounted', '');
+    await expect(walk).toHaveAttribute('data-scene', '0');
+    await expect(walk.locator('.wz-count')).toHaveText('01 / 05');
+
+    const scenes = walk.locator('.wz-scene');
+    const n = await scenes.count();
+    const { top, length } = await walk.evaluate((el: HTMLElement) => ({
+      top: el.getBoundingClientRect().top + window.scrollY,
+      length: el.offsetHeight - window.innerHeight,
+    }));
+    const scrollAt = (p: number) => top + (p / (n - 1)) * length;
+    const progress = () => page.evaluate(([t, l, k]) => ((window.scrollY - t) / l) * (k - 1), [top, length, n]);
+    // Wait until a glide has landed (an instant jump while Lenis is still gliding would be overridden by it).
+    const settlesOn = async (scene: number) => {
+      await expect.poll(progress, { timeout: 5000 }).toBeCloseTo(scene, 3);
+      await page.waitForTimeout(200);
+      await expect(walk).toHaveAttribute('data-scene', String(scene));
+    };
+
+    // Exactly on scene 1: it fills the stage, and scene 2 is a window 0.3 times its size.
+    await page.evaluate((y) => window.scrollTo(0, y), scrollAt(1));
+    await expect(walk).toHaveAttribute('data-scene', '1');
+    await expect(walk.locator('.wz-count')).toHaveText('02 / 05');
+    const full = (await scenes.nth(1).boundingBox())!;
+    const window2 = (await scenes.nth(2).boundingBox())!;
+    expect(full.width).toBeCloseTo(viewport!.width, 0);
+    expect(window2.width / full.width).toBeCloseTo(0.3, 2);
+
+    // Stop partway on to scene 2: it glides on to scene 2.
+    await page.evaluate((y) => window.scrollTo(0, y), scrollAt(1.35));
+    await settlesOn(2);
+
+    // Back a little: it glides back to scene 1.
+    await page.evaluate((y) => window.scrollTo(0, y), scrollAt(1.75));
+    await settlesOn(1);
+
+    // Clicking a window walks into it.
+    const box = (await scenes.nth(2).boundingBox())!;
+    await page.mouse.click(box.x + box.width * 0.15, box.y + box.height * 0.8);
+    await settlesOn(2);
+
+    // Focusing a link in a later scene walks to that scene.
+    await walk.locator('.wz-scene a').focus();
+    await expect(walk).toHaveAttribute('data-scene', String(n - 1), { timeout: 5000 });
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('without WebGL', () => {
   test.beforeEach(async ({ page }) => disableWebGL(page));
 
@@ -219,6 +375,18 @@ test.describe('without WebGL', () => {
     await expect(page.locator('.wg-view')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
+
+  test('particle morph draws the shape as dots on a 2D canvas, and the buttons still switch it', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/c/particle-morph');
+    const morph = await mountedInView(page, '.pm');
+    await expect(morph).toHaveAttribute('data-gl', 'failed');
+    await expect(morph.locator('canvas.pm-still')).toHaveCount(1);
+    await morph.locator('.pm-controls [data-index="1"]').click();
+    await expect(morph).toHaveAttribute('data-shape', '1');
+    await expect(morph.locator('.pm-current')).toHaveText('Knot');
+    expect(errors).toEqual([]);
+  });
 });
 
 test('Three.js is only downloaded on pages that use WebGL', async ({ page }) => {
@@ -228,7 +396,7 @@ test('Three.js is only downloaded on pages that use WebGL', async ({ page }) => 
   });
   const loadsThree = async () => (await Promise.all(bodies.splice(0))).some((js) => js.includes('THREE.WebGLRenderer'));
 
-  for (const path of ['/', '/c/book-flip', '/c/grid-collage']) {
+  for (const path of ['/', '/c/book-flip', '/c/grid-collage', '/c/rift-transition', '/c/walkthrough-zoom']) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
     expect(await loadsThree(), path).toBe(false);
@@ -261,5 +429,32 @@ test.describe('reduced motion', () => {
     const liquid = await mountedInView(page, '.ld');
     await expect(liquid).toHaveAttribute('data-tier', 'static');
     await expect(liquid.locator('canvas')).toHaveCount(0);
+  });
+
+  test('rift panels crossfade, particles switch at once, and the walkthrough is a plain list', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/c/rift-transition');
+    const rift = await mountedInView(page, '.rp');
+    await rift.locator('.rp-next').click();
+    await expect(rift.locator('.rp-status')).toHaveText('2 / 4: Night shift');
+    await expect(rift.locator('.rp-half')).toHaveCount(0);
+
+    await page.goto('/c/particle-morph');
+    const morph = await mountedInView(page, '.pm');
+    await morph.locator('.pm-controls [data-index="1"]').click();
+    await expect(morph).toHaveAttribute('data-shape', '1');
+    await expect(morph).not.toHaveAttribute('data-morphing');
+
+    await page.goto('/c/walkthrough-zoom');
+    const walk = await mountedInView(page, '.wz');
+    await expect(walk).toHaveAttribute('data-static', '');
+    await expect(walk.locator('.wz-hud')).toBeHidden();
+    const scenes = walk.locator('.wz-scene');
+    await expect(scenes.nth(1)).toHaveCSS('transform', 'none');
+    // Stacked one after another, at full size.
+    const [a, b] = [(await scenes.nth(0).boundingBox())!, (await scenes.nth(1).boundingBox())!];
+    expect(b.y).toBeGreaterThan(a.y + a.height);
+    expect(b.width).toBeCloseTo(a.width, 0);
+    expect(errors).toEqual([]);
   });
 });

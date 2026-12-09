@@ -36,6 +36,9 @@ export const builtPages = [
   { slug: 'book-flip', serverText: 'Warm, for cold weather' },
   { slug: 'liquid-distortion', serverText: 'A pale sun rising behind layered purple mountains' },
   { slug: 'warped-grid', serverText: 'Abstract cover no. 7' },
+  { slug: 'rift-transition', serverText: 'Night shift' },
+  { slug: 'particle-morph', serverText: 'Cover no. 1' },
+  { slug: 'walkthrough-zoom', serverText: 'Teal waves in layers under an orange sun' },
 ] as const;
 
 /** Make the browser report no WebGL, to test the fallbacks. Call before page.goto. */

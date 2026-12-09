@@ -34,7 +34,7 @@ export const components: ComponentInfo[] = [
     name: 'Particle morph',
     summary: 'Thousands of particles form one shape, fly apart and re-form as the next.',
     needsCheck: false,
-    status: 'planned',
+    status: 'built',
   },
   {
     number: 4,
@@ -50,7 +50,7 @@ export const components: ComponentInfo[] = [
     name: 'Rift transition',
     summary: 'The page tears open along a jagged line to reveal the next one.',
     needsCheck: true,
-    status: 'planned',
+    status: 'built',
   },
   {
     number: 6,
@@ -90,7 +90,7 @@ export const components: ComponentInfo[] = [
     name: 'Walkthrough zoom',
     summary: 'Scrolling zooms through one scene and into the next.',
     needsCheck: true,
-    status: 'planned',
+    status: 'built',
   },
 ];
 

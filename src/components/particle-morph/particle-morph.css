@@ -1,0 +1,38 @@
+.pm {
+  --pm-height: min(70svh, 40rem);
+  margin: 0;
+}
+
+.pm-stage {
+  position: relative;
+  height: var(--pm-height);
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.pm-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pm-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.pm-current {
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 1.5rem;
+}
+
+.pm-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

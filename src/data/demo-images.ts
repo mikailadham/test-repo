@@ -42,8 +42,18 @@ export async function getCovers(width = 500, fullWidth = 1000): Promise<DemoImag
   );
 }
 
-/** One of the wide hero images ('landscape' or 'mesh'). */
-export async function getHero(name: 'landscape' | 'mesh', width = 1600): Promise<DemoImage> {
+/** One of the wide 1600 × 1000 hero images. */
+const HERO_ALT = {
+  landscape: 'A pale sun rising behind layered purple mountains',
+  mesh: 'Soft blurred blobs of orange, pink, teal and blue',
+  dunes: 'Warm sand dunes in layers under a pale sun',
+  city: 'A city skyline at night with lit windows',
+  ocean: 'Teal waves in layers under an orange sun',
+} as const;
+
+export type HeroName = keyof typeof HERO_ALT;
+
+export async function getHero(name: HeroName, width = 1600): Promise<DemoImage> {
   const mod = heroFiles[`../assets/demo/hero-${name}.jpg`];
   const img = await getImage({ src: mod.default, width, format: 'webp' });
   const height = Math.round((width * mod.default.height) / mod.default.width);
@@ -52,9 +62,6 @@ export async function getHero(name: 'landscape' | 'mesh', width = 1600): Promise
     full: img.src,
     width,
     height,
-    alt:
-      name === 'landscape'
-        ? 'A pale sun rising behind layered purple mountains'
-        : 'Soft blurred blobs of orange, pink, teal and blue',
+    alt: HERO_ALT[name],
   };
 }

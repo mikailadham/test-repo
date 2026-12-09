@@ -1,4 +1,4 @@
-// Generates the abstract demo artwork in src/assets/demo/ (12 square covers, 2 wide heroes).
+// Generates the abstract demo artwork in src/assets/demo/ (12 square covers, 5 wide heroes).
 // Deterministic: the same seed always gives the same images. Run with `npm run images`.
 import sharp from 'sharp';
 import { mkdir } from 'node:fs/promises';
@@ -172,6 +172,99 @@ function mesh() {
   </svg>`;
 }
 
+function dunes() {
+  const W = 1600;
+  const H = 1000;
+  const r = rng(311);
+  const fills = ['#f2b880', '#e8955c', '#c96a3c', '#9c4a2c', '#5e2a1d'];
+  let layers = '';
+  fills.forEach((fill, li) => {
+    const base = H * (0.42 + li * 0.12);
+    const amp = 40 + li * 16;
+    const phase = r() * Math.PI * 2;
+    const freq = 1.2 + r() * 1.4;
+    let d = `M0 ${H}`;
+    for (let x = 0; x <= W; x += 16) {
+      const t = x / W;
+      const y =
+        base + Math.sin(t * Math.PI * freq + phase) * amp + Math.sin(t * Math.PI * freq * 3.1 + phase) * amp * 0.25;
+      d += `L${x} ${y.toFixed(1)}`;
+    }
+    layers += `<path d="${d}L${W} ${H}Z" fill="${fill}"/>`;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f6e8c"/><stop offset="0.6" stop-color="#f6d6a8"/>
+    </linearGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#sky)"/>
+    <circle cx="${W * 0.28}" cy="${H * 0.3}" r="${H * 0.07}" fill="#fff4dc"/>
+    ${layers}
+    ${grain(W, H, 0.07)}
+  </svg>`;
+}
+
+function city() {
+  const W = 1600;
+  const H = 1000;
+  const r = rng(97);
+  let buildings = '';
+  let x = -20;
+  while (x < W) {
+    const w = 70 + r() * 130;
+    const h = H * (0.25 + r() * 0.5);
+    const y = H - h;
+    const shade = ['#141a2e', '#1b2340', '#222b4d'][Math.floor(r() * 3)];
+    buildings += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${shade}"/>`;
+    for (let wy = y + 18; wy < H - 20; wy += 26) {
+      for (let wx = x + 12; wx < x + w - 18; wx += 22) {
+        if (r() < 0.38) {
+          const lit = r() < 0.7 ? '#ffd27a' : '#7fd3ff';
+          buildings += `<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="10" height="14" fill="${lit}" opacity="${(0.55 + r() * 0.45).toFixed(2)}"/>`;
+        }
+      }
+    }
+    x += w + 6 + r() * 16;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#070814"/><stop offset="0.7" stop-color="#2a1d4a"/><stop offset="1" stop-color="#6b2f5c"/>
+    </linearGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#sky)"/>
+    <circle cx="${W * 0.78}" cy="${H * 0.18}" r="${H * 0.05}" fill="#f4efe0" opacity="0.9"/>
+    ${buildings}
+    ${grain(W, H, 0.06)}
+  </svg>`;
+}
+
+function ocean() {
+  const W = 1600;
+  const H = 1000;
+  const r = rng(523);
+  const fills = ['#7fc8c4', '#4fa3a5', '#2e7f8a', '#1d5d6e', '#123f52', '#0b2a3a'];
+  let waves = '';
+  fills.forEach((fill, li) => {
+    const base = H * (0.45 + li * 0.1);
+    const amp = 10 + li * 7;
+    const freq = 6 + r() * 6;
+    const phase = r() * Math.PI * 2;
+    let d = `M0 ${H}`;
+    for (let x = 0; x <= W; x += 10) {
+      const y = base + Math.sin((x / W) * Math.PI * freq + phase) * amp;
+      d += `L${x} ${y.toFixed(1)}`;
+    }
+    waves += `<path d="${d}L${W} ${H}Z" fill="${fill}"/>`;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7e3c3"/><stop offset="0.5" stop-color="#f3a683"/>
+    </linearGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#sky)"/>
+    <circle cx="${W * 0.5}" cy="${H * 0.44}" r="${H * 0.12}" fill="#ff7b54"/>
+    ${waves}
+    ${grain(W, H, 0.07)}
+  </svg>`;
+}
+
 async function write(name, svg) {
   await sharp(Buffer.from(svg))
     .jpeg({ quality: 86, mozjpeg: true })
@@ -183,3 +276,6 @@ await mkdir(OUT, { recursive: true });
 for (let i = 0; i < 12; i++) await write(`cover-${String(i + 1).padStart(2, '0')}.jpg`, cover(i));
 await write('hero-landscape.jpg', landscape());
 await write('hero-mesh.jpg', mesh());
+await write('hero-dunes.jpg', dunes());
+await write('hero-city.jpg', city());
+await write('hero-ocean.jpg', ocean());

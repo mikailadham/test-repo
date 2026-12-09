@@ -32,11 +32,12 @@ the creator's link before building.
 
 ## Progress
 
-**Phases 0, 1 and 2 are built** (December 2026): the Astro + React project, the shared `lib/`
-helpers, the gallery, the Playwright suite, and seven components: dot matrix reveal, record
-wall, floral scramble, grid collage, book flip (v1), and the first two WebGL ones, liquid
-distortion (tiers A and B) and warped grid. See the README for how to run it, and each
-component's README for its props and known limits.
+**Phases 0 to 3 are built** (December 2026): the Astro + React project, the shared `lib/`
+helpers, the gallery, the Playwright suite, and all ten components: dot matrix reveal, record
+wall, floral scramble, grid collage, book flip (v1), liquid distortion (tiers A and B), warped
+grid, rift transition (panels and page navigation), particle morph and walkthrough zoom (v1,
+2D). See the README for how to run it, and each component's README for its props and known
+limits.
 
 Decisions made while building, which change details below:
 
@@ -69,9 +70,28 @@ Decisions made while building, which change details below:
 - **Tests use software WebGL** (SwiftShader in headless Chromium), which renders at 15–60 fps.
   Tests that screenshot a moving effect freeze the clock with `page.clock`, because a
   screenshot takes longer than the effect takes to settle.
+- **Rift transition, panels:** the two halves are clones of the outgoing panel cut with
+  `clip-path`, so any content tears the same way. Back plays the same timeline in reverse,
+  so the halves seal over the current panel. Reduced motion gets a 0.3 s crossfade.
+- **Rift transition, pages:** the keyframes are generated in `astro:before-swap` (not
+  `astro:before-preparation`) and added to the *incoming* document's `<head>`, with
+  `data-rift` on its `<html>`. Astro keeps both through the swap, and the browser has already
+  taken the old page's snapshot by then. It's opt-in (`data-rift` links, and back/forward
+  between `data-rift-page` pages) so other navigations keep the normal fade. With reduced
+  motion or without View Transitions it does nothing, so the normal navigation runs.
+- **Particle morph** samples shapes in the browser (the first at once, the rest when the
+  browser is idle) instead of shipping precomputed point files, so shapes stay editable as
+  props and the first frame isn't held up. Precomputing is still an option if sampling ever
+  shows up in a profile on a phone. Without WebGL a 2D canvas draws the shape as dots.
+- **Walkthrough zoom is v1 only (2D DOM).** Instead of each image scaling up and fading, every
+  scene contains a window with the next scene in it, and the view zooms exponentially around
+  the one point that stays still, so the window lands exactly on the screen. A sticky stage,
+  not a pinned one. The snap is its own (via Lenis's `scrollTo`), not ScrollTrigger's, which
+  fights Lenis. The first frame is rendered on the server so nothing jumps at hydration.
+  v2 (a 3D camera path) isn't built.
 
-Next: phase 3 (particle morph, rift transition, walkthrough zoom), after checking phase 2
-on a real phone and in Safari.
+Next: check everything on a real phone and in Safari, compare the five **Check** readings
+with the video, then phase 4 (stretch tiers) only where wanted, and phase 5 (port).
 
 ## 1. Goal
 
@@ -101,7 +121,7 @@ survives a future framework change.
 | ↳ ScrambleText, SplitText | Text scramble, per-letter animation | 6 |
 | ↳ Draggable, Inertia | Drag with momentum | 4, 8, 9 |
 | Smooth scroll | **Lenis** | 9, 10 and the gallery page |
-| WebGL / 3D | **Three.js** (incl. `MeshSurfaceSampler` add-on) | 2, 3, 5, 8, 9, 10 |
+| WebGL / 3D | **Three.js** (incl. `MeshSurfaceSampler` add-on) | 2, 3, 9 (5, 8, 10 only in their stretch versions) |
 | Tweaking values during dev | **lil-gui** (dev only, never shipped) | All |
 | Tests | **Playwright** | All |
 
@@ -113,7 +133,7 @@ test-repo/
   playwright.config.ts          # runs tests against `astro build && astro preview`
   src/
     layouts/
-      Base.astro                # <ClientRouter />, Lenis, shared WebGL canvas
+      Base.astro                # <ClientRouter />, Lenis, rift page transitions
     pages/
       index.astro               # gallery linking every demo
       c/
@@ -126,8 +146,8 @@ test-repo/
       pointer.ts                # mouse/touch position + smoothed velocity
       scroll.ts                 # Lenis + ScrollTrigger, set up once, survives navigation
       gl/
-        renderer.ts             # one shared full-screen canvas + renderer
-        dom-plane.ts            # a WebGL plane locked to a DOM element's position and size
+        view.ts                 # a canvas per element; holds a WebGL context only near the screen
+        utils.ts                # cover-fit UVs, full-screen triangle, image loading, noise
     components/
       dot-matrix-reveal/
         dot-matrix-reveal.ts    # core: mount(el, options) -> { destroy }
@@ -146,9 +166,8 @@ test-repo/
     smoke.spec.ts               # loads each demo, screenshots it, fails on console errors
 ```
 
-`lib/gl/dom-plane.ts` is the key shared piece. Liquid distortion, warped grid, and the
-WebGL versions of rift and book flip all need an image drawn by WebGL that sits exactly
-where the real `<img>` is and follows it on scroll. Build it once.
+`lib/gl/view.ts` is the shared WebGL piece (it replaced the planned shared canvas and
+`dom-plane`; see Progress). Liquid distortion, warped grid and particle morph use it.
 
 ## 4. Astro + React specifics
 
@@ -185,10 +204,11 @@ import DotMatrixReveal from '../../components/dot-matrix-reveal/DotMatrixReveal'
 - Avoid `client:only`. It skips server rendering, so the real image or text would be
   missing from the HTML.
 
-**Shared WebGL across islands.** Each island is its own React root, so a shared renderer
-can't live in React context. It lives in `lib/gl/renderer.ts` as a single module that all
-islands import. Its canvas sits in `Base.astro` with `transition:persist`, so it isn't
-destroyed on page navigation.
+**WebGL across islands.** Each WebGL island has its own canvas inside its element
+(`lib/gl/view.ts`), so it scrolls with the page and can't drift behind it. A context is held
+only while the element is within a screen height of the viewport, which keeps the page under
+the browser's limit of about 16, and is released when the island unmounts on navigation.
+Nothing WebGL-related lives in the base layout.
 
 **Page navigation with `<ClientRouter />`.** The page swaps without a full reload, so:
 - Lenis and ScrollTrigger are created once in `lib/scroll.ts`. Call
@@ -255,7 +275,7 @@ the mouse and settle back when it stops.
 **How to build it** (three tiers, cheapest first):
 - **A. SVG filter, no WebGL:** `feTurbulence` + `feDisplacementMap`, with GSAP animating
   `scale` on hover. This is also the fallback.
-- **B. Shader, the main version:** a `dom-plane` over the image. The fragment shader
+- **B. Shader, the main version:** a WebGL plane over the image (built as a canvas inside the element). The fragment shader
   offsets the UVs by `noise(uv × frequency + time) × strength × mask`, where `mask` falls
   off with distance from the mouse and `strength` follows smoothed mouse speed. An
   optional slight RGB split uses the same strength.
@@ -383,7 +403,7 @@ page.
 **What it is (my reading):** a large, draggable grid of project images that bends. Tiles
 curve or bulge as you drag, like looking through a lens, and settle when you stop.
 
-**How to build it** (needs the shared `dom-plane`):
+**How to build it** (needs the shared WebGL view):
 1. An endless grid: tile positions wrap around, so dragging never hits an edge.
 2. Drag with pointer events plus momentum. Drag speed feeds a shader uniform.
 3. The vertex shader pushes tiles back by their distance from the centre (lens curve)
@@ -417,7 +437,7 @@ once before the components that need it.
 |-------|------|--------|
 | 0 | Scaffold Astro + React + TS, `Base.astro` with ClientRouter and Lenis, gallery page, `lib/` helpers, Playwright smoke test | Empty gallery that builds and passes tests |
 | 1 | No WebGL: **6** Floral scramble, **7** Grid collage, **4** Record wall, **8** Book flip (v1), **1** Dot matrix reveal | 5 demos |
-| 2 | Shared `gl/dom-plane`, then **2** Liquid distortion, **9** Warped grid | 2 demos |
+| 2 | Shared `gl/view`, then **2** Liquid distortion, **9** Warped grid | 2 demos |
 | 3 | **5** Rift transition, **3** Particle morph, **10** Walkthrough zoom | 3 demos |
 | 4 | Stretch tiers (fluid sim, page curl, WebGL rift) if wanted | Upgrades |
 | 5 | Port the winners into the product | Components in the product |

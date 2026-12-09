@@ -32,7 +32,10 @@ const { title, description = 'Portfolio components, built and tested one at a ti
     <script>
       import { startScroll } from '../lib/scroll';
       import { revealPending } from '../lib/pending';
+      import { enableRiftPageTransitions } from '../components/rift-transition/rift-page';
       startScroll();
+      // Links with data-rift tear the page open on navigation (see the rift transition demo).
+      enableRiftPageTransitions();
       // If an island fails to hydrate, don't leave its content hidden.
       document.addEventListener('astro:hydration-error', (e) => revealPending(e.target as Element));
     </script>

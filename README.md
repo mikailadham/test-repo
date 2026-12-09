@@ -17,18 +17,18 @@ npm run images     # regenerate the demo artwork in src/assets/demo/
 
 ## Components
 
-| #   | Component         | Status  |
-| --- | ----------------- | ------- |
-| 1   | Dot matrix reveal | Built   |
-| 2   | Liquid distortion | Built   |
-| 3   | Particle morph    | Planned |
-| 4   | Record wall       | Built   |
-| 5   | Rift transition   | Planned |
-| 6   | Floral scramble   | Built   |
-| 7   | Grid collage      | Built   |
-| 8   | Book flip         | Built   |
-| 9   | Warped grid       | Built   |
-| 10  | Walkthrough zoom  | Planned |
+| #   | Component         | Status |
+| --- | ----------------- | ------ |
+| 1   | Dot matrix reveal | Built  |
+| 2   | Liquid distortion | Built  |
+| 3   | Particle morph    | Built  |
+| 4   | Record wall       | Built  |
+| 5   | Rift transition   | Built  |
+| 6   | Floral scramble   | Built  |
+| 7   | Grid collage      | Built  |
+| 8   | Book flip         | Built  |
+| 9   | Warped grid       | Built  |
+| 10  | Walkthrough zoom  | Built  |
 
 Each built component has a demo page at `/c/<name>` and a README in its folder with props, behaviour and known limits.
 
@@ -52,8 +52,8 @@ tests/                 Playwright
 
 ## Moving a component into a project
 
-1. Install what it uses: `npm i gsap lenis` (plus `@astrojs/react`, `react`, `react-dom` if the project doesn't have them). Liquid distortion and warped grid also need `npm i three` (and `npm i -D @types/three`).
-2. Copy `src/lib/` and the component's folder.
+1. Install what it uses: `npm i gsap lenis` (plus `@astrojs/react`, `react`, `react-dom` if the project doesn't have them). Liquid distortion, warped grid and particle morph also need `npm i three` (and `npm i -D @types/three`).
+2. Copy `src/lib/` and the component's folder. `src/lib/gl/` is only needed by the three WebGL components above.
 3. In the project's base layout, add the same three things as `src/layouts/Base.astro`:
    ```astro
    <head>
@@ -76,6 +76,7 @@ tests/                 Playwright
      </script>
    </body>
    ```
+   For the rift page transition, also call `enableRiftPageTransitions()` in that script (see `src/components/rift-transition/README.md`).
 4. Copy the `[data-motion-pending]` rules from `src/styles/global.css`. The wrappers also use the `.btn` and `.label` classes for buttons and small labels, so copy those or style your own.
 5. Use it: `<RecordWall client:visible records={projects} />`.
 
@@ -90,19 +91,19 @@ tests/                 Playwright
 
 ## What's tested, and what isn't yet
 
-Automated (`npm test`, 62 tests, desktop + phone size, Chromium with software WebGL):
+Automated (`npm test`: 88 tests at desktop and phone size, of which 82 run because some are mouse-only or touch-only; Chromium with software WebGL):
 
 - every demo page loads and scrolls through with no console errors, and no content is left hidden
 - each page's real content is in the server HTML
-- the behaviour of each component (bloom settles, full screen opens and closes with focus returned, toggle, hover and two-tap touch, page turns with buttons and keys, dot reveal resolves, liquid stirs and settles back pixel-exact, tap ripple, SVG version, grid drag by mouse and by real touch events without scrolling the page, keyboard open, click lands on the tile under it)
-- with WebGL switched off: liquid distortion uses the SVG filter, the warped grid shows its list and still opens images
+- the behaviour of each component (bloom settles, full screen opens and closes with focus returned, toggle, hover and two-tap touch, page turns with buttons and keys, dot reveal resolves, liquid stirs and settles back pixel-exact, tap ripple, SVG version, grid drag by mouse and by real touch events without scrolling the page, keyboard open, click lands on the tile under it, rift panels tear forward and seal back by button, key and swipe, the page tear runs forward and back with a new line each time and cleans up after itself, particle morph switches shape and queues clicks made mid-morph, the walkthrough's windows are the right size, it settles on the scene you were heading for in both directions, and clicking a window or focusing a link walks to that scene)
+- with WebGL switched off: liquid distortion uses the SVG filter, the warped grid shows its list and still opens images, particle morph draws its shape on a 2D canvas and still switches
 - Three.js is only downloaded on pages that use it
-- reduced motion
+- reduced motion (including the rift crossfade, particles switching at once, and the walkthrough as a plain list)
 - navigating between pages with ClientRouter leaves nothing mounted behind
-- 28 page visits (each component mounted and destroyed 4 times) don't leak: the heap grew about 1.1 MB in the last run (the test fails above 4 MB), and Chrome never warned about too many WebGL contexts
+- 40 page visits (each component mounted and destroyed 4 times) don't leak: the heap grew about 1.2 MB in the last run (the test fails above 4 MB), and Chrome never warned about too many WebGL contexts
 
 Not checked yet:
 
 - frame rate on a real mid-range phone, and the WebGL components on a real GPU (tests run in headless Chrome with software WebGL, at about 15–60 fps)
-- Safari and Firefox (only Chromium is installed in this environment)
+- Safari and Firefox (only Chromium is installed in this environment). The rift page tear needs View Transitions: Safari 18+, Firefox 144+
 - a pass with a real screen reader

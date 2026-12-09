@@ -1,0 +1,33 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import ParticleMorph from '../../components/particle-morph/ParticleMorph';
+import { getCovers } from '../../data/demo-images';
+import type { ShapeSpec } from '../../components/particle-morph/shapes';
+
+const covers = await getCovers(500, 500);
+const shapes: ShapeSpec[] = [
+  { type: 'text', text: 'Hello', color: ['#ff5c39', '#ffd8a8'] },
+  { type: 'model', model: 'torusKnot', label: 'Knot', color: ['#6ec3c1', '#f1ede6'] },
+  { type: 'image', src: covers[0].src, label: 'Cover no. 1' },
+  { type: 'model', model: 'wave', label: 'Wave', color: ['#3a6ea5', '#e86a92'] },
+  { type: 'text', text: 'Bye', color: ['#ffd166', '#ff5c39'] },
+];
+---
+
+<Demo slug="particle-morph">
+  <section class="block wrap">
+    <p class="label">Text, a 3D shape, an image · move the cursor through it · plays by itself until you pick one</p>
+    <ParticleMorph client:visible shapes={shapes} autoplay={3.5} label="Particles forming words and shapes" />
+  </section>
+</Demo>
+
+<style>
+  .block {
+    padding-block: clamp(2rem, 5vw, 4rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .block > .label {
+    margin: 0 0 1rem;
+  }
+</style>
