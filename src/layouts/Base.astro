@@ -1,0 +1,40 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Portfolio components, built and tested one at a time.' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <ClientRouter />
+    <noscript>
+      <style>
+        [data-motion-pending] {
+          visibility: visible;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <slot />
+    <script>
+      import { startScroll } from '../lib/scroll';
+      import { revealPending } from '../lib/pending';
+      startScroll();
+      // If an island fails to hydrate, don't leave its content hidden.
+      document.addEventListener('astro:hydration-error', (e) => revealPending(e.target as Element));
+    </script>
+  </body>
+</html>

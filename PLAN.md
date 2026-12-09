@@ -30,6 +30,29 @@ the creator's link before building.
 | 9 | Warped grid | Check | Yes |
 | 10 | Walkthrough zoom | Check | Optional (3D version) |
 
+## Progress
+
+**Phases 0 and 1 are built** (December 2026): the Astro + React project, the shared `lib/`
+helpers, the gallery, the Playwright suite, and five components: dot matrix reveal, record
+wall, floral scramble, grid collage and book flip (v1). See the README for how to run it,
+and each component's README for its props and known limits.
+
+Decisions made while building, which change details below:
+
+- **Floral scramble** draws the flowers as SVG shapes used as CSS masks, not Unicode flower
+  symbols, so they look the same everywhere. It uses SplitText but not ScrambleText.
+- **Grid collage** stores the collage as per-tile transforms in percent and animates them
+  with one timeline. Flip is used for the full-screen view, not for the layout change.
+- **Scroll-driven sections use `position: sticky`**, not ScrollTrigger pinning. Pinning wraps
+  the element in a new div, which breaks React when an island unmounts.
+- **Content hidden until JS is ready has no timer fallback.** A timer also fired for islands
+  that were simply waiting to be scrolled to, which made content flash. Instead: `<noscript>`,
+  `@media (scripting: none)`, and wrappers that show the content if loading or mounting fails.
+- **The memory test** visits each demo 4 times (20 page visits in all), rather than mounting
+  one component 20 times.
+
+Next: phase 2 (shared `dom-plane`, liquid distortion, warped grid).
+
 ## 1. Goal
 
 Build each component on its own in this repo, test it, then port the ones that work

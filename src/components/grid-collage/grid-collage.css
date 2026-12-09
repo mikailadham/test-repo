@@ -1,0 +1,121 @@
+.gc {
+  --gc-gap: clamp(0.5rem, 1.2vw, 1rem);
+  position: relative;
+}
+
+/* Scroll mode: a tall section with a sticky stage, so the collage can play out while you scroll. */
+.gc--scroll {
+  height: var(--gc-scroll, 260vh);
+}
+
+.gc--scroll .gc-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+}
+
+.gc--static {
+  height: auto;
+}
+
+.gc--static .gc-stage {
+  position: static;
+  height: auto;
+  padding-block: 2rem;
+}
+
+.gc-stage {
+  display: grid;
+  place-items: center;
+  padding: 2rem var(--page-pad, 1.5rem);
+  gap: 1.5rem;
+}
+
+.gc-grid {
+  --cols: var(--gc-cols, 4);
+  --rows: var(--gc-rows, 3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--gc-gap);
+  /* Fit every row in the viewport. */
+  width: min(100%, calc((100svh - 9rem) * var(--cols) / var(--rows)));
+}
+
+@media (max-width: 700px) {
+  .gc-grid {
+    --cols: var(--gc-cols-sm, 3);
+    --rows: var(--gc-rows-sm, 4);
+  }
+}
+
+.gc-item {
+  position: relative;
+  will-change: transform;
+}
+
+.gc-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  border-radius: 6px;
+}
+
+.gc-open img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.gc-open:hover img {
+  transform: scale(1.04);
+}
+
+.gc-toggle {
+  position: relative;
+  z-index: 50;
+}
+
+/* Lightbox */
+.gc-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 5vw, 4rem);
+  cursor: zoom-out;
+}
+
+.gc-lightbox-bg {
+  position: absolute;
+  inset: 0;
+  background: rgb(10 10 9 / 0.92);
+}
+
+.gc-lightbox-img {
+  position: relative;
+  width: min(100%, calc(100svh - 8rem));
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.gc-close {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+}
+
+html.gc-locked {
+  overflow: hidden;
+}

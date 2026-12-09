@@ -1,0 +1,26 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import GridCollage from '../../components/grid-collage/GridCollage';
+import { getCovers } from '../../data/demo-images';
+
+const covers = await getCovers(500, 1000);
+---
+
+<Demo slug="grid-collage">
+  <section class="intro wrap">
+    <p class="label">Scroll mode · keep scrolling, the collage turns into a grid. Click any image to open it.</p>
+  </section>
+  <GridCollage client:visible images={covers} mode="scroll" />
+
+  <section class="intro wrap">
+    <p class="label">Toggle mode · a button switches between the two layouts</p>
+  </section>
+  <GridCollage client:visible images={covers.slice(0, 8)} mode="toggle" seed={9} cols={4} colsSmall={2} />
+</Demo>
+
+<style>
+  .intro {
+    padding-top: 3rem;
+    border-top: 1px solid var(--line);
+  }
+</style>

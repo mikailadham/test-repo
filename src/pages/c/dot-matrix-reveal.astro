@@ -1,0 +1,96 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import DotMatrixReveal from '../../components/dot-matrix-reveal/DotMatrixReveal';
+import { getHero } from '../../data/demo-images';
+
+const landscape = await getHero('landscape', 1600);
+const mesh = await getHero('mesh', 1600);
+---
+
+<Demo slug="dot-matrix-reveal">
+  <section class="block wrap">
+    <p class="label">Image · colour from the picture · wave from the centre</p>
+    <DotMatrixReveal client:visible image={landscape} className="frame" showReplay />
+  </section>
+
+  <section class="block wrap">
+    <p class="label">One colour · wave from the top left · stays as dots</p>
+    <DotMatrixReveal
+      client:visible
+      image={mesh}
+      className="frame"
+      color="#ff5c39"
+      origin={[0, 0]}
+      cell={12}
+      keepDots
+      showReplay
+    />
+  </section>
+
+  <section class="block wrap">
+    <p class="label">Text · square LED dots · stays as dots</p>
+    <DotMatrixReveal
+      client:visible
+      text="Open for new projects in 2027"
+      as="h2"
+      className="led serif"
+      shape="square"
+      cell={7}
+      minDot={0.6}
+      origin={[0, 0.5]}
+      keepDots
+      showReplay
+    />
+  </section>
+
+  <section class="block wrap">
+    <p class="label">Text · resolves into the real headline</p>
+    <DotMatrixReveal
+      client:visible
+      text="Selected work"
+      as="h2"
+      className="headline serif"
+      cell={6}
+      origin={[0.5, 1]}
+      duration={1.4}
+      showReplay
+    />
+  </section>
+</Demo>
+
+<style>
+  .block {
+    padding-block: clamp(3rem, 7vw, 5rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .block .label {
+    margin: 0 0 1.5rem;
+  }
+
+  .block :global(.frame) {
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: #000;
+  }
+
+  .block :global(.led .dm-text) {
+    font-size: clamp(3rem, 9vw, 8rem);
+    line-height: 1;
+    margin: 0;
+    max-width: 12ch;
+    color: #ffd166;
+  }
+
+  .block :global(.headline .dm-text) {
+    font-size: clamp(3.5rem, 12vw, 10rem);
+    line-height: 1;
+    margin: 0;
+  }
+
+  .block :global(.dm--text .dm-replay) {
+    bottom: auto;
+    top: 0;
+  }
+</style>
