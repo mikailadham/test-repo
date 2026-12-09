@@ -32,10 +32,11 @@ the creator's link before building.
 
 ## Progress
 
-**Phases 0 and 1 are built** (December 2026): the Astro + React project, the shared `lib/`
-helpers, the gallery, the Playwright suite, and five components: dot matrix reveal, record
-wall, floral scramble, grid collage and book flip (v1). See the README for how to run it,
-and each component's README for its props and known limits.
+**Phases 0, 1 and 2 are built** (December 2026): the Astro + React project, the shared `lib/`
+helpers, the gallery, the Playwright suite, and seven components: dot matrix reveal, record
+wall, floral scramble, grid collage, book flip (v1), and the first two WebGL ones, liquid
+distortion (tiers A and B) and warped grid. See the README for how to run it, and each
+component's README for its props and known limits.
 
 Decisions made while building, which change details below:
 
@@ -48,10 +49,29 @@ Decisions made while building, which change details below:
 - **Content hidden until JS is ready has no timer fallback.** A timer also fired for islands
   that were simply waiting to be scrolled to, which made content flash. Instead: `<noscript>`,
   `@media (scripting: none)`, and wrappers that show the content if loading or mounting fails.
-- **The memory test** visits each demo 4 times (20 page visits in all), rather than mounting
-  one component 20 times.
+- **The memory test** visits each demo 4 times, rather than mounting one component 20 times.
+- **WebGL: a canvas per element, not one shared full-screen canvas.** A fixed full-screen
+  canvas has to be moved to match the page every frame. With native touch scrolling the
+  browser scrolls on another thread, so the canvas lags a frame behind and the images
+  visibly drift. A canvas inside the element scrolls with it and can't drift. The cost is
+  one WebGL context per element, and browsers allow about 16. So `lib/gl/view.ts` only holds
+  a context while the element is within a screen height of the viewport, frees it beyond
+  that, and only draws while the element is on screen and something changed. This also
+  means nothing extra goes in the base layout (no `transition:persist` canvas). `dom-plane`
+  isn't needed: each scene is drawn in its own canvas's pixels.
+- **Liquid distortion** uses a flow map (a small texture of velocities that fades each
+  frame) rather than a single mouse-distance mask. It gives a trail that follows the cursor
+  and settles on its own. The brush paints only while moving.
+- **Warped grid** bulges the middle toward the camera (a Gaussian lens) instead of pushing
+  the edges back. Pushing back shrinks the edges, which then show empty space. The lens is
+  capped below the point where it folds over. Clicks undo the lens on the CPU to find the
+  tile under the pointer.
+- **Tests use software WebGL** (SwiftShader in headless Chromium), which renders at 15–60 fps.
+  Tests that screenshot a moving effect freeze the clock with `page.clock`, because a
+  screenshot takes longer than the effect takes to settle.
 
-Next: phase 2 (shared `dom-plane`, liquid distortion, warped grid).
+Next: phase 3 (particle morph, rift transition, walkthrough zoom), after checking phase 2
+on a real phone and in Safari.
 
 ## 1. Goal
 

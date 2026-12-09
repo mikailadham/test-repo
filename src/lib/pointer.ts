@@ -10,9 +10,13 @@ export interface PointerState {
   speed: number;
   /** False until the pointer has moved at least once. */
   active: boolean;
+  /** 'mouse', 'pen' or 'touch', from the latest event. */
+  type: string;
+  /** True while a button or finger is down. A lifted finger leaves x/y where it was, so check this for touch. */
+  pressed: boolean;
 }
 
-const state: PointerState = { x: 0, y: 0, vx: 0, vy: 0, speed: 0, active: false };
+const state: PointerState = { x: 0, y: 0, vx: 0, vy: 0, speed: 0, active: false, type: 'mouse', pressed: false };
 let users = 0;
 let stopFrame: (() => void) | null = null;
 let lastX = 0;
@@ -21,11 +25,22 @@ let lastY = 0;
 function onMove(e: PointerEvent) {
   state.x = e.clientX;
   state.y = e.clientY;
+  state.type = e.pointerType;
   if (!state.active) {
     lastX = state.x;
     lastY = state.y;
     state.active = true;
   }
+}
+
+function onDown(e: PointerEvent) {
+  onMove(e);
+  state.pressed = true;
+}
+
+function onUp(e: PointerEvent) {
+  state.type = e.pointerType;
+  state.pressed = false;
 }
 
 function tick(_time: number, deltaMs: number) {
@@ -48,6 +63,9 @@ function tick(_time: number, deltaMs: number) {
 export function usePointer(): { state: Readonly<PointerState>; release: () => void } {
   if (users++ === 0) {
     window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerdown', onDown, { passive: true });
+    window.addEventListener('pointerup', onUp, { passive: true });
+    window.addEventListener('pointercancel', onUp, { passive: true });
     stopFrame = onFrame(tick);
   }
   let released = false;
@@ -58,6 +76,9 @@ export function usePointer(): { state: Readonly<PointerState>; release: () => vo
       released = true;
       if (--users === 0) {
         window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerdown', onDown);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
         stopFrame?.();
         stopFrame = null;
       }

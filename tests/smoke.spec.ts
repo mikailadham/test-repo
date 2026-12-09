@@ -48,12 +48,18 @@ test('page navigation with ClientRouter mounts and unmounts cleanly', async ({ p
   expect(errors).toEqual([]);
 });
 
-test('20 page visits (each component mounted and destroyed 4 times) do not leak memory', async ({
+const rounds = 4;
+test(`${builtPages.length * rounds} page visits (each component mounted and destroyed ${rounds} times) do not leak`, async ({
   page,
   browserName,
 }) => {
   test.skip(browserName !== 'chromium', 'Heap measurement uses Chrome DevTools Protocol');
   test.slow();
+  // Chrome warns when more than 16 WebGL contexts are alive at once: every page must free its own.
+  const contextWarnings: string[] = [];
+  page.on('console', (msg) => {
+    if (msg.text().includes('Too many active WebGL contexts')) contextWarnings.push(msg.text());
+  });
   const cdp = await page.context().newCDPSession(page);
   const heap = async () => {
     await cdp.send('HeapProfiler.collectGarbage');
@@ -73,9 +79,10 @@ test('20 page visits (each component mounted and destroyed 4 times) do not leak 
 
   await visitAll(); // warm up caches and lazy chunks
   const before = await heap();
-  for (let i = 0; i < 3; i++) await visitAll(); // with the warm-up: 4 rounds × 5 pages = 20 visits
+  for (let i = 1; i < rounds; i++) await visitAll();
   const after = await heap();
   const growthMb = (after - before) / 1024 / 1024;
-  console.log(`heap growth over the last 15 visits: ${growthMb.toFixed(2)} MB`);
+  console.log(`heap growth over the last ${(rounds - 1) * builtPages.length} visits: ${growthMb.toFixed(2)} MB`);
   expect(growthMb).toBeLessThan(4);
+  expect(contextWarnings).toEqual([]);
 });

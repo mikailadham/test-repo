@@ -34,4 +34,31 @@ export const builtPages = [
   { slug: 'floral-scramble', serverText: 'Design that grows on you' },
   { slug: 'grid-collage', serverText: 'Abstract cover no. 1' },
   { slug: 'book-flip', serverText: 'Warm, for cold weather' },
+  { slug: 'liquid-distortion', serverText: 'A pale sun rising behind layered purple mountains' },
+  { slug: 'warped-grid', serverText: 'Abstract cover no. 7' },
 ] as const;
+
+/** Make the browser report no WebGL, to test the fallbacks. Call before page.goto. */
+export async function disableWebGL(page: Page) {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    // @ts-expect-error: narrowing the overloads isn't worth it in a test shim
+    HTMLCanvasElement.prototype.getContext = function (type: string, ...rest: unknown[]) {
+      if (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl') return null;
+      return original.call(this, type as '2d', ...(rest as []));
+    };
+  });
+}
+
+/** Drag with one finger (real touch events, so the browser handles them like a phone would). */
+export async function touchDrag(page: Page, from: { x: number; y: number }, by: { x: number; y: number }, steps = 12) {
+  const cdp = await page.context().newCDPSession(page);
+  const point = (k: number) => [{ x: from.x + (by.x * k) / steps, y: from.y + (by.y * k) / steps, id: 1 }];
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(0) });
+  for (let k = 1; k <= steps; k++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(k) });
+    await page.waitForTimeout(16);
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await cdp.detach();
+}

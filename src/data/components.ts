@@ -26,7 +26,7 @@ export const components: ComponentInfo[] = [
     name: 'Liquid distortion',
     summary: 'An image warps like liquid around the cursor and settles back when it stops.',
     needsCheck: false,
-    status: 'planned',
+    status: 'built',
   },
   {
     number: 3,
@@ -82,7 +82,7 @@ export const components: ComponentInfo[] = [
     name: 'Warped grid',
     summary: 'A draggable grid of images that bends like a lens while you drag.',
     needsCheck: true,
-    status: 'planned',
+    status: 'built',
   },
   {
     number: 10,

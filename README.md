@@ -20,14 +20,14 @@ npm run images     # regenerate the demo artwork in src/assets/demo/
 | #   | Component         | Status  |
 | --- | ----------------- | ------- |
 | 1   | Dot matrix reveal | Built   |
-| 2   | Liquid distortion | Planned |
+| 2   | Liquid distortion | Built   |
 | 3   | Particle morph    | Planned |
 | 4   | Record wall       | Built   |
 | 5   | Rift transition   | Planned |
 | 6   | Floral scramble   | Built   |
 | 7   | Grid collage      | Built   |
 | 8   | Book flip         | Built   |
-| 9   | Warped grid       | Planned |
+| 9   | Warped grid       | Built   |
 | 10  | Walkthrough zoom  | Planned |
 
 Each built component has a demo page at `/c/<name>` and a README in its folder with props, behaviour and known limits.
@@ -43,6 +43,7 @@ src/
     README.md
   lib/                 shared helpers: one animation loop, scroll (Lenis + ScrollTrigger),
                        in-view, pointer, reduced motion, pending-content reveal
+  lib/gl/              WebGL: a canvas per element with its context managed (view.ts), helpers
   layouts/Base.astro   ClientRouter, smooth scroll, error handling for islands
   pages/c/<name>.astro demo pages
   assets/demo/         generated artwork (no stock photos, no licences)
@@ -51,7 +52,7 @@ tests/                 Playwright
 
 ## Moving a component into a project
 
-1. Install what it uses: `npm i gsap lenis` (plus `@astrojs/react`, `react`, `react-dom` if the project doesn't have them).
+1. Install what it uses: `npm i gsap lenis` (plus `@astrojs/react`, `react`, `react-dom` if the project doesn't have them). Liquid distortion and warped grid also need `npm i three` (and `npm i -D @types/three`).
 2. Copy `src/lib/` and the component's folder.
 3. In the project's base layout, add the same three things as `src/layouts/Base.astro`:
    ```astro
@@ -89,17 +90,19 @@ tests/                 Playwright
 
 ## What's tested, and what isn't yet
 
-Automated (`npm test`, 40 tests, desktop + phone size, Chromium):
+Automated (`npm test`, 62 tests, desktop + phone size, Chromium with software WebGL):
 
 - every demo page loads and scrolls through with no console errors, and no content is left hidden
 - each page's real content is in the server HTML
-- the behaviour of each component (bloom settles, full screen opens and closes with focus returned, toggle, hover and two-tap touch, page turns with buttons and keys, dot reveal resolves)
+- the behaviour of each component (bloom settles, full screen opens and closes with focus returned, toggle, hover and two-tap touch, page turns with buttons and keys, dot reveal resolves, liquid stirs and settles back pixel-exact, tap ripple, SVG version, grid drag by mouse and by real touch events without scrolling the page, keyboard open, click lands on the tile under it)
+- with WebGL switched off: liquid distortion uses the SVG filter, the warped grid shows its list and still opens images
+- Three.js is only downloaded on pages that use it
 - reduced motion
 - navigating between pages with ClientRouter leaves nothing mounted behind
-- 20 page visits (each component mounted and destroyed 4 times) don't leak: the heap grew 0.75 MB in the last run, and the test fails above 4 MB
+- 28 page visits (each component mounted and destroyed 4 times) don't leak: the heap grew about 1.1 MB in the last run (the test fails above 4 MB), and Chrome never warned about too many WebGL contexts
 
 Not checked yet:
 
-- frame rate on a real mid-range phone (tests run in headless Chrome)
+- frame rate on a real mid-range phone, and the WebGL components on a real GPU (tests run in headless Chrome with software WebGL, at about 15–60 fps)
 - Safari and Firefox (only Chromium is installed in this environment)
 - a pass with a real screen reader
