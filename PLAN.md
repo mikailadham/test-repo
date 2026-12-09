@@ -12,7 +12,7 @@
 
 ### The 10 components
 
-The names come from the reel. The description of each one in section 5 is my reading of
+The names come from the reel. The description of each one in section 6 is my reading of
 the name, because I haven't seen the video. **Clear** means the name says what it is.
 **Check** means the name could mean more than one thing, so compare it with the video or
 the creator's link before building.
@@ -33,13 +33,25 @@ the creator's link before building.
 ## 1. Goal
 
 Build each component on its own in this repo, test it, then port the ones that work
-into the product. Nothing here should depend on the product's framework.
+into the product. The test repo uses the same stack as the products, **Astro + React**,
+so a component that works here works there.
+
+Each component has two layers:
+- **Core:** plain TypeScript with no React and no Astro. All the animation lives here.
+- **React wrapper:** a small component that calls the core from `useEffect`. Astro pages
+  use it as an island.
+
+Keeping the core framework-free means the same code also works from a plain Astro
+`<script>` when a component doesn't need React (e.g. a scrambled heading), and it
+survives a future framework change.
 
 ## 2. Stack
 
 | Need | Choice | Used by |
 |------|--------|---------|
-| Dev server / build | **Vite + TypeScript** | All |
+| Site / build | **Astro + `@astrojs/react` + TypeScript** | All |
+| Page transitions | Astro **`<ClientRouter />`** (built-in View Transitions) | 5 and the gallery |
+| Responsive images | Astro **`<Image />` / `getImage()`** | 4, 7, 9 |
 | Animation | **GSAP** with its plugins. All are free for commercial use. | All |
 | ↳ ScrollTrigger | Start or scrub animations on scroll | 1, 7, 10 |
 | ↳ Flip | Animate between two layouts | 7 |
@@ -54,18 +66,30 @@ into the product. Nothing here should depend on the product's framework.
 
 ```
 test-repo/
-  index.html                    # gallery page linking every demo
+  astro.config.mjs              # Astro + @astrojs/react
+  playwright.config.ts          # runs tests against `astro build && astro preview`
   src/
-    core/                       # shared helpers
+    layouts/
+      Base.astro                # <ClientRouter />, Lenis, shared WebGL canvas
+    pages/
+      index.astro               # gallery linking every demo
+      c/
+        dot-matrix-reveal.astro # one demo page per component
+        ...
+    lib/                        # shared helpers, framework-free
       loop.ts                   # one requestAnimationFrame loop for all components
       in-view.ts                # IntersectionObserver: pause when off-screen
       reduced-motion.ts         # prefers-reduced-motion check
       pointer.ts                # mouse/touch position + smoothed velocity
+      scroll.ts                 # Lenis + ScrollTrigger, set up once, survives navigation
       gl/
         renderer.ts             # one shared full-screen canvas + renderer
         dom-plane.ts            # a WebGL plane locked to a DOM element's position and size
     components/
-      dot-matrix-reveal/        # each folder: index.ts, demo.html, README.md
+      dot-matrix-reveal/
+        dot-matrix-reveal.ts    # core: mount(el, options) -> { destroy }
+        DotMatrixReveal.tsx     # React wrapper
+        README.md               # what it does, props, how to port it
       liquid-distortion/
       particle-morph/
       record-wall/
@@ -79,11 +103,61 @@ test-repo/
     smoke.spec.ts               # loads each demo, screenshots it, fails on console errors
 ```
 
-`gl/dom-plane.ts` is the key shared piece. Liquid distortion, warped grid, and the
+`lib/gl/dom-plane.ts` is the key shared piece. Liquid distortion, warped grid, and the
 WebGL versions of rift and book flip all need an image drawn by WebGL that sits exactly
 where the real `<img>` is and follows it on scroll. Build it once.
 
-## 4. Rules every component follows
+## 4. Astro + React specifics
+
+**The wrapper pattern.** The wrapper renders the real content on the server and loads
+the core in the browser only. Heavy libraries like Three.js are imported inside
+`useEffect`, so they never run on the server and only download when the component is used.
+
+```tsx
+// DotMatrixReveal.tsx
+export default function DotMatrixReveal(props: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let instance: { destroy(): void } | undefined;
+    let cancelled = false;
+    import('./dot-matrix-reveal').then(({ mount }) => {
+      if (!cancelled) instance = mount(ref.current!, props);
+    });
+    return () => { cancelled = true; instance?.destroy(); };
+  }, []);
+  return <div ref={ref}><img src={props.src} alt={props.alt} /></div>;
+}
+```
+
+```astro
+---
+import DotMatrixReveal from '../../components/dot-matrix-reveal/DotMatrixReveal';
+---
+<DotMatrixReveal client:visible src="/work/hero.jpg" alt="Project hero" />
+```
+
+**Which `client:` directive.**
+- `client:visible` for almost everything. The island loads when scrolled into view.
+- `client:load` only for what's on screen at first load (a hero reveal, the main headline).
+- Avoid `client:only`. It skips server rendering, so the real image or text would be
+  missing from the HTML.
+
+**Shared WebGL across islands.** Each island is its own React root, so a shared renderer
+can't live in React context. It lives in `lib/gl/renderer.ts` as a single module that all
+islands import. Its canvas sits in `Base.astro` with `transition:persist`, so it isn't
+destroyed on page navigation.
+
+**Page navigation with `<ClientRouter />`.** The page swaps without a full reload, so:
+- Lenis and ScrollTrigger are created once in `lib/scroll.ts`. Call
+  `ScrollTrigger.refresh()` on `astro:after-swap`, and reset scroll to the top.
+- Islands on the old page are unmounted, so `destroy()` must run then. The tests check
+  that nothing is left behind after navigating away and back.
+- Plain `<script>` setup that must run on every page goes in an `astro:page-load` listener.
+
+**Images.** Use `<Image />` for DOM images. For WebGL textures, get an optimised URL with
+`getImage()` in the page's frontmatter and pass it to the island as a prop.
+
+## 5. Rules every component follows
 
 The rules are what make a component easy to port later.
 
@@ -91,7 +165,7 @@ The rules are what make a component easy to port later.
 export function mount(el: HTMLElement, options?: Partial<Options>): { destroy(): void }
 ```
 
-- **Real content stays in the DOM.** The `<img>` or text is still there for SEO and
+- **Real content is server-rendered.** The `<img>` or text is still there for SEO and
   screen readers, and the canvas or animated letters are `aria-hidden`.
 - **Reduced motion:** if the user prefers reduced motion, show the final state right away.
 - **No WebGL:** fall back to the plain image or text without breaking the page.
@@ -100,9 +174,10 @@ export function mount(el: HTMLElement, options?: Partial<Options>): { destroy():
 - **DPR capped at 2** so 3x phones don't render 9x the pixels.
 - **`destroy()` removes everything:** listeners, observers, GSAP tweens, GL resources.
   Mounting and destroying 20 times must not leak memory.
-- **No global state.** Two instances on one page must work.
+- **No global state in a component.** Two instances on one page must work. The shared
+  renderer and scroll in `lib/` are the only singletons.
 
-## 5. Components
+## 6. Components
 
 ### 1. Dot matrix reveal
 
@@ -200,8 +275,10 @@ open along a jagged line and the two halves pull apart to show the next view.
    clipped above the line and one below (`clip-path: polygon(...)`). GSAP pulls them apart
    with a slight rotation while the next view sits underneath.
 2. Start with sections or full-screen hero panels. Then hook it up to page navigation
-   with the View Transitions API where the browser supports it, and a plain fade where
-   it doesn't.
+   through Astro's `<ClientRouter />`: a custom `transition:animate` whose keyframes
+   open a jagged `clip-path` gap in the old page as the new one shows through. Generate
+   the keyframes in `astro:before-preparation` so the line is different every time.
+   Browsers without View Transitions get Astro's fade fallback.
 3. **v2, WebGL (stretch):** for image-to-image transitions, a shader tears along a noise
    line with a glowing edge.
 
@@ -288,27 +365,26 @@ zoom into one image, pass through it, and arrive at the next.
 
 **Done when:** scrolling up runs it backward cleanly, and it never stalls mid-scene.
 
-## 6. Phases
+## 7. Phases
 
 Ordered so the easy, no-WebGL components come first and the shared WebGL piece is built
 once before the components that need it.
 
 | Phase | Work | Output |
 |-------|------|--------|
-| 0 | Scaffold Vite + TS, gallery page, `core/` helpers, Playwright smoke test | Empty gallery that builds and passes tests |
+| 0 | Scaffold Astro + React + TS, `Base.astro` with ClientRouter and Lenis, gallery page, `lib/` helpers, Playwright smoke test | Empty gallery that builds and passes tests |
 | 1 | No WebGL: **6** Floral scramble, **7** Grid collage, **4** Record wall, **8** Book flip (v1), **1** Dot matrix reveal | 5 demos |
 | 2 | Shared `gl/dom-plane`, then **2** Liquid distortion, **9** Warped grid | 2 demos |
 | 3 | **5** Rift transition, **3** Particle morph, **10** Walkthrough zoom | 3 demos |
 | 4 | Stretch tiers (fluid sim, page curl, WebGL rift) if wanted | Upgrades |
-| 5 | Port the winners into the product | Thin wrappers for the product's framework |
+| 5 | Port the winners into the product | Components in the product |
 
-Porting is small because of the `mount` / `destroy` rule. In React, for example:
+Porting is a copy, because the test repo and the products share a stack: copy the
+component's folder and `src/lib/`, then use the React wrapper as an island. If several
+products end up using these, turn `lib/` and the components into one shared package
+instead of copying.
 
-```ts
-useEffect(() => mount(ref.current!, options).destroy, []);
-```
-
-## 7. Test checklist for each component
+## 8. Test checklist for each component
 
 - [ ] 60 fps on a mid-range phone (Chrome DevTools performance panel, 4x CPU throttle)
 - [ ] Reduced motion shows the final state
@@ -316,12 +392,13 @@ useEffect(() => mount(ref.current!, options).destroy, []);
 - [ ] Hover effects have a touch version
 - [ ] Pauses when scrolled off-screen
 - [ ] Mount and destroy 20 times with no memory growth
+- [ ] Navigate away and back with `<ClientRouter />`: no leftover listeners, triggers or GL objects
+- [ ] Real content is in the server HTML (view source shows the image or text)
+- [ ] Three.js isn't in the bundle of a page that doesn't use it
 - [ ] No console errors (Playwright)
 - [ ] Content readable by a screen reader
 
-## 8. Open questions
+## 9. Open questions
 
 1. **Do my readings of 4, 5, 6, 9 and 10 match the video?** A screenshot of each one, or
    the creator's links, would settle it.
-2. **What is the product built with?** (React/Next.js, Vue, Svelte, Webflow, Framer…)
-   This decides how phase 5 wraps the components.
