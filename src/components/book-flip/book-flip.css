@@ -1,0 +1,281 @@
+.bf {
+  --bf-page-w: min(42vw, 27rem);
+  --bf-page-ratio: 0.72; /* width / height */
+  --bf-paper: #f3efe7;
+  --bf-ink: #1d1c1a;
+  display: grid;
+  justify-items: center;
+  gap: 1.75rem;
+  outline: none;
+}
+
+.bf-book {
+  position: relative;
+  width: calc(var(--bf-page-w) * 2);
+  aspect-ratio: calc(var(--bf-page-ratio) * 2);
+  perspective: 2400px;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+
+.bf.is-dragging .bf-book {
+  cursor: grabbing;
+}
+
+/* Before JS: the cover sits where it will be, the other pages wait underneath. */
+.bf-book > .bf-page {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+}
+
+.bf-book > .bf-page:not(:first-child) {
+  visibility: hidden;
+}
+
+/* No JS at all: show the pages as a plain stack. */
+@media (scripting: none) {
+  .bf-book {
+    width: min(100%, 27rem);
+    aspect-ratio: auto;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .bf-book > .bf-page {
+    position: relative;
+    left: auto;
+    width: auto;
+    aspect-ratio: var(--bf-page-ratio);
+    visibility: visible;
+  }
+
+  .bf-controls {
+    display: none;
+  }
+}
+
+/* One page at a time on narrow screens. */
+.bf--single .bf-book {
+  width: min(100%, var(--bf-page-w));
+  aspect-ratio: var(--bf-page-ratio);
+}
+
+/* Before JS, match where the book will sit: the cover is centred while the book is closed. */
+.bf:not(.is-ready) .bf-book {
+  transform: translateX(-25%);
+}
+
+@media (max-width: 760px) {
+  .bf:not(.is-ready) .bf-book {
+    transform: none;
+  }
+
+  .bf {
+    --bf-page-w: min(100%, 27rem);
+  }
+
+  .bf:not(.is-ready) .bf-book {
+    width: var(--bf-page-w);
+    aspect-ratio: var(--bf-page-ratio);
+  }
+
+  .bf:not(.is-ready) .bf-book > .bf-page {
+    left: 0;
+    width: 100%;
+  }
+}
+
+.bf-leaf {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+
+.bf--single .bf-leaf {
+  left: 0;
+  width: 100%;
+}
+
+.bf-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--bf-paper);
+}
+
+.bf-back {
+  transform: rotateY(180deg);
+}
+
+.bf-face > .bf-page {
+  position: absolute;
+  inset: 0;
+}
+
+/* Paper curving into the spine. */
+.bf-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.bf-front::after {
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.03) 6%, transparent 12%);
+}
+
+.bf-back::after {
+  background: linear-gradient(270deg, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.03) 6%, transparent 12%);
+}
+
+.bf-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: #000;
+  opacity: 0;
+}
+
+.bf-blank {
+  background: color-mix(in srgb, var(--bf-paper) 92%, #000);
+}
+
+/* The book's shadow on the table, only under the half that has pages. */
+.bf--spread .bf-book::before {
+  content: '';
+  position: absolute;
+  top: 3%;
+  bottom: -2%;
+  left: 2%;
+  right: 2%;
+  border-radius: 6px;
+  box-shadow: 0 30px 60px rgb(0 0 0 / 0.55);
+  pointer-events: none;
+  transition:
+    left 0.6s ease,
+    right 0.6s ease;
+}
+
+.bf--spread[data-at='start'] .bf-book::before {
+  left: 52%;
+}
+
+.bf--spread[data-at='end'] .bf-book::before {
+  right: 52%;
+}
+
+.bf-controls {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.bf-controls button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.bf-status {
+  min-width: 9.5rem;
+  text-align: center;
+}
+
+/* ---- Page content ------------------------------------------------------ */
+
+.bf-page {
+  container-type: inline-size;
+  background: var(--bf-paper);
+  color: var(--bf-ink);
+}
+
+/* Sizes inside a page are in cqi (1% of the page's width), so the layout scales with the book. */
+.bf-content {
+  height: 100%;
+  padding: 10cqi 10cqi 8cqi;
+  display: flex;
+  flex-direction: column;
+  gap: 4.5cqi;
+}
+
+.bf-kicker {
+  font-family: var(--font-mono);
+  font-size: max(0.625rem, 2.9cqi);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  margin: 0;
+}
+
+.bf-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 15cqi;
+  line-height: 0.95;
+  margin: 0;
+}
+
+.bf-heading {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 9.5cqi;
+  line-height: 1;
+  margin: 0;
+}
+
+.bf-body {
+  font-size: max(0.75rem, 4cqi);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.bf-cover-img {
+  margin-top: auto;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.bf-page--image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bf-caption {
+  position: absolute;
+  left: 7cqi;
+  bottom: 6cqi;
+  margin: 0;
+  padding: 1.5cqi 3cqi;
+  background: var(--bf-paper);
+  font-size: max(0.6875rem, 3.2cqi);
+}
+
+.bf-page--end .bf-content {
+  justify-content: center;
+  text-align: center;
+}
+
+.bf-folio {
+  margin-top: auto;
+  font-family: var(--font-mono);
+  font-size: max(0.625rem, 2.8cqi);
+  opacity: 0.5;
+}
+
+.bf:focus-visible .bf-book {
+  outline: 2px solid var(--accent);
+  outline-offset: 10px;
+}

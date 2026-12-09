@@ -1,0 +1,72 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import WalkthroughZoom, { type WalkthroughScene } from '../../components/walkthrough-zoom/WalkthroughZoom';
+import { getHero } from '../../data/demo-images';
+
+const [landscape, dunes, ocean, city, mesh] = await Promise.all(
+  (['landscape', 'dunes', 'ocean', 'city', 'mesh'] as const).map((name) => getHero(name)),
+);
+
+const scenes: WalkthroughScene[] = [
+  {
+    kicker: 'Room one',
+    title: 'First light',
+    text: 'Every scene holds a small window with the next one inside it. Scroll to walk through.',
+    image: landscape,
+    zoomAt: [66, 36],
+  },
+  {
+    kicker: 'Room two',
+    title: 'Sand',
+    text: 'The view zooms around the one point that stays still, so the window lands exactly on the screen.',
+    image: dunes,
+    zoomAt: [34, 34],
+  },
+  {
+    kicker: 'Room three',
+    title: 'Low tide',
+    text: 'Stop between two scenes and it glides on to the one you were heading for.',
+    image: ocean,
+    zoomAt: [62, 40],
+  },
+  {
+    kicker: 'Room four',
+    title: 'Night shift',
+    text: 'Click a window to walk straight into it. Tab reaches every link, in any scene.',
+    image: city,
+    zoomAt: [50, 34],
+  },
+  {
+    kicker: 'Room five',
+    title: 'Afterglow',
+    text: 'The last room. Keep scrolling and the page carries on as normal.',
+    image: mesh,
+    href: '/',
+    linkText: 'Back to all components',
+  },
+];
+---
+
+<Demo slug="walkthrough-zoom">
+  <WalkthroughZoom client:visible scenes={scenes} label="A walk through five rooms" />
+
+  <section class="after wrap">
+    <p class="label">After the walkthrough</p>
+    <p>
+      The stage is sticky for the length of the walk, then lets go. With reduced motion (or without JavaScript) the same
+      scenes show as a plain list of images with their text.
+    </p>
+  </section>
+</Demo>
+
+<style>
+  .after {
+    padding-block: clamp(3rem, 7vw, 5rem);
+    max-width: 44rem;
+  }
+
+  .after p:last-child {
+    color: var(--muted);
+    font-size: 1.125rem;
+  }
+</style>

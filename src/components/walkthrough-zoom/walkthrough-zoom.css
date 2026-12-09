@@ -1,0 +1,168 @@
+.wz {
+  /* Scroll distance from one scene to the next. */
+  --wz-step: 100svh;
+  --wz-accent: var(--accent, #ff5c39);
+  position: relative;
+}
+
+/* ---- The plain list: no JS, reduced motion, or the script failed ------------ */
+
+.wz-scenes {
+  display: grid;
+  gap: clamp(1rem, 3vw, 2rem);
+  margin: 0;
+  padding: 0 var(--page-pad, 1.25rem);
+  list-style: none;
+}
+
+.wz-scene {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius, 10px);
+  background: var(--bg-raised, #181816);
+  color: #fff;
+}
+
+.wz-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wz-scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0) 60%);
+  pointer-events: none;
+}
+
+.wz-copy {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 1;
+  max-width: 40rem;
+  padding: clamp(1.25rem, 4vw, 3rem);
+}
+
+.wz-kicker {
+  margin: 0;
+  color: rgb(255 255 255 / 0.75);
+}
+
+.wz-title {
+  margin: 0.15em 0 0.25em;
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  line-height: 0.95;
+}
+
+.wz-text {
+  max-width: 30rem;
+  margin: 0 0 1.25rem;
+  color: rgb(255 255 255 / 0.85);
+}
+
+.wz-copy > :last-child {
+  margin-bottom: 0;
+}
+
+.wz-hud {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .wz-scene {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+/* ---- The zoom ------------------------------------------------------------------
+   Set up from the first paint (not when the script arrives), so the page doesn't
+   jump. The server renders the first frame; the script takes over from there. */
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .wz:not([data-static]) {
+    height: calc(100svh + (var(--wz-count, 1) - 1) * var(--wz-step));
+  }
+
+  .wz:not([data-static]) .wz-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    background: #000;
+    isolation: isolate;
+    contain: layout paint;
+  }
+
+  .wz:not([data-static]) .wz-scenes {
+    display: block;
+    position: absolute;
+    inset: 0;
+    padding: 0;
+  }
+
+  .wz:not([data-static]) .wz-scene {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    border-radius: var(--wz-r, 0);
+    box-shadow: var(--wz-sh, none);
+    opacity: var(--wz-o, 1);
+    transform: var(--wz-t, none);
+    transform-origin: 50% 50%;
+  }
+
+  .wz:not([data-static]) .wz-copy {
+    opacity: var(--wz-co, 1);
+  }
+
+  /* A window to a later scene: click to walk into it. */
+  .wz--live .wz-scene[data-current] ~ .wz-scene {
+    cursor: zoom-in;
+  }
+
+  .wz:not([data-static]) .wz-hud {
+    display: block;
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    pointer-events: none;
+    color: #fff;
+    background: linear-gradient(rgb(0 0 0 / 0.38), rgb(0 0 0 / 0));
+  }
+
+  .wz-hud-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem var(--page-pad, 1.25rem);
+  }
+
+  .wz-hud .label {
+    color: rgb(255 255 255 / 0.8);
+    text-shadow: 0 1px 8px rgb(0 0 0 / 0.5);
+  }
+
+  .wz-count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wz-bar {
+    display: block;
+    height: 2px;
+    background: rgb(255 255 255 / 0.15);
+  }
+
+  .wz-fill {
+    display: block;
+    height: 100%;
+    background: var(--wz-accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+}

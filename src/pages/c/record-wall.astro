@@ -1,0 +1,54 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import RecordWall, { type RecordItem } from '../../components/record-wall/RecordWall';
+import { getCovers } from '../../data/demo-images';
+
+const covers = await getCovers(480, 480);
+const projects = [
+  ['Northbound', 'Brand identity · 2026'],
+  ['Soft Machines', 'Website · 2026'],
+  ['Paper Suns', 'Art direction · 2025'],
+  ['Low Tide', 'Campaign · 2025'],
+  ['Night Market', 'Website · 2025'],
+  ['Glasshouse', 'Packaging · 2025'],
+  ['Field Notes', 'Editorial · 2024'],
+  ['Slow Orbit', 'Motion · 2024'],
+  ['Tangerine', 'Brand identity · 2024'],
+  ['Echo Park', 'Website · 2024'],
+  ['Wild Signal', 'Campaign · 2023'],
+  ['Afterglow', 'Album artwork · 2023'],
+];
+const records: RecordItem[] = covers.map((cover, i) => ({
+  cover,
+  title: projects[i][0],
+  subtitle: projects[i][1],
+  href: `#record-${i + 1}`,
+}));
+---
+
+<Demo slug="record-wall">
+  <section class="block wrap">
+    <p class="label">Wall · hover a record (tap on touch, tab with the keyboard)</p>
+    <RecordWall client:visible records={records} />
+  </section>
+
+  <section class="block">
+    <p class="label wrap">Shelf · drag sideways</p>
+    <RecordWall client:visible records={[...records].reverse()} layout="row" />
+  </section>
+</Demo>
+
+<style>
+  .block {
+    padding-block: clamp(3rem, 7vw, 5rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .block .label {
+    margin: 0 0 2rem;
+  }
+
+  .block :global(.rw-row) {
+    padding-block: 1rem 2rem;
+  }
+</style>

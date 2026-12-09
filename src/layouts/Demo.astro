@@ -1,0 +1,74 @@
+---
+import Base from './Base.astro';
+import { getComponent } from '../data/components';
+
+interface Props {
+  slug: string;
+}
+
+const info = getComponent(Astro.props.slug);
+const num = String(info.number).padStart(2, '0');
+---
+
+<Base title={`${num} ${info.name} · Components lab`} description={info.summary}>
+  <header class="demo-head wrap">
+    <a class="back label" href="/">
+      ← All components
+    </a>
+    <p class="label">{num} / 10</p>
+    <h1 class="serif">{info.name}</h1>
+    <p class="summary">{info.summary}</p>
+    {info.needsCheck && <p class="check label">This is my reading of the name. Check it against the video.</p>}
+  </header>
+  <main>
+    <slot />
+  </main>
+  <footer class="demo-foot wrap">
+    <a class="label" href="/">
+      ← All components
+    </a>
+  </footer>
+</Base>
+
+<style>
+  .demo-head {
+    padding-top: clamp(1.5rem, 4vw, 3rem);
+    padding-bottom: clamp(2rem, 5vw, 4rem);
+  }
+
+  .back {
+    display: inline-block;
+    margin-bottom: 2.5rem;
+    text-decoration: none;
+  }
+
+  .back:hover {
+    color: var(--fg);
+  }
+
+  h1 {
+    font-size: clamp(3rem, 9vw, 7.5rem);
+    line-height: 0.95;
+    margin: 0.25em 0 0.3em;
+  }
+
+  .summary {
+    max-width: 38rem;
+    font-size: 1.125rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .check {
+    margin-top: 1.25rem;
+    color: var(--accent);
+  }
+
+  .demo-foot {
+    padding-block: 4rem;
+  }
+
+  .demo-foot a {
+    text-decoration: none;
+  }
+</style>

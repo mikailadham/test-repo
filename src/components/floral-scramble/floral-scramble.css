@@ -1,0 +1,56 @@
+.fs-word {
+  white-space: nowrap;
+}
+
+.fs-char {
+  position: relative;
+  transition: color 0.35s ease;
+}
+
+/* Keep the real letter in place (so nothing shifts) but invisible. */
+.fs-char[data-fs='hidden'],
+.fs-char[data-fs='flower'] {
+  color: transparent;
+  transition: none;
+}
+
+.fs-flower {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 0.62em;
+  height: 0.62em;
+  margin: -0.31em 0 0 -0.31em;
+  pointer-events: none;
+  background-color: currentColor;
+  -webkit-mask: var(--fs-shape-0) center / contain no-repeat;
+  mask: var(--fs-shape-0) center / contain no-repeat;
+  transform: rotate(var(--fs-rot, 0deg)) scale(0);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.fs-char[data-fs='flower'] .fs-flower {
+  transform: rotate(var(--fs-rot, 0deg)) scale(1);
+}
+
+.fs-char[data-fs='text'] .fs-flower {
+  transition-duration: 0.2s;
+  transition-timing-function: ease-in;
+}
+
+.fs-flower[data-shape='1'] {
+  -webkit-mask-image: var(--fs-shape-1);
+  mask-image: var(--fs-shape-1);
+}
+.fs-flower[data-shape='2'] {
+  -webkit-mask-image: var(--fs-shape-2);
+  mask-image: var(--fs-shape-2);
+}
+.fs-flower[data-shape='3'] {
+  -webkit-mask-image: var(--fs-shape-3);
+  mask-image: var(--fs-shape-3);
+}
+.fs-flower[data-shape='4'] {
+  -webkit-mask-image: var(--fs-shape-4);
+  mask-image: var(--fs-shape-4);
+}

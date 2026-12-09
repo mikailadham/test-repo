@@ -1,0 +1,81 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import RiftPanels from '../../components/rift-transition/RiftPanels';
+import { getHero } from '../../data/demo-images';
+
+const [dunes, city, ocean, landscape] = await Promise.all([
+  getHero('dunes'),
+  getHero('city'),
+  getHero('ocean'),
+  getHero('landscape'),
+]);
+const panels = [
+  {
+    kicker: 'Chapter one',
+    title: 'Sand',
+    text: 'Each step tears the panel along a new jagged line. Use the buttons, the arrow keys, or swipe.',
+    image: dunes,
+  },
+  {
+    kicker: 'Chapter two',
+    title: 'Night shift',
+    text: 'Going back runs the tear in reverse: the earlier panel seals shut over this one.',
+    image: city,
+  },
+  {
+    kicker: 'Chapter three',
+    title: 'Low tide',
+    text: 'The halves are copies of the panel, cut with clip-path, so any content tears the same way.',
+    image: ocean,
+  },
+  {
+    kicker: 'Chapter four',
+    title: 'First light',
+    text: 'After the last panel comes the first again.',
+    image: landscape,
+  },
+];
+---
+
+<Demo slug="rift-transition">
+  <section class="block wrap">
+    <p class="label">Panels · Next and Previous, arrow keys, or swipe</p>
+    <RiftPanels client:visible panels={panels} label="Four chapters" />
+  </section>
+
+  <section class="block wrap pages" data-rift-page>
+    <p class="label">Between pages · Astro's ClientRouter and View Transitions</p>
+    <h2 class="serif">Tear through to another page</h2>
+    <p>
+      This link tears the whole page open to show the next one. Then use the browser's back button, or the link on the
+      next page, and it seals shut again. The line is different every time.
+    </p>
+    <a class="btn" href="/c/rift-transition/next" data-rift>
+      Tear to the next page →
+    </a>
+  </section>
+</Demo>
+
+<style>
+  .block {
+    padding-block: clamp(3rem, 7vw, 5rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .block > .label {
+    margin: 0 0 1.5rem;
+  }
+
+  .pages h2 {
+    font-size: clamp(2.25rem, 6vw, 4rem);
+    font-weight: 400;
+    line-height: 1;
+    margin: 0 0 1rem;
+  }
+
+  .pages p:not(.label) {
+    max-width: 36rem;
+    color: var(--muted);
+    margin: 0 0 1.5rem;
+  }
+</style>

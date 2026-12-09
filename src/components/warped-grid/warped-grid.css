@@ -1,0 +1,114 @@
+.wg {
+  --wg-accent: #ff5c39;
+  --wg-placeholder: #1d1c1a;
+  position: relative;
+  height: var(--wg-height, min(80svh, 52rem));
+  overflow: hidden;
+  background: var(--bg, #0f0f0e);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.wg:focus {
+  outline: none;
+}
+
+/* The plain list: what shows before the script runs, and without WebGL. */
+.wg-list {
+  box-sizing: border-box;
+  list-style: none;
+  margin: 0;
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(40%, 11rem), 1fr));
+  gap: clamp(0.75rem, 2vw, 1.25rem);
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.wg-link {
+  display: block;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.wg-link img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.wg-link:focus-visible {
+  outline: 2px solid var(--wg-accent);
+  outline-offset: 3px;
+}
+
+/* With WebGL the list is still there for keyboards and screen readers, just not seen. */
+.wg--gl .wg-list {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Full-screen view */
+.wg-view {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+
+.wg-view-bg {
+  position: absolute;
+  inset: 0;
+  background: rgb(10 10 9 / 0.94);
+  cursor: zoom-out;
+}
+
+.wg-view-frame {
+  position: fixed;
+  overflow: hidden;
+  cursor: zoom-out;
+}
+
+.wg-view-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wg-view-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  min-height: 72px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem clamp(1rem, 4vw, 3rem);
+}
+
+.wg-view-caption {
+  margin: 0;
+  color: var(--muted, #8f8a82);
+  font-size: 0.9rem;
+}
+
+.wg-view-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+html.wg-locked {
+  overflow: hidden;
+}

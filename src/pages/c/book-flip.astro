@@ -1,0 +1,72 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import BookFlip, { type BookPage } from '../../components/book-flip/BookFlip';
+import { getCovers } from '../../data/demo-images';
+
+const covers = await getCovers(700, 700);
+const img = (i: number) => ({ src: covers[i].src, alt: covers[i].alt });
+
+const pages: BookPage[] = [
+  {
+    type: 'cover',
+    kicker: 'Case study · 2026',
+    title: 'Northbound',
+    body: 'Brand identity for an outdoor label that only makes things for cold places.',
+    image: img(0),
+  },
+  {
+    type: 'text',
+    kicker: '01 — The brief',
+    heading: 'Warm, for cold weather',
+    body: [
+      'Northbound had great products and a brand that looked like a hardware catalogue. They wanted something that felt like the moment the sun comes up on a cold morning.',
+      'Three months, one designer, and a very patient founder.',
+    ],
+  },
+  { type: 'image', image: img(6), caption: 'Early sun studies' },
+  {
+    type: 'text',
+    kicker: '02 — The idea',
+    heading: 'One sun, many horizons',
+    body: [
+      'Every product line gets its own horizon: the same sun, cut by stripes that stand for snow, sea or forest.',
+      'The system works at the size of a stamp and the size of a shop window.',
+    ],
+  },
+  { type: 'image', image: img(1), caption: 'Ring system for labels' },
+  {
+    type: 'text',
+    kicker: '03 — Outcome',
+    heading: 'Launched in March',
+    body: [
+      'The new identity rolled out across packaging, the website and two stores.',
+      'Returning customers went up in the first season, and the founder finally stopped apologising for the logo.',
+    ],
+  },
+  { type: 'image', image: img(7), caption: 'Shop window, Oslo' },
+  {
+    type: 'end',
+    heading: 'Thanks for reading',
+    body: 'Next case study:',
+    link: { href: '/c/record-wall', label: 'Soft Machines →' },
+  },
+];
+---
+
+<Demo slug="book-flip">
+  <section class="block wrap">
+    <p class="label">Drag a page, tap either side, use the buttons, or focus the book and press ← →</p>
+    <BookFlip client:visible label="Northbound case study" pages={pages} />
+  </section>
+</Demo>
+
+<style>
+  .block {
+    padding-block: clamp(3rem, 7vw, 5rem) 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .block .label {
+    margin: 0 0 3rem;
+  }
+</style>

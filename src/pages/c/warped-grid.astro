@@ -1,0 +1,43 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import WarpedGrid from '../../components/warped-grid/WarpedGrid';
+import { getCovers } from '../../data/demo-images';
+
+const covers = await getCovers(640, 1000);
+---
+
+<Demo slug="warped-grid">
+  <section class="block">
+    <p class="label wrap">Drag (or throw) the grid · click an image to open it · Tab and Enter work too</p>
+    <WarpedGrid client:visible items={covers} label="Cover archive" className="grid" />
+  </section>
+
+  <section class="block wrap">
+    <p class="label">Flat · no lens, no bend · same component</p>
+    <WarpedGrid
+      client:visible
+      items={covers}
+      label="Cover archive, flat"
+      className="grid small"
+      lens={0}
+      bend={0}
+      stagger={false}
+    />
+  </section>
+</Demo>
+
+<style>
+  .block {
+    padding-block: clamp(3rem, 7vw, 5rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .block > .label {
+    margin: 0 auto 1.5rem;
+  }
+
+  .block :global(.small) {
+    --wg-height: min(60svh, 34rem);
+    border-radius: var(--radius);
+  }
+</style>

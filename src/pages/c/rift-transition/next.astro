@@ -1,0 +1,85 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { getHero } from '../../../data/demo-images';
+
+const city = await getHero('city', 1600);
+---
+
+<Base title="The other side · Rift transition · Components lab" description="The page you tear through to.">
+  <main class="other" data-rift-page>
+    <img class="bg" src={city.src} alt="" width={city.width} height={city.height} />
+    <div class="content wrap">
+      <p class="label">05 / 10 · Rift transition</p>
+      <h1 class="serif">The other side</h1>
+      <p>
+        You tore through. Go back with the browser's back button or the link below, and the first page seals shut over
+        this one.
+      </p>
+      <a class="btn" href="/c/rift-transition" data-rift data-rift-back>
+        ← Seal it back
+      </a>
+    </div>
+  </main>
+</Base>
+
+<script>
+  // "Seal it back" goes back in history when it can, so it runs the tear in reverse.
+  // Capture phase, so this runs before ClientRouter's own click handling.
+  window.addEventListener(
+    'click',
+    (e) => {
+      const link = (e.target as Element | null)?.closest?.('[data-rift-back]');
+      if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const state = history.state as { index?: number } | null;
+      if (!state || !state.index) return; // nothing to go back to: follow the link (a forward tear)
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      history.back();
+    },
+    true,
+  );
+</script>
+
+<style>
+  .other {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    align-items: end;
+    overflow: hidden;
+  }
+
+  .bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .other::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.75), rgb(0 0 0 / 0) 70%);
+  }
+
+  .content {
+    position: relative;
+    z-index: 1;
+    padding-block: clamp(3rem, 10vw, 7rem);
+  }
+
+  h1 {
+    font-size: clamp(3.5rem, 12vw, 9rem);
+    font-weight: 400;
+    line-height: 0.9;
+    margin: 0.2em 0 0.3em;
+  }
+
+  .content p:not(.label) {
+    max-width: 32rem;
+    color: rgb(255 255 255 / 0.85);
+    margin: 0 0 1.75rem;
+  }
+</style>

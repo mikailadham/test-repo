@@ -1,0 +1,93 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import LiquidDistortion from '../../components/liquid-distortion/LiquidDistortion';
+import { getCovers, getHero } from '../../data/demo-images';
+
+const landscape = await getHero('landscape', 1600);
+const mesh = await getHero('mesh', 1600);
+const covers = await getCovers(800, 800);
+---
+
+<Demo slug="liquid-distortion">
+  <section class="block wrap">
+    <p class="label">Hover · move the cursor across it · on a phone, tap it</p>
+    <LiquidDistortion client:visible image={landscape} className="frame wide" />
+  </section>
+
+  <section class="block wrap">
+    <div class="pair">
+      <figure>
+        <LiquidDistortion client:visible image={covers[1]} className="frame square" trigger="always" />
+        <figcaption class="label">Always · a slow brush keeps stirring it</figcaption>
+      </figure>
+      <figure>
+        <LiquidDistortion
+          client:visible
+          image={covers[3]}
+          className="frame square"
+          strength={0.14}
+          rgbSplit={1.4}
+          radius={0.38}
+          settle={2}
+        />
+        <figcaption class="label">Strong · wide brush, more colour split, slower to settle</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="block wrap">
+    <p class="label">Scroll · wobbles while the page moves, harder when you scroll faster</p>
+    <LiquidDistortion client:visible image={mesh} className="frame wide" trigger="scroll" frequency={1.6} />
+  </section>
+
+  <section class="block wrap">
+    <div class="pair">
+      <figure>
+        <LiquidDistortion client:visible image={covers[0]} className="frame square" webgl={false} />
+        <figcaption class="label">SVG filter · what browsers without WebGL get</figcaption>
+      </figure>
+      <figure>
+        <LiquidDistortion client:visible image={covers[0]} className="frame square" />
+        <figcaption class="label">WebGL · the same image, for comparison</figcaption>
+      </figure>
+    </div>
+  </section>
+</Demo>
+
+<style>
+  .block {
+    padding-block: clamp(3rem, 7vw, 5rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .block > .label {
+    margin: 0 0 1.5rem;
+  }
+
+  .block :global(.frame) {
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+  }
+
+  .block :global(.wide) {
+    aspect-ratio: 16 / 10;
+  }
+
+  .block :global(.square) {
+    aspect-ratio: 1;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  figcaption {
+    margin-top: 1rem;
+  }
+</style>

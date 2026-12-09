@@ -1,0 +1,87 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import FloralScramble from '../../components/floral-scramble/FloralScramble';
+
+const warm = ['#ff5c39', '#ffd166', '#e86a92'];
+---
+
+<Demo slug="floral-scramble">
+  <section class="wrap block">
+    <p class="label">Scroll into view · hover to replay</p>
+    <FloralScramble client:visible as="h2" className="serif big" text="Design that grows on you" colors={warm} />
+  </section>
+
+  <section class="wrap block">
+    <p class="label">Blooms from the centre · one colour</p>
+    <FloralScramble
+      client:visible
+      as="h2"
+      className="serif big"
+      text="Selected work 2024—2026"
+      order="center"
+      colors={['#6ec3c1']}
+    />
+  </section>
+
+  <section class="wrap block">
+    <p class="label">Random order · slower · body text</p>
+    <FloralScramble
+      client:visible
+      as="p"
+      className="body"
+      text="I design and build websites for studios, artists and small brands. Most projects start with a single idea worth getting right."
+      order="random"
+      duration={1.6}
+      scrambleTime={0.7}
+      colors={warm}
+    />
+  </section>
+
+  <section class="wrap block">
+    <p class="label">On hover only · nav links</p>
+    <nav class="nav" aria-label="Demo navigation">
+      {['Work', 'About', 'Journal', 'Contact'].map((t) => (
+        <a href="#" class="nav-link">
+          <FloralScramble client:visible text={t} trigger="manual" duration={0.25} scrambleTime={0.35} colors={warm} />
+        </a>
+      ))}
+    </nav>
+  </section>
+</Demo>
+
+<style>
+  .block {
+    padding-block: clamp(3rem, 8vw, 6rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .block :global(.big) {
+    font-size: clamp(2.75rem, 8vw, 6.5rem);
+    line-height: 1;
+    margin: 0.4em 0 0;
+    max-width: 14ch;
+  }
+
+  .block :global(.body) {
+    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+    max-width: 34ch;
+    line-height: 1.45;
+    margin: 1em 0 0;
+  }
+
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.5rem;
+    margin-top: 1.5rem;
+    font-size: 1.5rem;
+  }
+
+  .nav-link {
+    text-decoration: none;
+  }
+
+  .nav-link:hover {
+    color: var(--accent);
+  }
+</style>
