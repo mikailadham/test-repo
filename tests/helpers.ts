@@ -45,6 +45,7 @@ export const builtPages = [
   { slug: 'liquid-cursor-reveal', serverText: 'The same skyline drawn as a blueprint' },
   { slug: 'cylinder-carousel', serverText: 'Halden Ferries' },
   { slug: 'hyperspace-tunnel', serverText: "That's everything." },
+  { slug: 'genie-scroll', serverText: 'Low Orbit' },
 ] as const;
 
 /** Make the browser report no WebGL, to test the fallbacks. Call before page.goto. */

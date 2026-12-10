@@ -152,7 +152,7 @@ export const components: ComponentInfo[] = [
     name: 'Genie scroll',
     summary: 'Cards squeeze and bow while you scroll fast, and flatten when you stop.',
     needsCheck: false,
-    status: 'planned',
+    status: 'built',
     set: 2,
     source: 'synchronized.studio, by Synchronized Studio',
   },

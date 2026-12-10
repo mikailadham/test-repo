@@ -673,6 +673,34 @@ test.describe('hyperspace tunnel', () => {
   });
 });
 
+test.describe('genie scroll', () => {
+  test('cards bend while you scroll fast and flatten when you stop', async ({ page, isMobile }) => {
+    const errors = watchErrors(page);
+    await page.goto('/c/genie-scroll');
+    const list = await mountedInView(page, '.gs');
+    await expect(list).toHaveAttribute('data-tier', 'canvas');
+    // Cards in view are drawn into their canvas; the plain picture underneath is hidden.
+    const media = list.locator('.gs-media[data-gs-ready]').first();
+    await expect(media).toBeAttached();
+    await expect(media.locator('canvas')).toHaveCount(1);
+    await expect(media.locator('img')).toHaveCSS('opacity', '0');
+    await expect(list).toHaveAttribute('data-bending', 'false');
+
+    if (isMobile) {
+      await touchDrag(page, { x: 200, y: 650 }, { x: 0, y: -450 }, 6);
+    } else {
+      await page.mouse.move(400, 400);
+      for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 500);
+    }
+    await expect(list).toHaveAttribute('data-bending', 'true');
+    await expect
+      .poll(() => list.evaluate((node) => parseFloat(node.style.getPropertyValue('--gs-bend'))))
+      .toBeGreaterThan(0.05);
+    await expect(list).toHaveAttribute('data-bending', 'false', { timeout: 6000 });
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('without WebGL', () => {
   test.beforeEach(async ({ page }) => disableWebGL(page));
 
@@ -766,6 +794,7 @@ test('Three.js is only downloaded on pages that use WebGL', async ({ page }) => 
     '/c/clip-path-reveal',
     '/c/agentic-build',
     '/c/page-flythrough',
+    '/c/genie-scroll',
   ]) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
@@ -875,6 +904,16 @@ test.describe('reduced motion', () => {
     await expect(tunnel.locator('canvas')).toHaveCount(0);
     await expect(tunnel.locator('.ht-end')).toBeVisible();
     await expect(tunnel.locator('.ht-link').nth(5)).toBeVisible();
+  });
+
+  test('genie scroll cards stay flat', async ({ page }) => {
+    await page.goto('/c/genie-scroll');
+    const list = await mountedInView(page, '.gs');
+    await expect(list).toHaveAttribute('data-tier', 'static');
+    await page.mouse.wheel(0, 800);
+    await page.waitForTimeout(300);
+    await expect(list.locator('canvas')).toHaveCount(0);
+    await expect(list.locator('img').first()).toHaveCSS('opacity', '1');
   });
 
   test('the cylinder carousel stays still until you drag it', async ({ page }) => {
