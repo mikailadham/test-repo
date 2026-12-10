@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import type { DisintegrateInstance, DisintegrateOptions } from './disintegrate';
+import type { DisintegrateInstance, DisintegrateOptions } from './particle-disintegration';
 import './particle-disintegration.css';
 
 export interface DisintegrateProps extends Partial<DisintegrateOptions> {
@@ -28,7 +28,7 @@ export default function Disintegrate({ children, className = '', style, ...optio
   useEffect(() => {
     let cancelled = false;
     let instance: DisintegrateInstance | null = null;
-    import('./disintegrate')
+    import('./particle-disintegration')
       .then(({ mount }) => {
         if (!cancelled && ref.current) instance = mount(ref.current, options);
       })
