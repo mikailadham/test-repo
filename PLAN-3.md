@@ -289,7 +289,7 @@ Lettered, so they don't clash with the earlier sets' phases.
 | Phase | Work                                                                                                                               | Output                     |
 | ----- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
 | E     | Shared work (Backdrop, shared context, helpers, playground, bake script); the CSS/SVG ones: **27**, **29**, **38**, **39**, **26** | Playground + 5 backgrounds |
-| F     | Drawn once: **21**, **25**, **32**, **30**, **37**, **33**, **34**, **23**                                                         | 8 backgrounds              |
+| F     | Generated textures and fields: **21**, **25**, **32**, **30**, **37**, **33**, **34**, **23**                                      | 8 backgrounds              |
 | G     | Filters: **28**, **31**, **35**, **42**, **22**, **36**, **41**                                                                    | 7 backgrounds              |
 | H     | Heaviest live ones: **24**, **40**                                                                                                 | 2 backgrounds              |
 
