@@ -2,7 +2,7 @@
 
 The test repo for the ten components from the reel “10 portfolio components that hit different” (@charles.unemployed). Each component is built and tested here on its own, then moved into real projects. Same stack as the projects: **Astro + React**, with GSAP and Lenis.
 
-The full plan is in [PLAN.md](PLAN.md).
+The full plan is in [PLAN.md](PLAN.md). A second set of ten effects, from live sites, is planned in [PLAN-2.md](PLAN-2.md).
 
 ## Run it
 
