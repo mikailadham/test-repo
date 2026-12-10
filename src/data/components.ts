@@ -132,7 +132,7 @@ export const components: ComponentInfo[] = [
     name: 'Object click momentum',
     summary: 'A box of glossy 3D objects you push with the cursor and knock away with a click.',
     needsCheck: false,
-    status: 'planned',
+    status: 'built',
     set: 2,
     source: 'lusion.co, by Lusion',
   },

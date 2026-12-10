@@ -701,6 +701,37 @@ test.describe('genie scroll', () => {
   });
 });
 
+test.describe('click momentum', () => {
+  test('a click knocks the objects flying and changes their colours; they settle again', async ({ page }) => {
+    test.setTimeout(60_000);
+    const errors = watchErrors(page);
+    await page.goto('/c/click-momentum');
+    const box = await mountedInView(page, '.om');
+    await expect(box).toHaveAttribute('data-tier', 'webgl');
+    await expect(box).toHaveClass(/om--gl/);
+    await expect(box).toHaveAttribute('data-moving', 'false');
+    const rect = (await box.boundingBox())!;
+    await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2);
+    await expect(box).toHaveAttribute('data-palette', '1');
+    await expect(box).toHaveAttribute('data-moving', 'true');
+    await page.mouse.move(2, 2);
+    await expect(box).toHaveAttribute('data-moving', 'false', { timeout: 30_000 });
+    expect(errors).toEqual([]);
+  });
+
+  test('the button knocks them from the keyboard', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Keyboard');
+    await page.goto('/c/click-momentum');
+    const box = await mountedInView(page, '.om');
+    await expect(box).toHaveClass(/om--gl/);
+    await box.getByRole('button', { name: 'Knock them about' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(box).toHaveAttribute('data-palette', '1');
+    await page.keyboard.press('Enter');
+    await expect(box).toHaveAttribute('data-palette', '2');
+  });
+});
+
 test.describe('without WebGL', () => {
   test.beforeEach(async ({ page }) => disableWebGL(page));
 
@@ -762,6 +793,18 @@ test.describe('without WebGL', () => {
     await expect(tunnel.locator('canvas')).toHaveCount(0);
     await expect(tunnel.locator('.ht-link').first()).toBeVisible();
     await expect(tunnel.locator('.ht-end')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('click momentum draws the objects as balls on a 2D canvas, and they still get knocked', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/c/click-momentum');
+    const box = await mountedInView(page, '.om');
+    await expect(box).toHaveAttribute('data-tier', '2d');
+    await expect(box.locator('canvas.om-canvas')).toHaveCount(1);
+    await box.getByRole('button', { name: 'Knock them about' }).click();
+    await expect(box).toHaveAttribute('data-palette', '1');
+    await expect(box).toHaveAttribute('data-moving', 'true');
     expect(errors).toEqual([]);
   });
 
@@ -914,6 +957,17 @@ test.describe('reduced motion', () => {
     await page.waitForTimeout(300);
     await expect(list.locator('canvas')).toHaveCount(0);
     await expect(list.locator('img').first()).toHaveCSS('opacity', '1');
+  });
+
+  test('click momentum: a click only changes the colours', async ({ page }) => {
+    await page.goto('/c/click-momentum');
+    const box = await mountedInView(page, '.om');
+    await expect(box).toHaveClass(/om--gl/);
+    const rect = (await box.boundingBox())!;
+    await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2);
+    await expect(box).toHaveAttribute('data-palette', '1');
+    await page.waitForTimeout(300);
+    await expect(box).toHaveAttribute('data-moving', 'false');
   });
 
   test('the cylinder carousel stays still until you drag it', async ({ page }) => {
