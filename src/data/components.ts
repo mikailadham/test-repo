@@ -122,7 +122,7 @@ export const components: ComponentInfo[] = [
     name: '3D page flythrough',
     summary: 'A button turns the page into 3D space and flies the view through its sections.',
     needsCheck: false,
-    status: 'planned',
+    status: 'built',
     set: 2,
     source: 'shopify.com/editions/fall2026, by Shopify',
   },

@@ -460,6 +460,83 @@ test.describe('agentic build', () => {
   });
 });
 
+test.describe('page flythrough', () => {
+  const mode = (page: Page) => page.locator('.pf').getAttribute('data-mode');
+
+  test('folds into 3D and back, landing where you left off', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/c/page-flythrough');
+    await page
+      .locator('.changes')
+      .evaluate((node) => window.scrollTo(0, node.getBoundingClientRect().top + window.scrollY - 100));
+    await expect(page.locator('.pf')).toHaveAttribute('data-mounted', '');
+    const toggle = page.locator('.pf-toggle');
+    await expect(toggle).toBeVisible();
+    const start = await page.evaluate(() => window.scrollY);
+
+    // There and back without moving: the exact same scroll position.
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => mode(page)).toBe('3d');
+    await expect(page.locator('.pf-where')).toContainText("02 / 07 · What's new");
+    await toggle.click();
+    await expect.poll(() => mode(page)).toBe('flat');
+    expect(await page.evaluate(() => window.scrollY)).toBe(start);
+
+    // Move two panels on, then leave with Escape: the page is scrolled to that section.
+    await toggle.click();
+    await expect.poll(() => mode(page)).toBe('3d');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(page.locator('.pf-where')).toContainText('04 / 07 · Quote');
+    await page.keyboard.press('Escape');
+    await expect.poll(() => mode(page)).toBe('flat');
+    const top = await page.locator('.quote').evaluate((node) => node.getBoundingClientRect().top);
+    expect(Math.abs(top - 24)).toBeLessThan(2);
+    // Nothing left behind on the page.
+    expect(await page.locator('.pf-stage [style]').count()).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.classList.contains('pf-locked'))).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
+  test('clicking a panel behind brings it forward instead of following its link', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Covered by the swipe test on mobile');
+    await page.goto('/c/page-flythrough');
+    await page.locator('.cover').evaluate((node) => node.scrollIntoView());
+    await page.locator('.pf-toggle').click();
+    await expect.poll(() => mode(page)).toBe('3d');
+    await page.getByRole('button', { name: 'Next part' }).click();
+    await expect(page.locator('.pf-where')).toContainText('02 / 07');
+    // The cover is behind the camera now; the gallery is the next one along, off to the side.
+    const gallery = page.locator('.gallery');
+    await expect.poll(async () => (await gallery.boundingBox())?.width).toBeGreaterThan(50);
+    // Find a spot where the gallery panel is the top-most thing (the front panel covers part of it).
+    const spot = await gallery.evaluate((node) => {
+      const r = node.getBoundingClientRect();
+      for (let fx = 0.05; fx < 1; fx += 0.05)
+        for (let fy = 0.2; fy < 0.9; fy += 0.1) {
+          const [x, y] = [r.left + r.width * fx, r.top + r.height * fy];
+          if (node.contains(document.elementFromPoint(x, y))) return { x, y };
+        }
+      return null;
+    });
+    expect(spot).not.toBeNull();
+    await page.mouse.click(spot!.x, spot!.y);
+    await expect(page.locator('.pf-where')).toContainText('03 / 07 · Made with Almanac');
+    await expect(gallery).toHaveAttribute('data-pf-focus', '');
+  });
+
+  test('a swipe moves through the panels', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Touch only');
+    await page.goto('/c/page-flythrough');
+    await page.locator('.cover').evaluate((node) => node.scrollIntoView());
+    await page.locator('.pf-toggle').tap();
+    await expect.poll(() => mode(page)).toBe('3d');
+    await touchDrag(page, { x: 200, y: 650 }, { x: 0, y: -420 });
+    await expect(page.locator('.pf-where')).toContainText('02 / 07');
+  });
+});
+
 test.describe('without WebGL', () => {
   test.beforeEach(async ({ page }) => disableWebGL(page));
 
@@ -512,6 +589,7 @@ test('Three.js is only downloaded on pages that use WebGL', async ({ page }) => 
     '/c/walkthrough-zoom',
     '/c/clip-path-reveal',
     '/c/agentic-build',
+    '/c/page-flythrough',
   ]) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
@@ -574,7 +652,10 @@ test.describe('reduced motion', () => {
     expect(errors).toEqual([]);
   });
 
-  test('set 2: clip reveals fade, scroll reveals and the agentic page show at once', async ({ page, isMobile }) => {
+  test('set 2: clip reveals fade, the flythrough jumps, and the agentic page shows at once', async ({
+    page,
+    isMobile,
+  }) => {
     const errors = watchErrors(page);
     await page.goto('/c/clip-path-reveal');
     const list = await mountedInView(page, '.cr');
@@ -585,6 +666,16 @@ test.describe('reduced motion', () => {
     }
     const grid = await mountedInView(page, '.cr-scroll');
     await expect(grid.locator('[data-reveal]').last()).toHaveCSS('clip-path', 'none');
+
+    await page.goto('/c/page-flythrough');
+    const fly = await mountedInView(page, '.pf');
+    await fly.locator('.pf-toggle').click();
+    // No flying: straight into 3D, and straight to the next panel.
+    await expect(fly).toHaveAttribute('data-mode', '3d', { timeout: 500 });
+    await page.keyboard.press('ArrowDown');
+    await expect(fly.locator('[data-pf-focus]')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(fly).toHaveAttribute('data-mode', 'flat', { timeout: 500 });
 
     await page.goto('/c/agentic-build');
     const board = await mountedInView(page, '.ab');
