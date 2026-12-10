@@ -1,0 +1,74 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import LiquidReveal from '../../components/liquid-cursor-reveal/LiquidReveal';
+import { getHero } from '../../data/demo-images';
+
+const [city, blueprint, dunes, ocean] = await Promise.all([
+  getHero('city'),
+  getHero('blueprint'),
+  getHero('dunes', 1200),
+  getHero('ocean', 1200),
+]);
+---
+
+<Demo slug="liquid-cursor-reveal">
+  <section class="intro wrap">
+    <p class="label">
+      Move over the skyline: its blueprint shows through a liquid trail that closes up behind the cursor. On a phone,
+      drag. A tap leaves a splash. The button swaps the two (that's all it does with reduced motion).
+    </p>
+  </section>
+  <div class="wrap">
+    <LiquidReveal
+      client:visible
+      className="frame hero"
+      cover={city}
+      hidden={blueprint}
+      caption="Night Shift · Section A–A"
+    />
+  </div>
+
+  <section class="intro wrap">
+    <p class="label">A bigger brush, a wobblier edge and a ring of colour (radius 0.24, wobble 1, rim "#ff5c39")</p>
+  </section>
+  <div class="wrap">
+    <LiquidReveal
+      client:visible
+      className="frame wide"
+      cover={dunes}
+      hidden={ocean}
+      radius={0.24}
+      wobble={1}
+      rim="#ff5c39"
+      close={1.6}
+    />
+  </div>
+</Demo>
+
+<style>
+  .intro {
+    padding-top: 3rem;
+    padding-bottom: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  :global(.frame) {
+    border-radius: var(--radius);
+  }
+
+  :global(.frame.hero) {
+    aspect-ratio: 16 / 10;
+  }
+
+  :global(.frame.wide) {
+    aspect-ratio: 21 / 9;
+    margin-bottom: 4rem;
+  }
+
+  @media (max-width: 700px) {
+    :global(.frame.hero),
+    :global(.frame.wide) {
+      aspect-ratio: 4 / 5;
+    }
+  }
+</style>

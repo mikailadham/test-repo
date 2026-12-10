@@ -39,6 +39,16 @@ export const builtPages = [
   { slug: 'rift-transition', serverText: 'Night shift' },
   { slug: 'particle-morph', serverText: 'Cover no. 1' },
   { slug: 'walkthrough-zoom', serverText: 'Teal waves in layers under an orange sun' },
+  { slug: 'clip-path-reveal', serverText: 'A visual identity for a mountain observatory' },
+  { slug: 'agentic-build', serverText: 'Plan the work, then watch it come together.' },
+  { slug: 'page-flythrough', serverText: 'Sixty-two changes' },
+  { slug: 'liquid-cursor-reveal', serverText: 'The same skyline drawn as a blueprint' },
+  { slug: 'cylinder-carousel', serverText: 'Halden Ferries' },
+  { slug: 'hyperspace-tunnel', serverText: "That's everything." },
+  { slug: 'genie-scroll', serverText: 'Low Orbit' },
+  { slug: 'click-momentum', serverText: 'Knock them about' },
+  { slug: 'particle-disintegration', serverText: 'Everything solid is temporary.' },
+  { slug: 'product-flip', serverText: 'Tea that went to the seaside.' },
 ] as const;
 
 /** Make the browser report no WebGL, to test the fallbacks. Call before page.goto. */

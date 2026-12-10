@@ -1,0 +1,92 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import HyperspaceTunnel from '../../components/hyperspace-tunnel/HyperspaceTunnel';
+import { getDemoProjects } from '../../data/demo-projects';
+
+const projects = await getDemoProjects(320);
+---
+
+<Demo slug="hyperspace-tunnel">
+  <section class="intro wrap">
+    <p class="label">
+      A made-up studio's About page. The tunnel is at the very bottom: keep scrolling and you fly down it, faster and
+      faster, past all eighteen projects, and come out into the light. Scroll back up to fly back out.
+    </p>
+  </section>
+
+  <article class="about wrap">
+    <h2 class="serif">We're a small studio that makes things for people who make things.</h2>
+    <div class="cols">
+      <p>
+        Brand identities for ferry companies and type foundries, record sleeves, a radio station's whole on-air look, a
+        bakery's bags. Most of it starts with a long walk and a short brief.
+      </p>
+      <p>
+        There are six of us, in a room above a bicycle shop. We work with a handful of clients a year, for a long time,
+        and we answer our own email.
+      </p>
+      <p>
+        Everything we've made is below. It's a long way down; you don't have to read it all, but you might like the
+        ride.
+      </p>
+    </div>
+  </article>
+
+  <HyperspaceTunnel client:visible={{ rootMargin: '600px' }} projects={projects} label="Everything we've made">
+    <h2 class="serif">That's everything.</h2>
+    <p>Got something that needs making?</p>
+    <a class="button" href="#hello">
+      Say hello
+    </a>
+  </HyperspaceTunnel>
+</Demo>
+
+<style>
+  .intro {
+    padding-top: 3rem;
+    padding-bottom: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .about {
+    padding-block: clamp(3rem, 10vw, 8rem) clamp(4rem, 14vw, 10rem);
+  }
+
+  .about h2 {
+    max-width: 18ch;
+    margin: 0 0 2.5rem;
+    font-size: clamp(2.25rem, 6vw, 4.5rem);
+    line-height: 1;
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1.5rem 2.5rem;
+    max-width: 62rem;
+    color: var(--muted);
+  }
+
+  .cols p {
+    margin: 0;
+  }
+
+  :global(.ht-end h2) {
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    line-height: 1;
+  }
+
+  :global(.ht-end .button) {
+    display: inline-block;
+    padding: 0.8rem 1.4rem;
+    border-radius: 999px;
+    background: var(--ht-ink);
+    color: var(--ht-light);
+    text-decoration: none;
+  }
+
+  :global(.ht-end .button:focus-visible) {
+    outline: 2px solid var(--ht-accent);
+    outline-offset: 3px;
+  }
+</style>

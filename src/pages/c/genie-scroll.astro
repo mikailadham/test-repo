@@ -1,0 +1,78 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import GenieScroll, { type GenieCard } from '../../components/genie-scroll/GenieScroll';
+import { getDemoProjects } from '../../data/demo-projects';
+
+const META = [
+  'Identity · 2026',
+  'Packaging · 2025',
+  'On-air identity · 2026',
+  'Festival · 2024',
+  'Type design · 2025',
+  'Wayfinding · 2026',
+  'Website · 2025',
+  'Exhibition · 2024',
+  'Record sleeves · 2026',
+  'Identity · 2025',
+];
+const all = await getDemoProjects(900);
+// The wide pictures and a few covers, alternating.
+const picks = [6, 0, 10, 3, 11, 8, 15, 4, 16, 9];
+const cards: GenieCard[] = picks.map((k, i) => ({ ...all[k], meta: META[i] }));
+---
+
+<Demo slug="genie-scroll">
+  <section class="intro wrap">
+    <p class="label">
+      Scroll fast, or flick on a phone: the cards squeeze toward the middle and stretch ahead of you, then settle back
+      flat when you stop. Scrolling slowly barely moves them. The captions squeeze a little to match.
+    </p>
+  </section>
+  <div class="wrap column">
+    <GenieScroll client:visible cards={cards} />
+  </div>
+
+  <section class="intro wrap">
+    <p class="label">The same, pinching toward the left edge (pinch "left", strength 1).</p>
+  </section>
+  <div class="wrap column narrow">
+    <GenieScroll client:visible cards={cards.slice(0, 5)} pinch="left" strength={1} />
+  </div>
+</Demo>
+
+<style>
+  .intro {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .column {
+    max-width: 68rem;
+    padding-bottom: clamp(5rem, 14vw, 10rem);
+  }
+
+  .narrow {
+    max-width: 40rem;
+    margin-left: 0;
+  }
+
+  /* Alternate the cards left and right on wide screens. */
+  @media (min-width: 50rem) {
+    .column:not(.narrow) :global(.gs > li) {
+      width: 72%;
+    }
+
+    .column:not(.narrow) :global(.gs > li:nth-child(even)) {
+      justify-self: end;
+    }
+  }
+
+  :global(.gs-title) {
+    font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+  }
+
+  :global(.gs-meta) {
+    color: var(--muted);
+  }
+</style>

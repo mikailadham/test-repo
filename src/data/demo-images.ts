@@ -48,6 +48,7 @@ const HERO_ALT = {
   mesh: 'Soft blurred blobs of orange, pink, teal and blue',
   dunes: 'Warm sand dunes in layers under a pale sun',
   city: 'A city skyline at night with lit windows',
+  blueprint: 'The same skyline drawn as a blueprint, with outlines, floor lines and heights',
   ocean: 'Teal waves in layers under an orange sun',
 } as const;
 

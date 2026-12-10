@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { builtPages, scrollThrough, watchErrors } from './helpers';
 
-test('gallery lists all 10 components and links the built ones', async ({ page }) => {
+test('gallery lists all 20 components in two sets and links the built ones', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
-  await expect(page.locator('.list > li')).toHaveCount(10);
+  await expect(page.locator('.set')).toHaveCount(2);
+  await expect(page.locator('.list > li')).toHaveCount(20);
   await expect(page.locator('a.row')).toHaveCount(builtPages.length);
   // The heading blooms, then reads as plain text to assistive tech.
   const title = page.locator('h1');
@@ -33,6 +34,7 @@ for (const { slug, serverText } of builtPages) {
 }
 
 test('page navigation with ClientRouter mounts and unmounts cleanly', async ({ page }) => {
+  test.setTimeout(builtPages.length * 6_000); // scrolls through every demo page
   const errors = watchErrors(page);
   await page.goto('/');
   for (const { slug } of builtPages) {
@@ -54,7 +56,7 @@ test(`${builtPages.length * rounds} page visits (each component mounted and dest
   browserName,
 }) => {
   test.skip(browserName !== 'chromium', 'Heap measurement uses Chrome DevTools Protocol');
-  test.slow();
+  test.setTimeout(builtPages.length * rounds * 6_000); // every demo page, scrolled through, `rounds` times
   // Chrome warns when more than 16 WebGL contexts are alive at once: every page must free its own.
   const contextWarnings: string[] = [];
   page.on('console', (msg) => {

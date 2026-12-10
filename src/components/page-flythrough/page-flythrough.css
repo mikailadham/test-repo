@@ -1,0 +1,105 @@
+.pf {
+  position: relative;
+}
+
+/* While flying, the page underneath can't scroll (it can still be scrolled from code). */
+html.pf-locked {
+  overflow: hidden;
+}
+
+/* ---- The 3D view ---- */
+
+.pf--3d .pf-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
+/* The space behind the panels fades in as the page folds up. */
+.pf--3d .pf-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 55%, rgb(48 52 70 / 0.55), transparent 65%), var(--pf-space, #07080b);
+  opacity: var(--pf-t, 0);
+}
+
+.pf-panel {
+  box-sizing: border-box;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  border-radius: calc(var(--pf-t, 0) * 18px);
+  overflow: hidden;
+  box-shadow: 0 40px 120px -30px rgb(0 0 0 / calc(var(--pf-t, 0) * 0.9));
+}
+
+.pf-panel:not([data-pf-focus]) {
+  cursor: pointer;
+}
+
+/* ---- Button and controls, bottom left ---- */
+
+.pf-bar {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 950;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: calc(100vw - 2rem);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.5rem);
+  transition:
+    opacity 0.3s,
+    transform 0.3s,
+    visibility 0s 0.3s;
+}
+
+.pf-bar[data-show] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+
+.pf-bar .btn {
+  background: rgb(20 20 19 / 0.9);
+  backdrop-filter: blur(10px);
+}
+
+.pf-toggle svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.pf-where {
+  padding: 0.5em 0.9em;
+  border-radius: 999px;
+  background: rgb(20 20 19 / 0.9);
+  color: var(--fg, #f1ede6);
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-layouts {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.pf-layouts .btn {
+  padding: 0.45em 0.8em;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 600px) {
+  .pf-layouts {
+    display: none;
+  }
+}

@@ -1,0 +1,160 @@
+.ht {
+  --ht-bg: var(--bg, #0f0f0e);
+  --ht-light: #f2efe8;
+  --ht-ink: #161513;
+  --ht-accent: #ff5c39;
+  --ht-shade: #3a1b12;
+  --ht-placeholder: #1d1c1a;
+  --ht-streak: #ffffff;
+  position: relative;
+  background: var(--ht-bg);
+}
+
+/* ---- The plain version: no JS, no WebGL, reduced motion ------------------------- */
+
+.ht-stage {
+  position: relative;
+}
+
+.ht-light,
+.ht-hint {
+  display: none;
+}
+
+.ht-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(11rem, 40%), 1fr));
+  gap: clamp(0.75rem, 2vw, 1.25rem);
+  margin: 0;
+  padding: 0 var(--page-pad, 1.25rem);
+  list-style: none;
+}
+
+.ht-link {
+  display: block;
+  text-decoration: none;
+}
+
+.ht-link img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.ht-title {
+  display: block;
+  margin-top: 0.5rem;
+}
+
+.ht-link:focus-visible {
+  outline: 2px solid var(--ht-accent);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+.ht-end {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  margin-top: clamp(2rem, 6vw, 4rem);
+  padding: clamp(3rem, 10vw, 7rem) var(--page-pad, 1.25rem);
+  background: var(--ht-light);
+  color: var(--ht-ink);
+  text-align: center;
+}
+
+.ht-end > * {
+  margin: 0;
+}
+
+/* ---- The tunnel ---------------------------------------------------------------- */
+
+.ht--gl {
+  height: var(--ht-length, 700svh);
+}
+
+.ht--gl .ht-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.ht--gl .ht-stage > .gl-canvas {
+  z-index: 1;
+}
+
+.ht--gl .ht-light {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--ht-light);
+  opacity: 0;
+}
+
+/* The links stay for keyboards and screen readers. A focused one shows as a label. */
+.ht--gl .ht-list {
+  display: block;
+  padding: 0;
+}
+
+.ht--gl .ht-list li {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ht--gl .ht-list li:focus-within {
+  left: 50%;
+  bottom: 2rem;
+  z-index: 3;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  transform: translateX(-50%);
+}
+
+.ht--gl .ht-list li:focus-within img {
+  display: none;
+}
+
+.ht--gl .ht-list li:focus-within .ht-link {
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  background: var(--ht-bg);
+  color: #fff;
+}
+
+.ht--gl .ht-hint {
+  display: block;
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1.25rem, 4vw, 2.5rem);
+  z-index: 2;
+  margin: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+  color: rgb(255 255 255 / 0.75);
+}
+
+.ht--gl .ht-end {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(2rem, 9svh, 6rem);
+  z-index: 2;
+  margin: 0;
+  padding: 0 var(--page-pad, 1.25rem);
+  background: none;
+  opacity: 0;
+  pointer-events: none;
+}

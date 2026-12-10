@@ -1,0 +1,61 @@
+.pd {
+  --pd-color: #d9d4ca;
+  --pd-edge: #ff5c39;
+  --pd-dust: #ffd9b8;
+  position: relative;
+}
+
+/* The object stays on screen while the steps scroll past over it. */
+.pd-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.pd-steps {
+  position: relative;
+  z-index: 1;
+  margin-top: -100svh;
+}
+
+.pd-step {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding: 0 var(--page-pad, 1.25rem);
+}
+
+.pd-step > * {
+  max-width: 26rem;
+}
+
+@media (max-width: 50rem), (max-aspect-ratio: 11 / 10) {
+  .pd-step {
+    align-items: flex-end;
+    padding-bottom: 10svh;
+  }
+
+  .pd-step > * {
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    background: rgb(15 15 14 / 0.72);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+}
+
+/* No WebGL: just the steps, one after another. */
+.pd--static .pd-stage {
+  display: none;
+}
+
+.pd--static .pd-steps {
+  margin-top: 0;
+}
+
+.pd--static .pd-step {
+  min-height: 0;
+  padding-block: clamp(2rem, 6vw, 4rem);
+}

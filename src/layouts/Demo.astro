@@ -1,6 +1,6 @@
 ---
 import Base from './Base.astro';
-import { getComponent } from '../data/components';
+import { components, getComponent } from '../data/components';
 
 interface Props {
   slug: string;
@@ -15,10 +15,15 @@ const num = String(info.number).padStart(2, '0');
     <a class="back label" href="/">
       ← All components
     </a>
-    <p class="label">{num} / 10</p>
+    <p class="label">
+      {num} / {components.length}
+    </p>
     <h1 class="serif">{info.name}</h1>
     <p class="summary">{info.summary}</p>
     {info.needsCheck && <p class="check label">This is my reading of the name. Check it against the video.</p>}
+    {info.source && (
+      <p class="check label">Effect from {info.source}. Rebuilt from scratch, no code or artwork from the site.</p>
+    )}
   </header>
   <main>
     <slot />

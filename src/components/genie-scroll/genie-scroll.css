@@ -1,0 +1,69 @@
+.gs {
+  --gs-radius: 14px;
+  display: grid;
+  gap: clamp(3.5rem, 12vw, 9rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gs-card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.gs-media {
+  position: relative;
+  aspect-ratio: var(--gs-aspect, 4 / 3);
+  border-radius: var(--gs-radius);
+}
+
+.gs-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+/* The canvas takes over from the picture once it has drawn it (identically, when still). */
+.gs-media[data-gs-ready] img {
+  opacity: 0;
+}
+
+.gs-canvas {
+  position: absolute;
+  left: 0;
+  top: -14%;
+  width: 100%;
+  height: 128%;
+  pointer-events: none;
+}
+
+.gs-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-top: 1rem;
+  /* The text can't bend with the picture, so it squeezes a little instead. */
+  transform: scaleX(calc(1 - var(--gs-bend, 0) * 0.25));
+}
+
+.gs[data-pinch='left'] .gs-caption {
+  transform-origin: left;
+}
+
+.gs[data-pinch='right'] .gs-caption {
+  transform-origin: right;
+}
+
+.gs-card:focus-visible {
+  outline: none;
+}
+
+.gs-card:focus-visible .gs-media {
+  outline: 2px solid var(--accent, #ff5c39);
+  outline-offset: 4px;
+}

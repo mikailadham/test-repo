@@ -81,6 +81,10 @@ export function mount(el: HTMLElement, options: Partial<WalkthroughZoomOptions> 
   let progress = 0;
   let current = -1;
   let direction = 1;
+  // Declared before the ScrollTrigger below: it calls onUpdate (and so scheduleSnap) as it's
+  // created when the page is already scrolled into the walkthrough.
+  let snapTimer = 0;
+  let touching = false;
 
   function render() {
     const frame = zoomFrame(progress, at, size);
@@ -152,9 +156,6 @@ export function mount(el: HTMLElement, options: Partial<WalkthroughZoomOptions> 
   }
 
   // ---- Snap: settle on a scene after scrolling stops ------------------------
-  let snapTimer = 0;
-  let touching = false;
-
   function scheduleSnap() {
     if (!opts.snap) return;
     window.clearTimeout(snapTimer);

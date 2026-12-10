@@ -1,0 +1,71 @@
+.lr {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+  cursor: crosshair;
+}
+
+.lr > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The second picture sits exactly on top of the first, hidden until it's revealed. */
+.lr > .lr-hidden {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+/* The swap button shows it whole (this is all that happens with reduced motion). */
+.lr[data-swapped] > .lr-hidden {
+  opacity: 1;
+}
+
+/* No WebGL: it shows through a soft circle that follows the pointer. */
+.lr[data-tier='css'] > .lr-hidden {
+  opacity: 1;
+  transition: none;
+  mask-image: radial-gradient(
+    circle at var(--lr-x, 50%) var(--lr-y, 50%),
+    #000 calc(var(--lr-r, 0px) * 0.55),
+    transparent var(--lr-r, 0px)
+  );
+}
+
+/* Swapped, the circle shows the first picture instead. */
+.lr[data-tier='css'][data-swapped] > .lr-hidden {
+  mask-image: radial-gradient(
+    circle at var(--lr-x, 50%) var(--lr-y, 50%),
+    transparent calc(var(--lr-r, 0px) * 0.55),
+    #000 var(--lr-r, 0px)
+  );
+}
+
+.lr > .gl-canvas {
+  z-index: 1;
+}
+
+.lr-swap {
+  position: absolute;
+  right: clamp(0.75rem, 2vw, 1.25rem);
+  bottom: clamp(0.75rem, 2vw, 1.25rem);
+  z-index: 2;
+  background: rgb(15 15 14 / 0.75);
+  backdrop-filter: blur(8px);
+}
+
+.lr-caption {
+  position: absolute;
+  left: clamp(0.75rem, 2vw, 1.25rem);
+  bottom: clamp(0.75rem, 2vw, 1.25rem);
+  z-index: 2;
+  margin: 0;
+  pointer-events: none;
+  color: #fff;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.6);
+}

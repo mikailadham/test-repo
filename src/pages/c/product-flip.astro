@@ -1,0 +1,77 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import ProductFlip, { type Flavour } from '../../components/product-flip/ProductFlip';
+
+// A made-up drink.
+const flavours: Flavour[] = [
+  { name: 'Yuzu & Ginger', color: '#f4c430', accent: '#ff6b35', ink: '#2b1d0e', background: '#f6e7b8' },
+  { name: 'Mint & Lime', color: '#2fbf71', accent: '#e9fff2', ink: '#0c2e1c', background: '#cdeedb' },
+  { name: 'Hibiscus', color: '#d6336c', accent: '#ffd6e5', ink: '#3a0a1c', background: '#f7cfdc' },
+  { name: 'Blackcurrant', color: '#5b3cc4', accent: '#c9b8ff', ink: '#160b38', background: '#ddd3fb' },
+];
+---
+
+<Demo slug="product-flip">
+  <section class="intro wrap">
+    <p class="label">
+      A made-up drink. Scroll the story: the can swaps sides with every step, turning over as it goes, and lies down on
+      the third. The arrows (or ← → with a button focused) spin it to another flavour, and the page takes its colours.
+    </p>
+  </section>
+
+  <ProductFlip client:visible={{ rootMargin: '400px' }} flavours={flavours} brand="Tidewell" tagline="Sparkling tea">
+    <div class="pc-step">
+      <div>
+        <p class="label">Tidewell sparkling tea</p>
+        <h2 class="serif">Tea that went to the seaside.</h2>
+        <p>Green tea, cold-brewed overnight, with fruit and a little fizz. Nothing else.</p>
+      </div>
+    </div>
+    <div class="pc-step">
+      <div>
+        <p class="label">01 · Brewed slowly</p>
+        <h2 class="serif">Twelve hours, cold.</h2>
+        <p>Brewing cold keeps the bitterness in the leaves and the flavour in the can.</p>
+      </div>
+    </div>
+    <div class="pc-step">
+      <div>
+        <p class="label">02 · Barely sweet</p>
+        <h2 class="serif">Four grams of sugar.</h2>
+        <p>Just enough to wake the fruit up. Lightly sparkling, so it doesn't fill you up.</p>
+      </div>
+    </div>
+    <div class="pc-step">
+      <div>
+        <p class="label">03 · Pick one</p>
+        <h2 class="serif">Four flavours, one fridge.</h2>
+        <p>Use the arrows to spin through them.</p>
+      </div>
+    </div>
+  </ProductFlip>
+  <div class="tail wrap">
+    <p class="label">The end of the story.</p>
+  </div>
+</Demo>
+
+<style>
+  .intro {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+    border-top: 1px solid var(--line);
+  }
+
+  :global(.pc h2) {
+    margin: 0.3em 0 0.35em;
+    font-size: clamp(2.25rem, 5.5vw, 4.25rem);
+    line-height: 1;
+  }
+
+  :global(.pc p) {
+    margin: 0;
+  }
+
+  .tail {
+    padding-block: 4rem 30vh;
+  }
+</style>
