@@ -297,16 +297,30 @@ Lettered, so they don't clash with the earlier sets' phases.
 
 The same rules as sets 1 and 2, plus:
 
-- [ ] Every kind renders without errors at desktop and phone size
-- [ ] No WebGL and no JavaScript show the baked image; reduced motion shows a still frame
-- [ ] The sample text on every background meets WCAG AA contrast (measured from the pixels
-      behind it)
-- [ ] Drawn-once kinds draw no more frames after the first
-- [ ] The overview page with all 22 stays well under Chrome's 16 WebGL contexts
-- [ ] The same seed gives the same pixels, so the baked image matches the live one
-- [ ] Tiles have no visible seam (the left and right edges, and top and bottom, match)
-- [ ] Baked images stay small (target: under 150 KB as WebP at 1600 px wide)
-- [ ] The leak test covers the new pages
+- [x] Every kind renders without errors at desktop and phone size
+- [x] No WebGL and no JavaScript show the baked image; reduced motion shows a still frame
+      (no JavaScript is by construction: the baked image is a CSS background)
+- [x] The sample text on every background meets WCAG AA contrast (measured from the pixels
+      behind it). The first run failed six kinds (thermal, iridescent, grainy, fluted glass,
+      felt, blurred photo, down to 1.1:1); they now put text on a panel
+- [x] Drawn-once kinds draw no more frames after the first
+- [x] The overview page with all 22 stays well under Chrome's 16 WebGL contexts
+- [x] The same seed gives the same pixels, so the baked image matches the live one
+- [x] Tiles have no visible seam (the left and right edges, and top and bottom, match)
+- [x] Baked images stay small: under 150 KB, except halftone and stippled dots (182 and
+      217 KB, baked at 0.6 density and stretched; at full density they were 435 and 533 KB)
+- [x] The leak test covers the new pages (two laps of all 22 with ClientRouter)
+
+## What changed from the plan
+
+- Built: all 22, numbered 21 to 42 in the gallery, impressionist as a brush-stroke filter over
+  our own pictures, phases in the order E, F, G, H.
+- Halftone is drawn once by default (pointer is an option), not live: it's a still picture.
+- The shared context is `src/lib/gl/shader.ts` (`renderStill`), not a separate `once.ts`.
+- The bake saves WebP only, to `public/backgrounds/` (served as is, so CSS can point at it),
+  plus 640 px copies for the overview cards. AVIF wasn't worth a second set of files.
+- Filters level their source first (2% and 98% become black and white), so dark pictures
+  still give clear dots, dither and characters.
 
 ## Open questions
 

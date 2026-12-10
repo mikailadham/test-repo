@@ -1,0 +1,85 @@
+/* Backdrop: a background behind content. Layers, back to front:
+   the baked fallback image (on .bd itself), the CSS look (.bd-layer), the drawn still or
+   live canvas (.bd-draw), then the content. */
+
+.bd {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-image: var(--bd-fallback, none);
+  background-size: var(--bd-fallback-size, cover);
+  background-position: center;
+  background-repeat: var(--bd-fallback-repeat, no-repeat);
+}
+
+.bd-layer,
+.bd-draw {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.bd-layer > .bd-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.bd-draw {
+  background-repeat: repeat;
+}
+
+.bd-draw > .bd-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.bd-content {
+  position: relative;
+}
+
+/* Film grain over a layer (grainy gradients, blurred photos): an SVG noise tile. */
+.bd[data-grain] .bd-layer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: var(--bd-grain-opacity, 0.35);
+  mix-blend-mode: overlay;
+}
+
+/* Blurred photos: the layer is a little larger, so its soft edges stay outside the box. */
+.bd[data-kind='blurred-photo'] .bd-layer {
+  inset: -4%;
+}
+
+/* Grainy gradients can drift slowly: plain CSS, off with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .bd[data-drift] .bd-layer {
+    inset: -20%;
+    animation: bd-drift 26s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes bd-drift {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate(4%, -3%) rotate(6deg) scale(1.06);
+  }
+  100% {
+    transform: translate(-3%, 4%) rotate(-5deg) scale(1.02);
+  }
+}
+
+/* Landscape layers slide on scroll (parallax option). */
+.bd-layer path[data-depth] {
+  will-change: transform;
+}

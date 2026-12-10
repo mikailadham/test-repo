@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import FloralScramble from '../components/floral-scramble/FloralScramble';
-import { components } from '../data/components';
+import { componentHref, components } from '../data/components';
 
 const built = components.filter((c) => c.status === 'built').length;
 const sets = [
@@ -14,6 +14,12 @@ const sets = [
     title: 'Set 2 · from live sites',
     note: 'Ten effects from studio and portfolio sites, rebuilt from scratch',
     items: components.filter((c) => c.set === 2),
+  },
+  {
+    title: 'Set 3 · backgrounds',
+    note: '“22 Backgrounds to Make Designs Less Flat” (@charles.unemployed), as one Backdrop component',
+    link: { href: '/backgrounds', text: 'See all 22 side by side →' },
+    items: components.filter((c) => c.set === 3),
   },
 ];
 ---
@@ -32,8 +38,9 @@ const sets = [
       colors={['#ff5c39', '#ffd166', '#e86a92', '#f1ede6']}
     />
     <p class="intro">
-      Twenty components: ten from the reel “10 portfolio components that hit different”, and ten effects from live
-      sites. Each one is built and tested here on its own, then moved into real projects.
+      Forty-two components: ten from the reel “10 portfolio components that hit different”, ten effects from live sites,
+      and 22 backgrounds from “22 Backgrounds to Make Designs Less Flat”. Each one is built and tested here on its own,
+      then moved into real projects.
     </p>
   </header>
 
@@ -41,7 +48,17 @@ const sets = [
     {sets.map((set) => (
       <section class="set">
         <h2 class="set-title label">{set.title}</h2>
-        <p class="set-note">{set.note}</p>
+        <p class="set-note">
+          {set.note}
+          {set.link && (
+            <>
+              {' · '}
+              <a class="set-link" href={set.link.href}>
+                {set.link.text}
+              </a>
+            </>
+          )}
+        </p>
         <ol class="list">
           {set.items.map((c) => {
             const num = String(c.number).padStart(2, '0');
@@ -59,7 +76,7 @@ const sets = [
             return (
               <li>
                 {c.status === 'built' ? (
-                  <a class="row" href={`/c/${c.slug}`}>
+                  <a class="row" href={componentHref(c)}>
                     {inner}
                   </a>
                 ) : (
@@ -102,6 +119,14 @@ const sets = [
   .set-note {
     margin: 0.35rem 0 1.25rem;
     color: var(--muted);
+  }
+
+  .set-link {
+    color: var(--fg);
+  }
+
+  .set-link:hover {
+    color: var(--accent);
   }
 
   .source {

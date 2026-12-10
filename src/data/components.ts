@@ -1,3 +1,5 @@
+import { KINDS } from '../components/backdrop/kinds';
+
 export type Status = 'built' | 'planned';
 
 export interface ComponentInfo {
@@ -8,14 +10,14 @@ export interface ComponentInfo {
   /** True when the description is a reading of the name, not confirmed from the video. */
   needsCheck: boolean;
   status: Status;
-  /** 1: the ten from the reel. 2: ten effects from live sites. */
-  set: 1 | 2;
+  /** 1: the ten from the reel. 2: ten effects from live sites. 3: the 22 backgrounds. */
+  set: 1 | 2 | 3;
   /** Set 2: where the effect comes from. */
   source?: string;
 }
 
 /** Set 1 is the reel's ten, in its order; set 2 (11–20) is from live sites. */
-export const components: ComponentInfo[] = [
+const effects: ComponentInfo[] = [
   {
     number: 1,
     slug: 'dot-matrix-reveal',
@@ -207,6 +209,22 @@ export const components: ComponentInfo[] = [
     source: 'saai.pro, after Swarm by Joel Califa',
   },
 ];
+
+/** Set 3 (21–42): the backgrounds from the second reel, all one component with 22 kinds. */
+const backgrounds: ComponentInfo[] = KINDS.map((k) => ({
+  number: k.number,
+  slug: k.id,
+  name: k.name,
+  summary: k.summary,
+  needsCheck: false,
+  status: 'built',
+  set: 3,
+}));
+
+export const components: ComponentInfo[] = [...effects, ...backgrounds];
+
+/** Where a component's demo page is. */
+export const componentHref = (c: ComponentInfo) => (c.set === 3 ? `/backgrounds/${c.slug}` : `/c/${c.slug}`);
 
 export function getComponent(slug: string): ComponentInfo {
   const info = components.find((c) => c.slug === slug);

@@ -11,7 +11,8 @@
     "images": "node scripts/make-demo-images.mjs",
     "test": "playwright test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "bake": "node scripts/bake-backgrounds.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",
@@ -33,6 +34,7 @@
     "@types/three": "^0.187.0",
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
+    "sharp": "^0.35.6",
     "typescript": "^6.0.3"
   }
 }
