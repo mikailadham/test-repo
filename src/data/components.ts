@@ -8,9 +8,13 @@ export interface ComponentInfo {
   /** True when the description is a reading of the name, not confirmed from the video. */
   needsCheck: boolean;
   status: Status;
+  /** 1: the ten from the reel. 2: ten effects from live sites. */
+  set: 1 | 2;
+  /** Set 2: where the effect comes from. */
+  source?: string;
 }
 
-/** The 10 components from the reel, in its order. */
+/** Set 1 is the reel's ten, in its order; set 2 (11–20) is from live sites. */
 export const components: ComponentInfo[] = [
   {
     number: 1,
@@ -19,6 +23,7 @@ export const components: ComponentInfo[] = [
     summary: 'An image or headline appears as a grid of dots that grow in a wave, then resolve into the full picture.',
     needsCheck: false,
     status: 'built',
+    set: 1,
   },
   {
     number: 2,
@@ -27,6 +32,7 @@ export const components: ComponentInfo[] = [
     summary: 'An image warps like liquid around the cursor and settles back when it stops.',
     needsCheck: false,
     status: 'built',
+    set: 1,
   },
   {
     number: 3,
@@ -35,6 +41,7 @@ export const components: ComponentInfo[] = [
     summary: 'Thousands of particles form one shape, fly apart and re-form as the next.',
     needsCheck: false,
     status: 'built',
+    set: 1,
   },
   {
     number: 4,
@@ -43,6 +50,7 @@ export const components: ComponentInfo[] = [
     summary: 'A wall of record sleeves. Hover pulls the vinyl out and spins it.',
     needsCheck: true,
     status: 'built',
+    set: 1,
   },
   {
     number: 5,
@@ -51,6 +59,7 @@ export const components: ComponentInfo[] = [
     summary: 'The page tears open along a jagged line to reveal the next one.',
     needsCheck: true,
     status: 'built',
+    set: 1,
   },
   {
     number: 6,
@@ -59,6 +68,7 @@ export const components: ComponentInfo[] = [
     summary: 'Text scrambles through blooming flowers before settling into the real words.',
     needsCheck: true,
     status: 'built',
+    set: 1,
   },
   {
     number: 7,
@@ -67,6 +77,7 @@ export const components: ComponentInfo[] = [
     summary: 'A messy collage of images snaps into a clean grid as you scroll.',
     needsCheck: false,
     status: 'built',
+    set: 1,
   },
   {
     number: 8,
@@ -75,6 +86,7 @@ export const components: ComponentInfo[] = [
     summary: 'Case studies as a book. Drag a corner or use the arrow keys to turn the page.',
     needsCheck: false,
     status: 'built',
+    set: 1,
   },
   {
     number: 9,
@@ -83,6 +95,7 @@ export const components: ComponentInfo[] = [
     summary: 'A draggable grid of images that bends like a lens while you drag.',
     needsCheck: true,
     status: 'built',
+    set: 1,
   },
   {
     number: 10,
@@ -91,6 +104,107 @@ export const components: ComponentInfo[] = [
     summary: 'Scrolling zooms through one scene and into the next.',
     needsCheck: true,
     status: 'built',
+    set: 1,
+  },
+  {
+    number: 11,
+    slug: 'liquid-cursor-reveal',
+    name: 'Liquid cursor reveal',
+    summary: 'The cursor wipes a gooey, liquid-edged hole that shows a second image underneath.',
+    needsCheck: false,
+    status: 'planned',
+    set: 2,
+    source: 'landonorris.com, by OFF+BRAND',
+  },
+  {
+    number: 12,
+    slug: 'page-flythrough',
+    name: '3D page flythrough',
+    summary: 'A button turns the page into 3D space and flies the view through its sections.',
+    needsCheck: false,
+    status: 'planned',
+    set: 2,
+    source: 'shopify.com/editions/fall2026, by Shopify',
+  },
+  {
+    number: 13,
+    slug: 'click-momentum',
+    name: 'Object click momentum',
+    summary: 'A box of glossy 3D objects you push with the cursor and knock away with a click.',
+    needsCheck: false,
+    status: 'planned',
+    set: 2,
+    source: 'lusion.co, by Lusion',
+  },
+  {
+    number: 14,
+    slug: 'particle-disintegration',
+    name: 'Particle disintegration',
+    summary: 'A 3D object crumbles into glowing dust as you scroll and re-forms when you scroll back.',
+    needsCheck: false,
+    status: 'planned',
+    set: 2,
+    source: 'igloo.inc, by Abeto and Bureaux',
+  },
+  {
+    number: 15,
+    slug: 'genie-scroll',
+    name: 'Genie scroll',
+    summary: 'Cards squeeze and bow while you scroll fast, and flatten when you stop.',
+    needsCheck: false,
+    status: 'planned',
+    set: 2,
+    source: 'synchronized.studio, by Synchronized Studio',
+  },
+  {
+    number: 16,
+    slug: 'product-flip',
+    name: '3D product flip',
+    summary: 'A 3D can tumbles and travels beside the story as you scroll. Arrows spin it to a new flavour.',
+    needsCheck: false,
+    status: 'planned',
+    set: 2,
+    source: 'manayerbamate.com, by MANA',
+  },
+  {
+    number: 17,
+    slug: 'hyperspace-tunnel',
+    name: 'Hyperspace tunnel',
+    summary: 'At the bottom of the page you fly down a tunnel lined with projects.',
+    needsCheck: false,
+    status: 'planned',
+    set: 2,
+    source: 'joshpuckett.me, by Josh Puckett',
+  },
+  {
+    number: 18,
+    slug: 'clip-path-reveal',
+    name: 'Clip-path reveal',
+    summary: 'Hovering a project name wipes its image in, and the title and background change.',
+    needsCheck: false,
+    status: 'built',
+    set: 2,
+    source: 'metalab.com, by MetaLab',
+  },
+  {
+    number: 19,
+    slug: 'cylinder-carousel',
+    name: 'Cylinder carousel',
+    summary: 'Curved cards round the inside of a slowly turning cylinder. Drag or scroll to spin it.',
+    needsCheck: false,
+    status: 'planned',
+    set: 2,
+    source: 'outpacestudios.com, by Outpace Studios',
+  },
+  {
+    number: 20,
+    slug: 'agentic-build',
+    name: 'Agentic build',
+    summary: 'A swarm of cursors builds the page: drawing boxes, typing the text, laying guides.',
+    needsCheck: false,
+    status: 'planned',
+    set: 2,
+    source: 'saai.pro, after Swarm by Joel Califa',
   },
 ];
 

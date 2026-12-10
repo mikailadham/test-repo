@@ -1,0 +1,179 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import ClipReveal from '../../components/clip-path-reveal/ClipReveal';
+import RevealOnScroll from '../../components/clip-path-reveal/RevealOnScroll';
+import { getCovers, getHero, type HeroName } from '../../data/demo-images';
+import type { CSSProperties } from 'react';
+
+// Made-up studio work, drawn by scripts/make-demo-images.mjs.
+const work: { id: string; title: string; kicker: string; text: string; hero: HeroName }[] = [
+  {
+    id: 'northlight',
+    title: 'Northlight',
+    kicker: 'Identity · 2026',
+    text: 'A visual identity for a mountain observatory, built around the first light of the day.',
+    hero: 'landscape',
+  },
+  {
+    id: 'softwave',
+    title: 'Softwave',
+    kicker: 'Product · 2025',
+    text: 'A sleep app that turns your evening into a slow gradient.',
+    hero: 'mesh',
+  },
+  {
+    id: 'dune-atlas',
+    title: 'Dune Atlas',
+    kicker: 'Editorial · 2025',
+    text: 'A travel journal about the desert, set in layers like the dunes themselves.',
+    hero: 'dunes',
+  },
+  {
+    id: 'night-shift',
+    title: 'Night Shift',
+    kicker: 'Campaign · 2024',
+    text: 'Posters for a city festival that only opens after dark.',
+    hero: 'city',
+  },
+  {
+    id: 'section-a-a',
+    title: 'Section A–A',
+    kicker: 'Architecture · 2024',
+    text: 'The same skyline as a set of drawings, for a firm that shows its working.',
+    hero: 'blueprint',
+  },
+  {
+    id: 'tidewater',
+    title: 'Tidewater',
+    kicker: 'Website · 2023',
+    text: 'A booking site for a surf school, with the tide times up front.',
+    hero: 'ocean',
+  },
+];
+
+const heroes = await Promise.all(work.map((w) => getHero(w.hero, 1200)));
+const projects = work.map((w, i) => ({
+  title: w.title,
+  kicker: w.kicker,
+  text: w.text,
+  href: `#${w.id}`,
+  image: heroes[i],
+}));
+
+const covers = await getCovers(600, 600);
+const records = ['Halo', 'Rings', 'Grain', 'Bloom', 'Stack'].map((title, i) => ({
+  title,
+  kicker: `Cover no. ${i + 1}`,
+  href: '#scroll-mode',
+  image: covers[i],
+}));
+
+const directions = ['up', 'left', 'right', 'down', 'center', 'blinds'];
+const warmStage = { '--cr-stage': '#141210' } as CSSProperties;
+---
+
+<Demo slug="clip-path-reveal">
+  <section class="intro wrap">
+    <p class="label">
+      Hover mode · point at a project and its picture wipes in from the left. On a phone, tap once to see it and tap
+      again to open it. Tab through the list to try it with the keyboard.
+    </p>
+  </section>
+  <ClipReveal client:visible projects={projects} direction="left" label="Studio projects" />
+
+  <section class="intro wrap">
+    <p class="label">
+      The same, opening from the bottom and keeping the last project when the pointer leaves (direction="up" keepLast)
+    </p>
+  </section>
+  <ClipReveal
+    client:visible
+    projects={records}
+    direction="up"
+    keepLast
+    introTitle="Covers"
+    label="Covers"
+    style={warmStage}
+  />
+
+  <section class="intro wrap" id="scroll-mode">
+    <p class="label">
+      Scroll mode · each picture wipes in the first time it scrolls into view. Each one uses a different direction.
+    </p>
+  </section>
+  <RevealOnScroll client:visible className="wrap">
+    <div class="shots">
+      {work.map((w, i) => (
+        <figure class="shot" id={w.id}>
+          <div class="shot-frame" data-reveal={directions[i]}>
+            <img
+              src={heroes[i].src}
+              alt={heroes[i].alt}
+              width={heroes[i].width}
+              height={heroes[i].height}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <figcaption class="label">
+            {w.title} · data-reveal="{directions[i]}"
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </RevealOnScroll>
+</Demo>
+
+<style>
+  .intro {
+    padding-top: 3rem;
+    padding-bottom: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1rem, 3vw, 2.5rem);
+    padding-bottom: 4rem;
+  }
+
+  .shot {
+    margin: 0;
+    scroll-margin-top: 2rem;
+  }
+
+  /* Every third picture spans both columns, so the grid has a rhythm. */
+  .shot:nth-child(3n + 1) {
+    grid-column: 1 / -1;
+  }
+
+  .shot-frame {
+    border-radius: var(--radius);
+    aspect-ratio: 16 / 10;
+  }
+
+  .shot:nth-child(3n + 1) .shot-frame {
+    aspect-ratio: 21 / 9;
+  }
+
+  .shot-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  figcaption {
+    margin-top: 0.75rem;
+  }
+
+  @media (max-width: 700px) {
+    .shots {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .shot:nth-child(3n + 1) .shot-frame {
+      aspect-ratio: 16 / 10;
+    }
+  }
+</style>

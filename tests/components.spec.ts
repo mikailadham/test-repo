@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator } from '@playwright/test';
 import { disableWebGL, mountedInView, touchDrag, watchErrors } from './helpers';
 
 test.describe('floral scramble', () => {
@@ -352,6 +352,59 @@ test.describe('walkthrough zoom', () => {
   });
 });
 
+test.describe('clip-path reveal', () => {
+  const clipOf = (el: Locator) => el.evaluate((node) => getComputedStyle(node).clipPath);
+
+  test('pointing at a project wipes its picture in, and leaving goes back to the intro', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Pointing needs a mouse; touch has its own test');
+    const errors = watchErrors(page);
+    await page.goto('/c/clip-path-reveal');
+    const list = await mountedInView(page, '.cr');
+    const links = list.locator('.cr-link');
+    await expect(list).toHaveAttribute('data-active', '-1');
+
+    await links.nth(2).hover();
+    await expect(list).toHaveAttribute('data-active', '2');
+    await expect(links.nth(2)).toHaveAttribute('aria-current', 'true');
+    await expect.poll(() => clipOf(list.locator('.cr-preview').nth(2))).toMatch(/^inset\(0%?\)$/);
+
+    // Moving to another project wipes it in over the first, which then closes.
+    await links.nth(4).hover();
+    await expect.poll(() => clipOf(list.locator('.cr-preview').nth(4))).toMatch(/^inset\(0%?\)$/);
+    await expect.poll(() => clipOf(list.locator('.cr-preview').nth(2))).toContain('100%');
+
+    await page.locator('.demo-head h1').hover(); // off the section
+    await expect(list).toHaveAttribute('data-active', '-1');
+
+    // The keyboard shows each project as it's focused.
+    await links.nth(0).focus();
+    await page.keyboard.press('Tab');
+    await expect(list).toHaveAttribute('data-active', '1');
+    expect(errors).toEqual([]);
+  });
+
+  test('on touch, the first tap shows the project and the second opens it', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Touch only');
+    await page.goto('/c/clip-path-reveal');
+    const list = await mountedInView(page, '.cr');
+    const link = list.locator('.cr-link').nth(2);
+    await link.tap();
+    await expect(list).toHaveAttribute('data-active', '2');
+    await expect(page).toHaveURL(/clip-path-reveal$/);
+    await link.tap();
+    await expect(page).toHaveURL(/#dune-atlas$/);
+  });
+
+  test('scroll mode wipes each picture in as it comes into view', async ({ page }) => {
+    await page.goto('/c/clip-path-reveal');
+    const grid = await mountedInView(page, '.cr-scroll');
+    const last = grid.locator('[data-reveal]').last();
+    expect(await clipOf(last)).not.toBe('none'); // still closed, below the fold
+    await last.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+    await expect.poll(() => clipOf(last)).toBe('none');
+  });
+});
+
 test.describe('without WebGL', () => {
   test.beforeEach(async ({ page }) => disableWebGL(page));
 
@@ -396,7 +449,14 @@ test('Three.js is only downloaded on pages that use WebGL', async ({ page }) => 
   });
   const loadsThree = async () => (await Promise.all(bodies.splice(0))).some((js) => js.includes('THREE.WebGLRenderer'));
 
-  for (const path of ['/', '/c/book-flip', '/c/grid-collage', '/c/rift-transition', '/c/walkthrough-zoom']) {
+  for (const path of [
+    '/',
+    '/c/book-flip',
+    '/c/grid-collage',
+    '/c/rift-transition',
+    '/c/walkthrough-zoom',
+    '/c/clip-path-reveal',
+  ]) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
     expect(await loadsThree(), path).toBe(false);

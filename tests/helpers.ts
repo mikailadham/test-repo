@@ -39,6 +39,7 @@ export const builtPages = [
   { slug: 'rift-transition', serverText: 'Night shift' },
   { slug: 'particle-morph', serverText: 'Cover no. 1' },
   { slug: 'walkthrough-zoom', serverText: 'Teal waves in layers under an orange sun' },
+  { slug: 'clip-path-reveal', serverText: 'A visual identity for a mountain observatory' },
 ] as const;
 
 /** Make the browser report no WebGL, to test the fallbacks. Call before page.goto. */

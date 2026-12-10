@@ -4,11 +4,25 @@ import FloralScramble from '../components/floral-scramble/FloralScramble';
 import { components } from '../data/components';
 
 const built = components.filter((c) => c.status === 'built').length;
+const sets = [
+  {
+    title: 'Set 1 · from the reel',
+    note: '“10 portfolio components that hit different” (@charles.unemployed)',
+    items: components.filter((c) => c.set === 1),
+  },
+  {
+    title: 'Set 2 · from live sites',
+    note: 'Ten effects from studio and portfolio sites, rebuilt from scratch',
+    items: components.filter((c) => c.set === 2),
+  },
+];
 ---
 
 <Base title="Portfolio components lab">
   <header class="hero wrap">
-    <p class="label">Test repo · {built} of 10 built</p>
+    <p class="label">
+      Test repo · {built} of {components.length} built
+    </p>
     <FloralScramble
       client:load
       as="h1"
@@ -18,36 +32,45 @@ const built = components.filter((c) => c.status === 'built').length;
       colors={['#ff5c39', '#ffd166', '#e86a92', '#f1ede6']}
     />
     <p class="intro">
-      The ten components from the reel “10 portfolio components that hit different”. Each one is built and tested here
-      on its own, then moved into real projects.
+      Twenty components: ten from the reel “10 portfolio components that hit different”, and ten effects from live
+      sites. Each one is built and tested here on its own, then moved into real projects.
     </p>
   </header>
 
   <main class="wrap">
-    <ol class="list">
-      {components.map((c) => {
-        const num = String(c.number).padStart(2, '0');
-        const inner = (
-          <>
-            <span class="num label">{num}</span>
-            <span class="name serif">{c.name}</span>
-            <span class="desc">{c.summary}</span>
-            <span class={`status label ${c.status}`}>{c.status === 'built' ? 'Open →' : 'Planned'}</span>
-          </>
-        );
-        return (
-          <li>
-            {c.status === 'built' ? (
-              <a class="row" href={`/c/${c.slug}`}>
-                {inner}
-              </a>
-            ) : (
-              <div class="row is-planned">{inner}</div>
-            )}
-          </li>
-        );
-      })}
-    </ol>
+    {sets.map((set) => (
+      <section class="set">
+        <h2 class="set-title label">{set.title}</h2>
+        <p class="set-note">{set.note}</p>
+        <ol class="list">
+          {set.items.map((c) => {
+            const num = String(c.number).padStart(2, '0');
+            const inner = (
+              <>
+                <span class="num label">{num}</span>
+                <span class="name serif">{c.name}</span>
+                <span class="desc">
+                  {c.summary}
+                  {c.source && <span class="source label">From {c.source}</span>}
+                </span>
+                <span class={`status label ${c.status}`}>{c.status === 'built' ? 'Open →' : 'Planned'}</span>
+              </>
+            );
+            return (
+              <li>
+                {c.status === 'built' ? (
+                  <a class="row" href={`/c/${c.slug}`}>
+                    {inner}
+                  </a>
+                ) : (
+                  <div class="row is-planned">{inner}</div>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    ))}
   </main>
 </Base>
 
@@ -71,9 +94,25 @@ const built = components.filter((c) => c.status === 'built').length;
     margin: 0;
   }
 
+  .set-title {
+    margin: 0;
+    color: var(--fg);
+  }
+
+  .set-note {
+    margin: 0.35rem 0 1.25rem;
+    color: var(--muted);
+  }
+
+  .source {
+    display: block;
+    margin-top: 0.35rem;
+    text-transform: none;
+  }
+
   .list {
     list-style: none;
-    margin: 0 0 6rem;
+    margin: 0 0 5rem;
     padding: 0;
     border-top: 1px solid var(--line);
   }

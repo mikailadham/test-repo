@@ -236,6 +236,45 @@ function city() {
   </svg>`;
 }
 
+/** The same buildings as city(), drawn as a blueprint: for reveal effects that need two matching images. */
+function cityBlueprint() {
+  const W = 1600;
+  const H = 1000;
+  const r = rng(97); // same seed and same draws as city(), so every building lines up
+  let lines = '';
+  let x = -20;
+  while (x < W) {
+    const w = 70 + r() * 130;
+    const h = H * (0.25 + r() * 0.5);
+    const y = H - h;
+    r(); // shade, unused here
+    lines += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#0d3a7a" fill-opacity="0.55" stroke="#bfe3ff" stroke-width="2"/>`;
+    // Floor lines instead of windows.
+    for (let wy = y + 18; wy < H - 20; wy += 26) {
+      lines += `<line x1="${x.toFixed(1)}" y1="${wy.toFixed(1)}" x2="${(x + w).toFixed(1)}" y2="${wy.toFixed(1)}" stroke="#7fbfff" stroke-opacity="0.35" stroke-width="1"/>`;
+      for (let wx = x + 12; wx < x + w - 18; wx += 22) {
+        if (r() < 0.38) r(), r(); // keep the draws in step with city()
+      }
+    }
+    // A height mark on some buildings.
+    if (h > H * 0.45) {
+      lines += `<text x="${(x + 8).toFixed(1)}" y="${(y - 10).toFixed(1)}" font-family="DejaVu Sans Mono, monospace" font-size="16" fill="#cfe9ff">${Math.round(h / 3)} m</text>`;
+    }
+    x += w + 6 + r() * 16;
+  }
+  let grid = '';
+  for (let gx = 0; gx <= W; gx += 40) grid += `<line x1="${gx}" y1="0" x2="${gx}" y2="${H}" stroke="#ffffff" stroke-opacity="${gx % 200 ? 0.06 : 0.14}"/>`;
+  for (let gy = 0; gy <= H; gy += 40) grid += `<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="#ffffff" stroke-opacity="${gy % 200 ? 0.06 : 0.14}"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+    <rect width="${W}" height="${H}" fill="#0a2a5c"/>
+    ${grid}
+    <circle cx="${W * 0.78}" cy="${H * 0.18}" r="${H * 0.05}" fill="none" stroke="#bfe3ff" stroke-width="2" stroke-dasharray="6 6"/>
+    ${lines}
+    <text x="48" y="${H - 40}" font-family="DejaVu Sans Mono, monospace" font-size="22" fill="#cfe9ff" opacity="0.9">SECTION A–A · SCALE 1:500</text>
+    ${grain(W, H, 0.05)}
+  </svg>`;
+}
+
 function ocean() {
   const W = 1600;
   const H = 1000;
@@ -278,4 +317,5 @@ await write('hero-landscape.jpg', landscape());
 await write('hero-mesh.jpg', mesh());
 await write('hero-dunes.jpg', dunes());
 await write('hero-city.jpg', city());
+await write('hero-blueprint.jpg', cityBlueprint());
 await write('hero-ocean.jpg', ocean());
