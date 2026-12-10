@@ -356,6 +356,30 @@ test.describe('walkthrough zoom', () => {
     await expect(walk).toHaveAttribute('data-scene', String(n - 1), { timeout: 5000 });
     expect(errors).toEqual([]);
   });
+
+  test('starts cleanly when the page is already scrolled into it before the script arrives', async ({ page }) => {
+    const errors = watchErrors(page);
+    // Hold the script back, as a slow phone or network would, and scroll into the walkthrough meanwhile.
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/\/_astro\/walkthrough-zoom\.[^/]+\.js$/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto('/c/walkthrough-zoom');
+    const walk = page.locator('.wz');
+    const middle = await walk.evaluate(
+      (el: HTMLElement) => el.offsetTop + el.offsetHeight / 2 - window.innerHeight / 2,
+    );
+    await page.evaluate((y) => window.scrollTo(0, y), middle);
+    await page.waitForTimeout(300);
+    release();
+    await expect(walk).toHaveAttribute('data-mounted', '');
+    await expect(walk).toHaveClass(/wz--live/);
+    await expect(walk).not.toHaveAttribute('data-static');
+    await expect(walk).toHaveAttribute('data-scene', '2');
+    expect(errors).toEqual([]);
+  });
 });
 
 test.describe('clip-path reveal', () => {
@@ -691,6 +715,15 @@ test.describe('genie scroll', () => {
     await expect(media.locator('canvas')).toHaveCount(1);
     await expect(media.locator('img')).toHaveCSS('opacity', '0');
     await expect(list).toHaveAttribute('data-bending', 'false');
+    // The bend springs back within a few tenths of a second, so record its peak in the page
+    // rather than sampling it afterwards (on a busy machine the sample can come too late).
+    await list.evaluate((node: HTMLElement & { peakBend?: number }) => {
+      node.peakBend = 0;
+      new MutationObserver(() => {
+        const bend = parseFloat(node.style.getPropertyValue('--gs-bend')) || 0;
+        node.peakBend = Math.max(node.peakBend ?? 0, bend);
+      }).observe(node, { attributes: true, attributeFilter: ['style'] });
+    });
 
     if (isMobile) {
       await touchDrag(page, { x: 200, y: 650 }, { x: 0, y: -450 }, 6);
@@ -698,11 +731,11 @@ test.describe('genie scroll', () => {
       await page.mouse.move(400, 400);
       for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 500);
     }
-    await expect(list).toHaveAttribute('data-bending', 'true');
     await expect
-      .poll(() => list.evaluate((node) => parseFloat(node.style.getPropertyValue('--gs-bend'))))
+      .poll(() => list.evaluate((node: HTMLElement & { peakBend?: number }) => node.peakBend ?? 0))
       .toBeGreaterThan(0.05);
     await expect(list).toHaveAttribute('data-bending', 'false', { timeout: 6000 });
+    await expect(list).toHaveCSS('--gs-bend', '0.000');
     expect(errors).toEqual([]);
   });
 });
