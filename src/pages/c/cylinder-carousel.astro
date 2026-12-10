@@ -1,58 +1,9 @@
 ---
 import Demo from '../../layouts/Demo.astro';
 import CylinderCarousel, { type CylinderCard } from '../../components/cylinder-carousel/CylinderCarousel';
-import { getCovers, getHero } from '../../data/demo-images';
+import { getDemoProjects } from '../../data/demo-projects';
 
-// Fictional studio work.
-const TITLES = [
-  'Halden Ferries',
-  'Spoke & Rim',
-  'Northlight Radio',
-  'Kiln Week',
-  'Marrow Type Co.',
-  'Tidewater',
-  'Low Orbit',
-  'Pavilion 9',
-  'Saltmarsh Records',
-  'Quarry Bath',
-  'Fieldnotes',
-  'Common Loaf',
-  'Atlas of Small Rooms',
-  'Dune Bureau',
-  'Signal Hill',
-  'Night Shift',
-  'Blue Hour',
-  'Paper Moon Press',
-];
-
-const [covers, ...heroes] = await Promise.all([
-  getCovers(480),
-  getHero('landscape', 800),
-  getHero('mesh', 800),
-  getHero('dunes', 800),
-  getHero('city', 800),
-  getHero('ocean', 800),
-  getHero('blueprint', 800),
-]);
-const images = [
-  ...covers.slice(0, 6),
-  heroes[0],
-  ...covers.slice(6, 9),
-  heroes[1],
-  heroes[2],
-  ...covers.slice(9),
-  heroes[3],
-  heroes[4],
-  heroes[5],
-];
-const cards: CylinderCard[] = images.map((img, i) => ({
-  src: img.src,
-  width: img.width,
-  height: img.height,
-  alt: img.alt,
-  title: TITLES[i],
-  href: `#work-${i + 1}`,
-}));
+const cards: CylinderCard[] = await getDemoProjects(480);
 const few = cards.slice(0, 6);
 ---
 

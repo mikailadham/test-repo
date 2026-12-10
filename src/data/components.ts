@@ -172,7 +172,7 @@ export const components: ComponentInfo[] = [
     name: 'Hyperspace tunnel',
     summary: 'At the bottom of the page you fly down a tunnel lined with projects.',
     needsCheck: false,
-    status: 'planned',
+    status: 'built',
     set: 2,
     source: 'joshpuckett.me, by Josh Puckett',
   },

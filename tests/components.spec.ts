@@ -622,6 +622,57 @@ test.describe('cylinder carousel', () => {
   });
 });
 
+test.describe('hyperspace tunnel', () => {
+  /** Scroll to a point (0–1) of the tunnel's track. */
+  const scrollTrack = (tunnel: Locator, p: number) =>
+    tunnel.evaluate((node, p) => {
+      const rect = node.getBoundingClientRect();
+      window.scrollTo(0, rect.top + window.scrollY + (rect.height - window.innerHeight) * p);
+    }, p);
+
+  test('scrolling flies down it into the light, and back up flies back out', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/c/hyperspace-tunnel');
+    const tunnel = await mountedInView(page, '.ht');
+    await expect(tunnel).toHaveAttribute('data-tier', 'webgl');
+    await expect(tunnel).toHaveClass(/ht--gl/);
+    // The track is several screens tall, and the stage sticks.
+    const { track, stage } = await tunnel.evaluate((node) => ({
+      track: node.getBoundingClientRect().height,
+      stage: node.querySelector('.ht-stage')!.getBoundingClientRect().height,
+    }));
+    expect(track).toBeGreaterThan(stage * 4);
+
+    await scrollTrack(tunnel, 0);
+    await expect(tunnel).toHaveAttribute('data-phase', 'tunnel');
+    const end = tunnel.locator('.ht-end');
+    await expect(end).toHaveCSS('opacity', '0');
+    await scrollTrack(tunnel, 0.5);
+    await expect(tunnel).toHaveAttribute('data-phase', 'tunnel');
+    await scrollTrack(tunnel, 1);
+    await expect(tunnel).toHaveAttribute('data-phase', 'end', { timeout: 8000 });
+    await expect(end).toHaveCSS('opacity', '1');
+    await expect(tunnel.locator('.ht-light')).toHaveCSS('opacity', '1');
+    await end.getByRole('link', { name: 'Say hello' }).click();
+    await expect(page).toHaveURL(/#hello$/);
+
+    await scrollTrack(tunnel, 0.2);
+    await expect(tunnel).toHaveAttribute('data-phase', 'tunnel', { timeout: 8000 });
+    await expect(end).toHaveCSS('opacity', '0');
+    expect(errors).toEqual([]);
+  });
+
+  test('tabbing to the link at the end takes you to the end', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Keyboard');
+    await page.goto('/c/hyperspace-tunnel');
+    const tunnel = await mountedInView(page, '.ht');
+    await expect(tunnel).toHaveClass(/ht--gl/);
+    await tunnel.getByRole('link', { name: 'Say hello' }).focus();
+    await expect(tunnel).toHaveAttribute('data-phase', 'end', { timeout: 8000 });
+    await expect(tunnel.locator('.ht-end')).toHaveCSS('opacity', '1');
+  });
+});
+
 test.describe('without WebGL', () => {
   test.beforeEach(async ({ page }) => disableWebGL(page));
 
@@ -671,6 +722,18 @@ test.describe('without WebGL', () => {
     expect(await list.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
     await cc.locator('.cc-link').first().click();
     await expect(page).toHaveURL(/#work-1$/);
+    expect(errors).toEqual([]);
+  });
+
+  test('hyperspace tunnel is a grid of the projects, then the end', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/c/hyperspace-tunnel');
+    const tunnel = await mountedInView(page, '.ht');
+    await expect(tunnel).toHaveAttribute('data-tier', 'list');
+    await expect(tunnel).not.toHaveClass(/ht--gl/);
+    await expect(tunnel.locator('canvas')).toHaveCount(0);
+    await expect(tunnel.locator('.ht-link').first()).toBeVisible();
+    await expect(tunnel.locator('.ht-end')).toBeVisible();
     expect(errors).toEqual([]);
   });
 
@@ -803,6 +866,15 @@ test.describe('reduced motion', () => {
     await expect(board.locator('.ab-overlay')).toHaveCount(0);
     await expect(page.locator('.ab-bar')).toHaveCount(0);
     expect(errors).toEqual([]);
+  });
+
+  test('the hyperspace tunnel is a grid of the projects, then the end, with no flying', async ({ page }) => {
+    await page.goto('/c/hyperspace-tunnel');
+    const tunnel = await mountedInView(page, '.ht');
+    await expect(tunnel).toHaveAttribute('data-tier', 'static');
+    await expect(tunnel.locator('canvas')).toHaveCount(0);
+    await expect(tunnel.locator('.ht-end')).toBeVisible();
+    await expect(tunnel.locator('.ht-link').nth(5)).toBeVisible();
   });
 
   test('the cylinder carousel stays still until you drag it', async ({ page }) => {
