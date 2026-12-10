@@ -4,6 +4,7 @@ The test repo for portfolio components. Each one is built and tested here on its
 
 - **Set 1** (1–10): the components from the reel “10 portfolio components that hit different” (@charles.unemployed). Plan: [PLAN.md](PLAN.md).
 - **Set 2** (11–20): effects from live sites, rebuilt from scratch with our own code and artwork. Plan and what changed from it: [PLAN-2.md](PLAN-2.md).
+- **Set 3** (21–42, planned): 22 backgrounds from another reel by the same creator as set 1, as one component with 22 kinds. Plan: [PLAN-3.md](PLAN-3.md).
 
 ## Run it
 
