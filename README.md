@@ -1,8 +1,9 @@
 # Portfolio components lab
 
-The test repo for the ten components from the reel “10 portfolio components that hit different” (@charles.unemployed). Each component is built and tested here on its own, then moved into real projects. Same stack as the projects: **Astro + React**, with GSAP and Lenis.
+The test repo for portfolio components. Each one is built and tested here on its own, then moved into real projects. Same stack as the projects: **Astro + React**, with GSAP and Lenis (and Three.js where there's WebGL).
 
-The full plan is in [PLAN.md](PLAN.md). A second set of ten effects, from live sites, is planned in [PLAN-2.md](PLAN-2.md).
+- **Set 1** (1–10): the components from the reel “10 portfolio components that hit different” (@charles.unemployed). Plan: [PLAN.md](PLAN.md).
+- **Set 2** (11–20): effects from live sites, rebuilt from scratch with our own code and artwork. Plan and what changed from it: [PLAN-2.md](PLAN-2.md).
 
 ## Run it
 
@@ -17,18 +18,30 @@ npm run images     # regenerate the demo artwork in src/assets/demo/
 
 ## Components
 
-| #   | Component         | Status |
-| --- | ----------------- | ------ |
-| 1   | Dot matrix reveal | Built  |
-| 2   | Liquid distortion | Built  |
-| 3   | Particle morph    | Built  |
-| 4   | Record wall       | Built  |
-| 5   | Rift transition   | Built  |
-| 6   | Floral scramble   | Built  |
-| 7   | Grid collage      | Built  |
-| 8   | Book flip         | Built  |
-| 9   | Warped grid       | Built  |
-| 10  | Walkthrough zoom  | Built  |
+| #   | Component               | Demo                         | WebGL | Status |
+| --- | ----------------------- | ---------------------------- | ----- | ------ |
+| 1   | Dot matrix reveal       | `/c/dot-matrix-reveal`       |       | Built  |
+| 2   | Liquid distortion       | `/c/liquid-distortion`       | Yes   | Built  |
+| 3   | Particle morph          | `/c/particle-morph`          | Yes   | Built  |
+| 4   | Record wall             | `/c/record-wall`             |       | Built  |
+| 5   | Rift transition         | `/c/rift-transition`         |       | Built  |
+| 6   | Floral scramble         | `/c/floral-scramble`         |       | Built  |
+| 7   | Grid collage            | `/c/grid-collage`            |       | Built  |
+| 8   | Book flip               | `/c/book-flip`               |       | Built  |
+| 9   | Warped grid             | `/c/warped-grid`             | Yes   | Built  |
+| 10  | Walkthrough zoom        | `/c/walkthrough-zoom`        |       | Built  |
+| 11  | Liquid cursor reveal    | `/c/liquid-cursor-reveal`    | Yes   | Built  |
+| 12  | 3D page flythrough      | `/c/page-flythrough`         |       | Built  |
+| 13  | Object click momentum   | `/c/click-momentum`          | Yes   | Built  |
+| 14  | Particle disintegration | `/c/particle-disintegration` | Yes   | Built  |
+| 15  | Genie scroll            | `/c/genie-scroll`            |       | Built  |
+| 16  | 3D product flip         | `/c/product-flip`            | Yes   | Built  |
+| 17  | Hyperspace tunnel       | `/c/hyperspace-tunnel`       | Yes   | Built  |
+| 18  | Clip-path reveal        | `/c/clip-path-reveal`        |       | Built  |
+| 19  | Cylinder carousel       | `/c/cylinder-carousel`       | Yes   | Built  |
+| 20  | Agentic build           | `/c/agentic-build`           |       | Built  |
+
+Every WebGL component has a fallback without it (a CSS, SVG or 2D-canvas version, or plain content), and a reduced-motion version.
 
 Each built component has a demo page at `/c/<name>` and a README in its folder with props, behaviour and known limits.
 
@@ -43,17 +56,19 @@ src/
     README.md
   lib/                 shared helpers: one animation loop, scroll (Lenis + ScrollTrigger),
                        in-view, pointer, reduced motion, pending-content reveal
-  lib/gl/              WebGL: a canvas per element with its context managed (view.ts), helpers
+  lib/gl/              WebGL: a canvas per element with its context managed (view.ts),
+                       many images in one texture (atlas.ts), helpers
   layouts/Base.astro   ClientRouter, smooth scroll, error handling for islands
   pages/c/<name>.astro demo pages
   assets/demo/         generated artwork (no stock photos, no licences)
+  data/                demo content (fictional projects and copy)
 tests/                 Playwright
 ```
 
 ## Moving a component into a project
 
-1. Install what it uses: `npm i gsap lenis` (plus `@astrojs/react`, `react`, `react-dom` if the project doesn't have them). Liquid distortion, warped grid and particle morph also need `npm i three` (and `npm i -D @types/three`).
-2. Copy `src/lib/` and the component's folder. `src/lib/gl/` is only needed by the three WebGL components above.
+1. Install what it uses: `npm i gsap lenis` (plus `@astrojs/react`, `react`, `react-dom` if the project doesn't have them). The components marked WebGL in the table also need `npm i three` (and `npm i -D @types/three`).
+2. Copy `src/lib/` and the component's folder. `src/lib/gl/` is only needed by the WebGL components. (`src/data/` is demo content; you won't need it.)
 3. In the project's base layout, add the same three things as `src/layouts/Base.astro`:
    ```astro
    <head>
@@ -91,16 +106,17 @@ tests/                 Playwright
 
 ## What's tested, and what isn't yet
 
-Automated (`npm test`: 88 tests at desktop and phone size, of which 82 run because some are mouse-only or touch-only; Chromium with software WebGL):
+Automated (`npm test`: 194 tests at desktop and phone size, of which 175 run because some are mouse-only, touch-only or keyboard-only; Chromium with software WebGL; about 6 minutes):
 
 - every demo page loads and scrolls through with no console errors, and no content is left hidden
 - each page's real content is in the server HTML
 - the behaviour of each component (bloom settles, full screen opens and closes with focus returned, toggle, hover and two-tap touch, page turns with buttons and keys, dot reveal resolves, liquid stirs and settles back pixel-exact, tap ripple, SVG version, grid drag by mouse and by real touch events without scrolling the page, keyboard open, click lands on the tile under it, rift panels tear forward and seal back by button, key and swipe, the page tear runs forward and back with a new line each time and cleans up after itself, particle morph switches shape and queues clicks made mid-morph, the walkthrough's windows are the right size, it settles on the scene you were heading for in both directions, and clicking a window or focusing a link walks to that scene)
-- with WebGL switched off: liquid distortion uses the SVG filter, the warped grid shows its list and still opens images, particle morph draws its shape on a 2D canvas and still switches
+- set 2: the clip-path reveal wipes a picture in on hover and back out on leaving, takes two taps on touch, and wipes in on scroll; the agentic build's cursors build the page, Skip leaves exactly the page as written, and scrolling builds the rest; the page flythrough folds into 3D and back to the section you were on, by button, arrow keys, Escape, a click on a panel behind (which comes forward instead of following its link) and a swipe; the liquid reveal opens a trail that closes again, and its button swaps the pictures; the cylinder carousel turns by drag, by swipe (the page still scrolls up and down) and by Tab, and a click opens the card in front; the hyperspace tunnel flies down into the light and back out as you scroll, and Tab reaches the link at the end; genie cards bend while you scroll fast and flatten when you stop; click momentum knocks the objects about by click or button, changes their colours and settles back to rest; the disintegration breaks the object into dust and forms the next one, and scrolling back undoes it; the product can follows the story, and the arrows (buttons or keys) spin it to a new flavour
+- with WebGL switched off: liquid distortion uses the SVG filter, the warped grid shows its list and still opens images, particle morph draws its shape on a 2D canvas and still switches, the liquid reveal uses a CSS mask that follows the pointer, the cylinder carousel is a row of cards that scrolls sideways, the tunnel is a grid of the projects then the end, click momentum draws balls on a 2D canvas that still get knocked, the disintegration shows its steps as text, and the product flip draws a flat can that still changes flavour
 - Three.js is only downloaded on pages that use it
-- reduced motion (including the rift crossfade, particles switching at once, and the walkthrough as a plain list)
+- reduced motion (including the rift crossfade, particles switching at once, the walkthrough as a plain list, and for set 2: fades instead of wipes, the flythrough jumping, the agentic page shown at once, the tunnel as a grid, flat genie cards, momentum that only changes colour, a crossfade instead of dust, a can that stays put, and a carousel that only turns when dragged)
 - navigating between pages with ClientRouter leaves nothing mounted behind
-- 40 page visits (each component mounted and destroyed 4 times) don't leak: the heap grew about 1.2 MB in the last run (the test fails above 4 MB), and Chrome never warned about too many WebGL contexts
+- 80 page visits (each component mounted and destroyed 4 times) don't leak: the heap grew about 1.35 MB over the last 60 visits in the last run (the test fails above 4 MB), and Chrome never warned about too many WebGL contexts
 
 Not checked yet:
 

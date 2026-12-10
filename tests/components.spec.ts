@@ -263,10 +263,16 @@ test.describe('rift transition', () => {
 
     await page.locator('[data-rift-back]').click();
     await expect(page).toHaveURL(/\/c\/rift-transition$/);
+    // Going back through history, the URL changes before the earlier page is even fetched,
+    // so wait for the seal itself before checking that it cleaned up.
+    const getTears = () =>
+      page.evaluate(() => (window as unknown as { __tears: { dir: string; css: string }[] }).__tears);
+    await expect.poll(async () => (await getTears()).length).toBe(2);
+    await expect(page.locator('h1')).toHaveText('Rift transition');
     await expect(page.locator('html')).not.toHaveAttribute('data-rift', { timeout: 5000 });
     await expect(page.locator('#rift-page-style')).toHaveCount(0);
 
-    const tears = await page.evaluate(() => (window as unknown as { __tears: { dir: string; css: string }[] }).__tears);
+    const tears = await getTears();
     expect(tears.map((t) => t.dir)).toEqual(['forward', 'back']);
     expect(tears[0].css).not.toEqual(tears[1].css); // a new line every time
     expect(errors).toEqual([]);

@@ -4,6 +4,36 @@ The second set: ten effects from live sites, built here the same way as the firs
 (see [PLAN.md](PLAN.md)). Same stack, rules, folder layout and tests. In the gallery they
 become components 11 to 20.
 
+## Progress
+
+**All ten are built**, each with a demo page (`/c/<slug>`), a README in its folder, and
+tests. The plan below is what I set out to do; this list is what changed while building.
+
+- **No `lib/gl/tiles.ts` refactor.** The warped grid is left as it was (its tests still pass
+  untouched). The new pieces it would have shared are in `lib/gl/atlas.ts` instead: many
+  images drawn into one texture, loaded lazily, used by the cylinder carousel (19) and the
+  hyperspace tunnel (17).
+- **No `lib/sticky-stage.ts` or `lib/gl/sample.ts`.** Each sticky-stage component works out
+  its own progress in a few lines; a shared module would have been bigger than what it
+  saved. The disintegration (14) uses Three.js's `MeshSurfaceSampler` directly.
+- **Genie scroll (15) has no WebGL.** Each card is drawn in strips on a 2D canvas. It's
+  cheaper, needs no Three.js download, and keeps up with touch scrolling on phones.
+- **Clip-path reveal (18)** wipes with `inset(… round …)` so the corners stay rounded.
+- **3D page flythrough (12)** gives each section its own perspective instead of using Flip.
+  It folds in and out from where you are and lands back on the same section. The
+  HTML-in-Canvas tier (phase D) isn't done.
+- **Agentic build (20)** builds the top of the page on load and the rest as you scroll to
+  it. I couldn't open saai.pro from here, so this is my reading of the description.
+- **Fallbacks without WebGL**, where they differ from the plan:
+  - click momentum (13) draws shaded balls on a 2D canvas that still get knocked about;
+  - particle disintegration (14) shows its steps as plain text;
+  - product flip (16) draws a flat can on a 2D canvas that still changes flavour.
+- **Artwork made at runtime.** Can labels (16) are drawn on a canvas in the browser, and the
+  3D objects are built from geometry. The project tiles (17, 19) reuse the covers and heroes
+  from set 1 with new fictional project names (`src/data/demo-projects.ts`). Nothing new was
+  added to `scripts/make-demo-images.mjs`.
+- **Slug:** object click momentum is `click-momentum`.
+
 ## Source
 
 | #   | Effect                  | Site                                | By                                                                        | The site loads                       |
@@ -344,14 +374,16 @@ the test list (`tests/helpers.ts`), so the smoke, navigation and leak tests cove
 
 The same list as set 1 (PLAN.md, section 8), plus:
 
-- [ ] Scrubbing a scroll-driven effect back and forth gives the same frames every time
-- [ ] The physics in 13 stops (no frame loop) once everything is still
-- [ ] 12 works with Tab and Escape, and leaves the scroll position where it was
+- [x] Scrubbing a scroll-driven effect back and forth gives the same frames every time
+- [x] The physics in 13 stops once everything is still: no simulating or drawing (the shared
+      ticker still calls in while it's on screen, and returns straight away)
+- [x] 12 works with Tab and Escape, and leaves the scroll position where it was
 
 ## Open questions
+
+These weren't answered, so I went with my own reading (see Progress at the top). Say if
+either is wrong and I'll change it.
 
 1. **12:** is what you saw in Chrome a fly-through of the page's own sections? If it's
    something else (a 3D gallery of products, a single camera move), say so before phase A.
 2. **20:** does saai.pro build the page on load or as you scroll? I couldn't open it from here.
-3. Which of these do you want first? Phase order is a suggestion; any one can be built on its
-   own once the shared work is done.

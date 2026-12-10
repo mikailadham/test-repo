@@ -253,7 +253,7 @@ function cityBlueprint() {
     for (let wy = y + 18; wy < H - 20; wy += 26) {
       lines += `<line x1="${x.toFixed(1)}" y1="${wy.toFixed(1)}" x2="${(x + w).toFixed(1)}" y2="${wy.toFixed(1)}" stroke="#7fbfff" stroke-opacity="0.35" stroke-width="1"/>`;
       for (let wx = x + 12; wx < x + w - 18; wx += 22) {
-        if (r() < 0.38) r(), r(); // keep the draws in step with city()
+        if (r() < 0.38) (r(), r()); // keep the draws in step with city()
       }
     }
     // A height mark on some buildings.
@@ -263,8 +263,10 @@ function cityBlueprint() {
     x += w + 6 + r() * 16;
   }
   let grid = '';
-  for (let gx = 0; gx <= W; gx += 40) grid += `<line x1="${gx}" y1="0" x2="${gx}" y2="${H}" stroke="#ffffff" stroke-opacity="${gx % 200 ? 0.06 : 0.14}"/>`;
-  for (let gy = 0; gy <= H; gy += 40) grid += `<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="#ffffff" stroke-opacity="${gy % 200 ? 0.06 : 0.14}"/>`;
+  for (let gx = 0; gx <= W; gx += 40)
+    grid += `<line x1="${gx}" y1="0" x2="${gx}" y2="${H}" stroke="#ffffff" stroke-opacity="${gx % 200 ? 0.06 : 0.14}"/>`;
+  for (let gy = 0; gy <= H; gy += 40)
+    grid += `<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="#ffffff" stroke-opacity="${gy % 200 ? 0.06 : 0.14}"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
     <rect width="${W}" height="${H}" fill="#0a2a5c"/>
     ${grid}
