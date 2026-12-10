@@ -1,0 +1,123 @@
+.pc {
+  --pc-bg: #f6e7b8;
+  --pc-ink: #2b1d0e;
+  --pc-accent: #f4c430;
+  position: relative;
+  background: var(--pc-bg);
+  color: var(--pc-ink);
+  transition:
+    background-color 0.8s ease,
+    color 0.8s ease;
+}
+
+.pc-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* The steps scroll past over the product. Only their text takes clicks. */
+.pc-steps {
+  position: relative;
+  z-index: 1;
+  margin-top: -100svh;
+  pointer-events: none;
+}
+
+.pc-step {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding: 0 clamp(1.25rem, 6vw, 6rem);
+}
+
+.pc-step > * {
+  max-width: 28rem;
+  pointer-events: auto;
+}
+
+/* The product swaps sides every step; the text takes the other side. */
+.pc-step:nth-child(even) {
+  justify-content: flex-end;
+}
+
+.pc-flavours {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1rem, 4svh, 2.5rem);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  transform: translateX(-50%);
+}
+
+.pc-flavours button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.pc-flavours button:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.pc-flavours button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.pc-name {
+  min-width: 9rem;
+  text-align: center;
+}
+
+/* No WebGL: a flat picture of the front of the can. */
+.pc-flat {
+  position: absolute;
+  top: 50%;
+  right: clamp(1.5rem, 12vw, 12rem);
+  height: min(62svh, 34rem);
+  transform: translateY(-50%);
+  filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.25));
+}
+
+@media (max-width: 50rem), (max-aspect-ratio: 11 / 10) {
+  .pc-step,
+  .pc-step:nth-child(even) {
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding-bottom: 12svh;
+  }
+
+  /* The text passes over the can here, so it gets a backing. */
+  .pc-step > * {
+    padding: 1rem 1.25rem;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--pc-bg) 82%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .pc-flavours {
+    top: clamp(0.75rem, 3svh, 1.5rem);
+    bottom: auto;
+  }
+
+  .pc-flat {
+    top: 34%;
+    right: 50%;
+    height: 42svh;
+    transform: translate(50%, -50%);
+  }
+}

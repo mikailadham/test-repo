@@ -761,6 +761,55 @@ test.describe('particle disintegration', () => {
   });
 });
 
+test.describe('product flip', () => {
+  test('the can follows the story, and the arrows spin it to a new flavour', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/c/product-flip');
+    const section = await mountedInView(page, '.pc');
+    await expect(section).toHaveAttribute('data-tier', 'webgl');
+    await expect(section).toHaveClass(/pc--gl/);
+    const scrollTrack = (p: number) =>
+      section.evaluate((node, p) => {
+        const rect = node.getBoundingClientRect();
+        window.scrollTo(0, rect.top + window.scrollY + (rect.height - window.innerHeight) * p);
+      }, p);
+    for (const [p, step] of [
+      [0, '0'],
+      [0.34, '1'],
+      [0.67, '2'],
+      [1, '3'],
+    ] as const) {
+      await scrollTrack(p);
+      await expect(section).toHaveAttribute('data-step', step);
+    }
+
+    const name = section.locator('.pc-name');
+    await expect(name).toHaveText('Yuzu & Ginger');
+    await section.getByRole('button', { name: 'Next flavour' }).click();
+    await expect(section).toHaveAttribute('data-flavour', '1');
+    await expect(name).toHaveText('Mint & Lime');
+    // The page takes the flavour's colours.
+    await expect(section).toHaveCSS('background-color', 'rgb(205, 238, 219)');
+    await section.getByRole('button', { name: 'Previous flavour' }).click();
+    await expect(name).toHaveText('Yuzu & Ginger');
+    await section.getByRole('button', { name: 'Previous flavour' }).click();
+    await expect(name).toHaveText('Blackcurrant');
+    expect(errors).toEqual([]);
+  });
+
+  test('arrow keys change flavour while a button has focus', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Keyboard');
+    await page.goto('/c/product-flip');
+    const section = await mountedInView(page, '.pc');
+    await expect(section).toHaveClass(/pc--gl/);
+    await section.getByRole('button', { name: 'Next flavour' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(section.locator('.pc-name')).toHaveText('Mint & Lime');
+    await page.keyboard.press('ArrowLeft');
+    await expect(section.locator('.pc-name')).toHaveText('Yuzu & Ginger');
+  });
+});
+
 test.describe('without WebGL', () => {
   test.beforeEach(async ({ page }) => disableWebGL(page));
 
@@ -845,6 +894,17 @@ test.describe('without WebGL', () => {
     await expect(section.locator('.pd-stage')).toBeHidden();
     await expect(section.locator('canvas')).toHaveCount(0);
     await expect(section.getByText('Every point has its moment.')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('product flip shows a flat can that still changes flavour', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/c/product-flip');
+    const section = await mountedInView(page, '.pc');
+    await expect(section).toHaveAttribute('data-tier', '2d');
+    await expect(section.locator('canvas.pc-flat')).toBeVisible();
+    await section.getByRole('button', { name: 'Next flavour' }).click();
+    await expect(section.locator('.pc-name')).toHaveText('Mint & Lime');
     expect(errors).toEqual([]);
   });
 
@@ -1023,6 +1083,15 @@ test.describe('reduced motion', () => {
     await expect(section).toHaveAttribute('data-phase', 'whole');
     await scrollTrack(0.7);
     await expect(section).toHaveAttribute('data-phase', 'formed');
+  });
+
+  test('product flip: the can stays put and the flavour changes at once', async ({ page }) => {
+    await page.goto('/c/product-flip');
+    const section = await mountedInView(page, '.pc');
+    await expect(section).toHaveClass(/pc--gl/);
+    await section.getByRole('button', { name: 'Next flavour' }).click();
+    await expect(section).toHaveAttribute('data-flavour', '1');
+    await expect(section.locator('.pc-name')).toHaveText('Mint & Lime');
   });
 
   test('the cylinder carousel stays still until you drag it', async ({ page }) => {

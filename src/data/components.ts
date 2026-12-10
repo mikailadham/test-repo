@@ -162,7 +162,7 @@ export const components: ComponentInfo[] = [
     name: '3D product flip',
     summary: 'A 3D can tumbles and travels beside the story as you scroll. Arrows spin it to a new flavour.',
     needsCheck: false,
-    status: 'planned',
+    status: 'built',
     set: 2,
     source: 'manayerbamate.com, by MANA',
   },
