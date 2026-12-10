@@ -1,0 +1,134 @@
+---
+import Base from '../../layouts/Base.astro';
+import BackdropCard from '../../components/backdrop/BackdropCard';
+import { KINDS } from '../../components/backdrop/kinds';
+import { getPictures } from '../../data/backdrop-pictures';
+
+const pictures = await getPictures();
+---
+
+<Base
+  title="22 backgrounds · Components lab"
+  description="Twenty-two backgrounds to make designs less flat, as one Backdrop component."
+>
+  <header class="head wrap">
+    <a class="back label" href="/">
+      ← All components
+    </a>
+    <p class="label">Set 3 · 21–42</p>
+    <h1 class="serif">Backgrounds</h1>
+    <p class="intro">
+      Twenty-two backgrounds from “22 Backgrounds to Make Designs Less Flat” (@charles.unemployed), as one
+      <code>Backdrop</code> component. CSS ones need no JavaScript at all. Drawn ones are painted once, through a single
+      shared GPU context, and the live ones only run while they're on screen. Hover a tile to play it; open one to
+      change its options and download it.
+    </p>
+  </header>
+
+  <main class="wrap">
+    <ol class="grid">
+      {KINDS.map((k) => (
+        <li>
+          <BackdropCard client:visible={{ rootMargin: '300px' }} kind={k.id} pictures={pictures} />
+        </li>
+      ))}
+    </ol>
+  </main>
+
+  <footer class="foot wrap">
+    <a class="label" href="/">
+      ← All components
+    </a>
+  </footer>
+</Base>
+
+<style>
+  .head {
+    padding-top: clamp(1.5rem, 4vw, 3rem);
+    padding-bottom: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .back {
+    display: inline-block;
+    margin-bottom: 2.5rem;
+    text-decoration: none;
+  }
+
+  h1 {
+    font-size: clamp(3rem, 9vw, 7.5rem);
+    line-height: 0.95;
+    margin: 0.25em 0 0.3em;
+  }
+
+  .intro {
+    max-width: 42rem;
+    font-size: 1.125rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    color: var(--fg);
+  }
+
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 2.25rem 1.5rem;
+  }
+
+  .grid :global(.bg-card) {
+    display: block;
+    text-decoration: none;
+  }
+
+  .grid :global(.bg-card-art) {
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius);
+    outline: 1px solid var(--line);
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .grid :global(.bg-card:hover .bg-card-art),
+  .grid :global(.bg-card:focus-visible .bg-card-art) {
+    transform: translateY(-4px);
+  }
+
+  .grid :global(.bg-card:focus-visible) {
+    outline: none;
+  }
+
+  .grid :global(.bg-card:focus-visible .bg-card-art) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .grid :global(.bg-card-text) {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr;
+    gap: 0.15rem 0.5rem;
+    margin-top: 0.85rem;
+  }
+
+  .grid :global(.bg-card-name) {
+    font-size: 1.125rem;
+  }
+
+  .grid :global(.bg-card-tier) {
+    grid-column: 2;
+    color: var(--muted);
+  }
+
+  .foot {
+    padding-block: 4rem;
+  }
+
+  .foot a {
+    text-decoration: none;
+  }
+</style>

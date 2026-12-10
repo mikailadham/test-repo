@@ -1,0 +1,41 @@
+---
+import { getPictures } from '../../data/backdrop-pictures';
+
+/**
+ * Used by `npm run bake` (scripts/bake-backgrounds.mjs) and the tests: a bare page that draws
+ * one background as an image and hands it back as a PNG data URL. Not linked from anywhere.
+ */
+const pictures = await getPictures();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Bake backgrounds</title>
+  </head>
+  <body data-pictures={JSON.stringify(pictures)}>
+    <p>Bake page for scripts/bake-backgrounds.mjs.</p>
+    <script>
+      import { exportImage } from '../../components/backdrop/mount';
+
+      const pictures = JSON.parse(document.body.dataset.pictures || '{}');
+      Object.assign(window, {
+        async bake(
+          kind: string,
+          width: number,
+          height: number,
+          dpr: number,
+          tileOnly: boolean,
+          seed = 1,
+          options: Record<string, string | number | boolean> = {},
+        ) {
+          const canvas = await exportImage({ kind, width, height, dpr, pictures, tileOnly, seed, options });
+          return canvas.toDataURL('image/png');
+        },
+      });
+      document.body.dataset.ready = '';
+    </script>
+  </body>
+</html>

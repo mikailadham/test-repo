@@ -4,6 +4,7 @@ The test repo for portfolio components. Each one is built and tested here on its
 
 - **Set 1** (1–10): the components from the reel “10 portfolio components that hit different” (@charles.unemployed). Plan: [PLAN.md](PLAN.md).
 - **Set 2** (11–20): effects from live sites, rebuilt from scratch with our own code and artwork. Plan and what changed from it: [PLAN-2.md](PLAN-2.md).
+- **Set 3** (21–42): 22 backgrounds from another reel by the same creator as set 1, built as one component with 22 kinds: [`src/components/backdrop/`](src/components/backdrop/README.md). See them all at `/backgrounds`. Plan: [PLAN-3.md](PLAN-3.md).
 
 ## Run it
 
@@ -14,6 +15,7 @@ npm test           # builds, serves the build, runs Playwright on desktop and ph
 npm run check      # type check
 npm run format     # Prettier
 npm run images     # regenerate the demo artwork in src/assets/demo/
+npm run bake       # regenerate the backgrounds' baked images in public/backgrounds/
 ```
 
 ## Components
@@ -40,6 +42,8 @@ npm run images     # regenerate the demo artwork in src/assets/demo/
 | 18  | Clip-path reveal        | `/c/clip-path-reveal`        |       | Built  |
 | 19  | Cylinder carousel       | `/c/cylinder-carousel`       | Yes   | Built  |
 | 20  | Agentic build           | `/c/agentic-build`           |       | Built  |
+
+Set 3 is one component, `Backdrop`, with 22 kinds (21 Felt texture to 42 ASCII and pixels). Each has a page at `/backgrounds/<kind>` with every option and Download PNG; the list and how each is built are in its [README](src/components/backdrop/README.md).
 
 Every WebGL component has a fallback without it (a CSS, SVG or 2D-canvas version, or plain content), and a reduced-motion version.
 
@@ -106,7 +110,7 @@ tests/                 Playwright
 
 ## What's tested, and what isn't yet
 
-Automated (`npm test`: 196 tests at desktop and phone size, of which 177 run because some are mouse-only, touch-only or keyboard-only; Chromium with software WebGL; about 6 minutes):
+Automated (`npm test`: 270 tests at desktop and phone size, of which 242 run because some are mouse-only, touch-only or keyboard-only, or only need running once; Chromium with software WebGL; about 10 minutes):
 
 - every demo page loads and scrolls through with no console errors, and no content is left hidden
 - each page's real content is in the server HTML
@@ -117,6 +121,7 @@ Automated (`npm test`: 196 tests at desktop and phone size, of which 177 run bec
 - Three.js is only downloaded on pages that use it
 - reduced motion (including the rift crossfade, particles switching at once, the walkthrough as a plain list, and for set 2: fades instead of wipes, the flythrough jumping, the agentic page shown at once, the tunnel as a grid, flat genie cards, momentum that only changes colour, a crossfade instead of dust, a can that stays put, and a carousel that only turns when dragged)
 - navigating between pages with ClientRouter leaves nothing mounted behind
+- set 3, the backgrounds: every kind draws with no console errors at both sizes, settles in the expected mode (CSS, drawn once, or live), and drawn-once kinds don't change afterwards; the sample text over each meets WCAG AA contrast, measured from the pixels behind it; the overview draws all 22 without going live or near Chrome's WebGL context limit, and a hovered card plays; without WebGL shader kinds show their baked image and CPU kinds still draw; reduced motion draws stills; the same seed gives identical pixels and another seed different ones; tiles meet their copies without a seam; option and seed changes redraw; a filter can use another background as its source; lens, mosaic and water answer the pointer; Download PNG saves a PNG at the chosen size; baked images exist and stay within budget; two laps of all 22 pages with ClientRouter grew the heap 0.25 MB and freed every WebGL context
 - 80 page visits (each component mounted and destroyed 4 times) don't leak: the heap grew about 1.35 MB over the last 60 visits in the last run (the test fails above 4 MB), and Chrome never warned about too many WebGL contexts
 
 Not checked yet:
