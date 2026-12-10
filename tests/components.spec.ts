@@ -537,6 +537,34 @@ test.describe('page flythrough', () => {
   });
 });
 
+test.describe('liquid cursor reveal', () => {
+  test('moving over it opens a trail that closes again, and the button swaps the pictures', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Uses a mouse; the touch path is the same brush');
+    const errors = watchErrors(page);
+    await page.goto('/c/liquid-cursor-reveal');
+    const reveal = await mountedInView(page, '.lr');
+    await expect(reveal).toHaveAttribute('data-tier', 'webgl');
+    await expect(reveal).toHaveClass(/lr--gl/);
+    const box = (await reveal.boundingBox())!;
+    for (let i = 0; i <= 10; i++) await page.mouse.move(box.x + box.width * (0.3 + i * 0.03), box.y + box.height * 0.5);
+    await expect(reveal).toHaveAttribute('data-active', '');
+    // Off the picture, the trail closes and the canvas goes still.
+    await page.mouse.move(2, 2);
+    await expect(reveal).not.toHaveAttribute('data-active', { timeout: 6000 });
+
+    const swap = reveal.locator('.lr-swap');
+    await swap.click();
+    await expect(swap).toHaveAttribute('aria-pressed', 'true');
+    await expect(reveal).toHaveAttribute('data-swapped', '');
+    await swap.click();
+    await expect(swap).toHaveAttribute('aria-pressed', 'false');
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('without WebGL', () => {
   test.beforeEach(async ({ page }) => disableWebGL(page));
 
@@ -558,6 +586,21 @@ test.describe('without WebGL', () => {
     await expect(page.locator('.wg-view')).toHaveAttribute('aria-label', 'Abstract cover no. 2: concentric rings');
     await page.keyboard.press('Escape');
     await expect(page.locator('.wg-view')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('liquid cursor reveal falls back to a CSS mask that follows the pointer', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Uses a mouse');
+    const errors = watchErrors(page);
+    await page.goto('/c/liquid-cursor-reveal');
+    const reveal = await mountedInView(page, '.lr');
+    await expect(reveal).toHaveAttribute('data-tier', 'css');
+    await expect(reveal.locator('canvas')).toHaveCount(0);
+    const box = (await reveal.boundingBox())!;
+    for (let i = 0; i <= 6; i++) await page.mouse.move(box.x + box.width * (0.4 + i * 0.02), box.y + box.height * 0.5);
+    await expect
+      .poll(() => reveal.evaluate((node) => parseFloat(node.style.getPropertyValue('--lr-r')) || 0))
+      .toBeGreaterThan(20);
     expect(errors).toEqual([]);
   });
 
@@ -652,7 +695,7 @@ test.describe('reduced motion', () => {
     expect(errors).toEqual([]);
   });
 
-  test('set 2: clip reveals fade, the flythrough jumps, and the agentic page shows at once', async ({
+  test('set 2: clip reveals fade, the liquid reveal only swaps, the flythrough jumps, the agentic page shows at once', async ({
     page,
     isMobile,
   }) => {
@@ -666,6 +709,13 @@ test.describe('reduced motion', () => {
     }
     const grid = await mountedInView(page, '.cr-scroll');
     await expect(grid.locator('[data-reveal]').last()).toHaveCSS('clip-path', 'none');
+
+    await page.goto('/c/liquid-cursor-reveal');
+    const reveal = await mountedInView(page, '.lr');
+    await expect(reveal).toHaveAttribute('data-tier', 'static');
+    await expect(reveal.locator('canvas')).toHaveCount(0);
+    await reveal.locator('.lr-swap').click();
+    await expect(reveal.locator('.lr-hidden')).toHaveCSS('opacity', '1');
 
     await page.goto('/c/page-flythrough');
     const fly = await mountedInView(page, '.pf');

@@ -112,7 +112,7 @@ export const components: ComponentInfo[] = [
     name: 'Liquid cursor reveal',
     summary: 'The cursor wipes a gooey, liquid-edged hole that shows a second image underneath.',
     needsCheck: false,
-    status: 'planned',
+    status: 'built',
     set: 2,
     source: 'landonorris.com, by OFF+BRAND',
   },

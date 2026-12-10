@@ -42,6 +42,7 @@ export const builtPages = [
   { slug: 'clip-path-reveal', serverText: 'A visual identity for a mountain observatory' },
   { slug: 'agentic-build', serverText: 'Plan the work, then watch it come together.' },
   { slug: 'page-flythrough', serverText: 'Sixty-two changes' },
+  { slug: 'liquid-cursor-reveal', serverText: 'The same skyline drawn as a blueprint' },
 ] as const;
 
 /** Make the browser report no WebGL, to test the fallbacks. Call before page.goto. */
