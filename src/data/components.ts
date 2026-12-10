@@ -192,7 +192,7 @@ export const components: ComponentInfo[] = [
     name: 'Cylinder carousel',
     summary: 'Curved cards round the inside of a slowly turning cylinder. Drag or scroll to spin it.',
     needsCheck: false,
-    status: 'planned',
+    status: 'built',
     set: 2,
     source: 'outpacestudios.com, by Outpace Studios',
   },

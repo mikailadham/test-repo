@@ -565,6 +565,63 @@ test.describe('liquid cursor reveal', () => {
   });
 });
 
+test.describe('cylinder carousel', () => {
+  /** The number of the card in front, from the "07 / 18 · Title" caption. */
+  const frontIndex = async (cc: Locator) => parseInt((await cc.locator('.cc-now').textContent()) ?? '', 10);
+
+  test('dragging turns it, and clicking the card in front opens it', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Uses a mouse; the swipe test covers touch');
+    const errors = watchErrors(page);
+    await page.goto('/c/cylinder-carousel');
+    const cc = await mountedInView(page, '.cc');
+    await expect(cc).toHaveAttribute('data-tier', 'webgl');
+    await expect(cc).toHaveClass(/cc--gl/);
+    await expect(cc.locator('.cc-now')).toContainText('/ 18');
+    const before = await frontIndex(cc);
+    const box = (await cc.boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.85, box.y + box.height / 2);
+    await page.mouse.down();
+    for (let i = 1; i <= 15; i++) await page.mouse.move(box.x + box.width * (0.85 - i * 0.045), box.y + box.height / 2);
+    await page.mouse.up();
+    // Dragged left by most of the width: several cards further on (it only drifts one card in ~6s on its own).
+    await expect.poll(async () => ((await frontIndex(cc)) - before + 18) % 18).toBeGreaterThanOrEqual(2);
+
+    await page.waitForTimeout(1500); // let the throw settle
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(cc).toHaveClass(/cc--over-card/);
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page).toHaveURL(/#work-\d+$/);
+    expect(errors).toEqual([]);
+  });
+
+  test('tabbing to a card turns it to the front', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Keyboard');
+    await page.goto('/c/cylinder-carousel');
+    const cc = await mountedInView(page, '.cc');
+    await expect(cc).toHaveClass(/cc--gl/);
+    await cc.locator('.cc-link').nth(9).focus();
+    await expect(cc.locator('.cc-now')).toHaveText('10 / 18 · Quarry Bath');
+    await page.keyboard.press('Shift+Tab');
+    await expect(cc.locator('.cc-now')).toHaveText('09 / 18 · Saltmarsh Records');
+  });
+
+  test('a sideways swipe turns it, and the page still scrolls', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Touch');
+    const errors = watchErrors(page);
+    await page.goto('/c/cylinder-carousel');
+    const cc = await mountedInView(page, '.cc');
+    await expect(cc).toHaveClass(/cc--gl/);
+    const before = await frontIndex(cc);
+    const box = (await cc.boundingBox())!;
+    await touchDrag(page, { x: box.x + box.width * 0.9, y: box.y + box.height / 2 }, { x: -box.width * 0.8, y: 0 });
+    await expect.poll(async () => ((await frontIndex(cc)) - before + 18) % 18).toBeGreaterThanOrEqual(1);
+    const y = await page.evaluate(() => window.scrollY);
+    await touchDrag(page, { x: box.x + box.width / 2, y: box.y + box.height * 0.7 }, { x: 0, y: -250 });
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(y + 50);
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('without WebGL', () => {
   test.beforeEach(async ({ page }) => disableWebGL(page));
 
@@ -601,6 +658,19 @@ test.describe('without WebGL', () => {
     await expect
       .poll(() => reveal.evaluate((node) => parseFloat(node.style.getPropertyValue('--lr-r')) || 0))
       .toBeGreaterThan(20);
+    expect(errors).toEqual([]);
+  });
+
+  test('cylinder carousel is a row of cards that scrolls sideways and opens', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/c/cylinder-carousel');
+    const cc = await mountedInView(page, '.cc');
+    await expect(cc).toHaveAttribute('data-tier', 'list');
+    await expect(cc.locator('canvas')).toHaveCount(0);
+    const list = cc.locator('.cc-list');
+    expect(await list.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
+    await cc.locator('.cc-link').first().click();
+    await expect(page).toHaveURL(/#work-1$/);
     expect(errors).toEqual([]);
   });
 
@@ -733,5 +803,16 @@ test.describe('reduced motion', () => {
     await expect(board.locator('.ab-overlay')).toHaveCount(0);
     await expect(page.locator('.ab-bar')).toHaveCount(0);
     expect(errors).toEqual([]);
+  });
+
+  test('the cylinder carousel stays still until you drag it', async ({ page }) => {
+    await page.goto('/c/cylinder-carousel');
+    const cc = await mountedInView(page, '.cc');
+    await expect(cc).toHaveClass(/cc--gl/);
+    const caption = cc.locator('.cc-now');
+    await expect(caption).toHaveText('01 / 18 · Halden Ferries');
+    await page.mouse.wheel(0, 300);
+    await page.waitForTimeout(1500);
+    await expect(caption).toHaveText('01 / 18 · Halden Ferries');
   });
 });

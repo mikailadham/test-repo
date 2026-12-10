@@ -15,7 +15,6 @@ import {
   type BufferGeometry,
   type WebGLRenderer,
 } from 'three';
-import { onFrame } from '../../lib/loop';
 import { usePointer } from '../../lib/pointer';
 import { prefersReducedMotion } from '../../lib/reduced-motion';
 import { createGLView, webglSupported, type GLView } from '../../lib/gl/view';

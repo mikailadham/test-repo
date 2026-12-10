@@ -1,0 +1,96 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import CylinderCarousel, { type CylinderCard } from '../../components/cylinder-carousel/CylinderCarousel';
+import { getCovers, getHero } from '../../data/demo-images';
+
+// Fictional studio work.
+const TITLES = [
+  'Halden Ferries',
+  'Spoke & Rim',
+  'Northlight Radio',
+  'Kiln Week',
+  'Marrow Type Co.',
+  'Tidewater',
+  'Low Orbit',
+  'Pavilion 9',
+  'Saltmarsh Records',
+  'Quarry Bath',
+  'Fieldnotes',
+  'Common Loaf',
+  'Atlas of Small Rooms',
+  'Dune Bureau',
+  'Signal Hill',
+  'Night Shift',
+  'Blue Hour',
+  'Paper Moon Press',
+];
+
+const [covers, ...heroes] = await Promise.all([
+  getCovers(480),
+  getHero('landscape', 800),
+  getHero('mesh', 800),
+  getHero('dunes', 800),
+  getHero('city', 800),
+  getHero('ocean', 800),
+  getHero('blueprint', 800),
+]);
+const images = [
+  ...covers.slice(0, 6),
+  heroes[0],
+  ...covers.slice(6, 9),
+  heroes[1],
+  heroes[2],
+  ...covers.slice(9),
+  heroes[3],
+  heroes[4],
+  heroes[5],
+];
+const cards: CylinderCard[] = images.map((img, i) => ({
+  src: img.src,
+  width: img.width,
+  height: img.height,
+  alt: img.alt,
+  title: TITLES[i],
+  href: `#work-${i + 1}`,
+}));
+const few = cards.slice(0, 6);
+---
+
+<Demo slug="cylinder-carousel">
+  <section class="intro wrap">
+    <p class="label">
+      Eighteen projects round the inside of a cylinder. It turns on its own; drag or throw it, or scroll the page to
+      spin it. Click a card to open it. With a keyboard, Tab through the cards: each one turns to the front.
+    </p>
+  </section>
+  <CylinderCarousel client:visible cards={cards} label="Selected work" />
+
+  <section class="intro wrap">
+    <p class="label">
+      Only six cards, turning the other way: they repeat round the circle so there's never a gap (direction -1, idle
+      speed 0.1).
+    </p>
+  </section>
+  <CylinderCarousel client:visible cards={few} label="Six projects" direction={-1} idleSpeed={0.1} className="short" />
+
+  <section class="outro wrap">
+    <p class="label">The end. Scroll back up past the first one to spin it.</p>
+  </section>
+</Demo>
+
+<style>
+  .intro {
+    padding-top: 3rem;
+    padding-bottom: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .outro {
+    padding-block: 3rem 40vh;
+    border-top: 1px solid var(--line);
+  }
+
+  :global(.cc.short) {
+    --cc-height: min(60svh, 34rem);
+  }
+</style>
