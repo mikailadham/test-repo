@@ -142,7 +142,7 @@ export const components: ComponentInfo[] = [
     name: 'Particle disintegration',
     summary: 'A 3D object crumbles into glowing dust as you scroll and re-forms when you scroll back.',
     needsCheck: false,
-    status: 'planned',
+    status: 'built',
     set: 2,
     source: 'igloo.inc, by Abeto and Bureaux',
   },

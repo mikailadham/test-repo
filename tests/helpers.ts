@@ -47,6 +47,7 @@ export const builtPages = [
   { slug: 'hyperspace-tunnel', serverText: "That's everything." },
   { slug: 'genie-scroll', serverText: 'Low Orbit' },
   { slug: 'click-momentum', serverText: 'Knock them about' },
+  { slug: 'particle-disintegration', serverText: 'Everything solid is temporary.' },
 ] as const;
 
 /** Make the browser report no WebGL, to test the fallbacks. Call before page.goto. */

@@ -1,0 +1,97 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import Disintegrate from '../../components/particle-disintegration/Disintegrate';
+---
+
+<Demo slug="particle-disintegration">
+  <section class="intro wrap">
+    <p class="label">
+      Scroll down: the knot breaks apart from the top into glowing dust that drifts away, then the dust gathers into a
+      sphere. Scroll back up and it all goes back together, exactly. Further down, a box that just blows away.
+    </p>
+  </section>
+
+  <Disintegrate client:visible={{ rootMargin: '400px' }} shape="knot" next="sphere">
+    <div class="pd-step">
+      <div>
+        <p class="label">01 · Whole</p>
+        <h2 class="serif">Everything solid is temporary.</h2>
+        <p>A knot, made in code: a few hundred thousand triangles and one shader. Keep scrolling.</p>
+      </div>
+    </div>
+    <div class="pd-step">
+      <div>
+        <p class="label">02 · Breaking</p>
+        <h2 class="serif">Every point has its moment.</h2>
+        <p>
+          Each spot on the surface gets a number from noise, leaning toward the top. As you scroll, everything below the
+          line is cut away, with a hot edge where it's breaking.
+        </p>
+      </div>
+    </div>
+    <div class="pd-step">
+      <div>
+        <p class="label">03 · Dust</p>
+        <h2 class="serif">Eighteen thousand pieces.</h2>
+        <p>
+          Each piece leaves from the edge at the moment its spot breaks, and drifts on the wind. Where it is depends
+          only on how far you've scrolled, so scrolling back is exact.
+        </p>
+      </div>
+    </div>
+    <div class="pd-step">
+      <div>
+        <p class="label">04 · Forming</p>
+        <h2 class="serif">And then something new.</h2>
+        <p>Each piece is paired with a spot on a sphere, and lands as that spot appears.</p>
+      </div>
+    </div>
+    <div class="pd-step">
+      <div>
+        <p class="label">05 · Whole again</p>
+        <h2 class="serif">Scroll back up to undo it.</h2>
+      </div>
+    </div>
+  </Disintegrate>
+
+  <section class="intro wrap">
+    <p class="label">A rounded box that breaks from the outside in and just blows away (next null, direction "out").</p>
+  </section>
+
+  <Disintegrate client:visible={{ rootMargin: '400px' }} shape="box" next={null} direction="out" className="short">
+    <div class="pd-step">
+      <div>
+        <h2 class="serif">Solid.</h2>
+      </div>
+    </div>
+    <div class="pd-step">
+      <div>
+        <h2 class="serif">Gone.</h2>
+      </div>
+    </div>
+  </Disintegrate>
+  <div class="tail"></div>
+</Demo>
+
+<style>
+  .intro {
+    padding-top: 3rem;
+    padding-bottom: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  :global(.pd h2) {
+    margin: 0.3em 0 0.4em;
+    font-size: clamp(2rem, 5vw, 3.75rem);
+    line-height: 1;
+  }
+
+  :global(.pd p:not(.label)) {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .tail {
+    height: 30vh;
+  }
+</style>

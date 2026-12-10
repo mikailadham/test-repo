@@ -732,6 +732,35 @@ test.describe('click momentum', () => {
   });
 });
 
+test.describe('particle disintegration', () => {
+  test('scrolling breaks the object into dust and forms the next one; scrolling back undoes it', async ({ page }) => {
+    test.setTimeout(60_000);
+    const errors = watchErrors(page);
+    await page.goto('/c/particle-disintegration');
+    const section = await mountedInView(page, '.pd');
+    await expect(section).toHaveAttribute('data-tier', 'webgl');
+    await expect(section.locator('.pd-stage canvas')).toHaveCount(1);
+    const scrollTrack = (p: number) =>
+      section.evaluate((node, p) => {
+        const rect = node.getBoundingClientRect();
+        window.scrollTo(0, rect.top + window.scrollY + (rect.height - window.innerHeight) * p);
+      }, p);
+    for (const [p, phase] of [
+      [0, 'whole'],
+      [0.25, 'breaking'],
+      [0.5, 'dust'],
+      [0.72, 'forming'],
+      [1, 'formed'],
+      [0.25, 'breaking'],
+      [0, 'whole'],
+    ] as const) {
+      await scrollTrack(p);
+      await expect(section, `at ${p}`).toHaveAttribute('data-phase', phase, { timeout: 8000 });
+    }
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('without WebGL', () => {
   test.beforeEach(async ({ page }) => disableWebGL(page));
 
@@ -805,6 +834,17 @@ test.describe('without WebGL', () => {
     await box.getByRole('button', { name: 'Knock them about' }).click();
     await expect(box).toHaveAttribute('data-palette', '1');
     await expect(box).toHaveAttribute('data-moving', 'true');
+    expect(errors).toEqual([]);
+  });
+
+  test('particle disintegration shows its steps as plain text', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/c/particle-disintegration');
+    const section = await mountedInView(page, '.pd');
+    await expect(section).toHaveAttribute('data-tier', 'static');
+    await expect(section.locator('.pd-stage')).toBeHidden();
+    await expect(section.locator('canvas')).toHaveCount(0);
+    await expect(section.getByText('Every point has its moment.')).toBeVisible();
     expect(errors).toEqual([]);
   });
 
@@ -968,6 +1008,21 @@ test.describe('reduced motion', () => {
     await expect(box).toHaveAttribute('data-palette', '1');
     await page.waitForTimeout(300);
     await expect(box).toHaveAttribute('data-moving', 'false');
+  });
+
+  test('particle disintegration crossfades from one object to the next, with no dust', async ({ page }) => {
+    await page.goto('/c/particle-disintegration');
+    const section = await mountedInView(page, '.pd');
+    await expect(section).toHaveAttribute('data-tier', 'webgl');
+    const scrollTrack = (p: number) =>
+      section.evaluate((node, p) => {
+        const rect = node.getBoundingClientRect();
+        window.scrollTo(0, rect.top + window.scrollY + (rect.height - window.innerHeight) * p);
+      }, p);
+    await scrollTrack(0.3);
+    await expect(section).toHaveAttribute('data-phase', 'whole');
+    await scrollTrack(0.7);
+    await expect(section).toHaveAttribute('data-phase', 'formed');
   });
 
   test('the cylinder carousel stays still until you drag it', async ({ page }) => {
