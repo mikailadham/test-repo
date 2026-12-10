@@ -1,4 +1,4 @@
-import { test, expect, type Locator } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { disableWebGL, mountedInView, touchDrag, watchErrors } from './helpers';
 
 test.describe('floral scramble', () => {
@@ -405,6 +405,61 @@ test.describe('clip-path reveal', () => {
   });
 });
 
+test.describe('agentic build', () => {
+  /** Inline styles left on the page itself (not the overlay). A finished build leaves none. */
+  const leftovers = (page: Page) =>
+    page.$$eval('.ab [style]', (nodes) => nodes.filter((n) => !n.closest('.ab-overlay')).length);
+
+  test('cursors gather, build the page, and Skip leaves exactly the page as written', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/c/agentic-build');
+    const title = page.locator('.ab .hero-title');
+    const offset = () =>
+      title.evaluate((node) => {
+        const [r, b] = [node.getBoundingClientRect(), node.closest('.ab')!.getBoundingClientRect()];
+        return [r.left - b.left, r.top - b.top, r.width, r.height];
+      });
+    const before = await offset();
+    const board = await mountedInView(page, '.ab');
+    await expect(board).toHaveAttribute('data-state', 'gathering');
+    await expect(board.locator('.ab-cursor')).toHaveCount(12);
+    await expect(board).toHaveAttribute('data-state', 'building', { timeout: 10_000 });
+    // Text is typed through a clip-path: the words are in the DOM the whole time.
+    await expect(title).toHaveText('Plan the work, then watch it come together.');
+    await expect(page.locator('.ab-status')).toContainText(/of \d+ parts built/);
+
+    await page.getByRole('button', { name: 'Skip' }).click();
+    await expect(board).toHaveAttribute('data-state', 'done');
+    await expect(board.locator('.ab-overlay')).toBeHidden();
+    expect(await leftovers(page)).toBe(0);
+    // Nothing moved: the build only ever hides things in place.
+    expect(await offset()).toEqual(before);
+
+    await page.getByRole('button', { name: 'Build again' }).click();
+    await expect(board).toHaveAttribute('data-state', 'gathering');
+    expect(await leftovers(page)).toBeGreaterThan(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('scrolling down builds the rest of the page, then the swarm leaves', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Same logic on mobile; once is enough for a slow test');
+    test.slow();
+    await page.goto('/c/agentic-build');
+    const board = page.locator('.ab');
+    // Start at the top: each section builds once it has been on screen.
+    await board.evaluate((node) => window.scrollTo(0, node.getBoundingClientRect().top + window.scrollY - 20));
+    await expect(board).toHaveAttribute('data-state', 'building', { timeout: 10_000 });
+    const box = (await board.boundingBox())!;
+    for (let y = box.y; y < box.y + box.height; y += 300) {
+      await page.mouse.wheel(0, 300);
+      await page.waitForTimeout(700);
+    }
+    await expect(board).toHaveAttribute('data-state', 'done', { timeout: 40_000 });
+    await expect(board.locator('.ab-overlay')).toBeHidden();
+    expect(await leftovers(page)).toBe(0);
+  });
+});
+
 test.describe('without WebGL', () => {
   test.beforeEach(async ({ page }) => disableWebGL(page));
 
@@ -456,6 +511,7 @@ test('Three.js is only downloaded on pages that use WebGL', async ({ page }) => 
     '/c/rift-transition',
     '/c/walkthrough-zoom',
     '/c/clip-path-reveal',
+    '/c/agentic-build',
   ]) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
@@ -515,6 +571,26 @@ test.describe('reduced motion', () => {
     const [a, b] = [(await scenes.nth(0).boundingBox())!, (await scenes.nth(1).boundingBox())!];
     expect(b.y).toBeGreaterThan(a.y + a.height);
     expect(b.width).toBeCloseTo(a.width, 0);
+    expect(errors).toEqual([]);
+  });
+
+  test('set 2: clip reveals fade, scroll reveals and the agentic page show at once', async ({ page, isMobile }) => {
+    const errors = watchErrors(page);
+    await page.goto('/c/clip-path-reveal');
+    const list = await mountedInView(page, '.cr');
+    if (!isMobile) {
+      await list.locator('.cr-link').nth(1).hover();
+      await expect(list).toHaveAttribute('data-active', '1');
+      await expect(list.locator('.cr-preview').nth(1)).toHaveCSS('opacity', '1');
+    }
+    const grid = await mountedInView(page, '.cr-scroll');
+    await expect(grid.locator('[data-reveal]').last()).toHaveCSS('clip-path', 'none');
+
+    await page.goto('/c/agentic-build');
+    const board = await mountedInView(page, '.ab');
+    await expect(board).toHaveAttribute('data-state', 'static');
+    await expect(board.locator('.ab-overlay')).toHaveCount(0);
+    await expect(page.locator('.ab-bar')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 });

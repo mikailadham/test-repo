@@ -1,0 +1,238 @@
+.ab {
+  position: relative;
+}
+
+/* Everything the swarm draws sits in one layer over the page and never takes a click. */
+.ab-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout;
+}
+
+.ab-overlay > div {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---- Cursors ---- */
+
+.ab-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+.ab-cursor svg {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.3));
+}
+
+.ab-cursor path {
+  fill: var(--c);
+  stroke: #fff;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+
+.ab-tag {
+  position: absolute;
+  left: 13px;
+  top: 17px;
+  padding: 0.1em 0.5em;
+  border-radius: 4px;
+  background: var(--c);
+  color: #fff;
+  font: 600 10px/1.5 var(--font-sans, system-ui);
+  white-space: nowrap;
+  opacity: 0;
+  transform: scale(0.85);
+  transform-origin: 0 0;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+
+.ab-cursor[data-busy] .ab-tag {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- Selection boxes, size labels and the caret ---- */
+
+.ab-box {
+  position: absolute;
+  border: 1px solid var(--c);
+  background: color-mix(in srgb, var(--c) 7%, transparent);
+}
+
+.ab-box--text {
+  background: none;
+}
+
+/* Corner handles, like a selected layer. */
+.ab-box::before,
+.ab-box::after {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border: 1px solid var(--c);
+  background: #fff;
+}
+
+.ab-box::before {
+  left: -3px;
+  top: -3px;
+}
+
+.ab-box::after {
+  right: -3px;
+  bottom: -3px;
+}
+
+.ab-size {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translate(-50%, 6px);
+  padding: 0.05em 0.45em;
+  border-radius: 3px;
+  background: var(--c);
+  color: #fff;
+  font: 500 10px/1.5 var(--font-mono, monospace);
+  white-space: nowrap;
+}
+
+.ab-caret {
+  position: absolute;
+  width: 2px;
+  margin-left: 1px;
+  background: var(--c);
+}
+
+/* ---- Guides and rulers ---- */
+
+.ab-guide {
+  position: absolute;
+  background: var(--ab-guide, #ff4d2e);
+  opacity: 0.75;
+}
+
+.ab-guide--x {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.ab-guide--y {
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+.ab-ruler {
+  --tick: rgb(0 0 0 / 0.25);
+  position: absolute;
+  background-color: var(--ab-ruler, rgb(255 255 255 / 0.85));
+  font: 500 8px/1 var(--font-mono, monospace);
+  color: rgb(0 0 0 / 0.45);
+}
+
+.ab-ruler--x {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 16px;
+  border-bottom: 1px solid var(--tick);
+  background-image:
+    repeating-linear-gradient(to right, var(--tick) 0 1px, transparent 1px 100px),
+    repeating-linear-gradient(to right, var(--tick) 0 1px, transparent 1px 10px);
+  background-size:
+    100% 100%,
+    100% 4px;
+  background-position:
+    0 0,
+    0 100%;
+  background-repeat: no-repeat;
+}
+
+.ab-ruler--y {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 16px;
+  border-right: 1px solid var(--tick);
+  background-image:
+    repeating-linear-gradient(to bottom, var(--tick) 0 1px, transparent 1px 100px),
+    repeating-linear-gradient(to bottom, var(--tick) 0 1px, transparent 1px 10px);
+  background-size:
+    100% 100%,
+    4px 100%;
+  background-position:
+    0 0,
+    100% 0;
+  background-repeat: no-repeat;
+}
+
+.ab-ruler span {
+  position: absolute;
+}
+
+.ab-ruler--x span {
+  left: calc(var(--at) + 3px);
+  top: 2px;
+}
+
+.ab-ruler--y span {
+  top: calc(var(--at) + 3px);
+  left: 2px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+/* The logo the swarm gathers round. */
+.ab-logo {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+}
+
+/* ---- Status bar (the React wrapper) ---- */
+
+.ab-bar {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  margin: 1rem auto 0;
+  padding: 0.35rem 0.35rem 0.35rem 1rem;
+  border: 1px solid var(--line, #2a2926);
+  border-radius: 999px;
+  background: rgb(15 15 14 / 0.88);
+  backdrop-filter: blur(10px);
+  color: var(--fg, #f1ede6);
+}
+
+.ab-status {
+  font-variant-numeric: tabular-nums;
+}
+
+.ab-bar .btn {
+  padding: 0.45em 1em;
+}
+
+@media (max-width: 600px) {
+  .ab-ruler {
+    display: none;
+  }
+}

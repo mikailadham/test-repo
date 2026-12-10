@@ -202,7 +202,7 @@ export const components: ComponentInfo[] = [
     name: 'Agentic build',
     summary: 'A swarm of cursors builds the page: drawing boxes, typing the text, laying guides.',
     needsCheck: false,
-    status: 'planned',
+    status: 'built',
     set: 2,
     source: 'saai.pro, after Swarm by Joel Califa',
   },
