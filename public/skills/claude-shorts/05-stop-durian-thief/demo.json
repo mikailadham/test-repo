@@ -1,0 +1,62 @@
+{
+  "skill": "claude-shorts",
+  "id": "05-stop-durian-thief",
+  "title": "How to stop a durian thief",
+  "kind": "video",
+  "aspect": "9:16",
+  "prompt": "Make a 30-second vertical cartoon short: how to stop a durian thief, with word-synced captions.",
+  "without": {
+    "file": "without/video.mp4",
+    "thumb": "without/thumb.jpg",
+    "note": "Flat canvas night scene with a tree and a masked thief, STEP 1-4 headings and captions timed by estimating word lengths."
+  },
+  "with": {
+    "file": "with/video.mp4",
+    "thumb": "with/thumb.jpg",
+    "note": "A 3D cartoon durian orchard: a fence (climbed), nets (cut, handing him the fruit pre-bagged), a night in a hut (a durian hits the roof), then 'duri means thorn' and a ring of eaten husks; captions are synced to the voice's real word timings."
+  },
+  "difference": "The skill's defence-cascade formula gives each defence a twist that the thief beats and ends on a wordplay (duri = thorn) that loops back to the start, and its captions tool times every caption from the actual voice (faster-whisper) instead of guessing; the WITH folder also has the caption clip alone (green screen).",
+  "credits": [
+    {
+      "what": "Narration voice (Kokoro-82M, voice af_heart, run offline via kokoro-onnx)",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "license": "Apache-2.0"
+    },
+    {
+      "what": "kokoro-onnx runtime and ONNX model files",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx",
+      "license": "MIT"
+    },
+    {
+      "what": "Inter font (WITHOUT version text)",
+      "source": "https://github.com/rsms/inter",
+      "license": "OFL-1.1"
+    },
+    {
+      "what": "Noto Color Emoji (WITHOUT version pictures)",
+      "source": "https://github.com/googlefonts/noto-emoji",
+      "license": "OFL-1.1"
+    },
+    {
+      "what": "Claude Shorts skill pack: cartoon-3d-short kit (toon cards, ink, lens blur, grade, lights, paint textures), audio DSP / instrument / SFX synthesis code",
+      "source": "https://github.com/fahniazz/claude-shorts-skills",
+      "license": "MIT"
+    },
+    {
+      "what": "Word timings: faster-whisper with the Whisper small model",
+      "source": "https://github.com/SYSTRAN/faster-whisper",
+      "license": "MIT"
+    },
+    {
+      "what": "Remotion (video renderer) and three.js (3D)",
+      "source": "https://www.remotion.dev / https://threejs.org",
+      "license": "Remotion License (free tier) / MIT"
+    },
+    {
+      "what": "Inter Black font (captions)",
+      "source": "https://github.com/rsms/inter",
+      "license": "OFL-1.1"
+    }
+  ],
+  "interaction": "with/captions.mp4 is the caption clip on its own (green screen, same size and timing as the video) for keying over other footage."
+}

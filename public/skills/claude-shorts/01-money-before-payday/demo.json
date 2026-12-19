@@ -1,0 +1,56 @@
+{
+  "skill": "claude-shorts",
+  "id": "01-money-before-payday",
+  "title": "Why your money vanishes before payday",
+  "kind": "video",
+  "aspect": "9:16",
+  "prompt": "Make a 30-second vertical cartoon short: why your money vanishes before payday.",
+  "without": {
+    "file": "without/video.mp4",
+    "thumb": "without/thumb.jpg",
+    "note": "Flat canvas slideshow: a cartoon wallet and emoji on gradient backgrounds, a headline per scene, a subtitle box and a plain DuitPoket phone at the end."
+  },
+  "with": {
+    "file": "with/video.mp4",
+    "thumb": "with/thumb.jpg",
+    "note": "A 3D ink-painted cartoon: you, a coin jar on a table and the calendar; rent, teh tarik, a delivery and a subscription each take coins, a card-vs-cash auction cutaway, and the leaking jar answered by a phone showing DuitPoket."
+  },
+  "difference": "The skill turned text slides into a lit 3D cartoon with one recurring character and a set, a researched hook (the MIT card-vs-cash auction) instead of generic advice, and an original score with synthesized sound effects; there are no on-screen titles or subtitles, the picture carries it.",
+  "credits": [
+    {
+      "what": "Narration voice (Kokoro-82M, voice af_heart, run offline via kokoro-onnx)",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "license": "Apache-2.0"
+    },
+    {
+      "what": "kokoro-onnx runtime and ONNX model files",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx",
+      "license": "MIT"
+    },
+    {
+      "what": "Inter font (WITHOUT version text)",
+      "source": "https://github.com/rsms/inter",
+      "license": "OFL-1.1"
+    },
+    {
+      "what": "Noto Color Emoji (WITHOUT version pictures)",
+      "source": "https://github.com/googlefonts/noto-emoji",
+      "license": "OFL-1.1"
+    },
+    {
+      "what": "Claude Shorts skill pack: cartoon-3d-short kit (toon cards, ink, lens blur, grade, lights, paint textures), audio DSP / instrument / SFX synthesis code",
+      "source": "https://github.com/fahniazz/claude-shorts-skills",
+      "license": "MIT"
+    },
+    {
+      "what": "Word timings: faster-whisper with the Whisper small model",
+      "source": "https://github.com/SYSTRAN/faster-whisper",
+      "license": "MIT"
+    },
+    {
+      "what": "Remotion (video renderer) and three.js (3D)",
+      "source": "https://www.remotion.dev / https://threejs.org",
+      "license": "Remotion License (free tier) / MIT"
+    }
+  ]
+}
