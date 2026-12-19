@@ -1,0 +1,221 @@
+---
+import Base from '../../layouts/Base.astro';
+import DemoPair from '../../components/skills/DemoPair.astro';
+import { demosFor, skillHref, skills, type SkillInfo } from '../../data/skills';
+
+export function getStaticPaths() {
+  return skills.map((skill) => ({ params: { skill: skill.slug }, props: { skill } }));
+}
+
+interface Props {
+  skill: SkillInfo;
+}
+
+const { skill } = Astro.props;
+const demos = demosFor(skill.slug);
+const i = skills.indexOf(skill);
+const prev = skills[i - 1];
+const next = skills[i + 1];
+---
+
+<Base title={`${skill.name} · Claude skills · Components lab`} description={skill.summary}>
+  <header class="skill-head wrap">
+    <nav class="crumbs label">
+      <a href="/">Components lab</a> / <a href="/skills">Claude skills</a>
+    </nav>
+    <div class="title-row">
+      <span class="rank serif" aria-hidden="true">
+        {skill.rank}
+      </span>
+      <div>
+        <h1 class="serif">
+          {skill.name}
+          {skill.by && <span class="by">by {skill.by}</span>}
+        </h1>
+        <p class="meta">
+          <a class="repo" href={`https://github.com/${skill.repo}`} target="_blank" rel="noopener">
+            {skill.repo}
+          </a>
+          <span class="label">
+            ★ {skill.stars} stars in the reel · first published {skill.published} · demos made with commit{' '}
+            {skill.commit}
+          </span>
+        </p>
+      </div>
+    </div>
+    <p class="summary">{skill.summary}</p>
+    <p class="how">
+      <span class="label">How it works</span>
+      {skill.how}
+    </p>
+    {demos.length > 0 && (
+      <ol class="toc">
+        {demos.map((d, n) => (
+          <li>
+            <a href={`#demo-${d.id}`}>
+              <span class="label">{String(n + 1).padStart(2, '0')}</span> {d.title}
+            </a>
+          </li>
+        ))}
+      </ol>
+    )}
+  </header>
+
+  <main class="wrap">
+    {demos.length === 0 && <p class="empty label">The demos for this skill aren't in yet.</p>}
+    {demos.map((demo, index) => (
+      <DemoPair demo={demo} index={index} />
+    ))}
+  </main>
+
+  <footer class="skill-foot wrap">
+    <a class="label" href="/skills">
+      ← All five skills
+    </a>
+    <span class="pager label">
+      {prev && (
+        <a href={skillHref(prev)}>
+          ← {prev.rank} {prev.name}
+        </a>
+      )}
+      {next && (
+        <a href={skillHref(next)}>
+          {next.rank} {next.name} →
+        </a>
+      )}
+    </span>
+  </footer>
+</Base>
+
+<style>
+  .skill-head {
+    padding-top: clamp(1.5rem, 4vw, 3rem);
+    padding-bottom: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .crumbs {
+    margin-bottom: 2.5rem;
+  }
+
+  .crumbs a {
+    text-decoration: none;
+  }
+
+  .crumbs a:hover {
+    color: var(--fg);
+  }
+
+  .title-row {
+    display: flex;
+    gap: clamp(1rem, 3vw, 2.5rem);
+    align-items: center;
+  }
+
+  .rank {
+    font-size: clamp(6rem, 16vw, 12rem);
+    line-height: 0.8;
+    color: var(--accent);
+  }
+
+  h1 {
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    line-height: 0.95;
+    margin: 0 0 0.75rem;
+  }
+
+  .by {
+    font-size: 0.4em;
+    color: var(--muted);
+    margin-left: 0.3em;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    margin: 0;
+  }
+
+  .repo {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    padding: 0.3em 0.7em;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    text-decoration: none;
+  }
+
+  .repo:hover {
+    border-color: var(--muted);
+  }
+
+  .meta .label {
+    text-transform: none;
+  }
+
+  .summary {
+    max-width: 44rem;
+    font-size: 1.25rem;
+    margin: 2rem 0 1rem;
+  }
+
+  .how {
+    max-width: 44rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .how .label {
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+
+  .toc {
+    list-style: none;
+    padding: 0;
+    margin: 2.5rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .toc a {
+    display: inline-block;
+    padding: 0.45em 0.9em;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 0.875rem;
+  }
+
+  .toc a:hover {
+    border-color: var(--muted);
+  }
+
+  .empty {
+    padding-block: 4rem;
+  }
+
+  .skill-foot {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-block: 4rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .skill-foot a {
+    text-decoration: none;
+  }
+
+  .skill-foot a:hover {
+    color: var(--fg);
+  }
+
+  .pager {
+    display: flex;
+    gap: 2rem;
+  }
+</style>
