@@ -1,0 +1,52 @@
+{
+  "skill": "ai-studio",
+  "id": "04-ipoh-coffee-roaster",
+  "title": "Biji Kinta Roasters, Ipoh",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "A scroll storefront for a small specialty coffee roaster in Ipoh: the bean's journey from roasting to cup plays as you scroll, with the three coffees for sale on the stops.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "Hand-built storefront: a sticky SVG bean that changes from green to roasted, grinds to particles and fills a cup, six stop cards, then the three coffees with add-to-cart, shop grid and visit section."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "Started from the skill's NAÏADE build: one pinned stage scrubs a 3D film rendered in code (roaster drum, cooling tray, grinder, pour-over and cup) and holds on three stops where each coffee's card slides in with add-to-bag; bag drawer, tasting-set sheet and footer wordmark. Frames are 121 WebP stills per cut, cross-faded as you scroll."
+  },
+  "difference": "Without animates an illustrated bean in SVG; with plays a rendered roastery film under the scrollbar, with the products landing on its holds.",
+  "interaction": "Scroll",
+  "credits": [
+    {
+      "what": "Fonts (without): Fraunces, Inter",
+      "source": "Google Fonts, served locally",
+      "license": "SIL Open Font License 1.1"
+    },
+    {
+      "what": "Page structure and scroll code (with): NAÏADE library build",
+      "source": "Scrolltide (scrolltide.co/templates/naiade)",
+      "license": "© Scrolltide; free library build, used here for the owner's own site, not for redistribution as a template"
+    },
+    {
+      "what": "Fonts (with): Fraunces, Inter, JetBrains Mono",
+      "source": "Google Fonts, served locally",
+      "license": "SIL Open Font License 1.1"
+    },
+    {
+      "what": "React, Lenis, Tailwind CSS (compiled into the bundle)",
+      "source": "npm",
+      "license": "MIT"
+    },
+    {
+      "what": "three.js, used offline to render the film and pack shots (not shipped)",
+      "source": "npm",
+      "license": "MIT"
+    },
+    {
+      "what": "Roastery film and coffee pack shots",
+      "source": "Rendered in code for this demo (three.js scene)",
+      "license": "Own work"
+    }
+  ]
+}

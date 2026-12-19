@@ -1,0 +1,47 @@
+{
+  "skill": "ai-studio",
+  "id": "02-creative-dev-portfolio",
+  "title": "Nadia Lim, creative developer",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Make a portfolio home page for a creative developer in Kuala Lumpur who builds web effects and motion pieces. The hero shouldn't feel like a template.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "Hand-built portfolio: a canvas flow-field hero that reacts to the cursor, a marquee, a work list with canvas hover previews, about/capabilities/clients, contact."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "Started from the skill's Otis build: a one-screen hero where you grab the developer's cartoon face and pull it like taffy (raw WebGL2 mesh, spring release, flush and patience meter, 14 expressions). The portrait and all 14 expressions were drawn in code for this demo; copy, palette and fonts rewritten. Drag the face; the page itself barely scrolls."
+  },
+  "difference": "Without is a polished but familiar generative-canvas portfolio; with is a single tactile hero you play with, built around a stretchable self-portrait.",
+  "interaction": "Without: scroll. With: grab the face and pull it, then let go.",
+  "credits": [
+    {
+      "what": "Fonts (without): Space Grotesk, JetBrains Mono",
+      "source": "Google Fonts, served locally",
+      "license": "SIL Open Font License 1.1"
+    },
+    {
+      "what": "Hero code: Otis library build (WebGL2 face engine, layout)",
+      "source": "Scrolltide (scrolltide.co/templates/otis)",
+      "license": "© Scrolltide; free library build, used here for the owner's own site, not for redistribution as a template"
+    },
+    {
+      "what": "Fonts (with): Bricolage Grotesque, Inter, Instrument Serif, Unbounded, JetBrains Mono",
+      "source": "Google Fonts, served locally",
+      "license": "SIL Open Font License 1.1"
+    },
+    {
+      "what": "React, Tailwind CSS (compiled into the bundle)",
+      "source": "npm",
+      "license": "MIT"
+    },
+    {
+      "what": "Portrait and 14 expressions",
+      "source": "Drawn in SVG for this demo (Otis's own faces were not shipped)",
+      "license": "Own work"
+    }
+  ]
+}
