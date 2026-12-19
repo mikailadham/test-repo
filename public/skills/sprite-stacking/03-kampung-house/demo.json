@@ -1,0 +1,27 @@
+{
+  "skill": "sprite-stacking",
+  "id": "03-kampung-house",
+  "title": "Kampung house on stilts",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Make a pixel-art Malaysian kampung house on stilts that looks 3D, turning slowly, with a day/night toggle.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "Plain Claude: a flat-shaded low-poly house on stilts with a gable roof, veranda and stairs, palms, auto-rotate and a day/night button."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "Skill: a showcase-size voxel rumah kampung (stilts on stone footings, sunburst gable vents, shuttered windows, veranda railings, tiled Melaka-style stairs, kitchen wing with smoking chimney) on a floating island with palms, banana plants, hibiscus, pond, motorbike and pecking chickens. Night lights the interior, lamps and fireflies with bloom, spill light and stars."
+  },
+  "difference": "Without the skill it reads as a simple 3D model; with it the house is a detailed pixel-art diorama with lit interiors at night, chimney smoke and living props, all turning as crisp stacked slices.",
+  "interaction": "Drag to turn the house. Press N or the button to switch between day and night.",
+  "credits": [
+    {
+      "what": "ply2d sprite-stacking runtime (bundled into ply2d.js in the skill version)",
+      "source": "https://github.com/danielwh2/ply2d (danielwh2/sprite-stacking)",
+      "license": "MIT, (c) 2026 Daniel White"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "skill": "sprite-stacking",
+  "id": "05-night-city-block",
+  "title": "City block at night",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Make a small pixel-art city block at night that looks 3D and that I can pan and rotate around.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "Plain Claude: a 3x3 grid of flat-shaded buildings with window decals, neon strips, lamps with glows and a few cars, with rotate, pan and zoom."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "Skill: a voxel block with a glass tower (LED crown, blinking aviation light), a hotel with a flickering HOTEL blade sign, an apartment block, a row of shophouses with lit signs and five-foot way, a small park, street lamps with light pools, cars and a bus with spinning wheels and headlights, rain, and wet-street reflections of every light."
+  },
+  "difference": "Without the skill the city is a set of coloured boxes; with it it is a dense pixel-art diorama with thousands of lit windows, neon, moving traffic and rain-slick reflections that you can orbit, pan and zoom.",
+  "interaction": "Drag to rotate (Q/E also rotate). Pan with right-drag, Shift-drag, two fingers or WASD/arrow keys; zoom with the mouse wheel, pinch or the +/− buttons. The skill version adds R or the umbrella button to toggle rain.",
+  "credits": [
+    {
+      "what": "ply2d sprite-stacking runtime (bundled into ply2d.js in the skill version)",
+      "source": "https://github.com/danielwh2/ply2d (danielwh2/sprite-stacking)",
+      "license": "MIT, (c) 2026 Daniel White"
+    }
+  ]
+}

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DuitPoket – Money Bag Pickup</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #f5f3ec; overflow: hidden; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #064e56; -webkit-user-select: none; user-select: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; touch-action: none; cursor: grab; }
+  header { position: fixed; top: 14px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; gap: 10px; }
+  .brand { font-weight: 800; font-size: 20px; letter-spacing: .3px; display: flex; align-items: center; gap: 8px; }
+  .brand i { width: 22px; height: 22px; border-radius: 7px; background: #064e56; display: inline-block; box-shadow: inset 0 0 0 4px #0b6670; }
+  .bal { background: #064e56; color: #f5f3ec; padding: 7px 14px; border-radius: 999px; font-size: 14px; white-space: nowrap; transition: transform .15s; }
+  .bal.pop { transform: scale(1.12); }
+  #plus { position: fixed; left: 50%; top: 30%; transform: translate(-50%, 0); font-weight: 800; font-size: 26px; color: #064e56; opacity: 0; pointer-events: none; text-shadow: 2px 2px 0 #f5f3ec; }
+  #hint { position: fixed; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 13px; opacity: .8; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Spinning, bouncing sprite-stacked DuitPoket money bag with orbiting coins"></canvas>
+<header><div class="brand"><i></i>DuitPoket</div><div class="bal" id="bal">Baki RM 1,250.00</div></header>
+<div id="plus">+RM 50.00</div>
+<div id="hint">Tap the bag to collect · drag to spin it</div>
+<script type="module">
+import { createVolume, MAT_CHROME, MAT_SATIN, makeLight, applyOutlines, createStage, createFxBuffer, splatFxDiscZ, compositeFxZ, packRgba, BAYER4 } from "./ply2d.js";
+import { createView, place, draw, shadowMultiply, hexRgb, hash, mixc, orbitControls } from "./kit.js";
+
+const SQ = 0.75, LIFT = 1.0;
+const light = makeLight([-0.55, 0.2, 0.8], SQ);
+const view = createView(document.getElementById("c"), { minArtW: 112, minArtH: 118, maxScale: 7 });
+let scratch = createStage(view.aw, view.ah), fx = createFxBuffer(view.aw, view.ah);
+view.onResize = (v) => { scratch = createStage(v.aw, v.ah); fx = createFxBuffer(v.aw, v.ah); };
+
+const CREAM = hexRgb("#f5f3ec"), TEAL = hexRgb("#064e56"), TEAL_M = hexRgb("#0b6670"), TEAL_L = hexRgb("#15808a"), DARK = hexRgb("#03181d");
+const GOLD = hexRgb("#f0c24a"), GOLD_D = hexRgb("#c38f22"), GOLD_L = hexRgb("#ffe58f");
+
+// ---- "RM" in a bold 2px-stroke pixel font (so it never blinks as the bag turns) ----
+const GLYPH = [
+  "1111100 0 110000011",
+  "1111110 0 111000111",
+  "1100011 0 111101111",
+  "1100011 0 110111011",
+  "1111110 0 110010011",
+  "1111100 0 110000011",
+  "1101100 0 110000011",
+  "1100110 0 110000011",
+  "1100011 0 110000011",
+].map(r => r.replace(/ /g, ""));
+const GW = GLYPH[0].length, GH = GLYPH.length;
+
+// ---- the bag: a lathe with sphere-corrected height, neck, rope tie and gathered frills ----
+function buildBag(squashK) {
+  const W = 46, H = 44, c = (W - 1) / 2;
+  const b = createVolume(W, W, H);
+  const R = 17.5 * (1 + (1 - squashK) * 0.6);                        // squash frame: wider ...
+  const Rz = R * Math.sqrt(1 - SQ * SQ) / LIFT * 1.02 * squashK;    // ... and shorter (skill: R_z = R_xy*sqrt(1-squash^2)/spacing)
+  const zc = Rz * 0.92, neckZ0 = zc + Rz * 0.78, neckZ1 = neckZ0 + 4 * squashK, topZ = neckZ1 + 9 * squashK;
+  const profile = (z, th) => {
+    if (z <= neckZ0) {
+      const zn = (z - zc) / Rz;
+      let r = R * Math.sqrt(Math.max(0, 1 - zn * zn)) * (1 + 0.07 * Math.max(0, -zn));
+      if (z < 2) r = Math.max(r, R * 0.78);                          // flat, sitting base
+      return Math.max(r, 6.2);
+    }
+    if (z <= neckZ1) return 5.6;
+    const t = (z - neckZ1) / (topZ - neckZ1);
+    return 5.8 + t * 4.2 + Math.abs(Math.sin(th * 5)) * 2.6 * t;     // gathered, wavy frill
+  };
+  for (let z = 0; z < H; z++) {
+    if (z > topZ + 1.5) break;
+    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+      const dx = x - c, dy = y - c, rr = Math.hypot(dx, dy), th = Math.atan2(dx, dy); // th = 0 faces +y (camera)
+      const top = z > topZ - 0.5 - Math.abs(Math.sin(th * 5)) * 1.6;
+      if (top) continue;
+      const r = profile(z, th);
+      if (rr > r) continue;
+      const inFrill = z > neckZ1;
+      if (inFrill && rr < r - 1.6 && z > neckZ1 + 2) { // hollow mouth: dark inside, coins peeking out
+        if (z === Math.round(neckZ1 + 2.5)) b.set(x, y, z, rr > r - 2.8 ? TEAL : ((x * 3 + y * 5) % 7 === 0 ? GOLD_L : (hash(x, y, 5) < 0.25 ? GOLD_D : GOLD)), MAT_SATIN);
+        continue;
+      }
+      let col = TEAL_M;
+      if (z <= neckZ0) {
+        // gathered folds running down from the neck
+        const fold = Math.cos(th * 7 + Math.sin(z * 0.3) * 0.4);
+        const k = Math.max(0, (z - zc) / (neckZ0 - zc));
+        if (fold > 0.82 && k > 0.15) col = TEAL;
+        else if (fold < -0.85 && k > 0.3) col = TEAL_L;
+        if (z < 2) col = TEAL;
+        // cream badge with teal "RM", mapped around the cylinder (arc length u)
+        const thb = Math.abs(th) > Math.PI / 2 ? (th > 0 ? th - Math.PI : th + Math.PI) : th; // badge on front and back
+        const u = thb * Math.min(r, R), v = z - zc * 0.95;
+        const badge = (u / 13.5) ** 2 + (v / (8.2 * squashK + 0.6)) ** 2 < 1;
+        if (badge && rr > r - 2.2) {
+          col = CREAM;
+          const gx = Math.floor(u + GW / 2), gy = Math.floor((GH - 1) / 2 - v / (squashK > 0.95 ? 1 : squashK) + 0.5);
+          if (gy >= 0 && gy < GH && gx >= 0 && gx < GW && GLYPH[gy][gx] === "1") col = TEAL;
+          else if ((u / 13.5) ** 2 + (v / (8.2 * squashK + 0.6)) ** 2 > 0.8) col = mixc(CREAM, TEAL_L, 0.35); // stitched rim
+        }
+      } else if (z <= neckZ1) col = TEAL;
+      else col = (Math.cos(th * 10) > 0.6) ? TEAL : TEAL_M;
+      b.set(x, y, z, col);
+    }
+  }
+  // rope tie around the neck + dangling knot
+  for (let z = Math.round(neckZ0 + 0.5); z <= Math.round(neckZ0 + 2.5); z++) for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+    const rr = Math.hypot(x - c, y - c);
+    if (rr <= 7.4 && rr > 4) b.set(x, y, z, z === Math.round(neckZ0 + 1.5) ? GOLD : GOLD_D, MAT_SATIN);
+  }
+  b.fillBox(c + 5, c + 3, Math.round(neckZ0 - 3), c + 6.5, c + 4.5, Math.round(neckZ0 + 1), GOLD_D, MAT_SATIN);
+  b.fillSphere(c + 6, c + 4, Math.round(neckZ0 - 3.5), 1.6, GOLD, MAT_SATIN);
+  return b.build({ normals: true, pivot: [c, c, 0] });
+}
+function buildCoin() {
+  const b = createVolume(15, 4, 15), c = 7;
+  for (let z = 0; z < 15; z++) for (let x = 0; x < 15; x++) {
+    const r = Math.hypot(x - c, z - c);
+    if (r > 6.6) continue;
+    for (let y = 0; y < 4; y++) {
+      const face = y === 0 || y === 3;
+      if (face && r < 5.2 && r > 1.8 && !(r < 4.4 && r > 3.4)) { if (y === 0 || y === 3) { b.set(x, y === 0 ? 1 : 2, z, GOLD); continue; } }
+      const col = r > 5.6 ? GOLD_D : (r < 1.8 ? GOLD_L : (r < 4.4 && r > 3.4 ? GOLD_L : GOLD));
+      b.set(x, y, z, col, MAT_CHROME);
+    }
+  }
+  return b.build({ normals: true, pivot: [c, 1.5, c] });
+}
+function buildPad() {
+  const W = 63, b = createVolume(W, W, 5), c = (W - 1) / 2;
+  b.fillCylinder(c, c, 0, 1, 31, TEAL);
+  b.fillCylinder(c, c, 2, 3, 27, mixc(CREAM, [222, 216, 200], 0.5));
+  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+    const r = Math.hypot(x - c, y - c), a = Math.atan2(x - c, y - c);
+    if (r < 24.5 && r > 22.6 && Math.floor((a + Math.PI) / (Math.PI * 2) * 30) % 2 === 0) b.set(x, y, 3, TEAL_L);
+  }
+  return b.build({ normals: true, pivot: [c, c, 0] });
+}
+const BAG = buildBag(1), BAG_SQUASH = buildBag(0.84), COIN = buildCoin(), PAD = buildPad();
+
+// ---- state ----
+const st = { yaw: 0.4, vel: 1.6, dragging: false, idle: 9 };
+let mode = "idle", modeT = 0, T = 0, hopT = 0, bagZ = 0, spread = 1, spreadV = 0, bagX = 0, bagY = 0, landed = 0;
+let balance = 1250;
+const puffs = [], flyers = [];
+const orbit = [0, 1, 2, 3, 4, 5].map(i => ({ a: i / 6 * Math.PI * 2, spin: i * 0.9, bob: i * 1.3 }));
+const sparkles = Array.from({ length: 7 }, (_, i) => ({ a: i * 2.4, r: 26 + (i % 3) * 8, z: 16 + (i * 7) % 26, ph: i * 0.73 }));
+const balEl = document.getElementById("bal"), plus = document.getElementById("plus");
+const money = (v) => "Baki RM " + v.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function collect() {
+  if (mode !== "idle") return;
+  mode = "out"; modeT = 0; spreadV = 9;
+  for (let i = 0; i < 14; i++) {
+    const a = i / 14 * Math.PI * 2 + Math.random() * 0.3;
+    flyers.push({ x: Math.cos(a) * 8, y: Math.sin(a) * 8, z: bagZ + 26, vx: Math.cos(a) * (22 + Math.random() * 22), vy: Math.sin(a) * (22 + Math.random() * 22), vz: 80 + Math.random() * 40, yaw: Math.random() * 6, vyaw: 8 + Math.random() * 8, life: 1.6 });
+  }
+  const from = balance, to = balance + 50, t0 = performance.now();
+  (function tick() { const k = Math.min(1, (performance.now() - t0) / 700); balance = from + (to - from) * k; balEl.textContent = money(balance); if (k < 1) requestAnimationFrame(tick); else { balEl.classList.add("pop"); setTimeout(() => balEl.classList.remove("pop"), 160); } })();
+  plus.animate([{ opacity: 0, transform: "translate(-50%, 10px)" }, { opacity: 1, transform: "translate(-50%, -10px)", offset: 0.25 }, { opacity: 0, transform: "translate(-50%, -50px)" }], { duration: 1300, easing: "ease-out" });
+}
+orbitControls(view.canvas, st, { yawSpeed: 0.02, onTap: collect });
+addEventListener("keydown", (e) => { if (e.code === "Space" || e.code === "Enter") { collect(); e.preventDefault(); } if (e.code === "ArrowLeft") st.vel -= 1.5; if (e.code === "ArrowRight") st.vel += 1.5; });
+
+const RAMP = { 1: [packRgba(196, 190, 172), packRgba(222, 217, 202), packRgba(240, 237, 228)] };
+function ring(z) { for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; puffs.push({ x: Math.cos(a) * 16, y: Math.sin(a) * 16, z, vx: Math.cos(a) * 40, vy: Math.sin(a) * 40, age: 0, life: 0.5 }); } }
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.max(0, Math.min(1 / 30, (now - last) / 1000)); last = now; T += dt; modeT += dt;
+  // spin: drag with inertia, otherwise ease back to a steady pickup spin
+  if (!st.dragging) { st.yaw += st.vel * dt; st.vel += (1.6 - st.vel) * Math.min(1, dt * 0.8); }
+  // slice-spread spring (stretch on take-off, settle after landing)
+  spreadV += (-(spread - 1) * 90 - spreadV * 9) * dt; spread += spreadV * dt; spread = Math.max(1, spread);
+  let squashFrame = false;
+  if (mode === "idle") {
+    hopT += dt * 1.25;
+    const ph = hopT % 1;
+    const prev = bagZ;
+    bagZ = 4 + Math.sin(ph * Math.PI) * 14;
+    if (ph < 0.06 || ph > 0.97) squashFrame = true;
+    if (ph < 0.02 && prev > 5) { spreadV += 2.2; }
+  } else if (mode === "out") {
+    bagZ += (40 + modeT * 260) * dt; st.vel = 14;
+    if (modeT > 0.9) { mode = "in"; modeT = 0; bagZ = 150; landed = 0; }
+  } else if (mode === "in") {
+    bagZ = Math.max(4, 150 - modeT * modeT * 420);
+    if (bagZ <= 4 && !landed) { landed = 1; ring(4); spreadV = 6; }
+    if (landed) squashFrame = modeT < 0.6 && landed++ < 7;
+    if (landed > 12 || modeT > 1.2) { mode = "idle"; hopT = 0; }
+    if (landed) landed++;
+  }
+  for (let i = puffs.length - 1; i >= 0; i--) { const p = puffs[i]; p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.exp(-4 * dt); p.vy *= Math.exp(-4 * dt); p.z += 6 * dt; if (p.age > p.life) puffs.splice(i, 1); }
+  for (let i = flyers.length - 1; i >= 0; i--) { const f = flyers[i]; f.life -= dt; if (f.life < 0.75) { f.vx += (70 - f.x) * 9 * dt; f.vy += (-70 - f.y) * 9 * dt; f.vz = Math.min(f.vz + 900 * dt, 420); f.vx *= 0.9; f.vy *= 0.9; } else f.vz -= 220 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.yaw += f.vyaw * dt; if (f.z < 4 && f.life >= 0.75) { f.z = 4; f.vz *= -0.45; f.vx *= 0.6; f.vy *= 0.6; } if (f.life <= 0) flyers.splice(i, 1); }
+
+  const { stage, aw, ah } = view;
+  const originX = Math.floor(aw / 2), originY = Math.floor(Math.min(ah * 0.68, ah / 2 + 36));
+  stage.clear(packRgba(...CREAM));
+  // soft dotted floor pattern
+  const buf = stage.buf32, dot = packRgba(232, 228, 215);
+  for (let y = 0; y < ah; y += 5) for (let x = (y / 5 & 1) * 5; x < aw; x += 10) buf[y * aw + x] = dot;
+  const dc = { originX, originY, squash: SQ, lift: LIFT, light };
+  const pad = place(PAD, 0, 0, 0, 0);
+  draw(stage, pad, dc, 511);
+  const bagVol = squashFrame ? BAG_SQUASH : BAG;
+  const bag = place(bagVol, bagX, bagY, bagZ, st.yaw);
+  bag.sliceSpread = spread; bag.spreadZ0 = bagZ;
+  const coins = [];
+  if (mode !== "out" || modeT < 0.15) for (const o of orbit) {
+    const a = o.a + T * 1.1, r = 28;
+    coins.push(place(COIN, Math.cos(a) * r, Math.sin(a) * r, bagZ * 0.4 + 20 + Math.sin(T * 2.4 + o.bob) * 3, o.spin + T * 4.5));
+  }
+  for (const f of flyers) coins.push(place(COIN, f.x, f.y, f.z + 7, f.yaw));
+  shadowMultiply(stage, scratch, [bag, ...coins], { originX, originY, squash: SQ, near: 0.84, far: 0.92, onlyPad: true });
+  if (mode !== "out" || bagZ < 120) draw(stage, bag, dc, 2);
+  coins.forEach((c, i) => draw(stage, c, dc, 3 + i));
+  applyOutlines(stage, { outlineCol: packRgba(...DARK), creaseCol: packRgba(6, 52, 58) });
+  if (puffs.length) {
+    fx.clear();
+    for (const p of puffs) { const u = p.age / p.life, r = (2 + u * 3.5); splatFxDiscZ(fx, stage, originX + p.x, originY + p.y * SQ - p.z, r, (1 - u) * 220, 1, p.y * light.cosE + p.z * light.sinE); }
+    compositeFxZ(fx, stage, RAMP, { outlineCol: packRgba(150, 160, 150) });
+  }
+  // crisp 4-point sparkles, depth-tested against the shared z-buffer
+  if (mode === "idle") for (const s of sparkles) {
+    const tw = Math.sin(T * 3 + s.ph * 5);
+    if (tw < 0.3) continue;
+    const a = s.a + T * 0.4, wx = Math.cos(a) * s.r, wy = Math.sin(a) * s.r, wz = s.z + bagZ * 0.3;
+    const sx = Math.round(originX + wx), sy = Math.round(originY + wy * SQ - wz), d = wy * light.cosE + wz * light.sinE;
+    const arm = tw > 0.8 ? 2 : 1;
+    const plot = (x, y, c) => { if (x < 1 || y < 1 || x >= aw - 1 || y >= ah - 1) return; const i = y * aw + x; if (stage.idBuf[i] && stage.zBuf[i] > d) return; buf[i] = c; };
+    const W = packRgba(255, 255, 255), Y = packRgba(255, 226, 120);
+    plot(sx, sy, W); for (let k = 1; k <= arm; k++) { plot(sx + k, sy, Y); plot(sx - k, sy, Y); plot(sx, sy + k, Y); plot(sx, sy - k, Y); }
+  }
+  view.present();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__bag = { collect, st };
+</script>
+</body>
+</html>

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Night Block – sprite-stacked city at night</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #070b16; overflow: hidden; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #e8ecff; -webkit-user-select: none; user-select: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; touch-action: none; cursor: grab; }
+  h1 { position: fixed; top: 14px; left: 16px; margin: 0; font-size: 18px; letter-spacing: .5px; text-shadow: 2px 2px 0 #000; pointer-events: none; }
+  h1 small { display: block; font-size: 12px; font-weight: 400; opacity: .75; margin-top: 3px; }
+  .ui { position: fixed; top: 14px; right: 16px; display: flex; gap: 8px; }
+  button { font: 700 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #e8ecff; background: #1b2442; border: 0; border-radius: 0; min-width: 36px; height: 36px; padding: 0 10px; cursor: pointer;
+    box-shadow: 0 0 0 2px #05070e, 3px 3px 0 0 #05070e; }
+  button:active { transform: translate(2px, 2px); box-shadow: 0 0 0 2px #05070e, 1px 1px 0 0 #05070e; }
+  button.on { background: #2c6bd6; }
+  #hint { position: fixed; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 13px; opacity: .8; pointer-events: none; padding: 0 12px; text-shadow: 1px 1px 0 #000; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Sprite-stacked city block at night with lit windows, neon signs, cars and wet streets"></canvas>
+<h1>Night Block<small>sprite-stacked city · 23:40</small></h1>
+<div class="ui"><button id="rain" class="on" type="button" title="Rain (R)">☂</button><button id="zo" type="button" title="Zoom out (-)">−</button><button id="zi" type="button" title="Zoom in (+)">+</button></div>
+<div id="hint"></div>
+<script type="module">
+import { createVolume, MAT_SATIN, MAT_CHROME, makeLight, applyOutlines, createStage, packRgba } from "./ply2d.js";
+import { createView, place, draw, shadowMultiply, grade, glow, lightPool, hexRgb, hash, mixc, orbitControls } from "./kit.js";
+
+const SQ = 0.75, LIFT = 1.0;
+const touch = matchMedia("(pointer: coarse)").matches;
+document.getElementById("hint").textContent = touch
+  ? "Drag to rotate · two fingers to pan and pinch to zoom"
+  : "Drag to rotate · right-drag, Shift-drag or WASD to pan · wheel or +/− to zoom";
+const view = createView(document.getElementById("c"), { minArtW: 300, minArtH: 236, maxScale: 5 });
+let scratch = createStage(view.aw, view.ah);
+view.onResize = (v) => { scratch = createStage(v.aw, v.ah); };
+const P = hexRgb;
+
+// ---------- palette ----------
+const ASPH = P("#30333b"), ASPH_D = P("#272a31"), ASPH_L = P("#3a3e47"), LINE_W = P("#d9dbe0"), LINE_Y = P("#e2b84a");
+const PAVE = P("#7c776f"), PAVE_D = P("#6b665f"), CURB = P("#b3ada3"), PLAZA = P("#6e6a64"), PLAZA_D = P("#625e58"), GRASS = P("#3d6b36"), GRASS_D = P("#335c2e");
+const CORE = P("#141820"), GLASS_D = P("#1d2a3e"), GLASS_D2 = P("#24344c");
+const WARM = [P("#ffd27a"), P("#ffc46a"), P("#ffe2a0")], COOL = [P("#bfe6ff"), P("#d9f1ff"), P("#a9d4ff")], TVBLUE = P("#7fa8ff");
+const FONT = {
+  A: ["010", "101", "111", "101", "101"], B: ["110", "101", "110", "101", "110"], E: ["111", "100", "110", "100", "111"], H: ["101", "101", "111", "101", "101"],
+  I: ["111", "010", "010", "010", "111"], K: ["101", "110", "100", "110", "101"], L: ["100", "100", "100", "100", "111"], M: ["10001", "11011", "10101", "10001", "10001"],
+  N: ["1001", "1101", "1011", "1001", "1001"], O: ["111", "101", "101", "101", "111"], P: ["110", "101", "110", "100", "100"], R: ["110", "101", "110", "101", "101"],
+  T: ["111", "010", "010", "010", "010"], "2": ["111", "001", "111", "100", "111"], "4": ["101", "101", "111", "001", "001"], J: ["001", "001", "001", "101", "111"], " ": ["0", "0", "0", "0", "0"],
+};
+const textW = (s) => [...s].reduce((a, ch) => a + FONT[ch][0].length + 1, -1);
+
+// ---------- ground plate (184 x 184): plaza block, sidewalks, ring road with lanes and zebra crossings ----------
+const PS = 184, PH = 4, PC = (PS - 1) / 2;
+function groundCol(x, y) {
+  const ax = Math.abs(x), ay = Math.abs(y), m = Math.max(ax, ay), n = hash(x + 400, y + 400, 3);
+  if (m >= 80) return ((x & 7) === 0 || (y & 7) === 0) ? PAVE_D : (n < 0.06 ? PAVE_D : PAVE);
+  if (m >= 60) {
+    if (m < 61 || m >= 79) return CURB;
+    // zebra crossings in the middle of each side
+    if ((ay >= 61 && ay < 79 && ax < 8) && ((Math.floor(ay) - 61) >> 1) % 2 === 0) return LINE_W;
+    if ((ax >= 61 && ax < 79 && ay < 8) && ((Math.floor(ax) - 61) >> 1) % 2 === 0) return LINE_W;
+    // dashed centre line
+    const along = ax > ay ? y : x;
+    if (Math.abs(m - 69.5) < 0.6 && ((Math.floor(along) >> 2) & 1) === 0 && Math.min(ax, ay) > 10) return LINE_Y;
+    // stop lines before the crossings
+    if ((ay >= 61 && ay < 79 && (ax === 9 || ax === 10)) || (ax >= 61 && ax < 79 && (ay === 9 || ay === 10))) return LINE_W;
+    if (hash(x >> 1, y >> 1, 9) < 0.004) return P("#4a4d55"); // manholes
+    return n < 0.1 ? ASPH_D : n > 0.94 ? ASPH_L : ASPH;
+  }
+  if (m >= 54) return ((x & 3) === 0 || (y & 3) === 0) ? PAVE_D : PAVE;
+  if (x > -46 && x < 14 && y > -10 && y < 26) {
+    const path = Math.abs(y - 8) < 2 || Math.abs(x + 16) < 2;
+    if (path) return P("#9a9284");
+    return n < 0.3 ? GRASS_D : GRASS;
+  }
+  return ((x + 200) % 6 === 0 || (y + 200) % 6 === 0) ? PLAZA_D : PLAZA;
+}
+function buildPlate() {
+  const v = createVolume(PS, PS, PH);
+  for (let z = 0; z < PH; z++) for (let y = 0; y < PS; y++) for (let x = 0; x < PS; x++) {
+    const wx = Math.round(x - PC), wy = Math.round(y - PC);
+    v.set(x, y, z, z === PH - 1 ? groundCol(wx, wy) : (z === PH - 2 ? P("#3b3833") : P("#24221f")));
+  }
+  return v.build({ normals: true, pivot: [PC, PC, PH] });
+}
+
+// ---------- buildings (window grids recessed one voxel, lit cells emissive) ----------
+function writeText(v, s, put, scale = 1) {
+  let cx = 0;
+  for (const ch of s) {
+    const g = FONT[ch];
+    for (let r = 0; r < 5; r++) for (let k = 0; k < g[0].length; k++) if (g[r][k] === "1")
+      for (let a = 0; a < scale; a++) for (let b = 0; b < scale; b++) put(cx + k * scale + a, (4 - r) * scale + b);
+    cx += (g[0].length + 1) * scale;
+  }
+}
+function buildBlock(o) {
+  const { w, l, h, wall, trim, floorH = 6, period = 4, winW = 2, lit = 0.45, warmP = 0.7, seed = 1, shop = true, crown = null, roofCol = P("#3a3d45") } = o;
+  const H = h + (o.headroom || 8), v = createVolume(w, l, H);
+  v.fillBox(1, 1, 0, w - 2, l - 2, h - 1, CORE);
+  const faces = [
+    { n: [0, 1], len: w, at: (u) => [u, l - 1], inn: (u) => [u, l - 2] },
+    { n: [0, -1], len: w, at: (u) => [w - 1 - u, 0], inn: (u) => [w - 1 - u, 1] },
+    { n: [1, 0], len: l, at: (u) => [w - 1, l - 1 - u], inn: (u) => [w - 2, l - 1 - u] },
+    { n: [-1, 0], len: l, at: (u) => [0, u], inn: (u) => [1, u] },
+  ];
+  faces.forEach((f, fi) => {
+    for (let u = 0; u < f.len; u++) for (let z = 0; z < h; z++) {
+      const [x, y] = f.at(u), [ix, iy] = f.inn(u);
+      const fl = Math.floor(z / floorH), zz = z % floorH;
+      const edge = u < 2 || u >= f.len - 2;
+      let c = (u + fl) % 9 === 0 ? mixc(wall, [0, 0, 0], 0.08) : wall;
+      if (zz === 0 || edge) c = trim;
+      if (shop && fl === 0 && fi === 0 && !edge) {
+        if (zz >= 1 && zz <= floorH - 2 && u % 8 !== 0) { v.clear(x, y, z); const warm = WARM[(u >> 3) % 3]; v.set(ix, iy, z, zz === floorH - 2 ? mixc(warm, [255, 255, 255], 0.3) : warm, 0, true); continue; }
+        if (zz === floorH - 1) c = o.awning ? o.awning[(u >> 1) % 2] : trim;
+      } else if (!edge && zz >= 2 && zz <= floorH - 2 && (u - 2) % period < winW && fl >= (shop ? 1 : 0)) {
+        const cell = hash(fi * 97 + Math.floor((u - 2) / period), fl, seed);
+        v.clear(x, y, z);
+        if (cell < lit) {
+          const tv = cell < lit * 0.08;
+          const col = tv ? TVBLUE : (hash(fl, Math.floor(u / period), seed + 5) < warmP ? WARM : COOL)[Math.floor(cell * 30) % 3];
+          v.set(ix, iy, z, zz === 2 ? mixc(col, [0, 0, 0], 0.18) : col, 0, true);
+        } else v.set(ix, iy, z, (u + z) % 5 === 0 ? GLASS_D2 : GLASS_D, MAT_SATIN);
+        continue;
+      }
+      v.set(x, y, z, c);
+    }
+  });
+  v.fillBox(1, 1, h - 1, w - 2, l - 2, h - 1, roofCol);
+  for (let x = 0; x < w; x++) for (let y = 0; y < l; y++) if (x === 0 || y === 0 || x === w - 1 || y === l - 1) { v.set(x, y, h, trim); v.set(x, y, h + 1, trim); }
+  if (crown) for (let x = 0; x < w; x++) for (let y = 0; y < l; y++) if (x === 0 || y === 0 || x === w - 1 || y === l - 1) { v.set(x, y, h - 2, crown, 0, true); }
+  // rooftop clutter: water tank on legs, AC units, stair house
+  const r = o.roof || {};
+  if (r.tank) { const [tx, ty] = r.tank; for (const [a, b] of [[-2, -2], [1, -2], [-2, 1], [1, 1]]) v.fillBox(tx + a, ty + b, h, tx + a, ty + b, h + 2, P("#55585f")); v.fillCylinder(tx, ty, h + 3, h + 6, 3.2, P("#8a8f99"), MAT_SATIN); }
+  if (r.stair) { const [sx, sy] = r.stair; v.fillBox(sx, sy, h, sx + 6, sy + 5, h + 4, mixc(wall, [0, 0, 0], 0.2)); v.fillBox(sx + 2, sy + 5, h, sx + 4, sy + 5, h + 3, WARM[0], 0, true); }
+  for (const [ax, ay] of r.ac || []) { v.fillBox(ax, ay, h, ax + 3, ay + 2, h + 2, P("#c7cbd2")); v.set(ax + 1, ay + 1, h + 3, P("#33363c")); }
+  if (r.antenna) { const [ax, ay, ah] = r.antenna; v.fillBox(ax, ay, h, ax + 1, ay + 1, h + ah, P("#9aa0aa"), MAT_SATIN); }
+  return v.build({ normals: true, pivot: [(w - 1) / 2, (l - 1) / 2, 0] });
+}
+// shophouse row: five-foot way arcade, shuttered upper windows, cornices, lit signboards
+function buildShophouses() {
+  const units = [
+    { c: P("#9ed6c2"), s: "KOPI", sc: P("#5cf2ff"), sh: P("#2f7d6a") },
+    { c: P("#f0a9b6"), s: "MAKAN", sc: P("#ffe45c"), sh: P("#8a3b4c") },
+    { c: P("#f1d37c"), s: "BAR", sc: P("#ff5cc8"), sh: P("#7a5a22") },
+    { c: P("#93b9e6"), s: "24 JAM", sc: P("#7dff7a"), sh: P("#2f4f7a") },
+  ];
+  const UW = 18, w = UW * units.length, l = 22, h = 28, H = 34, v = createVolume(w, l, H);
+  units.forEach((un, k) => {
+    const x0 = k * UW, x1 = x0 + UW - 1;
+    v.fillBox(x0, 0, 0, x1, l - 6, h - 1, CORE);
+    // back + side walls
+    for (let z = 0; z < h; z++) for (let x = x0; x <= x1; x++) v.set(x, 0, z, mixc(un.c, [0, 0, 0], 0.25));
+    // arcade: shopfront recessed 5, columns at unit edges, slab above
+    for (let x = x0 + 1; x < x1; x++) for (let z = 0; z <= 8; z++) v.set(x, l - 6, z, (x - x0) % 5 === 0 ? P("#2a2d33") : WARM[(x + k) % 3], 0, (x - x0) % 5 !== 0);
+    for (const cx of [x0, x1 - 1]) v.fillBox(cx, l - 3, 0, cx + 1, l - 2, 9, un.c);
+    v.fillBox(x0, l - 6, 9, x1, l - 1, 10, mixc(un.c, [255, 255, 255], 0.2));
+    // signboard on the arcade fascia (lit letters)
+    v.fillBox(x0 + 1, l - 1, 11, x1 - 1, l - 1, 16, P("#1a1d24"));
+    const tw = textW(un.s), ox = x0 + Math.floor((UW - tw) / 2);
+    writeText(v, un.s, (a, b) => v.set(ox + a, l - 1, 12 + b, un.sc, 0, true));
+    // upper floors: facade with 3 tall shuttered windows
+    for (let x = x0; x <= x1; x++) for (let z = 17; z < h; z++) {
+      const u = x - x0, inWin = (u === 3 || u === 4 || u === 8 || u === 9 || u === 13 || u === 14) && z >= 18 && z <= 24;
+      if (inWin) { const lit = hash(k, u, 31) < 0.55; v.set(x, l - 2, z, lit ? WARM[(u + z) % 3] : GLASS_D, 0, lit); v.set(x, l - 1, z, (z & 1) ? un.sh : mixc(un.sh, [0, 0, 0], 0.2)); if (!lit || z % 2) v.clear(x, l - 1, z); continue; }
+      v.set(x, l - 1, z, z === 25 || z === 26 ? mixc(un.c, [255, 255, 255], 0.35) : un.c);
+    }
+    for (let x = x0; x <= x1; x++) for (let y = l - 6; y < l - 1; y++) for (let z = 11; z < h; z++) v.set(x, y, z, z >= 17 ? un.c : mixc(un.c, [0, 0, 0], 0.15));
+    for (let x = x0; x <= x1; x++) for (let y = 1; y < l - 1; y++) for (let z = 11; z < h; z++) if (y < l - 6) v.set(x, y, z, CORE);
+    // pitched clay-tile roof behind a stepped parapet
+    for (let x = x0; x <= x1; x++) for (let y = 0; y < l; y++) { const zt = h + Math.min(4, Math.floor(Math.min(y, l - 1 - y) / 2.5)); for (let z = h; z <= zt; z++) v.set(x, y, z, z === zt ? ((x + y) % 4 === 0 ? P("#8a3d24") : P("#b5532f")) : P("#9c4628")); }
+    for (let x = x0 + 4; x <= x1 - 4; x++) for (let z = h; z <= h + 3 - (Math.abs(x - (x0 + x1) / 2) > 4 ? 1 : 0); z++) v.set(x, l - 1, z, mixc(un.c, [255, 255, 255], 0.25));
+  });
+  return v.build({ normals: true, pivot: [(w - 1) / 2, (l - 1) / 2, 0] });
+}
+function buildBlade(on) {
+  // vertical "HOTEL" blade sign, letters on both faces
+  const v = createVolume(3, 9, 62);
+  v.fillBox(0, 0, 0, 2, 8, 61, P("#2a1420"));
+  const word = "HOTEL";
+  [...word].forEach((ch, i) => {
+    const g = FONT[ch], z0 = 61 - 4 - (i + 1) * 11 + 1, wdt = g[0].length;
+    for (let r = 0; r < 5; r++) for (let k = 0; k < wdt; k++) if (g[r][k] === "1") for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) {
+      const z = z0 + (4 - r) * 2 + b, yy = 1 + Math.floor((7 - wdt * 2) / 2);
+      const col = on ? P("#ff4f6d") : P("#5a2a36");
+      v.set(2, 8 - (yy + k * 2 + a), z, col, 0, on); v.set(0, yy + k * 2 + a, z, col, 0, on);
+    }
+  });
+  for (let z = 0; z < 62; z += 3) { v.set(1, 8, z, on ? P("#ffd0da") : P("#5a2a36"), 0, on); }
+  return v.build({ normals: true, pivot: [1, 0, 0] });
+}
+function buildTree(seed) {
+  const W = 18, c = 8.5, H = 24, v = createVolume(W, W, H);
+  v.fillBox(c - 0.5, c - 0.5, 0, c + 0.5, c + 0.5, 9, P("#5b4330"));
+  const R = 7.5, Rz = R * Math.sqrt(1 - SQ * SQ) / LIFT * 1.6;
+  for (let z = 7; z < H; z++) for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+    const d = Math.hypot((x - c) / R, (y - c) / R, (z - 14.5) / Rz) + (hash(x, y * 3 + z, seed) - 0.5) * 0.25;
+    if (d > 1) continue;
+    v.set(x, y, z, hash(x, y + z * 7, seed) < 0.4 ? P("#2f6b35") : P("#3f8240"));
+  }
+  return v.build({ normals: true, pivot: [c, c, 0] });
+}
+function buildLamp() {
+  const v = createVolume(4, 12, 24);
+  v.fillBox(1, 1, 0, 2, 2, 21, P("#3e434d"), MAT_SATIN); v.fillBox(0, 0, 0, 3, 3, 1, P("#2c3038"));
+  v.fillBox(1, 1, 21, 2, 9, 22, P("#3e434d"), MAT_SATIN);
+  v.fillBox(0, 8, 20, 3, 11, 20, P("#fff0c8"), 0, true); v.fillBox(0, 8, 21, 3, 11, 22, P("#2c3038"));
+  return v.build({ normals: true, pivot: [1.5, 1.5, 0] });
+}
+function buildBench() {
+  const v = createVolume(10, 4, 5);
+  v.fillBox(0, 0, 2, 9, 2, 2, P("#7a5234")); v.fillBox(0, 3, 2, 9, 3, 4, P("#7a5234"));
+  for (const x of [1, 8]) v.fillBox(x, 0, 0, x, 3, 1, P("#33363c"));
+  return v.build({ normals: true, pivot: [4.5, 1.5, 0] });
+}
+// vehicles: body with emissive head/tail lights; wheels are separate spinning parts
+function buildCar(body, roof, kind) {
+  const W = 9, L = kind === "bus" ? 32 : 18, H = kind === "bus" ? 13 : 8, v = createVolume(W, L, H);
+  if (kind === "bus") {
+    v.fillBox(1, 0, 2, 7, L - 1, 10, body); v.fillBox(1, 0, 11, 7, L - 1, 11, roof);
+    for (let y = 2; y < L - 3; y++) for (let z = 6; z <= 9; z++) if (y % 4 !== 0) { v.set(1, y, z, WARM[2], 0, true); v.set(7, y, z, WARM[2], 0, true); }
+    v.fillBox(2, L - 1, 5, 6, L - 1, 9, GLASS_D2, MAT_SATIN); v.fillBox(2, L - 1, 10, 6, L - 1, 10, P("#ffb347"), 0, true);
+  } else {
+    v.fillBox(1, 0, 2, 7, L - 1, 4, body, MAT_SATIN);
+    v.fillBox(1, 4, 5, 7, L - 6, 6, GLASS_D2, MAT_SATIN); v.fillBox(2, 5, 7, 6, L - 7, 7, roof, MAT_SATIN);
+    if (kind === "taxi") v.fillBox(3, 8, 8 - 0, 5, 9, 7 + 0, P("#ffe45c"), 0, true);
+  }
+  for (const x of [1, 2, 6, 7]) v.set(x, L - 1, kind === "bus" ? 3 : 3, P("#fff6dc"), 0, true);
+  for (const x of [1, 2, 6, 7]) v.set(x, 0, kind === "bus" ? 4 : 3, P("#ff3b3b"), 0, true);
+  return v.build({ normals: true, pivot: [4, (L - 1) / 2, 0] });
+}
+function buildWheel(phase) {
+  const v = createVolume(2, 4, 4);
+  for (let y = 0; y < 4; y++) for (let z = 0; z < 4; z++) { if ((y === 0 || y === 3) && (z === 0 || z === 3)) continue; v.set(0, y, z, P("#16171a")); v.set(1, y, z, P("#16171a")); }
+  v.set(1, phase ? 1 : 2, phase ? 2 : 1, P("#8a8f99")); v.set(0, phase ? 2 : 1, phase ? 1 : 2, P("#8a8f99"));
+  return v.build({ normals: true, pivot: [0.5, 1.5, 0] });
+}
+
+// ---------- the block ----------
+const PLATE = buildPlate();
+const B = [
+  { vol: buildBlock({ w: 34, l: 34, h: 92, wall: P("#3a4a63"), trim: P("#59698a"), floorH: 5, period: 3, winW: 2, lit: 0.5, warmP: 0.3, seed: 3, shop: true, awning: [P("#2b6cb0"), P("#ffffff")], crown: P("#4ff0ff"), headroom: 22, roof: { antenna: [16, 16, 20], ac: [[4, 4], [24, 26]], stair: [22, 4] } }), x: -30, y: -30, yaw: Math.PI, tip: [-30, -30, 92 + 20] },
+  { vol: buildBlock({ w: 28, l: 26, h: 74, wall: P("#6e3b3b"), trim: P("#9c6a5a"), floorH: 5, period: 4, lit: 0.55, warmP: 0.85, seed: 7, shop: true, awning: [P("#7a1f2f"), P("#e8c06a")], roof: { tank: [7, 7], ac: [[16, 4], [20, 16]], stair: [14, 12] } }), x: 32, y: -34, yaw: Math.PI, tip: [32, -34, 74 + 1] },
+  { vol: buildBlock({ w: 42, l: 26, h: 56, wall: P("#8b8a7e"), trim: P("#b9b5a6"), floorH: 5, period: 4, lit: 0.5, warmP: 0.8, seed: 11, shop: true, awning: [P("#2f8a52"), P("#f2efe6")], roof: { tank: [8, 8], ac: [[20, 6], [26, 14], [32, 6]], stair: [30, 16] } }), x: 40, y: 18, yaw: -Math.PI / 2 },
+  { vol: buildShophouses(), x: -18, y: 44, yaw: 0 },
+];
+const BLADE = [buildBlade(false), buildBlade(true)];
+const TREE = [buildTree(1), buildTree(2)], LAMP = buildLamp(), BENCH = buildBench();
+const STATIC = [
+  { vol: TREE[0], x: -36, y: 0 }, { vol: TREE[1], x: -24, y: 17 }, { vol: TREE[0], x: 2, y: -2 }, { vol: TREE[1], x: 6, y: 18 }, { vol: TREE[0], x: -40, y: 20 },
+  { vol: BENCH, x: -16, y: 2, yaw: 0 }, { vol: BENCH, x: -6, y: 14, yaw: Math.PI / 2 },
+];
+// street lamps on the inner sidewalk, arms reaching over the road
+const LAMPS = [];
+for (const t of [-40, 0, 40]) {
+  LAMPS.push({ x: t, y: 57, yaw: 0 }, { x: t, y: -57, yaw: Math.PI }, { x: 57, y: t + 6, yaw: -Math.PI / 2 }, { x: -57, y: t - 6, yaw: Math.PI / 2 });
+}
+LAMPS.push({ x: -16, y: 8, yaw: 0.6, park: 1 });
+const CARS = [buildCar(P("#d8dde4"), P("#c3c8cf")), buildCar(P("#c0392b"), P("#a33024")), buildCar(P("#2d5fa8"), P("#244e8a")), buildCar(P("#e9e4d8"), P("#d22f2f"), "taxi"), buildCar(P("#2c8a63"), P("#e6e2d6"), "bus"), buildCar(P("#3a3d44"), P("#2b2e33"))];
+const WHEEL = [buildWheel(0), buildWheel(1)];
+
+// lane paths: rounded squares (inner lane one way, outer lane the other, left-hand traffic)
+function lanePath(R, rc) {
+  const pts = [];
+  const seg = (x0, y0, x1, y1, n) => { for (let i = 0; i < n; i++) pts.push([x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n]); };
+  const arc = (cx, cy, a0, n) => { for (let i = 0; i < n; i++) { const a = a0 + i / n * Math.PI / 2; pts.push([cx + Math.cos(a) * rc, cy + Math.sin(a) * rc]); } };
+  const s = R - rc;
+  seg(-s, R, s, R, 60); arc(s, s, Math.PI / 2, 14); seg(R, s, R, -s, 60); arc(s, -s, 0, 14);
+  seg(s, -R, -s, -R, 60); arc(-s, -s, -Math.PI / 2, 14); seg(-R, -s, -R, s, 60); arc(-s, s, Math.PI, 14);
+  // the arcs above run clockwise in screen terms; fix order by sorting along the loop
+  const ord = [pts[0]]; const rest = pts.slice(1);
+  while (rest.length) { const [lx, ly] = ord[ord.length - 1]; let bi = 0, bd = 1e9; rest.forEach((p, i) => { const d = (p[0] - lx) ** 2 + (p[1] - ly) ** 2; if (d < bd) { bd = d; bi = i; } }); ord.push(rest.splice(bi, 1)[0]); }
+  const cum = [0]; for (let i = 1; i <= ord.length; i++) { const a = ord[i - 1], b = ord[i % ord.length]; cum.push(cum[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
+  return { pts: ord, cum, len: cum[cum.length - 1] };
+}
+function sample(path, s) {
+  s = ((s % path.len) + path.len) % path.len;
+  let lo = 0, hi = path.cum.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (path.cum[m] <= s) lo = m; else hi = m; }
+  const a = path.pts[lo], b = path.pts[(lo + 1) % path.pts.length], t = (s - path.cum[lo]) / Math.max(1e-6, path.cum[lo + 1] - path.cum[lo]);
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+}
+const LANES = [lanePath(65, 11), lanePath(74.5, 14)];
+const traffic = [];
+[[0, 1, 0], [0, 1, 60], [0, 1, 150], [0, 1, 260], [1, -1, 30], [1, -1, 120], [1, -1, 210], [1, -1, 320]].forEach(([lane, dir, s0], i) => traffic.push({ lane, dir, s: s0, vol: CARS[i % CARS.length], spin: 0, speed: CARS[i % CARS.length] === CARS[4] ? 15 : 19 + (i % 3) * 2 }));
+
+// ---------- camera ----------
+const cam = { x: 0, y: 6, yaw: 0.7, vel: 0, dragging: false, idle: 0, zoom: 1, zoomTarget: 1, minZoom: 0.2, maxZoom: 5 };
+const panWorld = (dx, dy) => { // screen-space drag (css px) -> world translation of the focus
+  const s = view.scale, c = Math.cos(cam.yaw), sn = Math.sin(cam.yaw);
+  const ux = -dx / s, uy = -dy / s / SQ;
+  cam.x += ux * c + uy * sn; cam.y += -ux * sn + uy * c;
+  cam.x = Math.max(-90, Math.min(90, cam.x)); cam.y = Math.max(-90, Math.min(90, cam.y));
+};
+orbitControls(view.canvas, cam, { yawSpeed: 0.008, panWith: panWorld });
+const setZoom = (d) => { const nz = Math.max(-2, Math.min(3, view.zoom + d)); if (nz !== view.zoom) { view.zoom = nz; view.resize(); } };
+view.canvas.addEventListener("wheel", (e) => { e.preventDefault(); setZoom(e.deltaY < 0 ? 1 : -1); }, { passive: false });
+document.getElementById("zi").onclick = () => setZoom(1);
+document.getElementById("zo").onclick = () => setZoom(-1);
+let raining = true;
+const rb = document.getElementById("rain");
+const toggleRain = () => { raining = !raining; rb.classList.toggle("on", raining); };
+rb.onclick = toggleRain;
+const keys = new Set();
+addEventListener("keydown", (e) => {
+  keys.add(e.key.toLowerCase());
+  if (e.key === "+" || e.key === "=") setZoom(1);
+  if (e.key === "-" || e.key === "_") setZoom(-1);
+  if (e.key === "r" || e.key === "R") toggleRain();
+});
+addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
+let lastPinch = 1;
+
+// ---------- night lighting ----------
+const light = makeLight([0.35, -0.55, 0.76], SQ, { ambient: 0.92, emissiveBoost: 1.15 });
+const drops = Array.from({ length: 170 }, (_, i) => ({ x: hash(i, 1, 2), y: hash(i, 2, 2), sp: 0.8 + hash(i, 3, 2) * 0.5 }));
+const splashes = [];
+let T = 0, last = performance.now(), bladeOn = true, bladeT = 0;
+
+function reflections(stage, originY, strength, ripple) {
+  // wet-street mirror: every emissive pixel at height wz reappears 2*wz below, on the plate only
+  const { aw, ah, buf32, idBuf, zBuf, emiBuf } = stage;
+  const k1 = light.cosE / SQ + light.sinE, w3 = [0.55 * strength, 0.32 * strength, 0.14 * strength];
+  for (let y = 1; y < ah; y++) {
+    const sy = y - originY;
+    for (let x = 0; x < aw; x++) {
+      const i = y * aw + x;
+      if (!emiBuf[i] || !idBuf[i]) continue;
+      const wz = (zBuf[i] - light.cosE * sy / SQ) / k1;
+      if (wz < 1.5) continue;
+      const ty = Math.round(y + 2 * wz * LIFT);
+      if (ty >= ah) continue;
+      const tx = x + (ripple ? Math.round(Math.sin(ty * 0.9 + T * 7) * 0.8) : 0);
+      if (tx < 0 || tx >= aw) continue;
+      const c = buf32[i];
+      for (let s = 0; s < 3; s++) {
+        const yy = ty + s; if (yy >= ah) break;
+        const j = yy * aw + tx;
+        if ((idBuf[j] >> 7) !== 511 || emiBuf[j]) continue;
+        const g = buf32[j], k = w3[s];
+        const r = (g & 255) + ((c & 255) - (g & 255)) * k, gg = (g >>> 8 & 255) + ((c >>> 8 & 255) - (g >>> 8 & 255)) * k, b = (g >>> 16 & 255) + ((c >>> 16 & 255) - (g >>> 16 & 255)) * k;
+        buf32[j] = (0xff000000 | (b << 16) | (gg << 8) | r) >>> 0;
+      }
+    }
+  }
+}
+
+function frame(now) {
+  const dt = Math.max(0, Math.min(1 / 30, (now - last) / 1000)); last = now; T += dt; cam.idle += dt;
+  // keyboard pan / rotate
+  const kp = 60 * dt * view.scale;
+  if (keys.has("a") || keys.has("arrowleft")) panWorld(kp, 0);
+  if (keys.has("d") || keys.has("arrowright")) panWorld(-kp, 0);
+  if (keys.has("w") || keys.has("arrowup")) panWorld(0, kp);
+  if (keys.has("s") || keys.has("arrowdown")) panWorld(0, -kp);
+  if (keys.has("q")) cam.yaw -= 1.2 * dt;
+  if (keys.has("e")) cam.yaw += 1.2 * dt;
+  if (keys.size) cam.idle = 0;
+  if (!cam.dragging) { cam.yaw += cam.vel * dt; cam.vel *= Math.exp(-2.4 * dt); if (cam.idle > 4) cam.yaw += 0.05 * dt * Math.min(1, cam.idle - 4); }
+  if (cam.zoomTarget && Math.abs(cam.zoomTarget - lastPinch) > 0.35) { setZoom(cam.zoomTarget > lastPinch ? 1 : -1); lastPinch = cam.zoomTarget; }
+  if (!cam.dragging) lastPinch = cam.zoomTarget = 1;
+
+  const th = cam.yaw, ct = Math.cos(th), sn = Math.sin(th);
+  const rot = (x, y) => { const a = x - cam.x, b = y - cam.y; return [a * ct - b * sn, a * sn + b * ct]; };
+  const { stage, aw, ah } = view, buf = stage.buf32;
+  const originX = Math.floor(aw / 2), originY = Math.floor(ah * 0.6);
+  const dc = { originX, originY, squash: SQ, lift: LIFT, light };
+
+  // sky: deep navy bands with a faint city-glow near the bottom
+  stage.clear(0);
+  const bands = [P("#05070f"), P("#070a16"), P("#0a0e1d"), P("#0d1224"), P("#11172c"), P("#161c33")];
+  for (let y = 0; y < ah; y++) buf.fill(packRgba(...bands[Math.min(5, Math.floor(y / ah * 6))]), y * aw, y * aw + aw);
+
+  const [px, py] = rot(0, 0);
+  draw(stage, place(PLATE, px, py, 0, th), dc, 511);
+  const shadowers = [];
+  let pid = 2;
+  for (const b of B) { const [x, y] = rot(b.x, b.y); const inst = place(b.vol, x, y, 0, th + b.yaw); draw(stage, inst, dc, pid++); shadowers.push(inst); }
+  // hotel blade sign: flickers like a tired neon tube
+  bladeT -= dt; if (bladeT <= 0) { bladeOn = !bladeOn || hash(T * 10 | 0, 1, 4) < 0.6; bladeT = bladeOn ? 0.6 + hash(T * 20 | 0, 2, 4) * 3 : 0.05 + hash(T * 30 | 0, 3, 4) * 0.12; }
+  { const [x, y] = rot(32 - 15, -34 + 8); draw(stage, place(BLADE[bladeOn ? 1 : 0], x, y, 8, th + Math.PI / 2), dc, pid++); }
+  for (const s of STATIC) { const [x, y] = rot(s.x, s.y); const inst = place(s.vol, x, y, 0, th + (s.yaw || 0)); draw(stage, inst, dc, pid++); shadowers.push(inst); }
+  const pools = [];
+  for (const l of LAMPS) {
+    const [x, y] = rot(l.x, l.y); draw(stage, place(LAMP, x, y, 0, th + l.yaw), dc, pid++);
+    const hx = l.x - Math.sin(l.yaw) * 8, hy = l.y + Math.cos(l.yaw) * 8; pools.push([...rot(hx, hy), 17, [255, 214, 150], 0.3]);
+  }
+  // traffic
+  for (const c of traffic) {
+    const lane = LANES[c.lane];
+    c.s += c.dir * c.speed * dt; c.spin += c.speed * dt;
+    const [x0, y0] = sample(lane, c.s), [x1, y1] = sample(lane, c.s + c.dir * 2);
+    const hd = Math.atan2(-(x1 - x0), y1 - y0);
+    const [x2, y2] = sample(lane, c.s + c.dir * 7);
+    const steer = Math.atan2(-(x2 - x1), y2 - y1) - hd;
+    const [rx, ry] = rot(x0, y0);
+    const car = place(c.vol, rx, ry, 0.6, th + hd);
+    draw(stage, car, dc, pid++);
+    const half = (c.vol.l - 1) / 2 - 3, fwx = -Math.sin(hd), fwy = Math.cos(hd), rtx = Math.cos(hd), rty = Math.sin(hd);
+    const ph = Math.floor(c.spin / 3) & 1;
+    for (const [ax, ay, front] of [[-4, half, 1], [3, half, 1], [-4, -half, 0], [3, -half, 0]]) {
+      const wx = x0 + rtx * ax + fwx * ay, wy = y0 + rty * ax + fwy * ay;
+      const [qx, qy] = rot(wx, wy);
+      draw(stage, place(WHEEL[ph], qx, qy, 0.2, th + hd + (front ? Math.max(-0.5, Math.min(0.5, ((steer + Math.PI * 3) % (Math.PI * 2)) - Math.PI)) : 0)), dc, pid);
+    }
+    pid++;
+    pools.push([...rot(x0 + fwx * (half + 11), y0 + fwy * (half + 11)), 9, [255, 246, 214], 0.22]);
+    shadowers.push(car);
+  }
+  shadowMultiply(stage, scratch, shadowers, { originX, originY, squash: SQ, shiftX: -0.12, shiftY: -0.04, near: 0.72, far: 0.86, onlyPad: true });
+  applyOutlines(stage, { outlineCol: packRgba(4, 6, 12), creaseCol: packRgba(14, 18, 30), creaseDepth: 4 });
+  grade(stage, [0.56, 0.62, 0.92], [3, 5, 16], true);
+  for (const [x, y, r, col, k] of pools) lightPool(stage, originX + x, originY + y * SQ, r, SQ, col, k);
+  reflections(stage, originY, raining ? 0.75 : 0.42, raining);
+  glow(stage, 0.5, 3);
+
+  // aviation light on the tower antenna and a beacon on the hotel roof
+  for (const b of B) if (b.tip) {
+    if (Math.sin(T * 3 + b.x) < 0.2) continue;
+    const [x, y] = rot(b.tip[0], b.tip[1]);
+    const sx = Math.round(originX + x), sy = Math.round(originY + y * SQ - b.tip[2]);
+    for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) { const X = sx + a, Y = sy + c; if (X < 0 || Y < 0 || X >= aw || Y >= ah) continue; buf[Y * aw + X] = (a === 0 && c === 0) ? packRgba(255, 210, 210) : (a === 0 || c === 0 ? packRgba(255, 50, 60) : buf[Y * aw + X]); }
+  }
+  // rain: screen-space streaks plus splash ticks on the wet ground
+  if (raining) {
+    for (const d of drops) {
+      d.y += d.sp * dt * 1.4; if (d.y > 1) { d.y -= 1; d.x = hash(d.x * 1e4 | 0, T * 60 | 0, 7); }
+      const x0 = Math.floor(d.x * aw + d.y * 18), y0 = Math.floor(d.y * ah);
+      for (let k = 0; k < 4; k++) { const X = x0 - (k >> 1), Y = y0 - k; if (X < 0 || Y < 0 || X >= aw || Y >= ah) continue; const i = Y * aw + X, g = buf[i]; const m = 0.35 - k * 0.07; buf[i] = (0xff000000 | (((g >>> 16 & 255) + (215 - (g >>> 16 & 255)) * m) << 16) | (((g >>> 8 & 255) + (200 - (g >>> 8 & 255)) * m) << 8) | ((g & 255) + (175 - (g & 255)) * m)) >>> 0; }
+    }
+    for (let k = 0; k < 10; k++) { const X = Math.floor(hash(k, T * 30 | 0, 11) * aw), Y = Math.floor(hash(k, T * 30 | 0, 12) * ah); if ((stage.idBuf[Y * aw + X] >> 7) === 511) splashes.push({ X, Y, t: 0.12 }); }
+    for (let i = splashes.length - 1; i >= 0; i--) {
+      const s = splashes[i]; s.t -= dt; if (s.t <= 0) { splashes.splice(i, 1); continue; }
+      const c = packRgba(150, 170, 205);
+      for (const [a, b] of [[-1, 0], [1, 0], [0, -1]]) { const X = s.X + a, Y = s.Y + b; if (X >= 0 && Y >= 0 && X < aw && Y < ah) buf[Y * aw + X] = c; }
+    }
+  }
+  view.present();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__city = { cam, setZoom, view, toggleRain };
+</script>
+</body>
+</html>

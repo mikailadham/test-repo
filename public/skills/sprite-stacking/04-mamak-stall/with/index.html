@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mamak Corner – sprite-stacked diorama</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #101a22; overflow: hidden; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #f3ead6; -webkit-user-select: none; user-select: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; touch-action: none; cursor: grab; }
+  h1 { position: fixed; top: 14px; left: 16px; margin: 0; font-size: 18px; letter-spacing: .5px; text-shadow: 2px 2px 0 #000; pointer-events: none; }
+  h1 small { display: block; font-size: 12px; font-weight: 400; opacity: .8; margin-top: 3px; }
+  #hint { position: fixed; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 13px; opacity: .8; pointer-events: none; padding: 0 12px; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Sprite-stacked mamak stall diorama with a spinning ceiling fan and steaming teh tarik"></canvas>
+<h1>Mamak Corner<small>buka 24 jam · sprite stacked</small></h1>
+<div id="hint">Drag to turn the diorama</div>
+<script type="module">
+import { createVolume, MAT_SATIN, MAT_CHROME, makeLight, applyOutlines, createStage, createFxBuffer, splatFxDiscZ, compositeFxZ, packRgba } from "./ply2d.js";
+import { createView, place, draw, shadowMultiply, glow, lightPool, hexRgb, hash, mixc, orbitControls } from "./kit.js";
+
+const SQ = 0.75, LIFT = 1.0;
+const view = createView(document.getElementById("c"), { minArtW: 172, minArtH: 172, maxScale: 6 });
+let scratch = createStage(view.aw, view.ah), fx = createFxBuffer(view.aw, view.ah);
+view.onResize = (v) => { scratch = createStage(v.aw, v.ah); fx = createFxBuffer(v.aw, v.ah); };
+const P = hexRgb;
+
+const TILE_A = P("#e9efe8"), TILE_B = P("#8fc7c0"), TRIMC = P("#2f6e74"), PAINT = P("#cfe3c4"), PAINT_D = P("#b9d3ae"), OUTER = P("#7d6a5a");
+const BEAMC = P("#4b4f57"), STEEL = P("#c5ccd2"), STEEL_D = P("#8f979e"), RED = P("#d23a31"), RED_D = P("#a52a24"), YEL = P("#ffd34a");
+const FLOOR_A = P("#e4d8c0"), FLOOR_B = P("#d6c8ad"), GROUT = P("#b8a98c"), PLINTH = P("#5a3e2b"), PLINTH_D = P("#47301f");
+const BOARD = P("#1f4a3a"), WOOD = P("#6b4529"), WHITE = P("#f7f4ea"), TUBE = P("#eaffff"), GLASS = P("#bfe6ef");
+const TEA = P("#b8702f"), FOAM = P("#f3e3c0"), ROTI = P("#e9c27a"), ROTI_D = P("#c98d45"), CURRY = P("#d98a2b"), DHAL = P("#e6b93e");
+
+// ---- the room: two walls, counter, tea station, fridge, roti griddle, menu board, beam ----
+const RW = 104, RL = 84, RH = 52, RCX = (RW - 1) / 2, RCY = (RL - 1) / 2;
+const FONT = { "2": ["111", "001", "111", "100", "111"], "4": ["101", "101", "111", "001", "001"], "J": ["001", "001", "001", "101", "111"], "A": ["010", "101", "111", "101", "101"], "M": ["10001", "11011", "10101", "10001", "10001"], " ": ["0", "0", "0", "0", "0"] };
+function buildRoom() {
+  const v = createVolume(RW, RL, RH);
+  const B = (x0, y0, z0, x1, y1, z1, c, m = 0, e = false) => v.fillBox(x0, y0, z0, x1, y1, z1, c, m, e);
+  const S = (x, y, z, c, m = 0, e = false) => v.set(x, y, z, c, m, e);
+  const wallCol = (u, z, outer) => outer ? (z % 6 === 0 ? P("#6e5d4f") : OUTER) : z <= 13 ? (((u >> 1) + (z >> 1)) % 2 ? TILE_A : TILE_B) : z === 14 ? TRIMC : z >= 46 ? BEAMC : ((u + z) % 11 === 0 ? PAINT_D : PAINT);
+  for (let z = 0; z <= 47; z++) {
+    for (let x = 0; x < RW - 6; x++) for (let y = 0; y <= 3; y++) S(x, y, z, wallCol(x, z, y === 0));
+    for (let y = 0; y < RL; y++) for (let x = 0; x <= 3; x++) S(x, y, z, wallCol(RL - y, z, x === 0));
+  }
+  // menu board (backlit): rows of dishes + prices, red header band
+  B(26, 4, 22, 74, 5, 44, WOOD);
+  for (let x = 28; x <= 72; x++) for (let z = 24; z <= 43; z++) {
+    let c = BOARD;
+    if (z >= 37) c = RED;
+    else if ((z - 25) % 3 === 0 && z < 36) { const row = (z - 25) / 3; const len = 14 + Math.floor(hash(row, 1, 3) * 12); if (x >= 30 && x < 30 + len && (x + row) % 5 !== 0) c = WHITE; else if (x >= 64 && x <= 70 && x % 3 !== 2) c = YEL; }
+    S(x, 5, z, c, 0, true);
+  }
+  { let cx = 39; for (const ch of "24 JAM") { const g = FONT[ch]; for (let r = 0; r < 5; r++) for (let k = 0; k < g[0].length; k++) if (g[r][k] === "1") S(cx + k, 5, 42 - r, YEL, 0, true); cx += g[0].length + 1; } }
+  // wall clock
+  for (let x = -5; x <= 5; x++) for (let z = -5; z <= 5; z++) { const d = Math.hypot(x, z); if (d <= 5) S(86 + x, 4, 36 + z, d > 4 ? BEAMC : WHITE); }
+  B(86, 5, 36, 86, 5, 39, BEAMC); B(86, 5, 36, 88, 5, 36, RED);
+  // fluorescent tubes on both walls (emissive)
+  B(8, 4, 43, 24, 5, 44, TUBE, 0, true); B(7, 4, 45, 25, 5, 45, STEEL_D);
+  B(4, 50, 43, 5, 70, 44, TUBE, 0, true); B(4, 49, 45, 5, 71, 45, STEEL_D);
+  // TV on the left wall (screen drawn as an animated part)
+  B(4, 22, 29, 5, 42, 41, BEAMC); B(4, 21, 27, 4, 23, 28, BEAMC);
+  // "24 JAM" lightbox sign on the left wall
+  B(4, 58, 26, 5, 82, 35, RED_D);
+  const msg = "24 JAM"; let cy = 80;
+  for (const ch of msg) { const g = FONT[ch]; const w = g[0].length; for (let r = 0; r < 5; r++) for (let k = 0; k < w; k++) if (g[r][k] === "1") S(6, cy - k, 33 - r, YEL, 0, true); cy -= w + 1; }
+  for (let y = 59; y <= 81; y++) for (let z = 27; z <= 34; z++) if (!v.get(6, y, z)) S(5, y, z, RED, 0, true);
+  // drinks fridge (back-left)
+  B(4, 4, 0, 17, 15, 33, WHITE);
+  B(5, 15, 3, 16, 15, 30, STEEL_D);
+  for (let x = 6; x <= 15; x++) for (let z = 4; z <= 29; z++) {
+    const shelf = (z - 4) % 7 === 0;
+    const bottle = !shelf && (z - 4) % 7 <= 4 && x % 3 !== 2;
+    const col = shelf ? STEEL : bottle ? [P("#e8463c"), P("#3e9be0"), P("#ffcf3a"), P("#59c06b")][(Math.floor(x / 3) + Math.floor((z - 4) / 7)) % 4] : P("#dff6ff");
+    S(x, 15, z, col, 0, true);
+  }
+  B(5, 15, 31, 16, 15, 32, P("#2d7fd3"), 0, true);
+  // counter with glass food display + tea station
+  for (let x = 56; x <= 97; x++) for (let y = 4; y <= 19; y++) for (let z = 0; z <= 15; z++) {
+    const front = y === 19 || x === 56;
+    S(x, y, z, z <= 1 ? RED_D : z === 15 ? STEEL : front ? (x % 4 === 0 ? STEEL_D : STEEL) : STEEL_D, z === 15 ? MAT_SATIN : 0);
+  }
+  const trays = [P("#d2452a"), P("#e9b23a"), P("#5c9a3a"), P("#7a3e22"), P("#f2efe6"), P("#e07a2c")];
+  for (let i = 0; i < 6; i++) { const tx = 59 + (i % 3) * 6, ty = 7 + Math.floor(i / 3) * 6; B(tx, ty, 16, tx + 4, ty + 4, 16, STEEL); B(tx + 1, ty + 1, 17, tx + 3, ty + 3, 17, trays[i]); }
+  for (const [x, y] of [[57, 5], [77, 5], [57, 18], [77, 18]]) B(x, y, 16, x, y, 23, GLASS);
+  B(57, 5, 23, 77, 18, 23, GLASS); for (let x = 58; x <= 76; x++) for (let y = 6; y <= 17; y++) v.clear(x, y, 23);
+  B(57, 18, 16, 77, 18, 16, GLASS);
+  // tea urn (big chrome cylinder), pulling mugs, condensed-milk tins
+  v.fillCylinder(89, 11, 16, 29, 4.6, STEEL, MAT_CHROME); v.fillCylinder(89, 11, 30, 31, 3.4, STEEL_D, MAT_CHROME); v.fillCylinder(89, 11, 32, 32, 1.2, BEAMC);
+  B(88, 15, 19, 90, 17, 20, BEAMC);
+  v.fillCylinder(81, 15, 16, 21, 1.7, STEEL, MAT_CHROME); v.fillCylinder(83, 9, 16, 20, 1.7, STEEL, MAT_CHROME);
+  for (const [x, y] of [[95, 7], [95, 12]]) { v.fillCylinder(x, y, 16, 19, 1.6, WHITE); v.fillCylinder(x, y, 17, 17, 1.7, RED); }
+  // roti canai griddle station (front-left)
+  B(6, 58, 0, 26, 72, 11, STEEL_D); B(6, 58, 0, 26, 58, 11, STEEL); B(7, 59, 2, 25, 71, 2, STEEL);
+  B(8, 60, 12, 24, 70, 12, P("#2b2b2e"), MAT_SATIN);
+  for (const [cx, cy2] of [[12.5, 64.5], [19.5, 66]]) for (let x = -4; x <= 4; x++) for (let y = -4; y <= 4; y++) { const d = Math.hypot(x, y); if (d <= 3.6) S(cx + x, cy2 + y, 13, hash(x + 9, y + 9, cx | 0) < 0.25 ? ROTI_D : ROTI); }
+  v.fillCylinder(22, 61.5, 13, 14, 1.6, STEEL); v.fillCylinder(22, 61.5, 14, 14, 1.0, DHAL);
+  // beam across the room with a pillar on the open side, fan downrod, tube under the beam
+  B(4, 45, 46, 101, 47, 48, BEAMC);
+  B(98, 44, 0, 101, 48, 48, PAINT); B(98, 44, 0, 101, 48, 13, TILE_B); B(98, 44, 14, 101, 48, 14, TRIMC);
+  B(50, 45, 37, 51, 46, 45, STEEL_D); B(49, 44, 45, 52, 47, 45, STEEL_D);
+  B(16, 45, 44, 36, 46, 45, TUBE, 0, true);
+  return v.build({ normals: true, pivot: [RCX, RCY, 0] });
+}
+function buildFloor() {
+  const W = RW + 4, L = RL + 4, H = 7, v = createVolume(W, L, H);
+  for (let z = 0; z < H; z++) for (let y = 0; y < L; y++) for (let x = 0; x < W; x++) {
+    let c;
+    if (z === H - 1) { const gx = (x - 2) % 7, gy = (y - 2) % 7; c = gx === 0 || gy === 0 ? GROUT : ((Math.floor(x / 7) + Math.floor(y / 7)) % 2 ? FLOOR_A : FLOOR_B); if (hash(x, y, 2) < 0.03) c = GROUT; }
+    else c = z === H - 2 ? P("#3a281b") : (z % 2 ? PLINTH : PLINTH_D);
+    v.set(x, y, z, c);
+  }
+  return v.build({ normals: true, pivot: [(W - 1) / 2, (L - 1) / 2, H] });
+}
+function buildTV(frame) {
+  const v = createVolume(1, 19, 11);
+  for (let y = 0; y < 19; y++) for (let z = 0; z < 11; z++) {
+    let c = (y >> 1) % 2 ? P("#3fa34d") : P("#36953f");
+    if (y === 9 || z === 0 || z === 10 || y === 0 || y === 18) c = P("#e8f5e8");
+    if (z === 10 && y < 6) c = P("#1d2a6a");
+    v.set(0, y, z, c, 0, true);
+  }
+  const pl = [[4, 3], [6, 7], [12, 5], [14, 2], [8, 4]];
+  pl.forEach(([y, z], i) => { const yy = Math.round(y + Math.sin(frame * 1.7 + i) * 2), zz = Math.round(z + Math.cos(frame * 1.3 + i * 2) * 1.5); v.set(0, yy, zz, i % 2 ? P("#ff4a3d") : P("#fff36a"), 0, true); });
+  v.set(0, 9 + Math.round(Math.sin(frame) * 5), 5 + Math.round(Math.cos(frame * 2) * 2), P("#ffffff"), 0, true);
+  return v.build({ normals: false, pivot: [0, 0, 0] });
+}
+function buildTable(items) {
+  const v = createVolume(19, 19, 22), c = 9;
+  v.fillBox(c - 1, c - 1, 0, c, c, 12, STEEL_D); v.fillBox(c - 6, c - 1, 0, c + 6, c, 1, STEEL_D); v.fillBox(c - 1, c - 6, 0, c, c + 6, 1, STEEL_D);
+  v.fillBox(0, 0, 13, 18, 18, 13, STEEL_D, MAT_SATIN); v.fillBox(1, 1, 14, 17, 17, 14, P("#eceae4"), MAT_SATIN);
+  for (let x = 1; x <= 17; x++) for (let y = 1; y <= 17; y++) if (hash(x, y, 8) < 0.06) v.set(x, y, 14, P("#c9c6bf"), MAT_SATIN);
+  for (const it of items) {
+    if (it.k === "tea") { const [x, y] = it.p; v.fillBox(x, y, 15, x + 2, y + 2, 19, TEA); v.fillBox(x, y, 20, x + 2, y + 2, 20, FOAM); v.set(x, y, 21, GLASS); v.set(x + 2, y + 2, 21, GLASS); }
+    if (it.k === "roti") { const [x, y] = it.p; for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) { const d = Math.hypot(a, b); if (d <= 4.2) v.set(x + a, y + b, 15, d > 3.2 ? WHITE : (hash(a + 5, b + 5, 4) < 0.25 ? ROTI_D : ROTI)); } }
+    if (it.k === "bowl") { const [x, y] = it.p; v.fillCylinder(x, y, 15, 16, 2.1, STEEL, MAT_SATIN); v.fillCylinder(x, y, 16, 16, 1.4, it.c || CURRY); }
+    if (it.k === "mee") { const [x, y] = it.p; for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) { const d = Math.hypot(a, b); if (d <= 4.2) v.set(x + a, y + b, 15, d > 3.2 ? WHITE : (hash(a, b, 6) < 0.3 ? P("#c2562a") : P("#e08a3a"))); if (d < 2.4 && hash(a, b, 7) < 0.4) v.set(x + a, y + b, 16, hash(a, b, 9) < 0.5 ? P("#5aa63c") : P("#e08a3a")); } }
+  }
+  return v.build({ normals: true, pivot: [c, c, 0] });
+}
+function buildStool(col) {
+  const v = createVolume(8, 8, 9), c = 3.5;
+  for (const [x, y] of [[1, 1], [5, 1], [1, 5], [5, 5]]) v.fillBox(x, y, 0, x + 1, y + 1, 7, col);
+  v.fillCylinder(c, c, 7, 8, 3.7, col); v.fillCylinder(c, c, 8, 8, 1.2, mixc(col, [0, 0, 0], 0.35));
+  return v.build({ normals: true, pivot: [c, c, 0] });
+}
+function buildStoolStack(cols) {
+  const v = createVolume(8, 8, 9 + cols.length * 2), c = 3.5;
+  cols.forEach((col, i) => { const z0 = i * 2; for (const [x, y] of [[1, 1], [5, 1], [1, 5], [5, 5]]) v.fillBox(x, y, z0, x + 1, y + 1, z0 + 7, col); v.fillCylinder(c, c, z0 + 7, z0 + 8, 3.7, col); });
+  return v.build({ normals: true, pivot: [c, c, 0] });
+}
+function buildFan() {
+  const v = createVolume(41, 41, 4), c = 20;
+  v.fillCylinder(c, c, 1, 3, 3.4, P("#d9b866"), MAT_SATIN); v.fillCylinder(c, c, 0, 0, 2.2, P("#a8843e"), MAT_SATIN);
+  for (let k = 0; k < 3; k++) {
+    const a = k / 3 * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+    for (let s = 2.5; s <= 19.5; s += 0.4) {
+      const w = s < 6 ? 1.1 : 3.3 - Math.max(0, s - 16) * 0.25;
+      for (let o = -w; o <= w; o += 0.4) v.set(c + ca * s - sa * o, c + sa * s + ca * o, 2, s < 6 ? P("#c9a45a") : (Math.abs(o) > w - 0.7 ? P("#5e3b22") : (Math.floor(s / 2) % 2 ? P("#8d5a33") : P("#9a6539"))), s < 6 ? MAT_SATIN : 0);
+    }
+  }
+  return v.build({ normals: true, pivot: [c, c, 0] });
+}
+function buildCat() {
+  const v = createVolume(9, 11, 5);
+  for (let x = 0; x < 9; x++) for (let y = 0; y < 11; y++) for (let z = 0; z < 5; z++) {
+    const d = Math.hypot((x - 4) / 4, (y - 5) / 5, (z - 0.5) / 3);
+    if (d > 1) continue;
+    v.set(x, y, z, (y + (z >> 1)) % 3 === 0 ? P("#c8732f") : P("#e89a4a"));
+  }
+  v.fillSphere(4, 9, 3, 2.2, P("#e89a4a")); v.set(3, 10, 5, P("#c8732f")); v.set(5, 10, 5, P("#c8732f"));
+  for (let k = 0; k < 6; k++) v.set(1 + k * 0.4, 2 + k, 1, P("#c8732f"));
+  return v.build({ normals: true, pivot: [4, 5, 0] });
+}
+
+const ROOM = buildRoom(), FLOOR = buildFloor(), FAN = buildFan(), CAT = buildCat();
+const TVF = [0, 1, 2, 3].map(buildTV);
+const TABLES = [
+  { vol: buildTable([{ k: "tea", p: [3, 3] }, { k: "tea", p: [13, 12] }, { k: "roti", p: [10, 5] }, { k: "bowl", p: [5, 12], c: DHAL }]), x: 38, y: 62, teas: [[4, 4], [14, 13]] },
+  { vol: buildTable([{ k: "tea", p: [3, 12] }, { k: "tea", p: [6, 3] }, { k: "tea", p: [14, 6] }, { k: "mee", p: [11, 12] }]), x: 72, y: 60, teas: [[4, 13], [7, 4], [15, 7]] },
+];
+const STOOLS = [P("#d93a30"), P("#2f6fd1"), P("#2fa35a"), P("#f0b429")].map(buildStool);
+const STACK = buildStoolStack([P("#d93a30"), P("#d93a30"), P("#2f6fd1"), P("#2f6fd1"), P("#d93a30")]);
+const FURN = [
+  { vol: STOOLS[0], x: 27, y: 58 }, { vol: STOOLS[1], x: 49, y: 66 }, { vol: STOOLS[2], x: 36, y: 74 }, { vol: STOOLS[3], x: 41, y: 50 },
+  { vol: STOOLS[1], x: 61, y: 63 }, { vol: STOOLS[0], x: 84, y: 57 }, { vol: STOOLS[3], x: 70, y: 72 }, { vol: STOOLS[2], x: 75, y: 48 },
+  { vol: STACK, x: 92, y: 74 }, { vol: CAT, x: 80, y: 66, yaw: 0.9 },
+];
+// steam sources in room-local coords (x, y, z): every glass of teh tarik, the urn, the roti on the griddle
+const SOURCES = [];
+for (const t of TABLES) for (const [gx, gy] of t.teas) SOURCES.push({ x: t.x - 9 + gx, y: t.y - 9 + gy, z: 21, rate: 0.11, big: 0 });
+SOURCES.push({ x: 89, y: 11, z: 33, rate: 0.1, big: 1 }, { x: 12.5, y: 64.5, z: 14, rate: 0.28, big: 0 }, { x: 19.5, y: 66, z: 14, rate: 0.28, big: 0 }, { x: 22, y: 61.5, z: 15, rate: 0.3, big: 0 });
+SOURCES.forEach((s, i) => s.acc = hash(i, 1, 1) * s.rate);
+
+const st = { yaw: 0.62, vel: 0, dragging: false, idle: 9 };
+orbitControls(view.canvas, st, { yawSpeed: 0.01 });
+addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") st.yaw -= 0.12; if (e.key === "ArrowRight") st.yaw += 0.12; });
+const YMIN = 0.12, YMAX = 1.45;
+const light = makeLight([-0.35, -0.3, 0.88], SQ, { ambient: 1.0, emissiveBoost: 1.08 });
+const STEAM = { 1: [packRgba(196, 204, 210), packRgba(226, 232, 236), packRgba(250, 252, 252)] };
+const steam = [];
+let fanA = 0, T = 0, last = performance.now();
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+function wisp(stage, cx, cy, r, a, depth) {
+  const { aw, ah, buf32, idBuf, zBuf } = stage;
+  for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
+    if (x < 0 || y < 0 || x >= aw || y >= ah) continue;
+    const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / r;
+    if (d > 1) continue;
+    const cover = a * (d < 0.5 ? 1 : 1 - (d - 0.5) * 1.6);
+    if (BAYER[((y & 3) << 2) | (x & 3)] >= cover * 16) continue;
+    const i = y * aw + x;
+    if (idBuf[i] && zBuf[i] > depth) continue;
+    const c = buf32[i], k = 0.72;
+    const rr = (c & 255) + (250 - (c & 255)) * k, gg = (c >>> 8 & 255) + (252 - (c >>> 8 & 255)) * k, bb = (c >>> 16 & 255) + (255 - (c >>> 16 & 255)) * k;
+    buf32[i] = (0xff000000 | (bb << 16) | (gg << 8) | rr) >>> 0;
+  }
+}
+
+function frame(now) {
+  const dt = Math.max(0, Math.min(1 / 30, (now - last) / 1000)); last = now; T += dt; st.idle += dt;
+  if (!st.dragging) {
+    st.yaw += st.vel * dt; st.vel *= Math.exp(-2.5 * dt);
+    if (st.idle > 2) st.yaw += (0.78 + Math.sin(T * 0.22) * 0.5 - st.yaw) * Math.min(1, dt * 0.6);
+  }
+  if (st.yaw < YMIN) { st.yaw += (YMIN - st.yaw) * Math.min(1, dt * 10); st.vel = Math.max(0, st.vel); }
+  if (st.yaw > YMAX) { st.yaw += (YMAX - st.yaw) * Math.min(1, dt * 10); st.vel = Math.min(0, st.vel); }
+  fanA += dt * 7.5;
+  const th = st.yaw, ct = Math.cos(th), sn = Math.sin(th);
+  const at = (lx, ly) => { const x = lx - RCX, y = ly - RCY; return [x * ct - y * sn, x * sn + y * ct]; };
+
+  const { stage, aw, ah } = view, buf = stage.buf32;
+  const originX = Math.floor(aw / 2), originY = Math.floor(Math.min(ah * 0.64, ah / 2 + 40));
+  const dc = { originX, originY, squash: SQ, lift: LIFT, light };
+  // night street backdrop: stepped bands
+  const bands = [P("#0b141c"), P("#0e1922"), P("#111e29"), P("#152430"), P("#182a37")];
+  stage.clear(0);
+  for (let y = 0; y < ah; y++) buf.fill(packRgba(...bands[Math.min(4, Math.floor(y / ah * 5))]), y * aw, y * aw + aw);
+
+  draw(stage, place(FLOOR, 0, 0, 0, th), dc, 511);
+  draw(stage, place(ROOM, 0, 0, 0, th), dc, 2);
+  const [tvx, tvy] = at(6, 22);
+  draw(stage, place(TVF[Math.floor(T * 2.5) % 4], tvx, tvy, 30, th, 0, 0, [0, 0, 0]), dc, 3);
+  const shadowers = [];
+  let pid = 4;
+  for (const t of TABLES) { const [x, y] = at(t.x, t.y); const inst = place(t.vol, x, y, 0, th); draw(stage, inst, dc, pid++); shadowers.push(inst); }
+  for (const f of FURN) { const [x, y] = at(f.x, f.y); const inst = place(f.vol, x, y, 0, th + (f.yaw || 0)); draw(stage, inst, dc, pid++); shadowers.push(inst); }
+  const [fx0, fy0] = at(50.5, 45.5);
+  const fan = place(FAN, fx0, fy0, 34, th + fanA);
+  draw(stage, fan, dc, 30); shadowers.push(fan);
+  shadowMultiply(stage, scratch, shadowers, { originX, originY, squash: SQ, shiftX: 0.12, shiftY: 0.1, near: 0.78, far: 0.9, onlyPad: true });
+  applyOutlines(stage, { outlineCol: packRgba(12, 14, 18), creaseCol: packRgba(40, 44, 50) });
+  for (const [lx, ly, r] of [[26, 46, 22], [10, 60, 14], [10, 20, 12]]) { const [x, y] = at(lx, ly); lightPool(stage, originX + x, originY + y * SQ, r, SQ, [255, 250, 220], 0.12); }
+  glow(stage, 0.42, 2);
+
+  // steam: each wisp is born at its source's pose this frame, then only rises, sways and spreads
+  for (const s of SOURCES) {
+    s.acc += dt;
+    if (s.acc >= s.rate) { s.acc -= s.rate; const [x, y] = at(s.x, s.y); steam.push({ x, y, z: s.z, age: 0, life: s.big ? 2.4 : 1.7 + hash(T * 60 | 0, s.x | 0, 5) * 0.5, ph: hash(s.x | 0, T * 60 | 0, 2) * 6, big: s.big }); }
+  }
+  // translucent, dithered wisps (depth-tested against the shared z-buffer) instead of opaque puffs
+  for (let i = steam.length - 1; i >= 0; i--) {
+    const p = steam[i]; p.age += dt;
+    if (p.age > p.life) { steam.splice(i, 1); continue; }
+    const u = p.age / p.life;
+    p.z += (8 - u * 3) * dt; p.x += Math.sin(p.age * 3.2 + p.ph) * 3 * dt; p.y += Math.cos(p.age * 2.1 + p.ph) * 1.2 * dt;
+    const r = (p.big ? 1.6 : 1.1) + u * (p.big ? 3 : 2.1);
+    const a = (u < 0.12 ? u / 0.12 : 1 - (u - 0.12) / 0.88) * 1.05;
+    wisp(stage, originX + p.x, originY + p.y * SQ - p.z, r, a, p.y * light.cosE + p.z * light.sinE);
+  }
+  view.present();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__mamak = { st };
+</script>
+</body>
+</html>

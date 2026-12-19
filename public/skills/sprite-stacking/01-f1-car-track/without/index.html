@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel F1 – Track Day</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1b2a1b; overflow: hidden; font-family: ui-monospace, Menlo, Consolas, monospace; color: #fff; }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+  canvas { image-rendering: pixelated; display: block; }
+  #hud { position: absolute; top: 10px; left: 12px; font-size: 14px; line-height: 1.5; text-shadow: 2px 2px 0 #000; pointer-events: none; }
+  #hint { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font-size: 13px; opacity: .85; text-shadow: 1px 1px 0 #000; pointer-events: none; }
+  #touch { position: absolute; bottom: 40px; left: 0; right: 0; display: none; justify-content: space-between; padding: 0 16px; }
+  #touch div { display: flex; gap: 10px; }
+  #touch button { width: 64px; height: 64px; border-radius: 12px; border: 2px solid #fff8; background: #0007; color: #fff; font-size: 24px; touch-action: none; }
+  @media (pointer: coarse) { #touch { display: flex; } }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="c"></canvas></div>
+<div id="hud"></div>
+<div id="hint">Arrow keys / WASD to drive · R to reset</div>
+<div id="touch">
+  <div><button data-k="left">◀</button><button data-k="right">▶</button></div>
+  <div><button data-k="down">▼</button><button data-k="up">▲</button></div>
+</div>
+<script>
+// mini3d: a tiny flat-shaded polygon renderer for low-res pixel canvases.
+// World: x right, y forward, z up. Painter's algorithm, per-face Lambert shading.
+function Mini3D(canvas, W, H) {
+  const ctx = canvas.getContext('2d');
+  canvas.width = W; canvas.height = H;
+  ctx.imageSmoothingEnabled = false;
+  const R = {
+    ctx, W, H, faces: [],
+    cam: { x: 0, y: 0, z: 0, yaw: 0, pitch: 0.6, dist: 200, focal: 260, ortho: false, scale: 1, cx: W / 2, cy: H / 2 },
+    light: norm([-0.45, -0.55, 0.7]), lightColor: [1, 1, 1], amb: 0.45, dif: 0.7,
+  };
+  function norm(v) { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  R.norm = norm;
+  let cs, sn, cp, spc, camPos;
+  function setup() {
+    const c = R.cam;
+    cs = Math.cos(c.yaw); sn = Math.sin(c.yaw); cp = Math.cos(c.pitch); spc = Math.sin(c.pitch);
+    const y1 = -c.dist * cp;
+    camPos = [c.x + y1 * sn, c.y + y1 * cs, c.z + c.dist * spc];
+  }
+  R.project = function (p) {
+    const c = R.cam;
+    const x = p[0] - c.x, y = p[1] - c.y, z = p[2] - c.z;
+    const x1 = x * cs - y * sn, y1 = x * sn + y * cs;
+    const sy = y1 * spc + z * cp;
+    const depth = y1 * cp - z * spc + c.dist;
+    if (c.ortho) return [c.cx + x1 * c.scale, c.cy - sy * c.scale, depth];
+    const k = c.focal / Math.max(depth, 0.001);
+    return [c.cx + x1 * k, c.cy - sy * k, depth];
+  };
+  R.begin = function () { setup(); R.faces.length = 0; };
+  function shade(col, n, o) {
+    if (o && o.emissive) return col;
+    const d = Math.max(0, n[0] * R.light[0] + n[1] * R.light[1] + n[2] * R.light[2]);
+    const k = R.amb + R.dif * d;
+    const lc = R.lightColor;
+    return [col[0] * k * lc[0], col[1] * k * lc[1], col[2] * k * lc[2]];
+  }
+  // pts: array of [x,y,z] in world space, wound counter-clockwise seen from outside.
+  R.poly = function (pts, col, o) {
+    o = o || {};
+    const n = norm(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0])));
+    if (!o.twoSided) {
+      const toCam = sub(camPos, pts[0]);
+      if (R.cam.ortho) {
+        // view direction for ortho
+        const vd = [-sn * cp, -cs * cp, spc];
+        if (n[0] * vd[0] + n[1] * vd[1] + n[2] * vd[2] <= 0) return null;
+      } else if (n[0] * toCam[0] + n[1] * toCam[1] + n[2] * toCam[2] <= 0) return null;
+    }
+    const sp = []; let dsum = 0;
+    for (const p of pts) {
+      const q = R.project(p);
+      if (!R.cam.ortho && q[2] < 2) return null;
+      sp.push(q); dsum += q[2];
+    }
+    const f = { sp, depth: dsum / pts.length + (o.bias || 0), col: shade(col, n, o), layer: o.layer || 0, alpha: o.alpha == null ? 1 : o.alpha, decals: null };
+    R.faces.push(f);
+    return f;
+  };
+  // decal: drawn right after its parent face (windows, signs) so it never sinks behind it.
+  R.decal = function (parent, pts, col, o) {
+    if (!parent) return;
+    o = o || {};
+    const sp = pts.map(R.project);
+    const n = norm(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0])));
+    (parent.decals || (parent.decals = [])).push({ sp, col: shade(col, n, o), alpha: o.alpha == null ? 1 : o.alpha });
+  };
+  function rotz(p, ang, px, py) {
+    if (!ang) return p;
+    const c = Math.cos(ang), s = Math.sin(ang), dx = p[0] - px, dy = p[1] - py;
+    return [px + dx * c - dy * s, py + dx * s + dy * c, p[2]];
+  }
+  R.rotz = rotz;
+  // Box centred at (x,y), from z to z+h. o.rot rotates around (o.px,o.py) (default centre).
+  // Returns faces {top, front(-y), back(+y), left(-x), right(+x)} for decals.
+  R.box = function (x, y, z, w, d, h, col, o) {
+    o = o || {};
+    const a = o.rot || 0, px = o.px == null ? x : o.px, py = o.py == null ? y : o.py;
+    const hw = w / 2, hd = d / 2;
+    const P = [
+      [x - hw, y - hd, z], [x + hw, y - hd, z], [x + hw, y + hd, z], [x - hw, y + hd, z],
+      [x - hw, y - hd, z + h], [x + hw, y - hd, z + h], [x + hw, y + hd, z + h], [x - hw, y + hd, z + h],
+    ].map(p => rotz(p, a, px, py));
+    const top = o.topCol || col;
+    const r = {};
+    r.top = R.poly([P[4], P[5], P[6], P[7]], top, o);
+    if (o.bottom) r.bottom = R.poly([P[3], P[2], P[1], P[0]], col, o);
+    r.front = R.poly([P[0], P[1], P[5], P[4]], col, o);
+    r.right = R.poly([P[1], P[2], P[6], P[5]], col, o);
+    r.back = R.poly([P[2], P[3], P[7], P[6]], col, o);
+    r.left = R.poly([P[3], P[0], P[4], P[7]], col, o);
+    r.P = P;
+    return r;
+  };
+  R.fillPoly = function (sp, col, alpha) {
+    const ctx = R.ctx;
+    ctx.globalAlpha = alpha;
+    const s = 'rgb(' + (col[0] | 0) + ',' + (col[1] | 0) + ',' + (col[2] | 0) + ')';
+    ctx.fillStyle = s; ctx.strokeStyle = s; ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.moveTo(sp[0][0], sp[0][1]);
+    for (let i = 1; i < sp.length; i++) ctx.lineTo(sp[i][0], sp[i][1]);
+    ctx.closePath(); ctx.fill();
+    if (alpha >= 1) ctx.stroke();
+    ctx.globalAlpha = 1;
+  };
+  R.render = function () {
+    R.faces.sort((a, b) => (a.layer - b.layer) || (b.depth - a.depth));
+    for (const f of R.faces) {
+      R.fillPoly(f.sp, f.col, f.alpha);
+      if (f.decals) for (const d of f.decals) R.fillPoly(d.sp, d.col, d.alpha);
+    }
+  };
+  R.hex = function (h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  return R;
+}
+
+</script>
+<script>
+const W = 320, H = 200;
+const canvas = document.getElementById('c');
+const R = Mini3D(canvas, W, H);
+const hex = R.hex;
+function fit() {
+  const s = Math.min(innerWidth / W, innerHeight / H);
+  canvas.style.width = (W * s) + 'px'; canvas.style.height = (H * s) + 'px';
+}
+addEventListener('resize', fit); fit();
+
+// ---------- track ----------
+const ctrl = [[-250,-120],[-40,-160],[200,-150],[290,-60],[250,60],[120,80],[60,150],[-80,175],[-220,140],[-300,30]];
+function catmull(p0, p1, p2, p3, t) {
+  const t2 = t * t, t3 = t2 * t;
+  return [0, 1].map(i => 0.5 * ((2 * p1[i]) + (-p0[i] + p2[i]) * t + (2 * p0[i] - 5 * p1[i] + 4 * p2[i] - p3[i]) * t2 + (-p0[i] + 3 * p1[i] - 3 * p2[i] + p3[i]) * t3));
+}
+const center = [];
+const SEG = 18;
+for (let i = 0; i < ctrl.length; i++) {
+  const p0 = ctrl[(i - 1 + ctrl.length) % ctrl.length], p1 = ctrl[i], p2 = ctrl[(i + 1) % ctrl.length], p3 = ctrl[(i + 2) % ctrl.length];
+  for (let s = 0; s < SEG; s++) center.push(catmull(p0, p1, p2, p3, s / SEG));
+}
+const N = center.length, HALF = 15, KERB = 4;
+const edges = center.map((p, i) => {
+  const a = center[(i - 1 + N) % N], b = center[(i + 1) % N];
+  let dx = b[0] - a[0], dy = b[1] - a[1]; const l = Math.hypot(dx, dy); dx /= l; dy /= l;
+  const nx = dy, ny = -dx; // right-hand normal
+  return { p, nx, ny, dx, dy };
+});
+function off(e, d) { return [e.p[0] + e.nx * d, e.p[1] + e.ny * d, 0]; }
+
+// scenery
+const trees = [], tyres = [];
+function distToTrack(x, y) { let m = 1e9; for (const p of center) { const d = Math.hypot(p[0] - x, p[1] - y); if (d < m) m = d; } return m; }
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+for (let i = 0; i < 120 && trees.length < 46; i++) {
+  const x = -420 + rnd() * 840, y = -300 + rnd() * 620;
+  if (distToTrack(x, y) > 42) trees.push([x, y, 0.8 + rnd() * 0.5]);
+}
+for (const idx of [40, 60, 95, 130, 160]) {
+  const e = edges[idx]; for (let k = 0; k < 4; k++) tyres.push(off(e, (k % 2 ? 1 : -1) * 0 + HALF + KERB + 6 + k * 3.5));
+}
+
+// ---------- car ----------
+const car = { x: 0, y: 0, a: 0, v: 0, lap: 0, lapStart: 0, best: null, prog: 0, steer: 0 };
+function resetCar() {
+  const e = edges[2];
+  car.x = e.p[0]; car.y = e.p[1]; car.a = Math.atan2(e.dx, e.dy); car.v = 0; car.prog = 2; car.lapStart = performance.now();
+}
+resetCar();
+const LIV = { body: hex('#5b2a86'), accent: hex('#c6ff3d'), dark: hex('#1d1d24'), tyre: hex('#18181a'), rim: hex('#8a8a92'), helmet: hex('#f2f2f2') };
+function drawCar() {
+  const rot = -car.a, px = car.x, py = car.y;
+  const o = (extra) => Object.assign({ rot, px, py, layer: 3 }, extra || {});
+  const X = car.x, Y = car.y;
+  // shadow
+  const sh = [[-5, -8], [5, -8], [5, 9], [-5, 9]].map(q => R.rotz([X + q[0], Y + q[1], 0.05], rot, px, py));
+  R.poly(sh, [0, 0, 0], { layer: 2, alpha: 0.35, emissive: true });
+  // wheels
+  for (const [wx, wy] of [[-4.8, 5.8], [4.8, 5.8], [-5, -5.2], [5, -5.2]]) {
+    R.box(X + wx, Y + wy, 0, 2.6, 4.2, 3.4, LIV.tyre, o());
+  }
+  // floor + chassis
+  R.box(X, Y - 0.5, 0.6, 6.2, 9, 1.0, LIV.dark, o());
+  R.box(X, Y + 0.5, 1.2, 3.6, 12, 1.8, LIV.body, o());
+  // nose
+  R.box(X, Y + 7.5, 1.0, 1.8, 4, 1.2, LIV.body, o({ topCol: LIV.accent }));
+  // front wing
+  R.box(X, Y + 9.6, 0.4, 9.2, 1.6, 0.6, LIV.accent, o());
+  // sidepods
+  R.box(X - 2.4, Y - 0.6, 1.1, 1.6, 5.4, 1.6, LIV.body, o({ topCol: LIV.accent }));
+  R.box(X + 2.4, Y - 0.6, 1.1, 1.6, 5.4, 1.6, LIV.body, o({ topCol: LIV.accent }));
+  // cockpit + helmet
+  R.box(X, Y + 1.8, 3.0, 1.8, 2.6, 0.4, LIV.dark, o());
+  R.box(X, Y + 1.4, 3.0, 1.2, 1.2, 1.1, LIV.helmet, o());
+  // engine cover
+  R.box(X, Y - 3.2, 3.0, 1.6, 3.6, 1.3, LIV.body, o());
+  // rear wing
+  R.box(X, Y - 6.8, 1.6, 0.6, 0.8, 2.8, LIV.dark, o());
+  R.box(X, Y - 7.0, 4.4, 6.6, 1.6, 0.9, LIV.accent, o());
+}
+
+// ---------- input ----------
+const keys = {};
+const map = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+addEventListener('keydown', e => { if (map[e.code]) { keys[map[e.code]] = true; e.preventDefault(); } if (e.code === 'KeyR') resetCar(); });
+addEventListener('keyup', e => { if (map[e.code]) keys[map[e.code]] = false; });
+document.querySelectorAll('#touch button').forEach(b => {
+  const k = b.dataset.k;
+  b.addEventListener('pointerdown', e => { keys[k] = true; e.preventDefault(); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => keys[k] = false));
+});
+
+// ---------- loop ----------
+const hud = document.getElementById('hud');
+const cam = R.cam; cam.pitch = 0.62; cam.dist = 130; cam.focal = 240; cam.cy = H * 0.52;
+let camYaw = car.a, last = performance.now();
+const grassA = hex('#4f9a3a'), grassB = hex('#478f34'), asphalt = hex('#55585e'), kerbR = hex('#d83a2e'), kerbW = hex('#f0f0f0');
+
+function nearestIdx(x, y) {
+  let best = 0, bd = 1e9;
+  for (let k = -12; k <= 12; k++) {
+    const i = (car.prog + k + N) % N, p = center[i];
+    const d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < bd) { bd = d; best = i; }
+  }
+  return [best, Math.sqrt(bd)];
+}
+function fmt(ms) { if (ms == null) return '--'; const s = ms / 1000; return Math.floor(s / 60) + ':' + (s % 60).toFixed(2).padStart(5, '0'); }
+
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  // physics
+  const [idx, dist] = nearestIdx(car.x, car.y);
+  const offTrack = dist > HALF + KERB;
+  const maxV = offTrack ? 45 : 150;
+  if (keys.up) car.v += 90 * dt; else if (keys.down) car.v -= (car.v > 0 ? 160 : 50) * dt; else car.v -= Math.sign(car.v) * 25 * dt;
+  if (Math.abs(car.v) < 1 && !keys.up && !keys.down) car.v = 0;
+  car.v = Math.max(-30, Math.min(car.v, maxV + (car.v > maxV ? (car.v - maxV) * (1 - 3 * dt) : 0)));
+  if (car.v > maxV) car.v -= 120 * dt;
+  const steerIn = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+  car.steer += (steerIn - car.steer) * Math.min(1, dt * 10);
+  car.a += car.steer * 2.4 * dt * Math.min(1, Math.abs(car.v) / 40) * Math.sign(car.v || 1);
+  car.x += Math.sin(car.a) * car.v * dt; car.y += Math.cos(car.a) * car.v * dt;
+  // lap detection
+  const prev = car.prog; car.prog = idx;
+  if (prev > N - 15 && idx < 15) {
+    const t = now - car.lapStart; if (car.lap > 0 || true) { car.best = car.best == null ? t : Math.min(car.best, t); }
+    car.lap++; car.lapStart = now;
+  }
+  // camera
+  let dy = car.a - camYaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+  camYaw += dy * Math.min(1, dt * 3);
+  cam.yaw = camYaw; cam.x = car.x + Math.sin(car.a) * 20; cam.y = car.y + Math.cos(car.a) * 20;
+
+  // draw
+  const ctx = R.ctx;
+  ctx.fillStyle = '#4b9437'; ctx.fillRect(0, 0, W, H);
+  R.begin();
+  // ground tiles
+  const T = 60, gx0 = Math.floor((cam.x - 360) / T), gy0 = Math.floor((cam.y - 360) / T);
+  for (let gx = gx0; gx < gx0 + 12; gx++) for (let gy = gy0; gy < gy0 + 12; gy++) {
+    const x = gx * T, y = gy * T;
+    R.poly([[x, y, 0], [x + T, y, 0], [x + T, y + T, 0], [x, y + T, 0]], (gx + gy) & 1 ? grassA : grassB, { layer: 0 });
+  }
+  // track
+  for (let i = 0; i < N; i++) {
+    const e0 = edges[i], e1 = edges[(i + 1) % N];
+    R.poly([off(e0, -HALF), off(e1, -HALF), off(e1, HALF), off(e0, HALF)].reverse(), asphalt, { layer: 1, twoSided: true });
+    const kc = (i >> 1) & 1 ? kerbR : kerbW;
+    R.poly([off(e0, HALF), off(e1, HALF), off(e1, HALF + KERB), off(e0, HALF + KERB)], kc, { layer: 2, twoSided: true });
+    R.poly([off(e0, -HALF - KERB), off(e1, -HALF - KERB), off(e1, -HALF), off(e0, -HALF)], kc, { layer: 2, twoSided: true });
+  }
+  // start/finish checker
+  { const e0 = edges[0], e1 = edges[1];
+    for (let k = 0; k < 8; k++) for (let r = 0; r < 2; r++) {
+      const a = -HALF + k * (2 * HALF / 8), b = a + 2 * HALF / 8;
+      const t0 = r * 0.5, t1 = t0 + 0.5;
+      const lerp = (d, t) => { const p = off(e0, d), q = off(e1, d); return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, 0]; };
+      R.poly([lerp(a, t0), lerp(b, t0), lerp(b, t1), lerp(a, t1)], (k + r) & 1 ? [20, 20, 20] : [240, 240, 240], { layer: 2, twoSided: true });
+    } }
+  // trees
+  for (const [x, y, s] of trees) {
+    if (Math.abs(x - cam.x) > 330 || Math.abs(y - cam.y) > 330) continue;
+    R.box(x, y, 0, 3 * s, 3 * s, 8 * s, hex('#6b4a2b'), { layer: 3 });
+    R.box(x, y, 7 * s, 14 * s, 14 * s, 10 * s, hex('#2f7a2c'), { layer: 3, topCol: hex('#3f9a36') });
+  }
+  for (const t of tyres) R.box(t[0], t[1], 0, 3, 3, 3, [30, 30, 34], { layer: 3, topCol: [60, 60, 66] });
+  // grandstand next to the start
+  { const e = edges[4]; const g = off(e, -HALF - KERB - 20); const ang = -Math.atan2(e.dx, e.dy);
+    for (let s = 0; s < 4; s++) R.box(g[0] - e.nx * s * 5, g[1] - e.ny * s * 5, 0, 5, 70, 4 + s * 4, hex('#9aa3ad'), { layer: 3, rot: ang, topCol: s % 2 ? hex('#2f64c8') : hex('#e2e6ea') });
+  }
+  drawCar();
+  R.render();
+
+  hud.innerHTML = `SPEED ${Math.round(Math.abs(car.v) * 2.2)} km/h<br>LAP ${car.lap + 1}  ${fmt(now - car.lapStart)}<br>BEST ${fmt(car.best)}` + (offTrack ? '<br><span style="color:#ffb84a">OFF TRACK</span>' : '');
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

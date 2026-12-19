@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night City Block</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #070a16; font-family: ui-monospace, Menlo, Consolas, monospace; color: #fff; }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { image-rendering: pixelated; display: block; cursor: grab; touch-action: none; }
+  #hint { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 13px; opacity: .8; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="c"></canvas></div>
+<div id="hint">Drag to rotate · Right-drag, Shift-drag or WASD to pan · Wheel to zoom</div>
+<script>
+// mini3d: a tiny flat-shaded polygon renderer for low-res pixel canvases.
+// World: x right, y forward, z up. Painter's algorithm, per-face Lambert shading.
+function Mini3D(canvas, W, H) {
+  const ctx = canvas.getContext('2d');
+  canvas.width = W; canvas.height = H;
+  ctx.imageSmoothingEnabled = false;
+  const R = {
+    ctx, W, H, faces: [],
+    cam: { x: 0, y: 0, z: 0, yaw: 0, pitch: 0.6, dist: 200, focal: 260, ortho: false, scale: 1, cx: W / 2, cy: H / 2 },
+    light: norm([-0.45, -0.55, 0.7]), lightColor: [1, 1, 1], amb: 0.45, dif: 0.7,
+  };
+  function norm(v) { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  R.norm = norm;
+  let cs, sn, cp, spc, camPos;
+  function setup() {
+    const c = R.cam;
+    cs = Math.cos(c.yaw); sn = Math.sin(c.yaw); cp = Math.cos(c.pitch); spc = Math.sin(c.pitch);
+    const y1 = -c.dist * cp;
+    camPos = [c.x + y1 * sn, c.y + y1 * cs, c.z + c.dist * spc];
+  }
+  R.project = function (p) {
+    const c = R.cam;
+    const x = p[0] - c.x, y = p[1] - c.y, z = p[2] - c.z;
+    const x1 = x * cs - y * sn, y1 = x * sn + y * cs;
+    const sy = y1 * spc + z * cp;
+    const depth = y1 * cp - z * spc + c.dist;
+    if (c.ortho) return [c.cx + x1 * c.scale, c.cy - sy * c.scale, depth];
+    const k = c.focal / Math.max(depth, 0.001);
+    return [c.cx + x1 * k, c.cy - sy * k, depth];
+  };
+  R.begin = function () { setup(); R.faces.length = 0; };
+  function shade(col, n, o) {
+    if (o && o.emissive) return col;
+    const d = Math.max(0, n[0] * R.light[0] + n[1] * R.light[1] + n[2] * R.light[2]);
+    const k = R.amb + R.dif * d;
+    const lc = R.lightColor;
+    return [col[0] * k * lc[0], col[1] * k * lc[1], col[2] * k * lc[2]];
+  }
+  // pts: array of [x,y,z] in world space, wound counter-clockwise seen from outside.
+  R.poly = function (pts, col, o) {
+    o = o || {};
+    const n = norm(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0])));
+    if (!o.twoSided) {
+      const toCam = sub(camPos, pts[0]);
+      if (R.cam.ortho) {
+        // view direction for ortho
+        const vd = [-sn * cp, -cs * cp, spc];
+        if (n[0] * vd[0] + n[1] * vd[1] + n[2] * vd[2] <= 0) return null;
+      } else if (n[0] * toCam[0] + n[1] * toCam[1] + n[2] * toCam[2] <= 0) return null;
+    }
+    const sp = []; let dsum = 0;
+    for (const p of pts) {
+      const q = R.project(p);
+      if (!R.cam.ortho && q[2] < 2) return null;
+      sp.push(q); dsum += q[2];
+    }
+    const f = { sp, depth: dsum / pts.length + (o.bias || 0), col: shade(col, n, o), layer: o.layer || 0, alpha: o.alpha == null ? 1 : o.alpha, decals: null };
+    R.faces.push(f);
+    return f;
+  };
+  // decal: drawn right after its parent face (windows, signs) so it never sinks behind it.
+  R.decal = function (parent, pts, col, o) {
+    if (!parent) return;
+    o = o || {};
+    const sp = pts.map(R.project);
+    const n = norm(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0])));
+    (parent.decals || (parent.decals = [])).push({ sp, col: shade(col, n, o), alpha: o.alpha == null ? 1 : o.alpha });
+  };
+  function rotz(p, ang, px, py) {
+    if (!ang) return p;
+    const c = Math.cos(ang), s = Math.sin(ang), dx = p[0] - px, dy = p[1] - py;
+    return [px + dx * c - dy * s, py + dx * s + dy * c, p[2]];
+  }
+  R.rotz = rotz;
+  // Box centred at (x,y), from z to z+h. o.rot rotates around (o.px,o.py) (default centre).
+  // Returns faces {top, front(-y), back(+y), left(-x), right(+x)} for decals.
+  R.box = function (x, y, z, w, d, h, col, o) {
+    o = o || {};
+    const a = o.rot || 0, px = o.px == null ? x : o.px, py = o.py == null ? y : o.py;
+    const hw = w / 2, hd = d / 2;
+    const P = [
+      [x - hw, y - hd, z], [x + hw, y - hd, z], [x + hw, y + hd, z], [x - hw, y + hd, z],
+      [x - hw, y - hd, z + h], [x + hw, y - hd, z + h], [x + hw, y + hd, z + h], [x - hw, y + hd, z + h],
+    ].map(p => rotz(p, a, px, py));
+    const top = o.topCol || col;
+    const r = {};
+    r.top = R.poly([P[4], P[5], P[6], P[7]], top, o);
+    if (o.bottom) r.bottom = R.poly([P[3], P[2], P[1], P[0]], col, o);
+    r.front = R.poly([P[0], P[1], P[5], P[4]], col, o);
+    r.right = R.poly([P[1], P[2], P[6], P[5]], col, o);
+    r.back = R.poly([P[2], P[3], P[7], P[6]], col, o);
+    r.left = R.poly([P[3], P[0], P[4], P[7]], col, o);
+    r.P = P;
+    return r;
+  };
+  R.fillPoly = function (sp, col, alpha) {
+    const ctx = R.ctx;
+    ctx.globalAlpha = alpha;
+    const s = 'rgb(' + (col[0] | 0) + ',' + (col[1] | 0) + ',' + (col[2] | 0) + ')';
+    ctx.fillStyle = s; ctx.strokeStyle = s; ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.moveTo(sp[0][0], sp[0][1]);
+    for (let i = 1; i < sp.length; i++) ctx.lineTo(sp[i][0], sp[i][1]);
+    ctx.closePath(); ctx.fill();
+    if (alpha >= 1) ctx.stroke();
+    ctx.globalAlpha = 1;
+  };
+  R.render = function () {
+    R.faces.sort((a, b) => (a.layer - b.layer) || (b.depth - a.depth));
+    for (const f of R.faces) {
+      R.fillPoly(f.sp, f.col, f.alpha);
+      if (f.decals) for (const d of f.decals) R.fillPoly(d.sp, d.col, d.alpha);
+    }
+  };
+  R.hex = function (h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  return R;
+}
+
+</script>
+<script>
+const W = 320, H = 200;
+const canvas = document.getElementById('c');
+const R = Mini3D(canvas, W, H), hex = R.hex, ctx = R.ctx;
+function fit() { const s = Math.min(innerWidth / W, innerHeight / H); canvas.style.width = W * s + 'px'; canvas.style.height = H * s + 'px'; }
+addEventListener('resize', fit); fit();
+const cam = R.cam; cam.pitch = 0.65; cam.dist = 420; cam.focal = 300; cam.cy = H * 0.5;
+R.light = R.norm([0.3, 0.6, 0.75]); R.lightColor = [0.55, 0.6, 0.95]; R.amb = 0.32; R.dif = 0.5;
+
+let seed = 1234; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const BLOCK = 60, ROAD = 16, STEP = BLOCK + ROAD;
+const buildings = [];
+const palette = ['#2b3150', '#343a5c', '#3d3550', '#2a3a48', '#45405e', '#30304a'].map(hex);
+for (let bx = -1; bx <= 1; bx++) for (let by = -1; by <= 1; by++) {
+  const cx = bx * STEP, cy = by * STEP;
+  if (bx === 0 && by === 1) { // a little park
+    buildings.push({ park: true, x: cx, y: cy });
+    continue;
+  }
+  const lots = rnd() < 0.3 ? [[0, 0, 48, 48]] : [[-12, -12, 22, 22], [12, -12, 22, 22], [-12, 12, 22, 22], [12, 12, 22, 22]];
+  for (const [ox, oy, w, d] of lots) {
+    const h = lots.length === 1 ? 70 + rnd() * 50 : 18 + rnd() * 55;
+    const win = [];
+    const rows = Math.floor((h - 6) / 5), cols = Math.floor((w - 4) / 4);
+    for (let f = 0; f < 4; f++) { const arr = []; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) arr.push(rnd() < 0.45 ? (rnd() < 0.8 ? 1 : 2) : 0); win.push(arr); }
+    buildings.push({ x: cx + ox, y: cy + oy, w, d, h, col: palette[Math.floor(rnd() * palette.length)], win, rows, cols, tank: rnd() < 0.5, antenna: rnd() < 0.35, neon: rnd() < 0.35 ? ['#ff3fa4', '#36e2ff', '#ffe14a', '#7dff6a'][Math.floor(rnd() * 4)] : null });
+  }
+}
+// cars
+const cars = [];
+for (let i = 0; i < 14; i++) {
+  const horiz = i % 2 === 0, lane = (rnd() < 0.5 ? -1 : 1), road = [-1.5, -0.5, 0.5, 1.5][Math.floor(rnd() * 4)] * STEP;
+  cars.push({ horiz, lane, road, t: rnd() * 4 * STEP - 2 * STEP, v: (14 + rnd() * 14) * lane, col: ['#e04848', '#f2f2f2', '#3a7bd5', '#f2c230', '#22252c'].map(hex)[Math.floor(rnd() * 5)] });
+}
+const lamps = [];
+for (const x of [-1.5, -0.5, 0.5, 1.5]) for (const y of [-1.5, -0.5, 0.5, 1.5]) lamps.push([x * STEP + 9, y * STEP + 9]);
+const stars = Array.from({ length: 70 }, (_, i) => [(i * 131) % W, (i * 71) % 110, i % 4]);
+
+// ---------- controls ----------
+let yaw = 0.7, pitch = 0.65, zoom = 1, panX = 0, panY = 0, mode = null, lx = 0, ly = 0, idle = 0;
+const pointers = new Map(); let pinch0 = 0, zoom0 = 1;
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  mode = (e.button === 2 || e.shiftKey || pointers.size === 2) ? 'pan' : 'rot'; lx = e.clientX; ly = e.clientY; idle = 0;
+  if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); zoom0 = zoom; }
+  canvas.style.cursor = 'grabbing';
+});
+canvas.addEventListener('pointermove', e => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pointers.size === 2) { const [a, b] = [...pointers.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); zoom = Math.max(0.5, Math.min(2.5, zoom0 * d / pinch0)); }
+  const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; idle = 0;
+  if (mode === 'rot' && pointers.size === 1) { yaw += dx * 0.008; pitch = Math.max(0.25, Math.min(1.35, pitch + dy * 0.005)); }
+  else if (mode === 'pan') pan(-dx * 0.6 / zoom, dy * 0.6 / zoom);
+});
+const up = e => { pointers.delete(e.pointerId); if (!pointers.size) { mode = null; canvas.style.cursor = 'grab'; } };
+canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+canvas.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(0.5, Math.min(2.5, zoom * Math.exp(-e.deltaY * 0.001))); idle = 0; }, { passive: false });
+function pan(dx, dy) {
+  const c = Math.cos(yaw), s = Math.sin(yaw);
+  panX += dx * c + dy * s; panY += -dx * s + dy * c;
+  panX = Math.max(-120, Math.min(120, panX)); panY = Math.max(-120, Math.min(120, panY));
+}
+const keys = {};
+addEventListener('keydown', e => { keys[e.code] = true; if (e.code.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keyup', e => keys[e.code] = false);
+
+let last = performance.now(), T = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt; idle += dt;
+  const kx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0), ky = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+  if (kx || ky) { pan(kx * 90 * dt, ky * 90 * dt); idle = 0; }
+  if (keys.KeyQ) yaw -= dt; if (keys.KeyE) yaw += dt;
+  if (idle > 3) yaw += dt * 0.08;
+  cam.yaw = yaw; cam.pitch = pitch; cam.focal = 300 * zoom; cam.x = panX; cam.y = panY;
+
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#05060f'); g.addColorStop(1, '#1a1838');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (const [x, y, k] of stars) if (k || Math.sin(T * 2 + x) > 0) { ctx.fillStyle = k === 3 ? '#9fb4ff' : '#fff'; ctx.fillRect(x, y, 1, 1); }
+
+  R.begin();
+  const ground = R.box(0, 0, -4, 4 * STEP + 20, 4 * STEP + 20, 4, hex('#22242c'), { layer: -1 });
+  // lane dashes
+  for (const r of [-1.5, -0.5, 0.5, 1.5]) for (let t = -2 * STEP; t < 2 * STEP; t += 10) {
+    const a = r * STEP;
+    R.decal(ground.top, [[t, a - 0.4, 0.02], [t + 5, a - 0.4, 0.02], [t + 5, a + 0.4, 0.02], [t, a + 0.4, 0.02]], hex('#c9a640'));
+    R.decal(ground.top, [[a - 0.4, t, 0.02], [a + 0.4, t, 0.02], [a + 0.4, t + 5, 0.02], [a - 0.4, t + 5, 0.02]], hex('#c9a640'));
+  }
+  // sidewalks
+  for (let bx = -1; bx <= 1; bx++) for (let by = -1; by <= 1; by++) R.box(bx * STEP, by * STEP, 0, BLOCK, BLOCK, 1, hex('#3a3c46'), { layer: -0.5, topCol: hex('#4a4c58') });
+  for (const b of buildings) {
+    if (b.park) {
+      R.box(b.x, b.y, 1, 52, 52, 0.4, hex('#1f3a26'), { layer: -0.4 });
+      for (const [tx, ty] of [[-14, -14], [12, -16], [-16, 12], [14, 14], [0, 0]]) { R.box(b.x + tx, b.y + ty, 1, 1.5, 1.5, 5, hex('#3a2a1e')); R.box(b.x + tx, b.y + ty, 5, 9, 9, 8, hex('#1f4a2c')); }
+      continue;
+    }
+    const f = R.box(b.x, b.y, 1, b.w, b.d, b.h, b.col, { topCol: hex('#1c1e2a') });
+    // windows on 4 faces
+    const faces = [['front', -1], ['right', 1], ['back', 1], ['left', -1]];
+    for (let k = 0; k < 4; k++) {
+      const face = f[faces[k][0]]; if (!face) continue;
+      const arr = b.win[k];
+      for (let r = 0; r < b.rows; r++) for (let c = 0; c < b.cols; c++) {
+        const lit = arr[r * b.cols + c];
+        const z0 = 5 + r * 5, z1 = z0 + 2.6;
+        const u0 = -b.w / 2 + 2.5 + c * 4, u1 = u0 + 2.2;
+        const col = lit === 1 ? hex('#ffd57a') : lit === 2 ? hex('#9fd8ff') : hex('#151826');
+        const o = { emissive: !!lit };
+        let pts;
+        if (k === 0) { const y = b.y - b.d / 2 - 0.05; pts = [[b.x + u0, y, z0], [b.x + u1, y, z0], [b.x + u1, y, z1], [b.x + u0, y, z1]]; }
+        if (k === 2) { const y = b.y + b.d / 2 + 0.05; pts = [[b.x - u0, y, z0], [b.x - u1, y, z0], [b.x - u1, y, z1], [b.x - u0, y, z1]]; }
+        if (k === 1) { const x = b.x + b.w / 2 + 0.05; pts = [[x, b.y + u0, z0], [x, b.y + u1, z0], [x, b.y + u1, z1], [x, b.y + u0, z1]]; }
+        if (k === 3) { const x = b.x - b.w / 2 - 0.05; pts = [[x, b.y - u0, z0], [x, b.y - u1, z0], [x, b.y - u1, z1], [x, b.y - u0, z1]]; }
+        R.decal(face, pts, col, o);
+      }
+    }
+    if (b.neon && f.front) {
+      const y = b.y - b.d / 2 - 0.1, on = Math.sin(T * 3 + b.x) > -0.7;
+      R.decal(f.front, [[b.x - b.w / 2 + 2, y, b.h * 0.3], [b.x + b.w / 2 - 2, y, b.h * 0.3], [b.x + b.w / 2 - 2, y, b.h * 0.3 + 3], [b.x - b.w / 2 + 2, y, b.h * 0.3 + 3]], on ? hex(b.neon) : hex('#333'), { emissive: true });
+    }
+    if (b.tank) { R.box(b.x + b.w * 0.2, b.y, b.h + 1, 5, 5, 4, hex('#4a4a52')); }
+    if (b.antenna) { R.box(b.x - b.w * 0.2, b.y - b.d * 0.2, b.h + 1, 0.8, 0.8, 12, hex('#777')); if (Math.sin(T * 4 + b.y) > 0) R.box(b.x - b.w * 0.2, b.y - b.d * 0.2, b.h + 13, 1.6, 1.6, 1.6, hex('#ff3030'), { emissive: true }); }
+  }
+  for (const [x, y] of lamps) { R.box(x, y, 1, 0.8, 0.8, 10, hex('#555a66')); R.box(x, y, 11, 2, 2, 1, hex('#fff2c0'), { emissive: true }); }
+  for (const c of cars) {
+    c.t += c.v * dt; if (c.t > 2 * STEP) c.t -= 4 * STEP; if (c.t < -2 * STEP) c.t += 4 * STEP;
+    const off = c.lane * 4;
+    const x = c.horiz ? c.t : c.road + off, y = c.horiz ? c.road - off : c.t;
+    const rot = c.horiz ? (c.v > 0 ? 0 : Math.PI) : (c.v > 0 ? Math.PI / 2 : -Math.PI / 2);
+    const body = R.box(x, y, 0.5, 7, 3.6, 2, c.col, { rot });
+    R.box(x - 0.5 * Math.cos(rot), y - 0.5 * Math.sin(rot), 2.5, 3.6, 3.2, 1.4, hex('#20242e'), { rot, px: x, py: y });
+    // head + tail lights as bright boxes
+    const fx = Math.cos(rot), fy = Math.sin(rot);
+    R.box(x + fx * 3.6, y + fy * 3.6, 1.2, 0.4, 3, 0.8, hex('#fff6d0'), { rot, emissive: true });
+    R.box(x - fx * 3.6, y - fy * 3.6, 1.2, 0.4, 3, 0.8, hex('#ff2a2a'), { rot, emissive: true });
+  }
+  R.render();
+  // street lamp glows
+  ctx.globalCompositeOperation = 'lighter';
+  for (const [x, y] of lamps) {
+    const p = R.project([x, y, 1]); const r = 14 * zoom * 300 / Math.max(80, p[2]) * 1.4;
+    const gr = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); gr.addColorStop(0, 'rgba(255,210,120,0.28)'); gr.addColorStop(1, 'rgba(255,210,120,0)');
+    ctx.fillStyle = gr; ctx.fillRect(p[0] - r, p[1] - r, r * 2, r * 2);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
