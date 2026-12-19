@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#05060f"/>
+      <stop offset="0.55" stop-color="#1a0b2e"/>
+      <stop offset="0.8" stop-color="#4a0f3a"/>
+      <stop offset="1" stop-color="#12030c"/>
+    </linearGradient>
+    <linearGradient id="trailRed" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff1e2d" stop-opacity="0"/>
+      <stop offset="0.7" stop-color="#ff1e2d" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ffd2d5"/>
+    </linearGradient>
+    <linearGradient id="trailWhite" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ffb3b8"/>
+    </linearGradient>
+    <pattern id="checker" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect width="16" height="16" fill="#ffffff"/>
+      <rect width="8" height="8" fill="#111"/>
+      <rect x="8" y="8" width="8" height="8" fill="#111"/>
+    </pattern>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="bigGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+  </defs>
+
+  <rect width="400" height="600" fill="url(#sky)"/>
+
+  <!-- stars -->
+  <g fill="#ffffff">
+    <circle cx="40" cy="30" r="0.9" opacity="0.7"/><circle cx="90" cy="70" r="0.6" opacity="0.5"/>
+    <circle cx="150" cy="22" r="0.8" opacity="0.6"/><circle cx="230" cy="54" r="0.6" opacity="0.5"/>
+    <circle cx="300" cy="18" r="1" opacity="0.7"/><circle cx="360" cy="80" r="0.7" opacity="0.6"/>
+    <circle cx="330" cy="140" r="0.6" opacity="0.4"/><circle cx="20" cy="120" r="0.7" opacity="0.5"/>
+  </g>
+
+  <!-- checkered strip top -->
+  <rect x="0" y="0" width="400" height="16" fill="url(#checker)" opacity="0.9"/>
+
+  <!-- header -->
+  <text x="200" y="52" text-anchor="middle" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#ff3b47" letter-spacing="5">KUALA LUMPUR ROOFTOP</text>
+
+  <!-- big title -->
+  <g filter="url(#glow)">
+    <text x="200" y="128" text-anchor="middle" font-family="'Arial Black', Impact, 'Helvetica Neue', Arial, sans-serif" font-size="68" font-weight="900" font-style="italic" fill="url(#title)" letter-spacing="-1">LIGHTS</text>
+    <text x="200" y="192" text-anchor="middle" font-family="'Arial Black', Impact, 'Helvetica Neue', Arial, sans-serif" font-size="68" font-weight="900" font-style="italic" fill="url(#title)" letter-spacing="-1">OUT</text>
+  </g>
+  <text x="200" y="222" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff" letter-spacing="3">F1 NIGHT RACE WATCH PARTY</text>
+
+  <!-- start lights -->
+  <g transform="translate(115 240)">
+    <rect x="0" y="0" width="170" height="26" rx="6" fill="#111" stroke="#333"/>
+    <g fill="#ff1e2d" filter="url(#glow)">
+      <circle cx="21" cy="13" r="8"/><circle cx="53" cy="13" r="8"/><circle cx="85" cy="13" r="8"/>
+      <circle cx="117" cy="13" r="8"/><circle cx="149" cy="13" r="8"/>
+    </g>
+  </g>
+
+  <!-- skyline -->
+  <g fill="#0a0612">
+    <rect x="0" y="420" width="400" height="180"/>
+    <rect x="10" y="392" width="34" height="40"/>
+    <rect x="48" y="372" width="26" height="60"/>
+    <rect x="78" y="400" width="40" height="30"/>
+    <!-- tower with needle -->
+    <rect x="128" y="360" width="6" height="70"/>
+    <ellipse cx="131" cy="356" rx="12" ry="7"/>
+    <rect x="130" y="300" width="2" height="54"/>
+    <rect x="150" y="385" width="30" height="45"/>
+    <rect x="186" y="350" width="22" height="80"/>
+    <rect x="212" y="368" width="30" height="62"/>
+    <rect x="248" y="330" width="20" height="100"/>
+    <polygon points="248,330 258,312 268,330"/>
+    <rect x="274" y="380" width="36" height="50"/>
+    <rect x="316" y="356" width="28" height="74"/>
+    <rect x="350" y="390" width="50" height="40"/>
+  </g>
+  <!-- windows -->
+  <g fill="#ffcf6b" opacity="0.55">
+    <rect x="54" y="380" width="3" height="3"/><rect x="62" y="390" width="3" height="3"/><rect x="54" y="404" width="3" height="3"/>
+    <rect x="192" y="360" width="3" height="3"/><rect x="200" y="376" width="3" height="3"/><rect x="192" y="396" width="3" height="3"/>
+    <rect x="254" y="344" width="3" height="3"/><rect x="260" y="362" width="3" height="3"/><rect x="254" y="384" width="3" height="3"/>
+    <rect x="322" y="366" width="3" height="3"/><rect x="332" y="382" width="3" height="3"/><rect x="322" y="402" width="3" height="3"/>
+    <rect x="218" y="380" width="3" height="3"/><rect x="228" y="396" width="3" height="3"/>
+  </g>
+
+  <!-- light trails / track -->
+  <g filter="url(#glow)">
+    <path d="M-20 470 C 100 440, 220 500, 420 440" fill="none" stroke="url(#trailRed)" stroke-width="4"/>
+    <path d="M-20 482 C 110 452, 230 512, 420 452" fill="none" stroke="url(#trailWhite)" stroke-width="2"/>
+    <path d="M-20 494 C 120 466, 240 522, 420 466" fill="none" stroke="url(#trailRed)" stroke-width="1.5" opacity="0.7"/>
+  </g>
+
+  <!-- rooftop rail -->
+  <rect x="0" y="512" width="400" height="3" fill="#2a1a33"/>
+  <g stroke="#2a1a33" stroke-width="2">
+    <line x1="20" y1="512" x2="20" y2="530"/><line x1="80" y1="512" x2="80" y2="530"/>
+    <line x1="140" y1="512" x2="140" y2="530"/><line x1="200" y1="512" x2="200" y2="530"/>
+    <line x1="260" y1="512" x2="260" y2="530"/><line x1="320" y1="512" x2="320" y2="530"/>
+    <line x1="380" y1="512" x2="380" y2="530"/>
+  </g>
+
+  <!-- details -->
+  <g font-family="'Helvetica Neue', Arial, sans-serif" text-anchor="middle">
+    <text x="200" y="296" font-size="22" font-weight="800" fill="#ffffff">SAT · 21 MARCH</text>
+    <text x="200" y="318" font-size="13" fill="#ffb3b8" letter-spacing="1">Doors 7PM · Race 8PM till the chequered flag</text>
+  </g>
+
+  <!-- bottom info -->
+  <rect x="0" y="536" width="400" height="64" fill="#000000" opacity="0.55"/>
+  <g font-family="'Helvetica Neue', Arial, sans-serif">
+    <text x="24" y="561" font-size="14" font-weight="800" fill="#ffffff">ATAS ROOFTOP · LEVEL 41</text>
+    <text x="24" y="580" font-size="10.5" fill="#cfc4d6">Big screen · Live commentary · Pit-stop cocktails</text>
+    <rect x="300" y="550" width="80" height="34" rx="17" fill="#ff1e2d"/>
+    <text x="340" y="571.5" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff" letter-spacing="1">RSVP</text>
+  </g>
+</svg>

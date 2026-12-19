@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DuitPoket · Welcome</title>
+<style>
+  @font-face { font-family: "Inter"; src: url("fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "Inter"; src: url("fonts/inter-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+  @font-face { font-family: "Inter"; src: url("fonts/inter-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+  @font-face { font-family: "Inter"; src: url("fonts/inter-latin-800-normal.woff2") format("woff2"); font-weight: 800; }
+
+  :root {
+    --primary: #0f766e;
+    --primary-dark: #115e59;
+    --primary-soft: #ccfbf1;
+    --accent: #f59e0b;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --bg: #f8fafc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background: #e2e8f0;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+    color: var(--ink);
+  }
+
+  .screen {
+    width: 390px; height: 844px;
+    background: var(--bg);
+    border-radius: 44px;
+    overflow: hidden;
+    position: relative;
+    display: flex; flex-direction: column;
+    box-shadow: 0 30px 80px rgba(15, 23, 42, .25), 0 0 0 10px #0f172a;
+    flex-shrink: 0;
+  }
+  @media (max-width: 420px), (max-height: 880px) and (max-width: 420px) {
+    body { background: var(--bg); padding: 0; }
+    .screen { border-radius: 0; box-shadow: none; }
+  }
+
+  .status-bar {
+    height: 50px; padding: 0 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 15px; font-weight: 700;
+  }
+  .status-icons { display: flex; gap: 6px; align-items: center; }
+
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 8px 24px 0; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; color: var(--primary-dark); }
+  .brand-icon { width: 30px; height: 30px; border-radius: 9px; background: var(--primary); display: grid; place-items: center; }
+  .skip { font-size: 15px; font-weight: 500; color: var(--muted); background: none; border: 0; cursor: pointer; }
+
+  .illustration {
+    position: relative;
+    margin: 20px 24px 0;
+    height: 360px;
+    border-radius: 32px;
+    background: linear-gradient(160deg, var(--primary-soft), #e0f2fe);
+    overflow: hidden;
+  }
+  .blob { position: absolute; border-radius: 50%; filter: blur(2px); }
+  .blob.one { width: 180px; height: 180px; background: rgba(15,118,110,.12); top: -40px; right: -40px; }
+  .blob.two { width: 140px; height: 140px; background: rgba(245,158,11,.15); bottom: -30px; left: -30px; }
+
+  .notif, .tx {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    width: 290px;
+    background: #fff; border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, .10);
+    display: flex; align-items: center; gap: 12px; padding: 14px;
+  }
+  .notif { top: 34px; animation: float 4s ease-in-out infinite; }
+  .notif .icon { flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; background: #1e293b; color: #fff; display: grid; place-items: center; font-size: 18px; }
+  .notif .title { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .notif .body { font-size: 13px; font-weight: 500; line-height: 1.35; }
+
+  .arrow {
+    position: absolute; left: 50%; top: 128px; transform: translateX(-50%);
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--primary); color: #fff;
+    display: grid; place-items: center;
+    box-shadow: 0 8px 20px rgba(15,118,110,.35);
+  }
+
+  .tx { top: 190px; flex-direction: column; align-items: stretch; gap: 10px; }
+  .tx-row { display: flex; align-items: center; gap: 12px; }
+  .tx-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 18px; }
+  .tx-name { font-size: 14px; font-weight: 700; }
+  .tx-cat { font-size: 12px; color: var(--muted); }
+  .tx-amt { margin-left: auto; font-weight: 800; font-size: 15px; }
+  .divider { height: 1px; background: #eef2f7; }
+  .check {
+    position: absolute; top: 174px; right: 36px; z-index: 2;
+    background: var(--accent); color: #fff; font-size: 11px; font-weight: 700;
+    padding: 5px 10px; border-radius: 999px;
+    box-shadow: 0 6px 14px rgba(245,158,11,.35);
+  }
+
+  .content { padding: 32px 28px 0; text-align: center; }
+  h1 { font-size: 30px; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; }
+  h1 span { color: var(--primary); }
+  p.sub { margin-top: 14px; font-size: 16px; line-height: 1.55; color: var(--muted); }
+
+  .dots { display: flex; justify-content: center; gap: 8px; margin-top: 24px; }
+  .dots i { width: 8px; height: 8px; border-radius: 999px; background: #cbd5e1; }
+  .dots i.active { width: 24px; background: var(--primary); }
+
+  .actions { margin-top: auto; padding: 0 24px 40px; display: flex; flex-direction: column; gap: 14px; }
+  .btn-primary {
+    height: 56px; border: 0; border-radius: 16px;
+    background: var(--primary); color: #fff;
+    font-family: inherit; font-size: 17px; font-weight: 700;
+    box-shadow: 0 10px 24px rgba(15,118,110,.3);
+    cursor: pointer;
+  }
+  .btn-primary:active { transform: scale(.98); }
+  .login { text-align: center; font-size: 15px; color: var(--muted); }
+  .login a { color: var(--primary); font-weight: 700; text-decoration: none; }
+
+  @keyframes float { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -6px); } }
+</style>
+</head>
+<body>
+  <main class="screen" aria-label="DuitPoket onboarding, step 1 of 3">
+    <div class="status-bar">
+      <span>9:41</span>
+      <span class="status-icons">
+        <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#0f172a"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#0f172a"/><rect x="10" y="2" width="3" height="10" rx="1" fill="#0f172a"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#0f172a"/></svg>
+        <svg width="26" height="12" viewBox="0 0 26 12"><rect x="0.5" y="0.5" width="22" height="11" rx="3" fill="none" stroke="#0f172a" opacity=".5"/><rect x="2" y="2" width="17" height="8" rx="2" fill="#0f172a"/><rect x="24" y="4" width="2" height="4" rx="1" fill="#0f172a" opacity=".5"/></svg>
+      </span>
+    </div>
+
+    <div class="top">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v6a8 8 0 0 1-16 0z"/><path d="M9 11h6"/></svg>
+        </div>
+        DuitPoket
+      </div>
+      <button class="skip">Skip</button>
+    </div>
+
+    <div class="illustration" aria-hidden="true">
+      <div class="blob one"></div>
+      <div class="blob two"></div>
+
+      <div class="notif">
+        <div class="icon">🏦</div>
+        <div>
+          <div class="title">Bank alert · now</div>
+          <div class="body">RM12.50 spent at Kedai Mamak Ali with card ending 4821</div>
+        </div>
+      </div>
+
+      <div class="arrow">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+      </div>
+
+      <div class="check">✓ Auto-logged</div>
+      <div class="tx">
+        <div class="tx-row">
+          <div class="tx-icon" style="background:#fef3c7">🍛</div>
+          <div><div class="tx-name">Kedai Mamak Ali</div><div class="tx-cat">Food &amp; Drinks · Today</div></div>
+          <div class="tx-amt">-RM12.50</div>
+        </div>
+        <div class="divider"></div>
+        <div class="tx-row">
+          <div class="tx-icon" style="background:#dbeafe">🚗</div>
+          <div><div class="tx-name">Parking</div><div class="tx-cat">Transport · Today</div></div>
+          <div class="tx-amt">-RM4.00</div>
+        </div>
+      </div>
+    </div>
+
+    <section class="content">
+      <h1>Track every ringgit <span>automatically</span></h1>
+      <p class="sub">DuitPoket reads your bank alerts and logs each spend for you. No receipts, no typing.</p>
+      <div class="dots" aria-label="Step 1 of 3"><i class="active"></i><i></i><i></i></div>
+    </section>
+
+    <div class="actions">
+      <button class="btn-primary">Get started</button>
+      <div class="login">Already have an account? <a href="#">Log in</a></div>
+    </div>
+  </main>
+</body>
+</html>
