@@ -64,7 +64,7 @@ Each demo is a folder `public/skills/<skill>/<nn>-<slug>/` with `without/` (plai
 
 - Live pages are self-contained: they load nothing from outside their folder, and the skill page draws them at desktop or phone size, scaled to fit, when you click them.
 - AI Studio's pages start from free Scrolltide builds (© Scrolltide, fine for your own sites, not to be passed on as templates); all their media is made in code. Credits are in each `demo.json`.
-- Claude Shorts: 30-second cuts instead of 55–70 s, a free offline voice, and the Minecraft parts of the pack left out (no Minecraft art); its story formulas are told with original cartoon characters.
+- Claude Shorts: 30-second cuts instead of 55–70 s, a free offline voice, and the Minecraft parts of the pack left out (no Minecraft art); its story formulas are told with original cartoon characters. They were rendered at 720×1280, not 1080×1920, because this machine renders 3D in software.
 
 ## Layout
 
