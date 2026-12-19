@@ -1,0 +1,47 @@
+{
+  "skill": "visualize",
+  "id": "04-split-aircon",
+  "title": "How a split aircon cools a room",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Explain how a split air conditioner cools a room in a Malaysian flat: the indoor unit, the outdoor unit and the refrigerant loop.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A one-page explainer with an SVG of the indoor and outdoor units, an animated refrigerant loop, clickable hotspots and a 'walk me round the loop' tour."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "A narrated 6-step 3D studio of a wall section with the indoor and outdoor units cut open, colour-coded refrigerant flow, fans, compressor, valve and drips, driven by a model of coil temperatures and compressor power for a 35 °C afternoon vs a 27 °C night."
+  },
+  "difference": "The plain version is a clear 2D diagram; the skill's version is an orbitable 3D cut-away whose temperatures and power figures change as you move the thermostat, with a spoken tour and a challenge on how cold you can set it before it costs more.",
+  "interaction": "Press Play for the narrated walkthrough, or use the numbered step tabs / arrow keys. Drag to orbit and scroll to zoom the 3D model. Switch '35 °C afternoon / 27 °C night', open Tune to change outside air and thermostat, and try the Challenge. Evidence lists the sources.",
+  "credits": [
+    {
+      "what": "Visualize skill v4.0: studio page engine, 3D/2D scene kit, checks",
+      "source": "https://github.com/Aaryan1524/Visualize",
+      "license": "MIT"
+    },
+    {
+      "what": "three.js 0.187 (bundled into the page by the skill)",
+      "source": "https://github.com/mrdoob/three.js",
+      "license": "MIT"
+    },
+    {
+      "what": "Narration voice generated offline with Kokoro-82M (ONNX q8, voice af_heart) via kokoro-js",
+      "source": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX",
+      "license": "Apache-2.0"
+    },
+    {
+      "what": "Manrope and IBM Plex Mono fonts embedded by the skill",
+      "source": "https://github.com/Aaryan1524/Visualize/tree/main/src/render/fonts",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "what": "Quoted passages shown in the Evidence drawer: 'Vapor-compression refrigeration' and 'Air conditioning' articles",
+      "source": "https://en.wikipedia.org",
+      "license": "CC BY-SA 4.0"
+    }
+  ]
+}

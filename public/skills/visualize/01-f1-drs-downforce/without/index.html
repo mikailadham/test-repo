@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How F1 Wings Make Downforce, and How DRS Works</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #1a2129;
+    --text: #e6e9ee;
+    --muted: #9aa5b1;
+    --accent: #e10600;
+    --air: #4fc3f7;
+    --down: #66bb6a;
+    --drag: #ffa726;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header {
+    padding: 2.5rem 1.5rem 1rem;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  h1 { margin: 0 0 .5rem; font-size: clamp(1.6rem, 4vw, 2.4rem); }
+  h1 span { color: var(--accent); }
+  .lede { color: var(--muted); font-size: 1.05rem; margin: 0; }
+  main { max-width: 960px; margin: 0 auto; padding: 0 1.5rem 3rem; }
+  section { margin: 2rem 0; }
+  h2 { font-size: 1.35rem; border-left: 4px solid var(--accent); padding-left: .6rem; }
+  .card {
+    background: var(--panel);
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+  .sim svg { width: 100%; height: auto; display: block; }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-top: 1rem;
+  }
+  button {
+    background: var(--accent); color: #fff; border: 0; border-radius: 8px;
+    padding: .7rem 1.2rem; font-size: 1rem; font-weight: 600; cursor: pointer;
+  }
+  button.off { background: #37424f; }
+  label { color: var(--muted); font-size: .95rem; }
+  input[type=range] { width: 180px; vertical-align: middle; }
+  .meters { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+  .meter .bar { height: 14px; background: #2a333d; border-radius: 7px; overflow: hidden; }
+  .meter .fill { height: 100%; transition: width .5s ease; }
+  .meter .fill.down { background: var(--down); }
+  .meter .fill.drag { background: var(--drag); }
+  .meter .val { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .9rem; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 700px) { .grid2, .meters { grid-template-columns: 1fr; } }
+  .callout { background: #23180f; border-left: 4px solid var(--drag); padding: .8rem 1rem; border-radius: 6px; }
+  ol li, ul li { margin-bottom: .4rem; }
+  .airline { stroke: var(--air); stroke-width: 2; fill: none; stroke-dasharray: 8 10; animation: flow 1s linear infinite; opacity: .8; }
+  @keyframes flow { to { stroke-dashoffset: -18; } }
+  .arrow-down { stroke: var(--down); stroke-width: 5; marker-end: url(#arrowG); }
+  .arrow-drag { stroke: var(--drag); stroke-width: 5; marker-end: url(#arrowO); }
+  #flap { transition: transform .6s ease; transform-origin: 742px 118px; }
+  .drs-open #flap { transform: rotate(-38deg); }
+  #rearDown, #rearDrag { transition: all .6s ease; }
+  footer { color: var(--muted); font-size: .85rem; text-align: center; padding: 2rem 1rem; }
+  .small { font-size: .9rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>How F1 wings make <span>downforce</span> &mdash; and how <span>DRS</span> cuts drag</h1>
+  <p class="lede">An F1 car's wings are aeroplane wings mounted upside down. Instead of lifting the car up, they push it into the track, so the tyres can grip harder through corners.</p>
+</header>
+<main>
+
+<section class="card sim" id="sim">
+  <svg viewBox="0 0 900 300" role="img" aria-label="Side view of an open-wheel race car with airflow over the front and rear wings">
+    <defs>
+      <marker id="arrowG" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+        <path d="M0,0 L8,4 L0,8 z" fill="#66bb6a"/>
+      </marker>
+      <marker id="arrowO" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+        <path d="M0,0 L8,4 L0,8 z" fill="#ffa726"/>
+      </marker>
+      <linearGradient id="body" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" stop-color="#d32f2f"/>
+        <stop offset="1" stop-color="#7f1010"/>
+      </linearGradient>
+    </defs>
+
+    <!-- ground -->
+    <rect x="0" y="262" width="900" height="38" fill="#222a33"/>
+    <line x1="0" y1="262" x2="900" y2="262" stroke="#3b4652" stroke-width="2"/>
+
+    <!-- airflow lines -->
+    <path class="airline" d="M0,150 C120,150 140,205 220,205 S330,170 420,168 S640,150 900,150"/>
+    <path class="airline" d="M0,120 C200,120 400,118 600,110 C680,105 720,80 900,60" id="airTop"/>
+    <path class="airline" d="M0,232 C120,232 180,245 300,248 S600,248 900,240"/>
+    <path class="airline" d="M0,90 C300,90 600,90 700,95 C760,98 800,120 900,150"/>
+
+    <!-- car body -->
+    <g>
+      <!-- floor -->
+      <rect x="150" y="226" width="590" height="10" rx="3" fill="#1b1b1b"/>
+      <!-- main body / nose -->
+      <path d="M70,214 L240,200 L330,170 L470,150 L560,150 L620,170 L720,180 L735,226 L150,226 L70,224 Z" fill="url(#body)"/>
+      <!-- cockpit / halo -->
+      <path d="M430,152 C450,128 500,124 530,148" stroke="#222" stroke-width="6" fill="none"/>
+      <circle cx="480" cy="146" r="12" fill="#f5f5f5"/>
+      <!-- airbox -->
+      <path d="M520,150 L560,118 L600,120 L600,160 Z" fill="#b71c1c"/>
+      <!-- sidepod -->
+      <path d="M380,190 L600,182 L640,226 L380,226 Z" fill="#9e1a1a"/>
+    </g>
+
+    <!-- front wing -->
+    <g>
+      <path d="M40,226 L150,222 L150,230 L40,236 Z" fill="#222"/>
+      <path d="M48,214 C80,208 120,210 150,216 L150,220 C120,216 80,216 48,222 Z" fill="#333"/>
+      <rect x="38" y="208" width="6" height="32" fill="#111"/>
+    </g>
+
+    <!-- wheels -->
+    <circle cx="205" cy="226" r="36" fill="#111"/><circle cx="205" cy="226" r="16" fill="#444"/>
+    <circle cx="680" cy="224" r="38" fill="#111"/><circle cx="680" cy="224" r="17" fill="#444"/>
+
+    <!-- rear wing -->
+    <g id="rearWing">
+      <!-- endplate -->
+      <rect x="690" y="92" width="80" height="92" rx="4" fill="#2b2b2b" opacity=".55"/>
+      <!-- pylon -->
+      <rect x="720" y="135" width="8" height="55" fill="#222"/>
+      <!-- main plane -->
+      <path d="M690,140 C720,130 750,128 780,132 L780,140 C750,137 720,139 690,148 Z" fill="#e0e0e0"/>
+      <!-- DRS flap -->
+      <g id="flap">
+        <path d="M742,118 C760,108 785,104 800,108 L800,114 C785,111 762,114 742,124 Z" fill="#ffeb3b"/>
+      </g>
+      <!-- actuator -->
+      <rect x="738" y="114" width="5" height="18" fill="#555"/>
+    </g>
+
+    <!-- force arrows -->
+    <line class="arrow-down" x1="95" y1="160" x2="95" y2="200"/>
+    <text x="70" y="150" fill="#66bb6a" font-size="14">Downforce</text>
+
+    <line class="arrow-down" id="rearDown" x1="745" y1="40" x2="745" y2="90"/>
+    <text x="700" y="30" fill="#66bb6a" font-size="14">Rear downforce</text>
+
+    <line class="arrow-drag" id="rearDrag" x1="820" y1="130" x2="880" y2="130"/>
+    <text x="808" y="160" fill="#ffa726" font-size="14">Drag</text>
+
+    <text x="20" y="28" fill="#9aa5b1" font-size="14">Air flows right to left relative to the car (car drives left)</text>
+  </svg>
+
+  <div class="controls">
+    <button id="drsBtn" class="off" aria-pressed="false">DRS: CLOSED</button>
+    <label>Speed: <input type="range" id="speed" min="80" max="330" value="250"> <span id="speedVal">250</span> km/h</label>
+  </div>
+
+  <div class="meters">
+    <div class="meter">
+      <div>Total downforce <span class="val" id="downVal"></span></div>
+      <div class="bar"><div class="fill down" id="downFill"></div></div>
+    </div>
+    <div class="meter">
+      <div>Total drag <span class="val" id="dragVal"></span></div>
+      <div class="bar"><div class="fill drag" id="dragFill"></div></div>
+    </div>
+  </div>
+  <p class="small">Numbers are illustrative, based on typical published estimates (an F1 car can make roughly its own weight in downforce at around 200&nbsp;km/h). Forces grow with the square of speed.</p>
+</section>
+
+<section>
+  <h2>1. A wing turned upside down</h2>
+  <div class="grid2">
+    <div>
+      <p>A wing is shaped so that air moving over one surface is pushed to travel faster than air on the other surface. Faster-moving air has lower pressure (Bernoulli's principle), and the wing is also angled so it deflects air in one direction (Newton's third law: push air up, and the air pushes the wing down).</p>
+      <p>On an aeroplane, the low-pressure side is on top, so the wing lifts. On an F1 car the wing is flipped: the curved, low-pressure side faces the ground. The net pressure difference pushes the car down onto the track.</p>
+    </div>
+    <div>
+      <svg viewBox="0 0 400 200" role="img" aria-label="Inverted wing cross-section with high pressure above and low pressure below">
+        <path d="M40,100 C120,70 260,70 360,95 C260,120 120,130 40,100 Z" fill="#e0e0e0" transform="rotate(8 200 100) scale(1,-1) translate(0,-200)"/>
+        <text x="150" y="40" fill="#ef5350" font-size="16">HIGH pressure (slower air)</text>
+        <text x="150" y="175" fill="#4fc3f7" font-size="16">LOW pressure (faster air)</text>
+        <line x1="200" y1="55" x2="200" y2="80" stroke="#66bb6a" stroke-width="4" marker-end="url(#arrowG)"/>
+        <line x1="200" y1="140" x2="200" y2="160" stroke="#66bb6a" stroke-width="4" marker-end="url(#arrowG)"/>
+        <text x="215" y="150" fill="#66bb6a" font-size="14">Net force: down</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>2. Where the downforce comes from</h2>
+  <ul>
+    <li><strong>Front wing</strong> &ndash; multi-element wing in front of the nose. Generates downforce over the front axle and steers air around the front tyres and towards the floor.</li>
+    <li><strong>Floor and diffuser</strong> &ndash; since 2022 the biggest source. Shaped tunnels under the car speed air up (ground effect), creating low pressure beneath the car. The diffuser at the back slows the air back down and lets it expand.</li>
+    <li><strong>Rear wing</strong> &ndash; a main plane plus an upper flap. Generates rear downforce for traction and stability, but it also creates a lot of drag.</li>
+  </ul>
+  <p>Downforce lets the tyres press harder into the road, so they can generate more sideways grip. That's why F1 cars can corner at 4&ndash;6&nbsp;g. The cost is <strong>drag</strong>: the same wings that push the car down also resist its motion, limiting top speed on straights.</p>
+</section>
+
+<section>
+  <h2>3. DRS: the Drag Reduction System</h2>
+  <div class="grid2">
+    <div>
+      <p>The rear wing's top flap is on a hinge, driven by a hydraulic actuator. When the driver presses the DRS button, the flap rotates up and opens a slot (roughly 85&nbsp;mm max gap) between the flap and the main plane.</p>
+      <p>With the gap open, air passes through the wing instead of being turned so sharply. The wing stalls on purpose: it makes much less downforce, and much less drag. The car gains roughly <strong>10&ndash;15 km/h</strong> by the end of a straight.</p>
+      <p>The moment the driver brakes (or lifts the button), the flap snaps shut and downforce comes back for the corner.</p>
+    </div>
+    <div class="callout">
+      <strong>When can drivers use it?</strong>
+      <ol>
+        <li>Only in marked DRS zones, usually on the longest straights.</li>
+        <li>Only if they're within <strong>1 second</strong> of the car ahead at the detection point.</li>
+        <li>Not in the first two laps after a start or restart, and not in wet conditions when race control disables it.</li>
+      </ol>
+      <p class="small">Note: DRS was used up to the 2025 season; the 2026 regulations replace it with movable front and rear wing elements (an "overtake/straight-line mode").</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Summary</h2>
+  <ol>
+    <li>Wings are inverted aerofoils: low pressure below, high above, net force down.</li>
+    <li>Downforce = more grip in corners, at the cost of drag on straights.</li>
+    <li>DRS opens a slot in the rear wing so it makes less downforce and less drag, for a speed boost when chasing another car.</li>
+  </ol>
+</section>
+</main>
+<footer>Illustrative diagram of a generic open-wheel race car. Forces are simplified.</footer>
+
+<script>
+  const btn = document.getElementById('drsBtn');
+  const sim = document.getElementById('sim');
+  const speed = document.getElementById('speed');
+  const speedVal = document.getElementById('speedVal');
+  const downFill = document.getElementById('downFill');
+  const dragFill = document.getElementById('dragFill');
+  const downVal = document.getElementById('downVal');
+  const dragVal = document.getElementById('dragVal');
+  const rearDown = document.getElementById('rearDown');
+  const rearDrag = document.getElementById('rearDrag');
+  let drs = false;
+
+  function update() {
+    const v = +speed.value;
+    speedVal.textContent = v;
+    const k = (v / 250) ** 2;
+    // illustrative baseline at 250 km/h: ~1600 kg downforce, ~900 kg-force drag
+    let down = 1600 * k, drag = 900 * k;
+    if (drs) { down -= 350 * k; drag -= 200 * k; }
+    downVal.textContent = '≈ ' + Math.round(down) + ' kg';
+    dragVal.textContent = '≈ ' + Math.round(drag) + ' kgf';
+    downFill.style.width = Math.min(100, down / 3000 * 100) + '%';
+    dragFill.style.width = Math.min(100, drag / 1700 * 100) + '%';
+    rearDown.setAttribute('y1', drs ? 65 : 40);
+    rearDrag.setAttribute('x2', drs ? 850 : 880);
+  }
+
+  btn.addEventListener('click', () => {
+    drs = !drs;
+    sim.classList.toggle('drs-open', drs);
+    btn.classList.toggle('off', !drs);
+    btn.textContent = drs ? 'DRS: OPEN' : 'DRS: CLOSED';
+    btn.setAttribute('aria-pressed', drs);
+    update();
+  });
+  speed.addEventListener('input', update);
+  update();
+</script>
+</body>
+</html>

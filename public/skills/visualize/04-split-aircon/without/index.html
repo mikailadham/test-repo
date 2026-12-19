@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a split air conditioner cools your flat</title>
+<style>
+  :root {
+    --bg: #f3f6f9; --card: #fff; --text: #17212b; --muted: #5b6875;
+    --cold: #2f80ed; --hot: #eb5757; --warm: #f2994a; --line: #dbe2ea;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  header, main { max-width: 1040px; margin: 0 auto; padding: 0 1.25rem; }
+  header { padding-top: 2.5rem; }
+  h1 { font-size: clamp(1.5rem, 4vw, 2.2rem); margin: 0 0 .4rem; }
+  .lede { color: var(--muted); margin: 0 0 1.25rem; }
+  .card { background: var(--card); border-radius: 14px; padding: 1rem; box-shadow: 0 2px 12px rgba(20,40,60,.06); }
+  svg { width: 100%; height: auto; display: block; }
+  .pipe { fill: none; stroke-width: 9; stroke-linecap: round; }
+  .flow { fill: none; stroke: #fff; stroke-width: 3; stroke-dasharray: 4 14; animation: flow 1.2s linear infinite; opacity: .9; }
+  .paused .flow, .paused .air, .paused .fan { animation-play-state: paused; }
+  @keyframes flow { to { stroke-dashoffset: -36; } }
+  .air { fill: none; stroke-width: 3; stroke-dasharray: 10 10; animation: flow 1.5s linear infinite; }
+  .fan { transform-box: fill-box; transform-origin: center; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hot-spot { cursor: pointer; }
+  .hot-spot:hover circle, .hot-spot.sel circle { stroke: #111; stroke-width: 3; }
+  .label { font-size: 13px; fill: var(--text); }
+  .small { font-size: 11px; fill: var(--muted); }
+  .controls { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: .75rem; }
+  button { border: 0; border-radius: 8px; padding: .55rem 1rem; font-weight: 600; cursor: pointer; background: var(--cold); color: #fff; }
+  button.secondary { background: #e4eaf1; color: var(--text); }
+  .info { margin-top: 1rem; background: var(--card); border-radius: 14px; padding: 1rem 1.25rem; box-shadow: 0 2px 12px rgba(20,40,60,.06); min-height: 120px; }
+  .info h3 { margin: 0 0 .3rem; }
+  section { margin: 2rem 0; }
+  h2 { font-size: 1.3rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+  .grid .card h3 { margin-top: 0; font-size: 1.05rem; }
+  .legend { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .9rem; color: var(--muted); margin-top: .5rem; }
+  .legend span::before { content: ""; display: inline-block; width: 22px; height: 8px; border-radius: 4px; margin-right: .4rem; vertical-align: middle; background: var(--c); }
+  footer { color: var(--muted); font-size: .85rem; text-align: center; padding: 2rem 1rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>How a split air-con cools your flat</h1>
+  <p class="lede">An air conditioner doesn't "make cold". It <strong>moves heat</strong> from inside your room to outside, using a refrigerant that boils and condenses as it loops between the indoor and outdoor units. Click any numbered part to learn more.</p>
+</header>
+<main>
+  <div class="card" id="diagram">
+    <svg viewBox="0 0 1000 520" role="img" aria-label="Split air conditioner refrigerant loop between indoor and outdoor unit">
+      <!-- room -->
+      <rect x="20" y="20" width="560" height="470" fill="#eef5ff" stroke="#c7d6e8"/>
+      <text x="40" y="50" class="label" font-weight="700">INSIDE: your bedroom (~24 °C)</text>
+      <!-- outside -->
+      <rect x="600" y="20" width="380" height="470" fill="#fff6ec" stroke="#ecd6bd"/>
+      <text x="620" y="50" class="label" font-weight="700">OUTSIDE: ledge / service balcony (~33 °C)</text>
+      <!-- wall -->
+      <rect x="580" y="20" width="20" height="470" fill="#b7c0ca"/>
+      <text x="590" y="480" class="small" text-anchor="middle" transform="rotate(-90 590 480)">wall</text>
+
+      <!-- indoor unit -->
+      <rect x="120" y="80" width="360" height="110" rx="18" fill="#fdfdfd" stroke="#a9b6c4" stroke-width="2"/>
+      <text x="300" y="105" class="label" text-anchor="middle">Indoor unit (evaporator + blower)</text>
+      <!-- evaporator coil -->
+      <g>
+        <path d="M150,120 h300 M150,135 h300 M150,150 h300 M150,165 h300" stroke="#7fb3f5" stroke-width="4"/>
+      </g>
+      <!-- blower -->
+      <g transform="translate(300,178)">
+        <ellipse class="fan" cx="0" cy="0" rx="40" ry="6" fill="#8aa0b6"/>
+      </g>
+      <!-- cold air out -->
+      <path class="air" stroke="#2f80ed" d="M180,200 C200,260 220,300 260,340"/>
+      <path class="air" stroke="#2f80ed" d="M300,200 C310,260 320,300 340,350"/>
+      <path class="air" stroke="#2f80ed" d="M420,200 C420,260 420,300 430,340"/>
+      <text x="220" y="380" class="label" fill="#2f80ed">Cool, drier air blown into the room (~14–16 °C)</text>
+      <!-- warm air in -->
+      <path class="air" stroke="#f2994a" d="M520,120 C500,90 490,75 485,80"/>
+      <text x="380" y="70" class="small">warm room air drawn in</text>
+      <!-- drain -->
+      <path d="M140,190 L140,450" stroke="#6fcf97" stroke-width="4" stroke-dasharray="6 6" fill="none"/>
+      <text x="150" y="440" class="small">condensate drain (water from humid air)</text>
+
+      <!-- outdoor unit -->
+      <rect x="660" y="180" width="280" height="220" rx="12" fill="#f4f4f4" stroke="#9aa5b1" stroke-width="2"/>
+      <text x="800" y="205" class="label" text-anchor="middle">Outdoor unit (compressor + condenser + fan)</text>
+      <circle cx="860" cy="300" r="70" fill="#e5e8ec" stroke="#9aa5b1"/>
+      <g transform="translate(860,300)">
+        <g class="fan">
+          <path d="M0,0 L10,-60 L-10,-60 Z" fill="#8a96a3"/>
+          <path d="M0,0 L10,-60 L-10,-60 Z" fill="#8a96a3" transform="rotate(120)"/>
+          <path d="M0,0 L10,-60 L-10,-60 Z" fill="#8a96a3" transform="rotate(240)"/>
+        </g>
+      </g>
+      <!-- condenser coil (behind fan) -->
+      <path d="M680,230 h60 M680,250 h60 M680,270 h60 M680,290 h60 M680,310 h60 M680,330 h60 M680,350 h60" stroke="#f2a6a6" stroke-width="4"/>
+      <!-- compressor -->
+      <rect x="690" y="360" width="60" height="34" rx="10" fill="#555"/>
+      <text x="720" y="382" fill="#fff" font-size="11" text-anchor="middle">compressor</text>
+      <!-- hot air out -->
+      <path class="air" stroke="#eb5757" d="M940,300 C960,300 970,290 990,280"/>
+      <text x="880" y="430" class="small">hot air blown out</text>
+
+      <!-- refrigerant loop -->
+      <!-- suction line (cool gas) indoor -> compressor -->
+      <path class="pipe" stroke="#56a0f5" d="M460,150 L540,150 L540,250 L640,250 L640,377 L690,377"/>
+      <path class="flow" d="M460,150 L540,150 L540,250 L640,250 L640,377 L690,377"/>
+      <!-- discharge (hot gas) compressor -> condenser -->
+      <path class="pipe" stroke="#eb5757" d="M750,377 L760,377 L760,350 L740,350"/>
+      <!-- condenser out (warm liquid) -> expansion -> indoor -->
+      <path class="pipe" stroke="#f2994a" d="M680,230 L620,230 L620,290 L560,290"/>
+      <path class="flow" d="M680,230 L620,230 L620,290 L560,290"/>
+      <!-- after expansion (cold liquid/gas mix) -->
+      <path class="pipe" stroke="#2f80ed" d="M530,290 L510,290 L510,120 L460,120"/>
+      <path class="flow" d="M530,290 L510,290 L510,120 L460,120"/>
+      <!-- expansion valve -->
+      <path d="M530,280 L560,300 L560,280 L530,300 Z" fill="#333"/>
+
+      <!-- numbered hotspots -->
+      <g class="hot-spot" data-k="evap"><circle cx="135" cy="95" r="15" fill="#2f80ed"/><text x="135" y="100" fill="#fff" font-size="14" text-anchor="middle">1</text></g>
+      <g class="hot-spot" data-k="comp"><circle cx="675" cy="410" r="15" fill="#555"/><text x="675" y="415" fill="#fff" font-size="14" text-anchor="middle">2</text></g>
+      <g class="hot-spot" data-k="cond"><circle cx="710" cy="225" r="15" fill="#eb5757"/><text x="710" y="230" fill="#fff" font-size="14" text-anchor="middle">3</text></g>
+      <g class="hot-spot" data-k="exp"><circle cx="545" cy="325" r="15" fill="#333"/><text x="545" y="330" fill="#fff" font-size="14" text-anchor="middle">4</text></g>
+      <g class="hot-spot" data-k="drain"><circle cx="140" cy="470" r="15" fill="#27ae60"/><text x="140" y="475" fill="#fff" font-size="14" text-anchor="middle">5</text></g>
+    </svg>
+    <div class="legend">
+      <span style="--c:#eb5757">Hot high-pressure gas</span>
+      <span style="--c:#f2994a">Warm high-pressure liquid</span>
+      <span style="--c:#2f80ed">Cold low-pressure liquid/vapour</span>
+      <span style="--c:#56a0f5">Cool low-pressure gas</span>
+    </div>
+    <div class="controls">
+      <button id="toggle">Pause</button>
+      <button class="secondary" id="tour">Walk me round the loop</button>
+    </div>
+  </div>
+
+  <div class="info" id="info"><h3>Click a numbered part</h3><p>Or press "Walk me round the loop" to go through the cycle in order.</p></div>
+
+  <section>
+    <h2>The cycle in four steps</h2>
+    <div class="grid">
+      <div class="card"><h3>1. Evaporate (indoors)</h3><p>Cold, low-pressure refrigerant flows through the indoor coil. Warm room air blows over it. The refrigerant absorbs the heat and boils into a gas, so the air comes out cold.</p></div>
+      <div class="card"><h3>2. Compress (outdoors)</h3><p>The compressor squeezes the gas. Squeezing a gas raises its pressure and temperature, to around 70&ndash;90&nbsp;&deg;C, hotter than the Malaysian afternoon.</p></div>
+      <div class="card"><h3>3. Condense (outdoors)</h3><p>The hot gas passes through the outdoor coil. Because it's hotter than the outside air, it gives up its heat to the air blown through by the fan, and condenses back into a liquid.</p></div>
+      <div class="card"><h3>4. Expand (back indoors)</h3><p>The liquid passes through a narrow expansion valve or capillary tube. Its pressure drops suddenly, and part of it flashes into vapour, making it very cold (~5&nbsp;&deg;C). It returns to the indoor coil and the loop repeats.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Why it matters in a Malaysian flat</h2>
+    <ul>
+      <li><strong>Humidity:</strong> in our climate the air is often 70&ndash;90% humid. When air cools on the cold indoor coil, water condenses out. That's why a split unit drips and needs a drain pipe, and why aircon air feels "dry". A big part of the work in Malaysia is removing that moisture (latent heat), not just lowering the temperature.</li>
+      <li><strong>Where the outdoor unit goes:</strong> on a ledge, aircon bracket or service balcony. It needs space to breathe: if hot air can't escape (units stacked in a cramped air well), it re-breathes its own exhaust and efficiency drops.</li>
+      <li><strong>Inverter vs non-inverter:</strong> a non-inverter compressor is either fully on or off. An inverter unit runs the compressor at variable speed, so it holds the temperature steadily and usually uses less electricity, useful when it runs all night.</li>
+      <li><strong>Set it to 24&nbsp;&deg;C or so:</strong> each degree lower makes the compressor work harder. A fan plus 25&ndash;26&nbsp;&deg;C is often just as comfortable.</li>
+      <li><strong>Refrigerant:</strong> most new units use R32; older ones R410A or R22.</li>
+    </ul>
+  </section>
+</main>
+<footer>Simplified diagram of a typical wall-mounted split air conditioner. Temperatures are approximate.</footer>
+
+<script>
+const info = {
+  evap: ["1 · Indoor coil (evaporator)", "Cold refrigerant (~5 °C) runs through thin copper tubes with aluminium fins. The blower pulls warm room air across the fins. The refrigerant boils, soaking up the heat, so the air leaves at about 14–16 °C. Moisture condenses on the cold fins and drips into a tray."],
+  comp: ["2 · Compressor", "The heart of the system, in the outdoor unit. It takes in cool, low-pressure gas and compresses it into hot, high-pressure gas. This is where most of the electricity goes (about 0.8–1.2 kW for a 1–1.5 hp unit)."],
+  cond: ["3 · Outdoor coil (condenser)", "The hot gas runs through the outdoor coil while the big fan blows outside air across it. Because the refrigerant (70–90 °C) is hotter than even a 35 °C afternoon, heat flows out into the air. The gas condenses into a warm liquid."],
+  exp: ["4 · Expansion valve / capillary", "A tiny restriction. High-pressure liquid squeezes through and comes out at low pressure. Some of it instantly boils, which chills the rest to just above freezing — ready to absorb more heat indoors."],
+  drain: ["5 · Condensate drain", "The water squeezed out of humid room air collects in a tray under the indoor coil and runs out through a drain pipe — often to a floor trap or outside. A blocked drain is the classic cause of a dripping indoor unit."]
+};
+const order = ['evap', 'comp', 'cond', 'exp', 'drain'];
+const box = document.getElementById('info');
+function show(k) {
+  box.innerHTML = `<h3>${info[k][0]}</h3><p>${info[k][1]}</p>`;
+  document.querySelectorAll('.hot-spot').forEach(h => h.classList.toggle('sel', h.dataset.k === k));
+}
+document.querySelectorAll('.hot-spot').forEach(h => h.addEventListener('click', () => show(h.dataset.k)));
+
+const d = document.getElementById('diagram');
+const tg = document.getElementById('toggle');
+tg.onclick = () => { d.classList.toggle('paused'); tg.textContent = d.classList.contains('paused') ? 'Play' : 'Pause'; };
+
+let tourIdx = -1, tourTimer = null;
+document.getElementById('tour').onclick = () => {
+  clearInterval(tourTimer); tourIdx = 0; show(order[0]);
+  tourTimer = setInterval(() => { tourIdx++; if (tourIdx >= order.length) { clearInterval(tourTimer); return; } show(order[tourIdx]); }, 4000);
+};
+</script>
+</body>
+</html>

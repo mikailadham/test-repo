@@ -1,0 +1,42 @@
+{
+  "skill": "visualize",
+  "id": "02-duitnow-qr-payment",
+  "title": "Paying with a DuitNow QR",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Explain what happens, step by step, when you scan a DuitNow QR code to pay a shop in Malaysia, from your phone to the shop's bank, and how a money app like DuitPoket finds out you paid.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A step-through SVG flow diagram (phone, banks, network, shop, DuitPoket) with Back/Next buttons and a text panel per step."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "A narrated 6-step 2D studio diagram with a moving payment token, generic 'your bank' and 'shop's bank' nodes, screen-QR vs sticker-QR presets, an amount slider and a challenge, with every claim tied to a quoted source."
+  },
+  "difference": "Both explain the same chain, but the skill's version animates the money along the route, lets you switch between dynamic and static QR codes, reads each step aloud and shows which statements are sourced and which are simplified.",
+  "interaction": "Press Play for the narrated walkthrough, or use the numbered step tabs / arrow keys. Switch 'Screen QR / Sticker QR', open Tune to move along the stages or change the amount, and try the Challenge. Evidence lists the sources.",
+  "credits": [
+    {
+      "what": "Visualize skill v4.0: studio page engine, 3D/2D scene kit, checks",
+      "source": "https://github.com/Aaryan1524/Visualize",
+      "license": "MIT"
+    },
+    {
+      "what": "Narration voice generated offline with Kokoro-82M (ONNX q8, voice af_heart) via kokoro-js",
+      "source": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX",
+      "license": "Apache-2.0"
+    },
+    {
+      "what": "Manrope and IBM Plex Mono fonts embedded by the skill",
+      "source": "https://github.com/Aaryan1524/Visualize/tree/main/src/render/fonts",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "what": "Quoted passages shown in the Evidence drawer: 'DuitNow', 'EMV', 'QR code payment' and 'Instant payment' articles",
+      "source": "https://en.wikipedia.org",
+      "license": "CC BY-SA 4.0"
+    }
+  ]
+}
