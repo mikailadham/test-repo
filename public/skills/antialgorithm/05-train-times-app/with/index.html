@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sempat</title>
+<style>
+  @font-face { font-family: "Courier Prime"; src: url("fonts/courier-prime-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; }
+  @font-face { font-family: "Courier Prime"; src: url("fonts/courier-prime-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: block; }
+
+  :root { --sky: #a7b7c4; --ink: #14181c; --ink2: rgba(20,24,28,.62); --grid: rgba(20,24,28,.16); --deck: #34322f; --deck-ink: #efe9df; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Courier Prime", ui-monospace, monospace;
+    background: #1b1a19; color: var(--ink);
+    display: flex; justify-content: center;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    width: 100%; max-width: 430px; height: 100vh; min-height: 640px;
+    background: var(--sky); color: var(--ink);
+    display: flex; flex-direction: column;
+    transition: background-color 2s linear, color 2s linear;
+    overflow: hidden;
+  }
+  header { display: flex; justify-content: space-between; align-items: baseline; padding: 16px 20px 0; }
+  .name { font-weight: 700; font-size: 21px; letter-spacing: -0.01em; }
+  .clock { font-size: 15px; font-variant-numeric: tabular-nums; }
+  .where { padding: 4px 20px 0; font-size: 13px; color: var(--ink2); line-height: 1.35; }
+  .dirs { display: flex; gap: 8px; padding: 12px 20px 12px; }
+  .dirs button {
+    flex: 1; min-height: 44px; font: 700 15px "Courier Prime", monospace; color: var(--ink);
+    background: transparent; border: 2px solid var(--ink); border-radius: 0; cursor: pointer;
+  }
+  .dirs button[aria-pressed="true"] { background: var(--ink); color: var(--sky); }
+  .dirs button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .chart { flex: 1 1 auto; min-height: 250px; position: relative; }
+  .chart svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .verdict { padding: 6px 20px 0; }
+  .big { font-weight: 700; font-size: 104px; line-height: .86; letter-spacing: -0.04em; white-space: nowrap; }
+  .big.small { font-size: 86px; }
+  .take { font-weight: 700; font-size: 19px; line-height: 1.25; margin-top: 12px; }
+  .need { font-size: 14px; line-height: 1.35; margin-top: 4px; color: var(--ink2); }
+  footer { padding: 10px 20px 16px; font-size: 11px; color: var(--ink2); }
+</style>
+</head>
+<body>
+<main class="app" id="app">
+  <header>
+    <span class="name">Sempat</span>
+    <span class="clock" id="clock">7:48:00 am</span>
+  </header>
+  <p class="where">Taman Bahagia station. You are 280 m from the entrance, then 2 escalators up.</p>
+  <div class="dirs" role="group" aria-label="Direction">
+    <button type="button" data-dir="0" aria-pressed="true">to Gombak</button>
+    <button type="button" data-dir="1" aria-pressed="false">to Putra Hts</button>
+  </div>
+  <div class="chart" id="chart" aria-hidden="true"><svg id="svg"></svg></div>
+  <section class="verdict" aria-live="polite">
+    <div class="big" id="big">DON'T<br>RUN.</div>
+    <p class="take" id="take"></p>
+    <p class="need" id="need"></p>
+  </section>
+  <footer>Sample timetable for this demo, not live train data.</footer>
+</main>
+<script>
+(() => {
+  // ---- you: distance and how long it takes to reach the platform (fixed for the demo) ----
+  const WALK = 4 * 60 + 17;   // 280 m walking + 2 escalators standing
+  const RUN = 2 * 60 + 5;     // 280 m running + walking up the escalators
+  const NOT_WORTH = 5 * 60;   // if a walkable train comes this soon after, running is not worth it
+  const SPAN = 14 * 60;       // the chart shows the next 14 minutes
+
+  // ---- clock: Kuala Lumpur time (UTC+8); ?at=HHMM starts the clock at that time ----
+  const q = new URLSearchParams(location.search);
+  const at = /^(\d{1,2})(\d{2})$/.exec(q.get('at') || '');
+  const t0 = Date.now();
+  const klNow = () => {
+    if (at) return (+at[1] * 3600 + +at[2] * 60 + (Date.now() - t0) / 1000) % 86400;
+    const d = new Date(Date.now() + 8 * 3600e3);
+    return d.getUTCHours() * 3600 + d.getUTCMinutes() * 60 + d.getUTCSeconds() + d.getUTCMilliseconds() / 1000;
+  };
+
+  // ---- sample timetable: seconds after midnight, per direction ----
+  function headway(s) {
+    const h = s / 3600;
+    if (h < 7) return 300;
+    if (h < 9.5) return [180, 180, 240][Math.floor(s / 600) % 3];
+    if (h < 17) return 360;
+    if (h < 19.5) return [180, 240, 180][Math.floor(s / 600) % 3];
+    if (h < 22) return 300;
+    return 420;
+  }
+  function timetable(offset) {
+    const out = []; let s = 6 * 3600 + offset;
+    while (s < 23.75 * 3600) { out.push(Math.round(s)); s += headway(s) + ((out.length * 37) % 23) - 11; }
+    return out;
+  }
+  const lines = [timetable(0), timetable(95)];
+  const dest = ['Gombak', 'Putra Heights'];
+  let dir = 0;
+
+  // ---- the sky over the station at this hour, as you see it looking up from the street ----
+  const SKY = [[0, '#2b2329'], [5.5, '#2d3350'], [6.85, '#d7a07f'], [7.5, '#b4c2c9'], [10, '#9ec3dc'],
+    [16, '#a9bfc8'], [18.5, '#e08a64'], [19.25, '#9b5f7a'], [19.75, '#3d4170'], [20.5, '#2b2329']];
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  function skyAt(s) {
+    const h = s / 3600;
+    let c = SKY[0][1];
+    for (const [from, col] of SKY) if (h >= from) c = col;
+    return hex(c);
+  }
+  const lum = ([r, g, b]) => [r, g, b].map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; })
+    .reduce((acc, v, i) => acc + v * [.2126, .7152, .0722][i], 0);
+
+  const $ = id => document.getElementById(id);
+  const fmtClock = s => { const h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60;
+    return `${h % 12 || 12}:${String(m).padStart(2, '0')}`; };
+  const fmtLeft = s => { s = Math.max(0, Math.floor(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  const ampm = s => (s / 3600) % 24 < 12 ? 'am' : 'pm';
+
+  document.querySelectorAll('.dirs button').forEach(b => b.addEventListener('click', () => {
+    dir = +b.dataset.dir;
+    document.querySelectorAll('.dirs button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    draw();
+  }));
+
+  let lastSky = '';
+  function draw() {
+    const now = klNow();
+    // colours from the sky at this hour
+    const sky = skyAt(now), dark = lum(sky) < 0.28;
+    const skyCss = `rgb(${sky.join(',')})`;
+    if (skyCss !== lastSky) {
+      const r = document.documentElement.style;
+      r.setProperty('--sky', skyCss);
+      r.setProperty('--ink', dark ? '#f2ede4' : '#14181c');
+      r.setProperty('--ink2', dark ? 'rgba(242,237,228,.72)' : 'rgba(20,24,28,.78)');
+      r.setProperty('--grid', dark ? 'rgba(242,237,228,.18)' : 'rgba(20,24,28,.16)');
+      lastSky = skyCss;
+    }
+    const ink = dark ? '#f2ede4' : '#14181c';
+    const ink2 = dark ? 'rgba(242,237,228,.72)' : 'rgba(20,24,28,.78)';
+    const deck = dark ? '#4a3f37' : '#34322f'; // after dark the concrete is lit from below by orange street lamps
+    const grid = dark ? 'rgba(242,237,228,.2)' : 'rgba(20,24,28,.18)';
+
+    $('clock').textContent = `${fmtClock(now)}:${String(Math.floor(now) % 60).padStart(2, '0')} ${ampm(now)}`;
+
+    const trains = lines[dir].filter(t => t > now).map(t => ({ t, left: t - now }));
+    const shown = trains.filter(x => x.left <= SPAN).slice(0, 6);
+    trains.forEach(x => x.state = x.left >= WALK ? 'walk' : x.left >= RUN ? 'run' : 'gone');
+
+    // ---- verdict ----
+    const first = trains.find(x => x.state !== 'gone');
+    const nextWalk = trains.find(x => x.state === 'walk');
+    let big, take, need, yours;
+    if (!first) {
+      big = 'NO MORE<br>TRAINS.'; take = 'Service has ended for tonight.'; need = 'First train to ' + dest[dir] + ' at 6:00 am.';
+    } else if (first.state === 'walk') {
+      yours = first;
+      big = 'WALK.'; take = `Take the ${fmtClock(first.t)} to ${dest[dir]}.`;
+      need = `It comes in ${fmtLeft(first.left)}. Walking gets you up there in ${fmtLeft(WALK)}.`;
+    } else if (nextWalk && nextWalk.t - first.t <= NOT_WORTH) {
+      yours = nextWalk;
+      big = "DON'T<br>RUN."; take = `Walk to the ${fmtClock(nextWalk.t)}. It is ${Math.round((nextWalk.t - first.t) / 60)} min behind the ${fmtClock(first.t)}.`;
+      need = `You need ${fmtLeft(WALK)} walking, ${fmtLeft(RUN)} running.`;
+    } else {
+      yours = first;
+      big = 'RUN.'; take = `The ${fmtClock(first.t)} to ${dest[dir]} comes in ${fmtLeft(first.left)}.`;
+      need = `Running gets you up there in ${fmtLeft(RUN)}.` + (nextWalk ? ` The one after is ${Math.round((nextWalk.t - first.t) / 60)} min later.` : '');
+    }
+    if ($('big').innerHTML !== big) $('big').innerHTML = big;
+    $('big').classList.toggle('small', big.startsWith('NO MORE'));
+    $('take').textContent = take; $('need').textContent = need;
+
+    // ---- chart: a column chart with its value axis reversed, so the columns hang from the platform ----
+    const box = $('chart').getBoundingClientRect();
+    const W = box.width, H = box.height;
+    const L = 46, R = W - 72, deckH = 50, top = deckH, legendH = 26, bottom = H - legendH - 40;
+    const y = s => top + (bottom - top) * s / SPAN;
+    let o = `<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="7" height="7" fill="none"/><rect width="3" height="7" fill="${ink}"/></pattern></defs>`;
+    // gridlines + value axis (minutes from now, counting down from the platform)
+    for (let m = 2; m <= SPAN / 60; m += 2) {
+      const yy = y(m * 60);
+      o += `<line x1="${L}" x2="${R}" y1="${yy}" y2="${yy}" stroke="${grid}" stroke-width="1"/>`;
+      o += `<text x="${L - 8}" y="${yy + 4}" text-anchor="end" font-size="12" fill="${ink2}">${m}</text>`;
+    }
+    o += `<text x="${L - 8}" y="${top + 15}" text-anchor="end" font-size="11" fill="${ink2}">min</text>`;
+    // the deck: platform level, the category axis
+    o += `<rect x="0" y="0" width="${W}" height="${deckH}" fill="${deck}"/>`;
+    o += `<text x="20" y="18" font-size="12" fill="#efe9df" opacity=".8">platform level, to ${dest[dir]}</text>`;
+    // columns
+    const n = Math.max(shown.length, 1), slot = (R - L) / Math.max(n, 4), cw = Math.min(46, slot * 0.62);
+    shown.forEach((x, i) => {
+      const cx = L + slot * (i + 0.5), x0 = cx - cw / 2, h = y(x.left) - top;
+      const mine = yours && x.t === yours.t;
+      if (x.state === 'walk') o += `<rect x="${x0}" y="${top}" width="${cw}" height="${h}" fill="${ink}"/>`;
+      else if (x.state === 'run') o += `<rect x="${x0 + 1}" y="${top}" width="${cw - 2}" height="${h}" fill="url(#hatch)" stroke="${ink}" stroke-width="2"/>`;
+      else o += `<rect x="${x0 + 1}" y="${top}" width="${cw - 2}" height="${Math.max(h, 1)}" fill="none" stroke="${ink}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+      o += `<text x="${cx}" y="${deckH - 10}" text-anchor="middle" font-size="14" font-weight="700" fill="#efe9df">${fmtClock(x.t)}</text>`;
+      o += `<text x="${cx}" y="${top + h + 16}" text-anchor="middle" font-size="13" font-weight="${mine ? 700 : 400}" fill="${ink}">${fmtLeft(x.left)}</text>`;
+      if (mine) o += `<text x="${cx}" y="${top + h + 31}" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}">take</text>`;
+    });
+    if (!shown.length) o += `<text x="${(L + R) / 2}" y="${(top + bottom) / 2}" text-anchor="middle" font-size="14" fill="${ink2}">no train in the next 14 min</text>`;
+    // you: how far below the platform you are, in time
+    [[WALK, 'walk', ''], [RUN, 'run', '6 4']].forEach(([s, label, dash]) => {
+      const yy = y(s);
+      o += `<line x1="${L - 2}" x2="${R + 4}" y1="${yy}" y2="${yy}" stroke="${ink}" stroke-width="2" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
+      o += `<text x="${R + 8}" y="${yy - 3}" font-size="13" font-weight="700" fill="${ink}">${label}</text>`;
+      o += `<text x="${R + 8}" y="${yy + 12}" font-size="12" fill="${ink2}">${fmtLeft(s)}</text>`;
+    });
+    // legend
+    const ly = H - legendH + 8;
+    o += `<rect x="20" y="${ly}" width="14" height="14" fill="${ink}"/><text x="40" y="${ly + 12}" font-size="12" fill="${ink}">walk it</text>`;
+    o += `<rect x="118" y="${ly + 1}" width="13" height="13" fill="url(#hatch)" stroke="${ink}" stroke-width="1.5"/><text x="138" y="${ly + 12}" font-size="12" fill="${ink}">run for it</text>`;
+    o += `<rect x="236" y="${ly + 1}" width="13" height="13" fill="none" stroke="${ink}" stroke-width="1.2" stroke-dasharray="3 2"/><text x="255" y="${ly + 12}" font-size="12" fill="${ink}">too late</text>`;
+    const svg = $('svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('font-family', '"Courier Prime", monospace');
+    svg.innerHTML = o;
+  }
+  draw();
+  setInterval(draw, 250);
+  addEventListener('resize', draw);
+})();
+</script>
+</body>
+</html>

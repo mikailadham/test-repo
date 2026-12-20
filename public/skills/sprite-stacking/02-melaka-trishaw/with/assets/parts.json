@@ -1,0 +1,146 @@
+{
+ "body": {
+  "w": 36,
+  "l": 47,
+  "h": 51,
+  "offset": [
+   0.0,
+   3.0,
+   4.0
+  ],
+  "pivot": [
+   17.5,
+   24.5,
+   0.0
+  ],
+  "normals": true,
+  "emissive": true,
+  "materials": true
+ },
+ "wheel_rear": {
+  "w": 2,
+  "l": 15,
+  "h": 15,
+  "offset": [
+   5.0,
+   2.0,
+   0.0
+  ],
+  "pivot": [
+   5.5,
+   9.0,
+   7.0
+  ],
+  "normals": true,
+  "emissive": false,
+  "materials": true
+ },
+ "wheel_front": {
+  "w": 2,
+  "l": 15,
+  "h": 15,
+  "offset": [
+   5.0,
+   34.0,
+   0.0
+  ],
+  "pivot": [
+   5.5,
+   41.0,
+   7.0
+  ],
+  "normals": true,
+  "emissive": false,
+  "materials": true
+ },
+ "wheel_side": {
+  "w": 2,
+  "l": 15,
+  "h": 15,
+  "offset": [
+   33.0,
+   13.0,
+   0.0
+  ],
+  "pivot": [
+   33.5,
+   20.0,
+   7.0
+  ],
+  "normals": true,
+  "emissive": false,
+  "materials": true
+ },
+ "pinwheel_0": {
+  "w": 9,
+  "l": 2,
+  "h": 9,
+  "offset": [
+   7.5,
+   40.0,
+   45.0
+  ],
+  "pivot": [
+   11.5,
+   40.0,
+   49.0
+  ],
+  "normals": true,
+  "emissive": false,
+  "materials": false
+ },
+ "pinwheel_1": {
+  "w": 9,
+  "l": 2,
+  "h": 9,
+  "offset": [
+   29.5,
+   40.0,
+   45.0
+  ],
+  "pivot": [
+   33.5,
+   40.0,
+   49.0
+  ],
+  "normals": true,
+  "emissive": false,
+  "materials": false
+ },
+ "lights_0": {
+  "w": 27,
+  "l": 36,
+  "h": 28,
+  "offset": [
+   9.0,
+   5.0,
+   13.0
+  ],
+  "pivot": [
+   22.5,
+   23.0,
+   13.0
+  ],
+  "normals": true,
+  "emissive": true,
+  "materials": false
+ },
+ "lights_1": {
+  "w": 27,
+  "l": 36,
+  "h": 28,
+  "offset": [
+   9.0,
+   5.0,
+   13.0
+  ],
+  "pivot": [
+   22.5,
+   23.0,
+   13.0
+  ],
+  "normals": true,
+  "emissive": true,
+  "materials": false
+ }
+}

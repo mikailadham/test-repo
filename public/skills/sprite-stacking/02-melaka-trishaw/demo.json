@@ -1,0 +1,32 @@
+{
+  "skill": "sprite-stacking",
+  "id": "02-melaka-trishaw",
+  "title": "Decorated Melaka trishaw",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Make a small pixel-art scene of a decorated Melaka trishaw parked on a street, that you can turn around to look at.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "Plain Claude: a hand-written voxel renderer that fills every cube face as a canvas polygon: a pink trishaw with a striped canopy and loose flower cubes on a street block with a kerb, red wall and lamp post, with soft blurry edges, drag or arrow keys to turn and tilt."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "Skill: the trishaw sculpted with the skill's VoxelVolume (articulate.py, rig check passed, no 1px blinking parts) and drawn as crisp stacked slices: purple bicycle with decorated wheel covers, pink sidecar with tufted seat and speaker box, scalloped valance, a crown of plastic flowers, a bunga raya, two pinwheels spinning in the wind, a Jalur Gemilang and chasing fairy lights, by a black-and-white kerb with brick pavement, a Melaka-red wall, a heritage lamp, bougainvillea and pigeons."
+  },
+  "difference": "Without the skill the trishaw is a blocky toy with blurred edges; with it the same scene is clean outlined pixel art where the bike, sidecar, canopy and flowers read from every angle, with spinning pinwheels, projected shadows and a night mode lit by the trishaw's own lights.",
+  "interaction": "Drag (or the arrow keys) to turn the scene; it keeps turning slowly when left alone. The plain version also tilts with a vertical drag or up/down keys. The skill version adds N or the button for night.",
+  "credits": [
+    {
+      "what": "ply2d sprite-stacking runtime (bundled into ply2d.js in the skill version)",
+      "source": "https://github.com/danielwh2/ply2d (danielwh2/sprite-stacking)",
+      "license": "MIT, (c) 2026 Daniel White"
+    },
+    {
+      "what": "articulate.py from the sprite-stacking skill, used offline to sculpt the trishaw and street pieces and to run the rig check",
+      "source": "https://github.com/danielwh2/sprite-stacking (skills/sprite-stacking/scripts)",
+      "license": "MIT, (c) 2026 Daniel White"
+    }
+  ]
+}

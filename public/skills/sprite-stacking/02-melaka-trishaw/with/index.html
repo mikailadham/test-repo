@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Beca Melaka – sprite-stacked trishaw</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1d1535; overflow: hidden; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #fff3e6; -webkit-user-select: none; user-select: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  h1 { position: fixed; top: 14px; left: 16px; margin: 0; font-size: 18px; letter-spacing: .5px; text-shadow: 2px 2px 0 #000; pointer-events: none; }
+  h1 small { display: block; font-size: 12px; font-weight: 400; opacity: .82; margin-top: 3px; }
+  #hint { position: fixed; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 13px; opacity: .85; pointer-events: none; padding: 0 12px; text-shadow: 1px 1px 0 #000; }
+  #mode { position: fixed; top: 14px; right: 14px; font: inherit; font-size: 13px; color: #fff3e6; background: #2a1f4a; border: 2px solid #fff3e6; box-shadow: 3px 3px 0 #000; padding: 6px 10px; cursor: pointer; }
+  @media (max-width: 600px) { .kb { display: none; } }
+  #mode:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Sprite-stacked pixel-art Melaka trishaw parked by a kerb; drag to turn it around"></canvas>
+<h1>Beca Melaka<small>parked by the kerb · sprite stacked</small></h1>
+<button id="mode" type="button">Night</button>
+<div id="hint">Drag<span class="kb"> or use ← →</span> to turn it around<span class="kb"> · N for night</span></div>
+<script type="module">
+import { rotZXY, rotAxis, mul3, mulVec3, makeLight, applyOutlines, createStage, packRgba } from "./ply2d.js";
+import { createView, loadStrip, draw, shadowMultiply, grade, glow, hash, orbitControls } from "./kit.js";
+
+const SQ = 0.75, LIFT = 1.0;   // the skill's numbers for an angled top-down camera
+const view = createView(document.getElementById("c"), { minArtW: 130, minArtH: 142, maxScale: 6 });
+let scratch = createStage(view.aw, view.ah);
+view.onResize = (v) => { scratch = createStage(v.aw, v.ah); };
+
+// ---------- assets: slice strips sculpted with the skill's VoxelVolume (articulate.py) ----------
+const [parts, scene] = await Promise.all([fetch("assets/parts.json").then(r => r.json()), fetch("assets/scene.json").then(r => r.json())]);
+const ld = (n, m) => loadStrip("assets/" + n, m);
+const names = Object.keys(parts), snames = Object.keys(scene);
+const V = {};
+await Promise.all([...names.map(async n => (V[n] = await ld(n, parts[n]))), ...snames.map(async n => (V[n] = await ld(n, scene[n])))]);
+
+// ---------- layout in plot coordinates (x across the street, y along it, z up; 1 voxel ~ 4.5 cm) ----------
+const RIG = [2, 15, 0];                 // where the trishaw rig's origin sits on the plot
+const PIV = [19.5, 39.5, 0];            // scene turns around the trishaw's centre
+const at = (p) => [p[0] - PIV[0], p[1] - PIV[1], p[2] - PIV[2]];
+const rigPos = (n) => [RIG[0] + parts[n].offset[0], RIG[1] + parts[n].offset[1], RIG[2] + parts[n].offset[2]];
+const pinHub = (n) => [RIG[0] + parts[n].pivot[0], RIG[1] + parts[n].pivot[1], RIG[2] + parts[n].pivot[2]];
+const PROPS = [
+  { n: "wall", p: [66, 0, 2], local: [0, 0, 0], id: 3 },
+  { n: "lamp", c: [45, 12, 2], id: 4 },
+  { n: "planter", c: [57, 64, 2], id: 5 },
+  { n: "pigeon", c: [51, 33, 2], yaw: 0.7, id: 6 },
+  { n: "pigeon", c: [54.5, 40, 2], yaw: -2.3, id: 7 },
+];
+const LAMP_TOP = [45, 12, 2 + 40];
+
+// one placement for everything: rotate plot point about PIV by the turntable angle
+function inst(vol, plotPos, localPivot, R, extra) {
+  const M = extra ? mul3(R, extra) : R;
+  const w = mulVec3(R, ...at(plotPos));
+  const lp = mulVec3(M, ...localPivot);
+  return { vol, M, bx: w[0] - lp[0], by: w[1] - lp[1], bz: w[2] - lp[2] };
+}
+
+// additive light pool on the ground only (never on props or the sky): two stepped bands + Bayer edge
+function groundPool(stage, cx, cy, r, col, k) {
+  const { aw, ah, buf32, idBuf } = stage, ry = r * SQ;
+  const x0 = Math.max(0, Math.floor(cx - r)), x1 = Math.min(aw - 1, Math.ceil(cx + r));
+  const y0 = Math.max(0, Math.floor(cy - ry)), y1 = Math.min(ah - 1, Math.ceil(cy + ry));
+  for (let y = y0; y <= y1; y++) {
+    const dy = (y - cy) / ry, row = (y & 3) << 2;
+    for (let x = x0; x <= x1; x++) {
+      const dx = (x - cx) / r, d2 = dx * dx + dy * dy, i = y * aw + x;
+      if (d2 >= 1 || (idBuf[i] >> 7) !== 511) continue;
+      const f = d2 < 0.3 ? k : d2 < 0.65 ? k * 0.55 : (BAYER[row | (x & 3)] < 6 ? k * 0.3 : 0);
+      if (!f) continue;
+      const c = buf32[i];
+      const rr = Math.min(255, (c & 255) + col[0] * f), gg = Math.min(255, (c >>> 8 & 255) + col[1] * f), bb = Math.min(255, (c >>> 16 & 255) + col[2] * f);
+      buf32[i] = (0xff000000 | (bb << 16) | (gg << 8) | rr) >>> 0;
+    }
+  }
+}
+
+// ---------- state, controls ----------
+const st = { yaw: -0.95, vel: 0, dragging: false, idle: 0 };
+orbitControls(view.canvas, st, { yawSpeed: 0.011 });
+const keys = {};
+let night = false;
+const modeBtn = document.getElementById("mode");
+const setNight = (v) => { night = v; modeBtn.textContent = night ? "Evening" : "Night"; };
+modeBtn.addEventListener("click", () => setNight(!night));
+addEventListener("keydown", (e) => {
+  keys[e.key.toLowerCase()] = true;
+  if (e.key.startsWith("Arrow")) e.preventDefault();
+  if (e.key === "n" || e.key === "N") setNight(!night);
+});
+addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
+
+const light = makeLight([-0.48, -0.42, 0.77], SQ, { ambient: 1.0, emissiveBoost: 1.1 });
+const OUTLINE = { outlineCol: packRgba(20, 14, 30), creaseCol: packRgba(44, 30, 56) };
+const hex = (h) => packRgba(parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16));
+const SKY_EVE = ["#2e1f5e", "#43256e", "#5e2d7a", "#80387e", "#a8457c", "#cc5d73", "#e47e66", "#f2a45e"].map(hex);
+const SKY_NIGHT = ["#060a1a", "#080d22", "#0b1129", "#0e1631", "#121b3a", "#162143", "#1a274c", "#1f2e55"].map(hex);
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+// stepped sky: broad solid bands with a narrow 2px Bayer-dithered seam between them (no smooth gradient)
+function paintSky(buf, aw, ah, sky) {
+  const n = sky.length, bh = ah / n;
+  for (let y = 0; y < ah; y++) {
+    const b = Math.min(n - 1, Math.floor(y / bh)), d = (b + 1) * bh - y;
+    buf.fill(sky[b], y * aw, y * aw + aw);
+    if (b + 1 < n && d < 2) {
+      const thr = d < 1 ? 11 : 5, nb = sky[b + 1], row = (y & 3) << 2;
+      for (let x = 0; x < aw; x++) if (BAYER[row | (x & 3)] < thr) buf[y * aw + x] = nb;
+    }
+  }
+}
+const STAR = packRgba(220, 226, 255);
+
+let T = 0, last = performance.now(), spin = [0, 1.3];
+function frame(now) {
+  const dt = Math.max(0, Math.min(1 / 30, (now - last) / 1000)); last = now; T += dt; st.idle += dt;
+  const turn = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0);
+  if (turn) { st.yaw += turn * 1.7 * dt; st.vel = 0; st.idle = 0; }
+  if (!st.dragging && !turn) {
+    st.yaw += st.vel * dt; st.vel *= Math.exp(-2.2 * dt);
+    if (st.idle > 3.5) st.yaw += 0.22 * dt * Math.min(1, (st.idle - 3.5) / 2);   // slow turntable when left alone
+  }
+  // pinwheels: gusty wind, each at its own rate
+  const wind = 5.5 + 3.5 * Math.sin(T * 0.45) + 1.5 * Math.sin(T * 1.7 + 1);
+  spin[0] += dt * wind; spin[1] += dt * wind * 0.83;
+
+  const { stage, aw, ah } = view, buf = stage.buf32;
+  const originX = Math.floor(aw / 2), originY = Math.round(ah / 2 + Math.min(18, ah * 0.1));
+  const dc = { originX, originY, squash: SQ, lift: LIFT, light };
+
+  // stepped sky bands (no smooth gradient), a few fixed stars at night
+  stage.clear(0);
+  paintSky(buf, aw, ah, night ? SKY_NIGHT : SKY_EVE);
+  if (night) for (let i = 0; i < 70; i++) { const x = Math.floor(hash(i, 1, 4) * aw), y = Math.floor(hash(i, 2, 4) * ah * 0.55); if (y < ah * 0.12 && (x < aw * 0.45 || x > aw * 0.8)) continue; buf[y * aw + x] = STAR; }   // keep the title and button clear
+
+  const R = rotZXY(st.yaw, 0, 0);
+  // ground plot (id 511 = ground: receives shadows and light pools)
+  draw(stage, inst(V.ground, [0, 0, -6], [0, 0, 0], R), dc, 511);
+  const casters = [];
+  for (const p of PROPS) {
+    const vol = V[p.n];
+    const i = p.p ? inst(vol, p.p, p.local, R) : inst(vol, p.c, [(vol.w - 1) / 2, (vol.l - 1) / 2, 0], R, p.yaw ? rotZXY(p.yaw, 0, 0) : null);
+    draw(stage, i, dc, p.id); casters.push(i);
+  }
+  // trishaw: body, three wheels, chasing fairy lights, two spinning pinwheels
+  let pid = 20;
+  for (const n of ["body", "wheel_rear", "wheel_front", "wheel_side"]) { const i = inst(V[n], rigPos(n), [0, 0, 0], R); draw(stage, i, dc, pid++); casters.push(i); }
+  const lit = "lights_" + (Math.floor(T * 2.6) % 2);
+  draw(stage, inst(V[lit], rigPos(lit), [0, 0, 0], R), dc, pid++);
+  for (let k = 0; k < 2; k++) {
+    const n = "pinwheel_" + k, hub = pinHub(n), off = rigPos(n);
+    // spin about the pinwheel's own hub (its y axis), then turn with the scene
+    const i = inst(V[n], hub, [hub[0] - off[0], hub[1] - off[1], hub[2] - off[2]], R, rotAxis("y", spin[k]));
+    draw(stage, i, dc, pid++); casters.push(i);
+  }
+
+  shadowMultiply(stage, scratch, casters, { originX, originY, squash: SQ, shiftX: 0.36, shiftY: 0.2, near: night ? 0.7 : 0.62, far: night ? 0.84 : 0.8, onlyPad: true });
+  applyOutlines(stage, OUTLINE);
+
+  // light: evening = warm low sun; night = blue grade with lamp and fairy-light pools
+  const lampW = mulVec3(R, ...at([45, 12, 2]));
+  const trishW = mulVec3(R, ...at([20, 40, 0]));
+  if (night) {
+    grade(stage, [0.5, 0.53, 0.8], [6, 8, 24], true);
+    groundPool(stage, originX + lampW[0], originY + lampW[1] * SQ, 30, [255, 214, 140], 0.3);
+    groundPool(stage, originX + trishW[0], originY + trishW[1] * SQ, 34, [255, 130, 210], 0.2 + 0.05 * Math.sin(T * 5.2));
+    glow(stage, 0.6, 3);
+  } else {
+    grade(stage, [1.02, 0.93, 0.86], [10, 3, 0], true);
+    groundPool(stage, originX + lampW[0], originY + lampW[1] * SQ, 16, [255, 214, 140], 0.1);
+    glow(stage, 0.38, 2);
+  }
+  view.present();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__beca = { st, setNight };
+</script>
+</body>
+</html>

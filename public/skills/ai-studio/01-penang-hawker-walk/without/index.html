@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaki Lima Food Walks | Evening Hawker Walk, George Town</title>
+<meta name="description" content="A three-hour guided evening hawker food walk through George Town, Penang. Eight stops, small groups of up to eight, RM 180 per person.">
+<style>
+  :root{
+    --night:#1b1530;
+    --night-2:#2a2148;
+    --lantern:#e8452c;
+    --amber:#f4a63a;
+    --cream:#fff7ea;
+    --ink:#231d2e;
+    --muted:#6c6477;
+    --line:#eadfce;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--cream);line-height:1.6}
+  img,svg{display:block;max-width:100%}
+  a{color:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  /* Nav */
+  .nav{position:sticky;top:0;z-index:20;background:rgba(27,21,48,.92);backdrop-filter:blur(8px);color:#fff}
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px;text-decoration:none}
+  .brand svg{width:28px;height:28px}
+  .nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0;font-size:15px}
+  .nav ul a{text-decoration:none;opacity:.85}
+  .nav ul a:hover{opacity:1}
+  .btn{display:inline-block;background:var(--lantern);color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px;border:0;cursor:pointer;font-size:16px;transition:transform .15s,background .15s}
+  .btn:hover{background:#cf3820;transform:translateY(-1px)}
+  .btn.small{padding:9px 16px;font-size:14px}
+  .btn.ghost{background:transparent;border:1.5px solid rgba(255,255,255,.5)}
+  .btn.ghost:hover{background:rgba(255,255,255,.1)}
+
+  /* Hero */
+  .hero{position:relative;background:linear-gradient(180deg,var(--night) 0%,var(--night-2) 70%,#3d2a4f 100%);color:#fff;overflow:hidden}
+  .hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding-top:72px;padding-bottom:120px}
+  .eyebrow{display:inline-block;font-size:13px;letter-spacing:1.6px;text-transform:uppercase;color:var(--amber);font-weight:600;margin-bottom:14px}
+  .hero h1{font-size:clamp(38px,5.2vw,62px);line-height:1.05;margin:0 0 18px;font-weight:800;letter-spacing:-.5px}
+  .hero h1 em{font-style:normal;color:var(--amber)}
+  .hero p.lead{font-size:19px;opacity:.88;max-width:520px;margin:0 0 28px}
+  .hero .ctas{display:flex;gap:14px;flex-wrap:wrap}
+  .facts{display:flex;gap:28px;margin-top:40px;flex-wrap:wrap}
+  .fact strong{display:block;font-size:28px;font-weight:800;color:#fff}
+  .fact span{font-size:14px;opacity:.7}
+  .hero-art{position:relative}
+  .hero-art svg{width:100%;height:auto}
+  .skyline{position:absolute;left:0;right:0;bottom:0;z-index:1}
+  .lantern-sway{transform-origin:50% 0;animation:sway 4s ease-in-out infinite}
+  .lantern-sway.d2{animation-delay:-1.3s}
+  .lantern-sway.d3{animation-delay:-2.6s}
+  @keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+  .steam path{animation:steam 3s ease-in-out infinite;opacity:0}
+  .steam path:nth-child(2){animation-delay:1s}
+  .steam path:nth-child(3){animation-delay:2s}
+  @keyframes steam{0%{opacity:0;transform:translateY(6px)}40%{opacity:.7}100%{opacity:0;transform:translateY(-14px)}}
+
+  /* Sections */
+  section{padding:88px 0}
+  .section-head{max-width:640px;margin-bottom:44px}
+  .section-head h2{font-size:clamp(28px,3.4vw,40px);line-height:1.15;margin:0 0 12px;letter-spacing:-.3px}
+  .section-head p{color:var(--muted);margin:0;font-size:17px}
+
+  /* Highlights */
+  .highlights{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .card .ico{width:44px;height:44px;border-radius:12px;background:#fde6d6;display:grid;place-items:center;margin-bottom:14px}
+  .card .ico svg{width:24px;height:24px}
+  .card h3{margin:0 0 6px;font-size:18px}
+  .card p{margin:0;color:var(--muted);font-size:15px}
+
+  /* Stops */
+  .stops-bg{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .stops{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;counter-reset:stop}
+  .stop{display:grid;grid-template-columns:84px 1fr;gap:18px;align-items:start;padding:20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--cream)}
+  .stop .dish{width:84px;height:84px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center}
+  .stop .dish svg{width:64px;height:64px}
+  .stop .time{font-size:13px;font-weight:700;color:var(--lantern);letter-spacing:.4px}
+  .stop h3{margin:2px 0 4px;font-size:19px}
+  .stop .where{font-size:14px;color:var(--muted);margin:0 0 6px}
+  .stop p{margin:0;font-size:15px}
+
+  /* Route */
+  .route{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+  .route-map{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .route ul{list-style:none;padding:0;margin:20px 0 0}
+  .route li{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .route li b{min-width:110px}
+
+  /* Pricing */
+  .pricing{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:stretch}
+  .price-card{background:var(--night);color:#fff;border-radius:20px;padding:36px;position:relative;overflow:hidden}
+  .price-card .amount{font-size:64px;font-weight:800;line-height:1;margin:10px 0 4px}
+  .price-card .amount small{font-size:18px;font-weight:500;opacity:.7}
+  .price-card ul{padding:0;list-style:none;margin:24px 0 28px}
+  .price-card li{padding:8px 0 8px 30px;position:relative;border-bottom:1px solid rgba(255,255,255,.1)}
+  .price-card li::before{content:"";position:absolute;left:0;top:13px;width:16px;height:16px;border-radius:50%;background:var(--amber);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8l3 3 7-7' stroke='black' stroke-width='2.4' fill='none'/%3E%3C/svg%3E") center/12px no-repeat,linear-gradient(#000,#000);-webkit-mask-composite:xor;mask-composite:exclude}
+  .book{background:#fff;border:1px solid var(--line);border-radius:20px;padding:32px}
+  .book h3{margin:0 0 4px;font-size:22px}
+  .book p.sub{color:var(--muted);margin:0 0 20px;font-size:15px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+  .field input,.field select{width:100%;padding:12px 14px;border:1px solid #dcd1bf;border-radius:10px;font:inherit;background:#fffdf8}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .total{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid var(--line);margin-top:6px;font-weight:700;font-size:18px}
+  .book .btn{width:100%;margin-top:6px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px;text-align:center}
+  .confirm{display:none;background:#eaf6ec;border:1px solid #bfe2c6;color:#22562e;border-radius:10px;padding:12px 14px;margin-top:12px;font-size:15px}
+
+  /* Reviews */
+  .reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .review{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .stars{color:var(--amber);letter-spacing:2px;margin-bottom:8px}
+  .review p{margin:0 0 14px}
+  .review .who{font-size:14px;color:var(--muted)}
+
+  /* FAQ */
+  .faq{max-width:800px}
+  details{border-bottom:1px solid var(--line);padding:18px 0}
+  summary{cursor:pointer;font-weight:600;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:20px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-size:24px;line-height:1;color:var(--lantern)}
+  details[open] summary::after{content:"\2212"}
+  details p{margin:10px 0 0;color:var(--muted)}
+
+  /* CTA band + footer */
+  .band{background:var(--lantern);color:#fff;text-align:center;padding:72px 0}
+  .band h2{font-size:clamp(28px,3.6vw,42px);margin:0 0 10px}
+  .band p{margin:0 0 26px;opacity:.9;font-size:18px}
+  .band .btn{background:#fff;color:var(--lantern)}
+  footer{background:var(--night);color:rgba(255,255,255,.7);padding:40px 0;font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;padding-top:48px;padding-bottom:110px}
+    .hero-art{max-width:420px;margin:0 auto}
+    .highlights{grid-template-columns:repeat(2,1fr)}
+    .stops{grid-template-columns:1fr}
+    .route,.pricing{grid-template-columns:1fr}
+    .reviews{grid-template-columns:1fr}
+    .nav ul{display:none}
+  }
+  @media (max-width:520px){
+    section{padding:64px 0}
+    .highlights{grid-template-columns:1fr}
+    .stop{grid-template-columns:64px 1fr;gap:14px;padding:16px}
+    .stop .dish{width:64px;height:64px}
+    .stop .dish svg{width:48px;height:48px}
+    .facts{gap:20px}
+    .price-card{padding:28px}
+    .price-card .amount{font-size:52px}
+    .book{padding:24px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .lantern-sway,.steam path{animation:none}
+    .reveal{opacity:1;transform:none;transition:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><line x1="16" y1="1" x2="16" y2="6" stroke="#f4a63a" stroke-width="2"/><rect x="11" y="5" width="10" height="3" rx="1" fill="#f4a63a"/><ellipse cx="16" cy="17" rx="10" ry="10" fill="#e8452c"/><path d="M8 13h16M7 17h18M8 21h16" stroke="#b5301c" stroke-width="1.3"/><rect x="11" y="26" width="10" height="3" rx="1" fill="#f4a63a"/></svg>
+      Kaki Lima Food Walks
+    </a>
+    <ul>
+      <li><a href="#stops">The 8 stops</a></li>
+      <li><a href="#route">Route</a></li>
+      <li><a href="#book">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <a class="btn small" href="#book">Book a spot</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Evening hawker walk &middot; George Town, Penang</span>
+      <h1>Eat your way through George Town <em>after dark.</em></h1>
+      <p class="lead">Three hours, eight hawker stops and a local guide who knows which uncle fries the smokiest char kway teow. Walk the five-foot ways of the UNESCO heritage core with no more than eight guests.</p>
+      <div class="ctas">
+        <a class="btn" href="#book">Book for RM 180</a>
+        <a class="btn ghost" href="#stops">See what we eat</a>
+      </div>
+      <div class="facts">
+        <div class="fact"><strong>3 hrs</strong><span>6:30 pm to 9:30 pm</span></div>
+        <div class="fact"><strong>8 stops</strong><span>tastings included</span></div>
+        <div class="fact"><strong>Max 8</strong><span>guests per group</span></div>
+        <div class="fact"><strong>2.4 km</strong><span>easy, flat walking</span></div>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 420 380">
+        <!-- string -->
+        <path d="M0 40 Q210 90 420 40" stroke="#4b3d6b" stroke-width="2" fill="none"/>
+        <g class="lantern-sway" style="transform-origin:90px 56px">
+          <line x1="90" y1="56" x2="90" y2="70" stroke="#4b3d6b" stroke-width="2"/>
+          <rect x="78" y="68" width="24" height="6" rx="2" fill="#f4a63a"/>
+          <ellipse cx="90" cy="100" rx="26" ry="28" fill="#e8452c"/>
+          <path d="M66 90h48M64 100h52M66 110h48" stroke="#b5301c" stroke-width="2"/>
+          <rect x="78" y="126" width="24" height="6" rx="2" fill="#f4a63a"/>
+          <path d="M86 132v14M90 132v18M94 132v14" stroke="#f4a63a" stroke-width="2"/>
+        </g>
+        <g class="lantern-sway d2" style="transform-origin:210px 65px">
+          <line x1="210" y1="65" x2="210" y2="80" stroke="#4b3d6b" stroke-width="2"/>
+          <rect x="196" y="78" width="28" height="7" rx="2" fill="#f4a63a"/>
+          <ellipse cx="210" cy="114" rx="30" ry="32" fill="#e8452c"/>
+          <path d="M182 102h56M180 114h60M182 126h56" stroke="#b5301c" stroke-width="2"/>
+          <rect x="196" y="144" width="28" height="7" rx="2" fill="#f4a63a"/>
+          <path d="M205 151v16M210 151v20M215 151v16" stroke="#f4a63a" stroke-width="2"/>
+        </g>
+        <g class="lantern-sway d3" style="transform-origin:330px 56px">
+          <line x1="330" y1="56" x2="330" y2="70" stroke="#4b3d6b" stroke-width="2"/>
+          <rect x="318" y="68" width="24" height="6" rx="2" fill="#f4a63a"/>
+          <ellipse cx="330" cy="100" rx="26" ry="28" fill="#e8452c"/>
+          <path d="M306 90h48M304 100h52M306 110h48" stroke="#b5301c" stroke-width="2"/>
+          <rect x="318" y="126" width="24" height="6" rx="2" fill="#f4a63a"/>
+          <path d="M326 132v14M330 132v18M334 132v14" stroke="#f4a63a" stroke-width="2"/>
+        </g>
+        <!-- hawker cart -->
+        <g transform="translate(70 200)">
+          <rect x="0" y="40" width="280" height="90" rx="10" fill="#f4a63a"/>
+          <rect x="0" y="40" width="280" height="22" rx="10" fill="#e08c1f"/>
+          <rect x="20" y="0" width="240" height="14" rx="4" fill="#e8452c"/>
+          <path d="M20 14 L260 14 L250 40 L30 40 Z" fill="#c9371f"/>
+          <path d="M40 14v26M80 14v26M120 14v26M160 14v26M200 14v26M240 14v26" stroke="#e8452c" stroke-width="3"/>
+          <text x="140" y="104" text-anchor="middle" font-family="system-ui,sans-serif" font-size="22" font-weight="800" fill="#1b1530">CHAR KWAY TEOW</text>
+          <!-- wok -->
+          <path d="M150 40 Q180 64 210 40 Z" fill="#2a2148"/>
+          <g class="steam" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round">
+            <path d="M170 30 q-6 -10 0 -20"/>
+            <path d="M182 30 q6 -10 0 -20"/>
+            <path d="M194 30 q-6 -10 0 -20"/>
+          </g>
+          <circle cx="50" cy="140" r="16" fill="#2a2148"/><circle cx="50" cy="140" r="6" fill="#f4a63a"/>
+          <circle cx="230" cy="140" r="16" fill="#2a2148"/><circle cx="230" cy="140" r="6" fill="#f4a63a"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <svg class="skyline" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#fff7ea" d="M0 120V70h60V50h20l20-20 20 20h20v20h80V40h30l25-25 25 25h30v30h70V55h40V35h20l15-15 15 15h20v20h60V45h120V30l20-15 20 15v15h80v25h60V50h30l20-20 20 20h30v20h90V40h35l25-22 25 22h35v30h80V55h60v65z"/>
+    <g fill="#f4a63a" opacity=".85"><rect x="215" y="55" width="8" height="10"/><rect x="232" y="55" width="8" height="10"/><rect x="505" y="65" width="8" height="10"/><rect x="805" y="55" width="8" height="10"/><rect x="822" y="55" width="8" height="10"/><rect x="1150" y="55" width="8" height="10"/><rect x="1167" y="55" width="8" height="10"/></g>
+  </svg>
+</header>
+
+<main>
+  <section id="why">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <h2>Why walk it with us</h2>
+        <p>George Town's best food happens at night, at plastic tables on the street. We take you to the stalls locals queue for and tell you the stories behind each plate.</p>
+      </div>
+      <div class="highlights">
+        <div class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#e8452c" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 20c0-2.6 1-4.4 3.5-4.4S22 17.4 22 20"/></svg></div>
+          <h3>Small groups</h3>
+          <p>Never more than eight guests, so we fit at one hawker table and nobody shouts to hear the guide.</p>
+        </div>
+        <div class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#e8452c" stroke-width="2" stroke-linecap="round"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/></svg></div>
+          <h3>Everything is paid for</h3>
+          <p>All tastings at eight stops, plus a drink at the halfway point. Come hungry and leave the wallet in your pocket.</p>
+        </div>
+        <div class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#e8452c" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
+          <h3>Born-and-raised guides</h3>
+          <p>Our guides grew up in these lanes. They speak English, Malay, Hokkien and Cantonese, and know every stall owner by name.</p>
+        </div>
+        <div class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#e8452c" stroke-width="2" stroke-linecap="round"><path d="M4 12l5 5L20 6"/></svg></div>
+          <h3>Diet friendly</h3>
+          <p>Tell us when you book. We have pork-free and vegetarian swaps for every stop and handle allergies carefully.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stops" class="stops-bg">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <h2>Eight stops, one very full evening</h2>
+        <p>The order changes a little with the night of the week and which stalls are open, but this is a typical walk.</p>
+      </div>
+      <div class="stops">
+        <article class="stop reveal">
+          <div class="dish"><svg viewBox="0 0 64 64"><ellipse cx="32" cy="40" rx="26" ry="10" fill="#e9e1d4"/><ellipse cx="32" cy="37" rx="22" ry="8" fill="#c8732b"/><path d="M16 36q8-6 16 0t16 0" stroke="#f1c27d" stroke-width="3" fill="none"/><circle cx="24" cy="34" r="2.5" fill="#f08a6b"/><circle cx="38" cy="36" r="2.5" fill="#f08a6b"/><path d="M28 32l4 2M40 33l3-2" stroke="#4f8a3a" stroke-width="2"/></svg></div>
+          <div><span class="time">6:30 PM &middot; STOP 1</span><h3>Char kway teow</h3><p class="where">Lebuh Chulia</p><p>Flat rice noodles fried over charcoal with prawns, cockles and egg. Watch the wok hei happen up close.</p></div>
+        </article>
+        <article class="stop reveal">
+          <div class="dish"><svg viewBox="0 0 64 64"><path d="M8 30h48a24 18 0 0 1-48 0z" fill="#e9e1d4"/><ellipse cx="32" cy="30" rx="24" ry="6" fill="#c0442b"/><path d="M20 29q6-3 12 0t12 0" stroke="#f3d9a0" stroke-width="2.5" fill="none"/><path d="M26 27l3-3M38 27l-2-3" stroke="#4f8a3a" stroke-width="2"/></svg></div>
+          <div><span class="time">6:55 PM &middot; STOP 2</span><h3>Asam laksa</h3><p class="where">Lebuh Kimberley</p><p>Sour, spicy mackerel broth with thick rice noodles, mint, pineapple and a spoon of prawn paste.</p></div>
+        </article>
+        <article class="stop reveal">
+          <div class="dish"><svg viewBox="0 0 64 64"><ellipse cx="32" cy="40" rx="26" ry="10" fill="#e9e1d4"/><path d="M12 38q20-14 40 0q-20 10-40 0z" fill="#e8b84a"/><circle cx="24" cy="38" r="3" fill="#8a8f7a"/><circle cx="34" cy="36" r="3" fill="#8a8f7a"/><circle cx="42" cy="39" r="3" fill="#8a8f7a"/><path d="M20 34l2 2M30 33l2 2" stroke="#4f8a3a" stroke-width="2"/></svg></div>
+          <div><span class="time">7:20 PM &middot; STOP 3</span><h3>Oh chien</h3><p class="where">Lebuh Kimberley</p><p>Oyster omelette, crisp at the edges and soft in the middle, with a sharp chilli dip.</p></div>
+        </article>
+        <article class="stop reveal">
+          <div class="dish"><svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="26" ry="9" fill="#e9e1d4"/><rect x="14" y="28" width="12" height="14" rx="4" fill="#b46a2c"/><rect x="28" y="26" width="12" height="16" rx="4" fill="#c27a35"/><rect x="42" y="30" width="9" height="12" rx="3" fill="#a75f27"/><circle cx="48" cy="22" r="6" fill="#8a3a1e"/></svg></div>
+          <div><span class="time">7:45 PM &middot; STOP 4</span><h3>Lor bak &amp; drinks break</h3><p class="where">Lebuh Campbell</p><p>Five-spice pork rolls and fritters with a thick lor dipping sauce. Grab a nutmeg juice or iced barley while we sit.</p></div>
+        </article>
+        <article class="stop reveal">
+          <div class="dish"><svg viewBox="0 0 64 64"><path d="M10 28h44a22 18 0 0 1-44 0z" fill="#e9e1d4"/><ellipse cx="32" cy="28" rx="22" ry="6" fill="#d9542e"/><circle cx="24" cy="27" r="3" fill="#f39a7b"/><circle cx="36" cy="26" r="3" fill="#f39a7b"/><path d="M20 30q12-4 24 0" stroke="#f6e3b0" stroke-width="2" fill="none"/><path d="M41 27l3-3" stroke="#4f8a3a" stroke-width="2"/></svg></div>
+          <div><span class="time">8:10 PM &middot; STOP 5</span><h3>Hokkien mee</h3><p class="where">Lorong Baru (New Lane)</p><p>Prawn noodle soup made from shells and pork bones, deep red and rich, topped with sambal.</p></div>
+        </article>
+        <article class="stop reveal">
+          <div class="dish"><svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="26" ry="9" fill="#e9e1d4"/><path d="M14 40l36-12" stroke="#7a4a22" stroke-width="2"/><path d="M14 44l36-12" stroke="#7a4a22" stroke-width="2"/><rect x="20" y="30" width="8" height="8" rx="2" fill="#c8732b" transform="rotate(-18 24 34)"/><rect x="30" y="27" width="8" height="8" rx="2" fill="#b46a2c" transform="rotate(-18 34 31)"/><rect x="22" y="35" width="8" height="8" rx="2" fill="#c8732b" transform="rotate(-18 26 39)"/><rect x="33" y="31" width="8" height="8" rx="2" fill="#a75f27" transform="rotate(-18 37 35)"/></svg></div>
+          <div><span class="time">8:35 PM &middot; STOP 6</span><h3>Satay</h3><p class="where">Lorong Baru (New Lane)</p><p>Chicken and beef skewers grilled over charcoal with peanut sauce, cucumber and ketupat rice cakes.</p></div>
+        </article>
+        <article class="stop reveal">
+          <div class="dish"><svg viewBox="0 0 64 64"><circle cx="32" cy="36" r="20" fill="#f2d49b"/><path d="M14 36a18 18 0 0 0 36 0z" fill="#e8b84a"/><path d="M18 34q14 6 28 0" stroke="#fff3d6" stroke-width="3" fill="none"/></svg></div>
+          <div><span class="time">9:00 PM &middot; STOP 7</span><h3>Apom balik</h3><p class="where">Lebuh Pasar, Little India</p><p>Thin, crisp folded pancakes filled with crushed peanuts, sugar and sweet corn, straight off the griddle.</p></div>
+        </article>
+        <article class="stop reveal">
+          <div class="dish"><svg viewBox="0 0 64 64"><path d="M16 18h32l-4 34H20z" fill="#e9e1d4"/><path d="M18 30h28l-2.6 20H20.6z" fill="#7fb35a"/><path d="M20 22h24v8H20z" fill="#f3efe4"/><path d="M22 36q10 4 20 0" stroke="#6b3a1f" stroke-width="3" fill="none"/><circle cx="28" cy="42" r="2" fill="#a0443a"/><circle cx="36" cy="44" r="2" fill="#a0443a"/></svg></div>
+          <div><span class="time">9:15 PM &middot; STOP 8</span><h3>Cendol</h3><p class="where">Jalan Penang</p><p>Shaved ice, pandan jelly, red beans, coconut milk and dark gula Melaka. The only right way to end the night.</p></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="route">
+    <div class="wrap route">
+      <div class="route-map reveal" aria-label="Walking route map">
+        <svg viewBox="0 0 520 380" role="img" aria-label="Map of the 2.4 km route through George Town">
+          <rect width="520" height="380" rx="10" fill="#fbf3e4"/>
+          <g stroke="#eadfce" stroke-width="10" stroke-linecap="round">
+            <path d="M30 80H490M30 190H490M30 300H490M110 30V350M260 30V350M410 30V350"/>
+          </g>
+          <g font-family="system-ui,sans-serif" font-size="11" fill="#9a8f80">
+            <text x="36" y="72">Lebuh Chulia</text><text x="36" y="182">Lebuh Campbell</text><text x="36" y="292">Jalan Penang</text>
+            <text x="266" y="44">Lebuh Kimberley</text><text x="416" y="44">Lorong Baru</text><text x="116" y="344">Lebuh Pasar</text>
+          </g>
+          <path d="M90 80 L260 80 L260 130 L260 190 L410 190 L410 250 L260 300 L110 300 L110 250 L180 300" fill="none" stroke="#e8452c" stroke-width="4" stroke-dasharray="8 7" stroke-linecap="round" stroke-linejoin="round"/>
+          <g font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">
+            <circle cx="90" cy="80" r="14" fill="#1b1530"/><text x="90" y="85">1</text>
+            <circle cx="260" cy="80" r="14" fill="#1b1530"/><text x="260" y="85">2</text>
+            <circle cx="260" cy="130" r="14" fill="#1b1530"/><text x="260" y="135">3</text>
+            <circle cx="300" cy="190" r="14" fill="#1b1530"/><text x="300" y="195">4</text>
+            <circle cx="410" cy="190" r="14" fill="#1b1530"/><text x="410" y="195">5</text>
+            <circle cx="410" cy="250" r="14" fill="#1b1530"/><text x="410" y="255">6</text>
+            <circle cx="110" cy="250" r="14" fill="#1b1530"/><text x="110" y="255">7</text>
+            <circle cx="180" cy="300" r="14" fill="#e8452c"/><text x="180" y="305">8</text>
+          </g>
+        </svg>
+      </div>
+      <div class="reveal">
+        <div class="section-head" style="margin-bottom:0">
+          <h2>The route</h2>
+          <p>A flat 2.4 km loop through the heritage core with plenty of sitting down. Comfortable shoes are all you need.</p>
+        </div>
+        <ul>
+          <li><b>Meet</b><span>6:15 pm outside the Chulia Street hostel row, corner of Lebuh Cintra. Look for the red lantern umbrella.</span></li>
+          <li><b>Finish</b><span>9:30 pm on Jalan Penang, a short walk from Komtar and the taxi rank.</span></li>
+          <li><b>Pace</b><span>Gentle, with seated stops. About 25 minutes at each.</span></li>
+          <li><b>Runs</b><span>Tuesday to Sunday, rain or shine. Umbrellas provided.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="book" class="stops-bg">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <h2>One price, everything included</h2>
+        <p>No surprise top-ups at the end of the night.</p>
+      </div>
+      <div class="pricing">
+        <div class="price-card reveal">
+          <span class="eyebrow">Per person</span>
+          <div class="amount">RM 180 <small>/ guest</small></div>
+          <div style="opacity:.75">Children 6 to 12: RM 120. Under 6: free.</div>
+          <ul>
+            <li>All tastings at 8 hawker stops</li>
+            <li>One drink at the halfway break</li>
+            <li>Local guide for the full 3 hours</li>
+            <li>Group of 8 guests at most</li>
+            <li>A printed map of our favourite stalls to take home</li>
+            <li>Free cancellation up to 24 hours before</li>
+          </ul>
+          <a class="btn" href="#book-form">Reserve now</a>
+        </div>
+        <form class="book reveal" id="book-form" onsubmit="return submitBooking(event)">
+          <h3>Check a date</h3>
+          <p class="sub">We'll confirm by WhatsApp within a few hours.</p>
+          <div class="row2">
+            <div class="field"><label for="date">Date</label><input id="date" type="date" required></div>
+            <div class="field"><label for="guests">Guests</label>
+              <select id="guests" onchange="updateTotal()">
+                <option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label for="name">Name</label><input id="name" type="text" placeholder="Your full name" required></div>
+          <div class="field"><label for="phone">WhatsApp number</label><input id="phone" type="tel" placeholder="+60 12 345 6789" required></div>
+          <div class="field"><label for="diet">Dietary needs</label>
+            <select id="diet"><option>None</option><option>Pork-free</option><option>Vegetarian</option><option>Seafood allergy</option><option>Other (we'll ask)</option></select>
+          </div>
+          <div class="total"><span>Total</span><span id="total">RM 360</span></div>
+          <button class="btn" type="submit">Request booking</button>
+          <div class="confirm" id="confirm">Thanks! We've got your request and will message you shortly.</div>
+          <p class="note">No payment taken now. Pay on confirmation.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="reviews">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <h2>What walkers say</h2>
+      </div>
+      <div class="reviews">
+        <div class="review reveal"><div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p>"We'd been to Penang twice and still found stalls we'd never have known about. The asam laksa stop alone was worth it."</p><div class="who">Hannah, Melbourne</div></div>
+        <div class="review reveal"><div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p>"Small group, no rushing, and our guide's stories about the old shophouses made it feel like more than a food tour."</p><div class="who">Arif, Kuala Lumpur</div></div>
+        <div class="review reveal"><div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p>"I'm vegetarian and was worried. They had a swap at every single stop. I could barely walk to the cendol."</p><div class="who">Priya, Singapore</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="stops-bg">
+    <div class="wrap">
+      <div class="section-head reveal"><h2>Good to know</h2></div>
+      <div class="faq reveal">
+        <details open><summary>How much food is it, really?</summary><p>A full dinner and dessert, spread over three hours. Most guests skip lunch, or at least keep it light.</p></details>
+        <details><summary>Is it halal?</summary><p>Some stalls on the route serve pork. Choose "pork-free" when you book and we swap to Muslim-owned stalls for those stops.</p></details>
+        <details><summary>What if it rains?</summary><p>We go anyway. Most of the walk is under the covered five-foot ways and we bring umbrellas. In a heavy storm we shorten the walking and stay seated longer.</p></details>
+        <details><summary>Can I book a private group?</summary><p>Yes. Groups of up to 12 can book the whole walk privately. Message us for a quote.</p></details>
+        <details><summary>Is it suitable for kids?</summary><p>Children 6 and over usually love it. The route is stroller friendly, though some five-foot ways have steps.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <div class="band">
+    <div class="wrap">
+      <h2>Tonight's table is waiting.</h2>
+      <p>Eight seats per walk. They go fast on weekends.</p>
+      <a class="btn" href="#book">Book for RM 180</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 Kaki Lima Food Walks &middot; George Town, Penang</span>
+    <span>Tuesday to Sunday &middot; 6:30 pm to 9:30 pm</span>
+  </div>
+</footer>
+
+<script>
+  function updateTotal(){
+    var n = parseInt(document.getElementById('guests').value,10);
+    document.getElementById('total').textContent = 'RM ' + (n*180);
+  }
+  function submitBooking(e){
+    e.preventDefault();
+    document.getElementById('confirm').style.display = 'block';
+    return false;
+  }
+  (function(){
+    var d = new Date(); d.setDate(d.getDate()+1);
+    document.getElementById('date').min = d.toISOString().slice(0,10);
+    var els = document.querySelectorAll('.reveal');
+    if(!('IntersectionObserver' in window)){ els.forEach(function(el){el.classList.add('in')}); return; }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
+    },{threshold:.12});
+    els.forEach(function(el){ io.observe(el); });
+  })();
+</script>
+</body>
+</html>
