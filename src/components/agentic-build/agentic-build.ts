@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { prefersReducedMotion } from '../../lib/reduced-motion';
+import { soundScope } from '../../lib/sound';
 import { defaultSelectors, HIDDEN_CLIP, measureChars, plan, typedClip, type Job, type Selectors } from './plan';
 import './agentic-build.css';
 
@@ -105,6 +106,29 @@ export function mount(el: HTMLElement, options: Partial<AgenticBuildOptions> = {
     };
   }
 
+  // ---- Sound: keys while text is typed in, mouse clicks as boxes and guides are drawn ----
+  const sound = soundScope();
+  const KEYS = ['components/key-1', 'components/key-2', 'components/key-3', 'components/key-4', 'components/key-5'];
+  let lastKey = 0;
+  /** Pan a sound toward where it happens on the page. */
+  const panAt = (x: number) => gsap.utils.clamp(-0.6, 0.6, (x / Math.max(1, el.clientWidth)) * 1.2 - 0.6);
+  function key(x: number) {
+    const now = performance.now();
+    // Many cursors type at once: cap it at a fast typist's pace.
+    if (now - lastKey < 38) return;
+    lastKey = now;
+    sound.play(KEYS, { gain: 0.16, vary: 0.06, varyGain: 0.3, pan: panAt(x) });
+  }
+  const click = (which: 'down' | 'up', x: number, delay = 0) =>
+    sound.play(which === 'down' ? 'components/mouse-down' : 'components/mouse-up', {
+      gain: 0.22,
+      vary: 0.05,
+      varyGain: 0.2,
+      pan: panAt(x),
+      throttle: 25,
+      delay,
+    });
+
   // ---- Overlay: cursors, boxes, guides and rulers live here, never in the page ------
   const overlay = document.createElement('div');
   overlay.className = 'ab-overlay';
@@ -207,10 +231,12 @@ export function mount(el: HTMLElement, options: Partial<AgenticBuildOptions> = {
       .add(() => {
         workLayer.append(b.node);
         b.setSize(0, 0);
+        click('down', r.x);
       })
       // Drag from the top-left corner to the bottom-right, like drawing a frame in a design tool.
       .to(drag, { w: r.w, h: r.h, duration, ease: 'power2.inOut', onUpdate: () => b.setSize(drag.w, drag.h) })
       .to(c.node, { x: r.x + r.w, y: r.y + r.h, duration, ease: 'power2.inOut' }, '<')
+      .add(() => click('up', r.x + r.w))
       .to(job.el, { opacity: 1, duration: 0.35 / speed, ease: 'power1.out', onComplete: () => reveal(job) })
       .add(() => b.fadeOut(0.2 / speed), '<');
   }
@@ -230,6 +256,7 @@ export function mount(el: HTMLElement, options: Partial<AgenticBuildOptions> = {
     let shown = -1;
     const show = (k: number) => {
       if (k === shown) return;
+      if (k > 0) key(r.x + (chars[k - 1]?.right ?? 0));
       shown = k;
       const ch = chars[Math.max(k - 1, 0)];
       job.el.style.clipPath = k === 0 ? HIDDEN_CLIP : typedClip(ch);
@@ -284,6 +311,8 @@ export function mount(el: HTMLElement, options: Partial<AgenticBuildOptions> = {
       .add(() => {
         gsap.set(node, job.axis === 'x' ? { scaleY: 0 } : { scaleX: 0 });
         guideLayer.append(node);
+        click('down', start.x);
+        click('up', start.x, 0.09);
       })
       .to(node, { ...grow, duration: 0.6 / speed, ease: 'power2.out' })
       .to(
@@ -397,6 +426,7 @@ export function mount(el: HTMLElement, options: Partial<AgenticBuildOptions> = {
       });
 
     const tl = track(gsap.timeline({ onComplete: startBuilding }));
+    sound.play(['components/whoosh-1', 'components/whoosh-2'], { gain: 0.12, rate: 1.1, vary: 0.05 });
     cursors.forEach((c, i) => {
       // Come in from all round the edges of the screen.
       const a = slots[i].a + rand(-0.3, 0.3);
@@ -443,6 +473,7 @@ export function mount(el: HTMLElement, options: Partial<AgenticBuildOptions> = {
   /** Everything is built: the cursors scatter, the guides and rulers fade, the overlay goes. */
   function complete() {
     setState('done');
+    sound.play(['components/whoosh-1', 'components/whoosh-2'], { gain: 0.1, rate: 1.2, vary: 0.05 });
     cursors.forEach((c) => {
       c.wander?.kill();
       c.wander = null;
@@ -546,6 +577,7 @@ export function mount(el: HTMLElement, options: Partial<AgenticBuildOptions> = {
       resize.disconnect();
       jobs.forEach(reveal);
       overlay.remove();
+      sound.dispose();
       delete el.dataset.state;
       delete el.dataset.mounted;
     },

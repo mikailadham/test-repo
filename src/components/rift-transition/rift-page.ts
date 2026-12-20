@@ -1,6 +1,7 @@
 import type { TransitionBeforeSwapEvent } from 'astro:transitions/client';
 import { prefersReducedMotion } from '../../lib/reduced-motion';
 import { gapPolygon, lineExtent, makeRiftLine, type RiftLineOptions } from './rift-line';
+import { soundScope } from '../../lib/sound';
 
 export interface RiftPageOptions {
   /** Milliseconds for the tear. */
@@ -47,6 +48,22 @@ export function enableRiftPageTransitions(options: Partial<RiftPageOptions> = {}
     style.textContent = riftCss(direction, opts);
     e.newDocument.head.append(style);
     e.newDocument.documentElement.setAttribute('data-rift', direction);
+
+    // The whole page tearing open (or sealing shut on the way back). One-shots only, so the
+    // scope can go at once: nothing here keeps the speaker button showing.
+    const sound = soundScope();
+    if (direction === 'forward') {
+      sound.play(['components/tear-1', 'components/tear-2'], { gain: 0.45, vary: 0.06 });
+      sound.play(['components/whoosh-1', 'components/whoosh-2'], {
+        gain: 0.22,
+        rate: 0.85,
+        delay: opts.duration / 4000,
+      });
+    } else {
+      sound.play(['components/whoosh-1', 'components/whoosh-2'], { gain: 0.2, rate: 0.95 });
+      sound.play('components/seal', { gain: 0.42, delay: (opts.duration * 0.85) / 1000 });
+    }
+    sound.dispose();
 
     e.viewTransition.finished.finally(() => {
       document.documentElement.removeAttribute('data-rift');

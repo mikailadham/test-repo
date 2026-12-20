@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
 import { onFrame } from '../../lib/loop';
 import { prefersReducedMotion } from '../../lib/reduced-motion';
+import { soundScope } from '../../lib/sound';
 import './genie-scroll.css';
 
 export interface GenieOptions {
@@ -77,6 +78,12 @@ export function mount(el: HTMLElement, options: Partial<GenieOptions> = {}): Gen
   let speed = 0; // smoothed, signed, -1 to 1 (positive: scrolling down the page)
   let lastY = window.scrollY;
   let destroyed = false;
+
+  // Sound: a wobbly swoosh while the cards bend, louder and brighter the faster you scroll.
+  // Only while some of the cards are on screen.
+  const sound = soundScope();
+  const swoosh = sound.loop('components/air-loop', { gain: 0, filter: { type: 'lowpass', freq: 400, q: 1.5 } });
+  let wobble = 0;
 
   function measure(card: Card) {
     const rect = card.media.getBoundingClientRect();
@@ -213,6 +220,14 @@ export function mount(el: HTMLElement, options: Partial<GenieOptions> = {}): Gen
     if (Math.abs(speed) < 2e-3) speed = 0;
     el.style.setProperty('--gs-bend', (Math.abs(speed) * opts.strength).toFixed(3));
     el.dataset.bending = speed === 0 ? 'false' : 'true';
+    const bend = cards.some((c) => c.visible && c.canvas) ? Math.abs(speed) : 0;
+    wobble += dt * (5 + bend * 7);
+    const w = 1 + 0.18 * Math.sin(wobble * Math.PI * 2) * bend;
+    swoosh.set({
+      gain: bend < 0.03 ? 0 : bend * 0.45 * w,
+      rate: 0.8 + bend * 0.45,
+      filter: { freq: (380 + bend * 2200) * w },
+    });
     for (const card of cards) {
       if (card.visible && card.ctx && !(Math.abs(card.drawn - speed) <= 1e-3)) draw(card, speed); // NaN: never drawn
     }
@@ -223,6 +238,7 @@ export function mount(el: HTMLElement, options: Partial<GenieOptions> = {}): Gen
     destroy() {
       destroyed = true;
       stop();
+      sound.dispose();
       io.disconnect();
       ro.disconnect();
       for (const card of cards) {

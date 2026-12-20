@@ -98,6 +98,11 @@
   padding: 0.75rem clamp(1rem, 4vw, 3rem);
 }
 
+/* Keep the caption clear of the site's sound button in the bottom-left corner. */
+body:has(> .lab-sound-btn:not([hidden])) .wg-view-bar {
+  padding-left: max(clamp(1rem, 4vw, 3rem), 62px);
+}
+
 .wg-view-caption {
   margin: 0;
   color: var(--muted, #8f8a82);

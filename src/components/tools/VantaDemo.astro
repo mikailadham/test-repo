@@ -70,7 +70,12 @@ const effects = [
    * The pointer stirs the effects (mouseControls), so moving over the stage lifts the bed a little.
    */
   type Bed = {
-    loops: { name: string; gain: number; rate?: number; filter?: { type: BiquadFilterType; freq: number; q?: number } }[];
+    loops: {
+      name: string;
+      gain: number;
+      rate?: number;
+      filter?: { type: BiquadFilterType; freq: number; q?: number };
+    }[];
     notes?: { names: string[]; every: number; gain: number; rates: number[] };
   };
   const beds: Record<string, Bed> = {
@@ -94,7 +99,9 @@ const effects = [
   function playBed(sound: SoundScope, stage: HTMLElement, id: string) {
     const bed = beds[id];
     if (!bed) return () => {};
-    const handles: SoundHandle[] = bed.loops.map((l) => sound.loop(l.name, { gain: 0, rate: l.rate, filter: l.filter }));
+    const handles: SoundHandle[] = bed.loops.map((l) =>
+      sound.loop(l.name, { gain: 0, rate: l.rate, filter: l.filter }),
+    );
     if (bed.notes) sound.preload(bed.notes.names);
     let stir = 0;
     let travel = 0;

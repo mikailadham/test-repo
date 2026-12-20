@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
 import { getLenis } from '../../lib/scroll';
 import { prefersReducedMotion } from '../../lib/reduced-motion';
+import { soundScope } from '../../lib/sound';
 import './page-flythrough.css';
 
 export type FlyLayout = 'corridor' | 'spiral' | 'stack';
@@ -95,6 +96,14 @@ export function mount(el: HTMLElement, options: Partial<FlythroughOptions> = {})
   let foldTween: gsap.core.Tween | null = null;
   let snapCall: gsap.core.Tween | null = null;
 
+  // Sound: the page folds up into panels with a papery flutter, air rushes past as you fly
+  // between them, and each panel you pass goes by with a paper whoosh.
+  const sound = soundScope();
+  const air = sound.loop('components/air-loop', { gain: 0, filter: { type: 'lowpass', freq: 400, q: 0.5 } });
+  let lastP = 0;
+  let lastT = 0;
+  let rush = 0;
+
   const setMode = (next: FlyMode) => {
     mode = next;
     el.dataset.mode = next;
@@ -176,6 +185,16 @@ export function mount(el: HTMLElement, options: Partial<FlythroughOptions> = {})
     });
     const nowFocused = clamp(0, n - 1, Math.round(p));
     if (nowFocused !== focused) {
+      if (focused >= 0 && mode === '3d') {
+        if (reduced) sound.play('components/card-place-2', { gain: 0.14, vary: 0.05 });
+        else
+          sound.play(['components/card-slide-1', 'components/card-slide-2'], {
+            gain: 0.1 + 0.25 * Math.min(1, rush),
+            rate: 0.85 + 0.25 * Math.min(1, rush),
+            vary: 0.06,
+            throttle: 90,
+          });
+      }
       focused = nowFocused;
       sections.forEach((s, i) =>
         i === focused ? s.setAttribute('data-pf-focus', '') : s.removeAttribute('data-pf-focus'),
@@ -186,7 +205,21 @@ export function mount(el: HTMLElement, options: Partial<FlythroughOptions> = {})
 
   // The camera glides after its target every frame while in 3D.
   const tick = (_time: number, deltaMs: number) => {
-    if (mode === 'flat') return;
+    if (mode === 'flat') {
+      if (rush) {
+        rush = 0;
+        air.set({ gain: 0 });
+      }
+      return;
+    }
+    // Air: how fast the camera moves along the path, and the fold itself.
+    const dt = Math.min(Math.max(deltaMs, 1), 64) / 1000;
+    const moved = (Math.abs(view.p - lastP) + Math.abs(view.t - lastT) * 2) / dt;
+    lastP = view.p;
+    lastT = view.t;
+    rush += (Math.min(moved, 4) / 2.5 - rush) * (1 - Math.exp(-dt * 8));
+    const level = reduced ? 0 : Math.min(1, rush);
+    air.set({ gain: level < 0.03 ? 0 : level * 0.4, rate: 0.85 + level * 0.35, filter: { freq: 400 + level * 2200 } });
     const k = reduced ? 1 : 1 - Math.exp((-deltaMs / 1000) * 5.5);
     const kp = reduced ? 1 : 1 - Math.exp((-deltaMs / 1000) * 3);
     view.p += (target - view.p) * k;
@@ -228,6 +261,10 @@ export function mount(el: HTMLElement, options: Partial<FlythroughOptions> = {})
     measureStandoff();
     view.p = target = startIndex;
     focused = -1;
+    lastP = view.p;
+    lastT = 0;
+    if (reduced) sound.play('components/card-place-1', { gain: 0.2, vary: 0.05 });
+    else sound.play('components/card-fan', { gain: 0.38, rate: 0.92, vary: 0.04 });
     sections.forEach((s, i) => {
       const f = flats[i];
       Object.assign(s.style, {
@@ -263,6 +300,8 @@ export function mount(el: HTMLElement, options: Partial<FlythroughOptions> = {})
     window.scrollTo(0, y);
     getLenis()?.scrollTo(y, { immediate: true, force: true });
     setMode('leaving');
+    if (reduced) sound.play('components/card-place-3', { gain: 0.18, vary: 0.05 });
+    else sound.play('components/card-fan', { gain: 0.3, rate: 1.08, vary: 0.04 });
     foldTween?.kill();
     foldTween = gsap.to(view, {
       t: 0,
@@ -413,6 +452,7 @@ export function mount(el: HTMLElement, options: Partial<FlythroughOptions> = {})
       foldTween?.kill();
       snapCall?.kill();
       gsap.ticker.remove(tick);
+      sound.dispose();
       if (mode !== 'flat') flatten();
       stage.removeEventListener('wheel', onWheel);
       stage.removeEventListener('pointerdown', onPointerDown);

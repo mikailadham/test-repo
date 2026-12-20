@@ -19,6 +19,8 @@ import { usePointer } from '../../lib/pointer';
 import { prefersReducedMotion } from '../../lib/reduced-motion';
 import { createGLView, webglSupported, type GLView } from '../../lib/gl/view';
 import { coverUv, fullScreenTriangle, simplexNoise2D } from '../../lib/gl/utils';
+import { onFrame } from '../../lib/loop';
+import { soundScope } from '../../lib/sound';
 import './liquid-cursor-reveal.css';
 
 export interface LiquidRevealOptions {
@@ -179,12 +181,44 @@ export function mount(el: HTMLElement, options: Partial<LiquidRevealOptions> = {
   /** The active tier's reaction to a swap. */
   let onSwapTier: (() => void) | null = null;
 
+  // Sound: water trailing the cursor (faster, louder and brighter), a splash for a tap, and a
+  // slosh when the two pictures swap. With reduced motion only the swap makes a sound.
+  const sound = soundScope();
+  const reducedMotion = prefersReducedMotion();
+  const water = reducedMotion
+    ? null
+    : sound.loop('components/water-loop', { gain: 0, filter: { type: 'lowpass', freq: 800, q: 0.5 } });
+  let trail = 0; // 0–1, set by the tier while it draws
+  let trailAt = -1;
+  const stopSound = water
+    ? onFrame((time) => {
+        const level = time - trailAt < 0.2 ? trail : 0;
+        water.set({
+          gain: level < 0.01 ? 0 : level * 0.36,
+          rate: 0.95 + level * 0.25,
+          filter: { freq: 600 + level * 3600 },
+        });
+      })
+    : () => {};
+  const splashSound = () =>
+    sound.play(['components/water-drop-1', 'components/water-drop-2', 'components/water-drop-3'], {
+      gain: 0.32,
+      rate: 0.9,
+      vary: 0.12,
+      throttle: 60,
+    });
+
   const setTier = (next: RevealTier) => {
     tier = next;
     el.dataset.tier = next;
   };
 
   function swap() {
+    sound.play(['components/water-drop-1', 'components/water-drop-2'], {
+      gain: reducedMotion ? 0.12 : 0.22,
+      rate: reducedMotion ? 1 : 0.7,
+      vary: 0.05,
+    });
     swapped = !swapped;
     el.toggleAttribute('data-swapped', swapped);
     swapButton?.setAttribute('aria-pressed', String(swapped));
@@ -193,7 +227,7 @@ export function mount(el: HTMLElement, options: Partial<LiquidRevealOptions> = {
   }
   swapButton?.addEventListener('click', swap);
 
-  if (prefersReducedMotion())
+  if (reducedMotion)
     setTier('static'); // the button crossfades; nothing follows the cursor
   else if (opts.webgl && webglSupported()) startWebGL();
   else startCss();
@@ -269,6 +303,7 @@ export function mount(el: HTMLElement, options: Partial<LiquidRevealOptions> = {
     const onDown = (e: PointerEvent) => {
       if ((e.target as Element).closest('button, a')) return;
       splash = 1;
+      splashSound();
       heat(opts.close * 2.5);
     };
     el.addEventListener('pointerdown', onDown);
@@ -378,6 +413,8 @@ export function mount(el: HTMLElement, options: Partial<LiquidRevealOptions> = {
           // Faster moves paint a wider, stronger stroke; a still cursor keeps a small pool open.
           const moved = Math.hypot((brush.x - brush.px) * aspect, brush.y - brush.py) / dt;
           const speed = Math.min(moved / 1.5, 1);
+          trail = inside ? speed : 0;
+          trailAt = time;
           let paint = inside ? 0.85 + speed * 0.25 : 0;
           let radius = opts.radius * (0.8 + speed * 0.5);
           if (splash > 0) {
@@ -464,6 +501,8 @@ export function mount(el: HTMLElement, options: Partial<LiquidRevealOptions> = {
       });
       shrink = gsap.to(spot, { r: 0, duration: opts.close, delay: 0.35, ease: 'power2.in', onUpdate: apply });
     };
+    let cssSpeed = 0;
+    let last: { x: number; y: number; t: number } | null = null;
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === 'touch' && !e.buttons) return;
       const rect = el.getBoundingClientRect();
@@ -476,15 +515,28 @@ export function mount(el: HTMLElement, options: Partial<LiquidRevealOptions> = {
       toX(x);
       toY(y);
       open();
+      // Cursor speed in picture heights per second, for the sound.
+      if (last && e.timeStamp - last.t < 100) {
+        const dt = Math.max(8, e.timeStamp - last.t) / 1000;
+        cssSpeed = Math.max(cssSpeed, Math.hypot(x - last.x, y - last.y) / Math.max(1, el.clientHeight) / dt);
+      }
+      last = { x, y, t: e.timeStamp };
     };
+    const stopCssSound = onFrame((time, deltaMs) => {
+      cssSpeed *= Math.exp(-deltaMs / 120);
+      trail = Math.min(1, cssSpeed / 1.5);
+      trailAt = time;
+    });
     const onDown = (e: PointerEvent) => {
       if ((e.target as Element).closest('button, a')) return;
       onMove(e);
       open(1.5);
+      splashSound();
     };
     el.addEventListener('pointermove', onMove);
     el.addEventListener('pointerdown', onDown);
     stopTier = () => {
+      stopCssSound();
       gsap.killTweensOf(spot);
       shrink?.kill();
       el.removeEventListener('pointermove', onMove);
@@ -505,6 +557,8 @@ export function mount(el: HTMLElement, options: Partial<LiquidRevealOptions> = {
       stopTier?.();
       stopTier = null;
       swapButton?.removeEventListener('click', swap);
+      stopSound();
+      sound.dispose();
       el.removeAttribute('data-swapped');
       delete el.dataset.tier;
       delete el.dataset.mounted;

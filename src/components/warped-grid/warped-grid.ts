@@ -20,6 +20,8 @@ import { getLenis } from '../../lib/scroll';
 import { prefersReducedMotion } from '../../lib/reduced-motion';
 import { createGLView, webglSupported, type GLView } from '../../lib/gl/view';
 import { coverUv, loadImage } from '../../lib/gl/utils';
+import { onFrame } from '../../lib/loop';
+import { soundScope } from '../../lib/sound';
 import './warped-grid.css';
 
 gsap.registerPlugin(Draggable, InertiaPlugin);
@@ -192,6 +194,17 @@ export function mount(el: HTMLElement, options: Partial<WarpedGridOptions> = {})
   const reduced = prefersReducedMotion();
   const lensAmount = gsap.utils.clamp(0, 1, opts.lens) * 0.5; // stays below the point where the lens folds over
   const bendAmount = reduced ? 0 : gsap.utils.clamp(0, 1, opts.bend);
+
+  // Sound: an airy whoosh that follows how fast the grid is dragged or thrown, and a soft
+  // swish when a picture opens full screen and goes back.
+  const sound = soundScope();
+  const air = sound.loop('components/air-loop', { gain: 0, filter: { type: 'lowpass', freq: 450, q: 0.5 } });
+  let airLevel = 0;
+  let airAt = -1; // the view only draws while on screen; the air stops with it
+  const stopAir = onFrame((time) => {
+    const level = time - airAt < 0.2 ? airLevel : 0;
+    air.set({ gain: level * 0.5, rate: 0.85 + level * 0.35, filter: { freq: 450 + level * 2600 } });
+  });
 
   const items: Item[] = [...el.querySelectorAll<HTMLAnchorElement>('.wg-link')].map((link, index) => {
     const img = link.querySelector('img')!;
@@ -551,6 +564,9 @@ export function mount(el: HTMLElement, options: Partial<WarpedGridOptions> = {})
     if (Math.abs(velocity.y) < 0.001) velocity.y = 0;
     lastOx = ox;
     lastOy = oy;
+    const rush = Math.min(1, Math.hypot(velocity.x, velocity.y) * 1.4);
+    airLevel = rush < 0.04 ? 0 : rush;
+    airAt = time;
 
     // Ease hover and focus values.
     let animating = velocity.x !== 0 || velocity.y !== 0;
@@ -731,6 +747,8 @@ export function mount(el: HTMLElement, options: Partial<WarpedGridOptions> = {})
     drag?.disable();
 
     const duration = reduced ? 0 : 0.8;
+    if (reduced) sound.play('components/card-place-2', { gain: 0.2, vary: 0.05 });
+    else sound.play(['components/whoosh-1', 'components/whoosh-2'], { gain: 0.3, vary: 0.06 });
     gsap.fromTo(frameEl, { ...from, borderRadius: 6 }, { ...to, borderRadius: 4, duration, ease: 'power3.inOut' });
     gsap.fromTo(bg, { opacity: 0 }, { opacity: 1, duration: duration * 0.7 });
     gsap.fromTo(bar, { opacity: 0 }, { opacity: 1, delay: duration * 0.7, duration: reduced ? 0 : 0.3 });
@@ -781,6 +799,10 @@ export function mount(el: HTMLElement, options: Partial<WarpedGridOptions> = {})
         restoringFocus = false;
       };
       gsap.killTweensOf([frameEl, bg, bar]);
+      if (!instant) {
+        if (reduced) sound.play('components/card-place-2', { gain: 0.14, vary: 0.05 });
+        else sound.play(['components/whoosh-1', 'components/whoosh-2'], { gain: 0.22, rate: 1.12, vary: 0.06 });
+      }
       if (instant || reduced) return finish();
       gsap.to(bar, { opacity: 0, duration: 0.15 });
       gsap.to(bg, { opacity: 0, duration: 0.6, delay: 0.1 });
@@ -814,6 +836,8 @@ export function mount(el: HTMLElement, options: Partial<WarpedGridOptions> = {})
       drag?.kill();
       drag = null;
       view?.destroy();
+      stopAir();
+      sound.dispose();
       el.classList.remove('wg--gl');
       delete el.dataset.gl;
       delete el.dataset.mounted;

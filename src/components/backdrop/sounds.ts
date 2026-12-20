@@ -79,7 +79,12 @@ const chatter = (key: string, gain = 0.22): Voice => ({
 });
 
 /** A quiet room: the soft wind recording with everything above a low murmur taken off. */
-const roomTone = (gain = 0.2): Voice => ({ src: lib('wind'), gain, rate: [0.8, 0.8], filter: { type: 'lowpass', freq: 320 } });
+const roomTone = (gain = 0.2): Voice => ({
+  src: lib('wind'),
+  gain,
+  rate: [0.8, 0.8],
+  filter: { type: 'lowpass', freq: 320 },
+});
 
 export const SOUNDS: Record<string, KindSound> = {
   'felt-texture': {
@@ -91,14 +96,30 @@ export const SOUNDS: Record<string, KindSound> = {
     note: 'A faint glassy ring; it brightens and swells as the pointer bends the ribs.',
     voices: [
       { src: lib('glass-ring'), gain: 0.16, sway: 0.3, filter: { type: 'lowpass', freq: 2600 } },
-      { src: lib('glass-ring'), gain: 0.32, follow: 1, rate: [1.5, 1.62], sweep: [1800, 6000], live: true, when: on('pointer') },
+      {
+        src: lib('glass-ring'),
+        gain: 0.32,
+        follow: 1,
+        rate: [1.5, 1.62],
+        sweep: [1800, 6000],
+        live: true,
+        when: on('pointer'),
+      },
     ],
   },
   'thermal-gradients': {
     note: 'A low warm hum; moving the pointer adds heat with a soft crackle.',
     voices: [
       { src: lib('warm-hum'), gain: 0.3, sway: 0.2, filter: { type: 'lowpass', freq: 700 } },
-      { src: lib('warm-hum'), gain: 0.18, follow: 1, rate: [1, 1.12], sweep: [500, 1600], live: true, when: on('pointer') },
+      {
+        src: lib('warm-hum'),
+        gain: 0.18,
+        follow: 1,
+        rate: [1, 1.12],
+        sweep: [500, 1600],
+        live: true,
+        when: on('pointer'),
+      },
       { src: lib('fire-crackle'), gain: 0.4, follow: 1, sweep: [1200, 5000], live: true, when: on('pointer') },
     ],
   },
@@ -129,7 +150,14 @@ export const SOUNDS: Record<string, KindSound> = {
   halftone: {
     note: 'A soft printing-press hum; with the pointer option on, small ticks as the dots grow under it.',
     voices: [{ src: lib('press-hum'), gain: 0.2, sway: 0.15, filter: { type: 'lowpass', freq: 1800 } }],
-    ticks: { files: ['tick-1', 'tick-2', 'tick-3'], gain: 0.16, every: 26, vary: 0.15, live: true, when: on('pointer') },
+    ticks: {
+      files: ['tick-1', 'tick-2', 'tick-3'],
+      gain: 0.16,
+      every: 26,
+      vary: 0.15,
+      live: true,
+      when: on('pointer'),
+    },
   },
   'grainy-gradient': {
     note: 'A soft film-grain hiss with the odd crackle, a little livelier when it drifts.',
@@ -159,7 +187,12 @@ export const SOUNDS: Record<string, KindSound> = {
     note: 'A quiet room with a breath of wind, and a pencil tracing lines as the pointer moves.',
     voices: [
       roomTone(0.16),
-      { src: lib('wind'), gain: (o) => 0.06 + 0.12 * num(o, 'drift'), sway: 0.5, filter: { type: 'lowpass', freq: 900 } },
+      {
+        src: lib('wind'),
+        gain: (o) => 0.06 + 0.12 * num(o, 'drift'),
+        sway: 0.5,
+        filter: { type: 'lowpass', freq: 900 },
+      },
       { src: lib('pencil'), gain: 0.38, follow: 1, rate: [0.85, 1.05], sweep: [1400, 5200] },
     ],
   },
@@ -185,7 +218,15 @@ export const SOUNDS: Record<string, KindSound> = {
     note: 'A faint glassy ring that rises and brightens as the lens follows the pointer.',
     voices: [
       { src: lib('glass-ring'), gain: 0.16, sway: 0.3, filter: { type: 'lowpass', freq: 2400 } },
-      { src: lib('glass-ring'), gain: 0.34, follow: 1, rate: [1.18, 1.42], sweep: [1600, 6500], live: true, when: on('follow') },
+      {
+        src: lib('glass-ring'),
+        gain: 0.34,
+        follow: 1,
+        rate: [1.18, 1.42],
+        sweep: [1600, 6500],
+        live: true,
+        when: on('follow'),
+      },
     ],
   },
   'stippled-gradient': {
@@ -196,18 +237,46 @@ export const SOUNDS: Record<string, KindSound> = {
   'square-dot-grid': {
     note: 'A quiet room; with the pointer option on, soft ticks as the squares grow under it.',
     voices: [roomTone(0.16)],
-    ticks: { files: ['tick-1', 'tick-2', 'tick-3'], gain: 0.18, every: 24, vary: 0.15, live: true, when: on('pointer') },
+    ticks: {
+      files: ['tick-1', 'tick-2', 'tick-3'],
+      gain: 0.18,
+      every: 24,
+      vary: 0.15,
+      live: true,
+      when: on('pointer'),
+    },
   },
   'blurred-photo': {
     note: 'The out-of-focus place, softly: wind and birds, a far-off city, the sea, desert wind, or a shimmer for the mesh.',
     voices: [
-      { src: lib('wind'), gain: (o) => ({ landscape: 0.2, dunes: 0.3 })[String(o.picture)] ?? 0, sway: 0.5, filter: { type: 'lowpass', freq: 1200 } },
+      {
+        src: lib('wind'),
+        gain: (o) => ({ landscape: 0.2, dunes: 0.3 })[String(o.picture)] ?? 0,
+        sway: 0.5,
+        filter: { type: 'lowpass', freq: 1200 },
+      },
       { src: lib('birds'), gain: (o) => (String(o.picture) === 'landscape' ? 0.1 : 0) },
       // A far-off city: a low rumble of air and a hum under it.
-      { src: lib('wind'), gain: (o) => (String(o.picture) === 'city' ? 0.3 : 0), rate: [0.7, 0.7], filter: { type: 'lowpass', freq: 500 } },
-      { src: lib('warm-hum'), gain: (o) => (String(o.picture) === 'city' ? 0.14 : 0), rate: [0.8, 0.8], filter: { type: 'lowpass', freq: 400 } },
+      {
+        src: lib('wind'),
+        gain: (o) => (String(o.picture) === 'city' ? 0.3 : 0),
+        rate: [0.7, 0.7],
+        filter: { type: 'lowpass', freq: 500 },
+      },
+      {
+        src: lib('warm-hum'),
+        gain: (o) => (String(o.picture) === 'city' ? 0.14 : 0),
+        rate: [0.8, 0.8],
+        filter: { type: 'lowpass', freq: 400 },
+      },
       // The sea, far off: the stream slowed and darkened, rising and falling like swell.
-      { src: lib('water-lap'), gain: (o) => (String(o.picture) === 'ocean' ? 0.4 : 0), rate: [0.6, 0.6], sway: 0.7, filter: { type: 'lowpass', freq: 900 } },
+      {
+        src: lib('water-lap'),
+        gain: (o) => (String(o.picture) === 'ocean' ? 0.4 : 0),
+        rate: [0.6, 0.6],
+        sway: 0.7,
+        filter: { type: 'lowpass', freq: 900 },
+      },
       { src: lib('shimmer'), gain: (o) => (String(o.picture) === 'mesh' ? 0.16 : 0), sway: 0.3 },
     ],
   },
@@ -332,7 +401,9 @@ export function backdropSound(
       }
       if (!h) h = handles[i] = make(v);
       const follow = v.follow ?? 0;
-      const sway = v.sway ? 1 + v.sway * (0.6 * Math.sin(clock * 0.23 + i * 1.7) + 0.4 * Math.sin(clock * 0.61 + i * 2.9)) : 1;
+      const sway = v.sway
+        ? 1 + v.sway * (0.6 * Math.sin(clock * 0.23 + i * 1.7) + 0.4 * Math.sin(clock * 0.61 + i * 2.9))
+        : 1;
       const set: Parameters<SoundHandle['set']>[0] = { gain: base * level * (1 - follow + follow * s) * sway };
       if (v.rate) set.rate = v.rate[0] + (v.rate[1] - v.rate[0]) * s;
       if (v.sweep) set.filter = { freq: v.sweep[0] + (v.sweep[1] - v.sweep[0]) * s };
@@ -345,7 +416,13 @@ export function backdropSound(
       if (allowed(ticks))
         scope.play(
           ticks.files.map((f) => `backgrounds/${f}`),
-          { gain: ticks.gain * level * (0.6 + 0.4 * s), vary: ticks.vary, varyGain: 0.25, pan, throttle: ticks.throttle ?? 45 },
+          {
+            gain: ticks.gain * level * (0.6 + 0.4 * s),
+            vary: ticks.vary,
+            varyGain: 0.25,
+            pan,
+            throttle: ticks.throttle ?? 45,
+          },
         );
     }
   };

@@ -2,6 +2,8 @@ import { gsap } from 'gsap';
 import { Draggable } from 'gsap/Draggable';
 import { InertiaPlugin } from 'gsap/InertiaPlugin';
 import { prefersReducedMotion } from '../../lib/reduced-motion';
+import { onFrame } from '../../lib/loop';
+import { soundScope } from '../../lib/sound';
 import './record-wall.css';
 
 gsap.registerPlugin(Draggable, InertiaPlugin);
@@ -66,6 +68,20 @@ export function mount(el: HTMLElement, options: Partial<RecordWallOptions> = {})
   let activeAtPress = false;
   let dragged = false;
 
+  // Sound: the vinyl slides out of its sleeve, the needle drops as it comes up to speed and the
+  // surface crackle follows the spin; it slides back in when you move on. Reduced motion: no spin,
+  // so only a soft tap of the sleeve.
+  const sound = soundScope();
+  const crackle = reduced ? null : sound.loop('components/vinyl-crackle', { gain: 0 });
+  const needles = new Map<HTMLElement, gsap.core.Tween>();
+  const stopCrackle = crackle
+    ? onFrame(() => {
+        let spin = 0;
+        for (const p of parts) if (p.spin.isActive()) spin = Math.max(spin, p.spin.timeScale());
+        crackle.set({ gain: spin * 0.22, rate: 0.85 + spin * 0.15 });
+      })
+    : () => {};
+
   const parts: RecordParts[] = Array.from(el.querySelectorAll<HTMLElement>('.rw-item')).map((item) => {
     const record = item.querySelector<HTMLElement>('.rw-record')!;
     const slide = item.querySelector<HTMLElement>('.rw-slide')!;
@@ -92,6 +108,20 @@ export function mount(el: HTMLElement, options: Partial<RecordWallOptions> = {})
       ease: 'power3.out',
       overwrite: true,
     });
+    if (reduced) sound.play('components/card-place-2', { gain: 0.14, vary: 0.05, throttle: 60 });
+    else {
+      sound.play(['components/card-slide-1', 'components/card-slide-2'], {
+        gain: 0.22,
+        rate: 0.8,
+        vary: 0.06,
+        throttle: 60,
+      });
+      needles.get(p.item)?.kill();
+      needles.set(
+        p.item,
+        gsap.delayedCall(0.75, () => p.active && sound.play('components/needle-drop', { gain: 0.3, vary: 0.05 })),
+      );
+    }
     if (!reduced) {
       p.spin.play();
       gsap.to(p.spin, { timeScale: 1, duration: 0.9, ease: 'power2.in', overwrite: true });
@@ -102,6 +132,10 @@ export function mount(el: HTMLElement, options: Partial<RecordWallOptions> = {})
     if (!p.active) return;
     p.active = false;
     p.item.classList.remove('is-active');
+    needles.get(p.item)?.kill();
+    needles.delete(p.item);
+    if (reduced) sound.play('components/card-place-1', { gain: 0.1, vary: 0.05, throttle: 60 });
+    else sound.play('components/card-shove', { gain: 0.16, rate: 0.9, vary: 0.06, throttle: 60 });
     gsap.to(p.slide, { xPercent: 0, duration: reduced ? 0 : 0.6, ease: 'power3.inOut', overwrite: true });
     gsap.to(p.spin, {
       timeScale: 0,
@@ -200,6 +234,9 @@ export function mount(el: HTMLElement, options: Partial<RecordWallOptions> = {})
   return {
     destroy() {
       cleanups.forEach((fn) => fn());
+      stopCrackle();
+      needles.forEach((t) => t.kill());
+      sound.dispose();
       drag?.kill();
       for (const p of parts) {
         p.spin.kill();

@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
 import { prefersReducedMotion } from '../../lib/reduced-motion';
 import { bottomPolygon, lineExtent, makeRiftLine, topPolygon, type RiftLineOptions } from './rift-line';
+import { soundScope } from '../../lib/sound';
 import './rift-transition.css';
 
 export interface RiftPanelsOptions {
@@ -50,6 +51,27 @@ export function mount(el: HTMLElement, options: Partial<RiftPanelsOptions> = {})
   let index = 0;
   let current: gsap.core.Timeline | null = null;
   let finishCurrent: (() => void) | null = null;
+
+  // Sound: going forward, a rip runs along the line and the halves rush apart; going back,
+  // they rush together and seal with a soft thud. Reduced motion crossfades: just a light swish.
+  const sound = soundScope();
+  function tearSound(direction: 1 | -1) {
+    const d = opts.duration;
+    if (reduced) {
+      sound.play(['components/swish-1', 'components/swish-2'], { gain: 0.08, rate: 1.2, vary: 0.05 });
+    } else if (direction === 1) {
+      sound.play(['components/tear-1', 'components/tear-2'], { gain: 0.42, vary: 0.06, varyGain: 0.15 });
+      sound.play(['components/whoosh-1', 'components/whoosh-2'], {
+        gain: 0.22,
+        rate: 0.85,
+        vary: 0.05,
+        delay: d * 0.28,
+      });
+    } else {
+      sound.play(['components/whoosh-1', 'components/whoosh-2'], { gain: 0.2, rate: 0.95, vary: 0.05 });
+      sound.play('components/seal', { gain: 0.4, vary: 0.05, delay: d * 0.74 });
+    }
+  }
 
   function show(i: number) {
     panels.forEach((panel, k) => {
@@ -152,6 +174,7 @@ export function mount(el: HTMLElement, options: Partial<RiftPanelsOptions> = {})
     updateControls();
     opts.onChange?.(to);
     el.dataset.animating = '';
+    tearSound(dir);
 
     const done = () => {
       show(to);
@@ -262,6 +285,7 @@ export function mount(el: HTMLElement, options: Partial<RiftPanelsOptions> = {})
       stage.removeEventListener('pointercancel', onCancel);
       prevBtn?.removeEventListener('click', prev);
       nextBtn?.removeEventListener('click', next);
+      sound.dispose();
       panels.forEach((panel) => {
         panel.inert = false;
         panel.removeAttribute('data-current');

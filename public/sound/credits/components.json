@@ -1,0 +1,696 @@
+[
+  {
+    "file": "components/air-loop.mp3",
+    "what": "steady wind loop",
+    "author": "Luke.RUSTLTD",
+    "source": "https://opengameart.org/content/wind1",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 20s to 26s, looped with a 1s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/c/cylinder-carousel",
+      "/c/warped-grid",
+      "/c/walkthrough-zoom",
+      "/c/genie-scroll",
+      "/c/page-flythrough",
+      "/c/hyperspace-tunnel",
+      "/c/product-flip"
+    ],
+    "bytes": 72769
+  },
+  {
+    "file": "components/book-close.mp3",
+    "what": "hardback book closing",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/book-flip"
+    ],
+    "bytes": 3493
+  },
+  {
+    "file": "components/book-open.mp3",
+    "what": "hardback cover opening",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/book-flip"
+    ],
+    "bytes": 6314
+  },
+  {
+    "file": "components/can-crack.mp3",
+    "what": "small metal tab clicked open",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.02s to 0.42s, mono, levelled, MP3",
+    "usedIn": [
+      "/c/product-flip"
+    ],
+    "bytes": 5687
+  },
+  {
+    "file": "components/can-fizz.mp3",
+    "what": "fine fizzing hiss",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.5s to 2.1s, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/c/product-flip"
+    ],
+    "bytes": 20107
+  },
+  {
+    "file": "components/can-tap.mp3",
+    "what": "light tap of thin metal",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.01s to 0.29s, mono, levelled, MP3",
+    "usedIn": [
+      "/c/product-flip"
+    ],
+    "bytes": 4120
+  },
+  {
+    "file": "components/card-fan.mp3",
+    "what": "cards fanned out",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/page-flythrough"
+    ],
+    "bytes": 9449
+  },
+  {
+    "file": "components/card-place-1.mp3",
+    "what": "card laid on a table",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/grid-collage",
+      "/c/page-flythrough",
+      "/c/record-wall"
+    ],
+    "bytes": 9135
+  },
+  {
+    "file": "components/card-place-2.mp3",
+    "what": "card laid on a table",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/grid-collage",
+      "/c/page-flythrough",
+      "/c/record-wall",
+      "/c/warped-grid"
+    ],
+    "bytes": 6314
+  },
+  {
+    "file": "components/card-place-3.mp3",
+    "what": "card laid on a table",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/grid-collage",
+      "/c/page-flythrough"
+    ],
+    "bytes": 11329
+  },
+  {
+    "file": "components/card-shove.mp3",
+    "what": "card pushed back into a deck",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/record-wall"
+    ],
+    "bytes": 10076
+  },
+  {
+    "file": "components/card-slide-1.mp3",
+    "what": "card sliding across felt",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/grid-collage",
+      "/c/record-wall",
+      "/c/page-flythrough"
+    ],
+    "bytes": 7881
+  },
+  {
+    "file": "components/card-slide-2.mp3",
+    "what": "card sliding across felt",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/grid-collage",
+      "/c/record-wall",
+      "/c/page-flythrough"
+    ],
+    "bytes": 7881
+  },
+  {
+    "file": "components/impact-1.mp3",
+    "what": "small hard object hitting another",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.25s, mono, levelled, MP3",
+    "usedIn": [
+      "/c/click-momentum"
+    ],
+    "bytes": 3806
+  },
+  {
+    "file": "components/impact-2.mp3",
+    "what": "small hard object hitting another",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.075s to 0.275s, mono, levelled, MP3",
+    "usedIn": [
+      "/c/click-momentum"
+    ],
+    "bytes": 3493
+  },
+  {
+    "file": "components/impact-3.mp3",
+    "what": "small hard object hitting another",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.26s, mono, levelled, MP3",
+    "usedIn": [
+      "/c/click-momentum"
+    ],
+    "bytes": 3806
+  },
+  {
+    "file": "components/impact-4.mp3",
+    "what": "light knock on wood",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.26s, mono, levelled, MP3",
+    "usedIn": [
+      "/c/click-momentum"
+    ],
+    "bytes": 3806
+  },
+  {
+    "file": "components/key-1.mp3",
+    "what": "single keyboard key press",
+    "author": "unicaegames",
+    "source": "https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.2s, faded, mono, levelled, MP3",
+    "usedIn": [
+      "/c/agentic-build"
+    ],
+    "bytes": 6314
+  },
+  {
+    "file": "components/key-2.mp3",
+    "what": "single keyboard key press",
+    "author": "unicaegames",
+    "source": "https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.2s, faded, mono, levelled, MP3",
+    "usedIn": [
+      "/c/agentic-build"
+    ],
+    "bytes": 6314
+  },
+  {
+    "file": "components/key-3.mp3",
+    "what": "single keyboard key press",
+    "author": "unicaegames",
+    "source": "https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.2s, faded, mono, levelled, MP3",
+    "usedIn": [
+      "/c/agentic-build"
+    ],
+    "bytes": 6314
+  },
+  {
+    "file": "components/key-4.mp3",
+    "what": "single keyboard key press",
+    "author": "unicaegames",
+    "source": "https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.2s, faded, mono, levelled, MP3",
+    "usedIn": [
+      "/c/agentic-build"
+    ],
+    "bytes": 6314
+  },
+  {
+    "file": "components/key-5.mp3",
+    "what": "single keyboard key press",
+    "author": "unicaegames",
+    "source": "https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.2s, faded, mono, levelled, MP3",
+    "usedIn": [
+      "/c/agentic-build"
+    ],
+    "bytes": 6314
+  },
+  {
+    "file": "components/knock.mp3",
+    "what": "dull knock",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.32s, mono, levelled, MP3",
+    "usedIn": [
+      "/c/click-momentum"
+    ],
+    "bytes": 4747
+  },
+  {
+    "file": "components/mouse-down.mp3",
+    "what": "computer mouse button pressed",
+    "author": "1j01",
+    "source": "https://opengameart.org/content/middle-mouse-click",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/agentic-build"
+    ],
+    "bytes": 6314
+  },
+  {
+    "file": "components/mouse-up.mp3",
+    "what": "computer mouse button released",
+    "author": "1j01",
+    "source": "https://opengameart.org/content/middle-mouse-click",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/agentic-build"
+    ],
+    "bytes": 6314
+  },
+  {
+    "file": "components/needle-drop.mp3",
+    "what": "record needle set down on vinyl",
+    "author": "Aidan_Walker",
+    "source": "https://opengameart.org/content/vinyl",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.17s to 0.72s, mono, levelled, MP3",
+    "usedIn": [
+      "/c/record-wall"
+    ],
+    "bytes": 7568
+  },
+  {
+    "file": "components/page-turn-1.mp3",
+    "what": "paper page turning",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/book-flip"
+    ],
+    "bytes": 10076
+  },
+  {
+    "file": "components/page-turn-2.mp3",
+    "what": "paper page turning",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/book-flip"
+    ],
+    "bytes": 6000
+  },
+  {
+    "file": "components/page-turn-3.mp3",
+    "what": "quick paper page flick",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/book-flip"
+    ],
+    "bytes": 3493
+  },
+  {
+    "file": "components/petal-1.mp3",
+    "what": "light cloth rustle",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/c/floral-scramble",
+      "/"
+    ],
+    "bytes": 5687
+  },
+  {
+    "file": "components/petal-2.mp3",
+    "what": "light cloth rustle",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/c/floral-scramble",
+      "/"
+    ],
+    "bytes": 6627
+  },
+  {
+    "file": "components/petal-3.mp3",
+    "what": "light cloth rustle",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/c/floral-scramble",
+      "/"
+    ],
+    "bytes": 6314
+  },
+  {
+    "file": "components/sand-loop.mp3",
+    "what": "fine grains pouring",
+    "author": "focusonfungames",
+    "source": "https://opengameart.org/content/pouring-coffee-beans",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 24.6s to 28.2s, looped with a 0.8s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/c/particle-disintegration"
+    ],
+    "bytes": 43930
+  },
+  {
+    "file": "components/seal.mp3",
+    "what": "paper pressed flat, muffled",
+    "author": "Luckius",
+    "source": "https://opengameart.org/content/various-paper-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, speed x0.9, filtered, levelled, MP3",
+    "usedIn": [
+      "/c/rift-transition",
+      "/c/rift-transition/next"
+    ],
+    "bytes": 7254
+  },
+  {
+    "file": "components/shimmer.mp3",
+    "what": "glittering shimmer",
+    "author": "qubodup",
+    "source": "https://opengameart.org/content/shimmer-glitter-magic",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/particle-morph"
+    ],
+    "bytes": 8822
+  },
+  {
+    "file": "components/swish-1.mp3",
+    "what": "quick swish of air",
+    "author": "Luke.RUSTLTD",
+    "source": "https://opengameart.org/content/wind1",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 5s to 5.72s, mono, speed x1.6, levelled, MP3",
+    "usedIn": [
+      "/c/clip-path-reveal",
+      "/c/rift-transition"
+    ],
+    "bytes": 6314
+  },
+  {
+    "file": "components/swish-2.mp3",
+    "what": "quick swish of air",
+    "author": "Luke.RUSTLTD",
+    "source": "https://opengameart.org/content/wind1",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 41s to 41.78s, mono, speed x1.7, levelled, MP3",
+    "usedIn": [
+      "/c/clip-path-reveal",
+      "/c/rift-transition"
+    ],
+    "bytes": 6314
+  },
+  {
+    "file": "components/swish-3.mp3",
+    "what": "quick swish of air",
+    "author": "Luke.RUSTLTD",
+    "source": "https://opengameart.org/content/wind1",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 52s to 52.7s, mono, speed x1.55, levelled, MP3",
+    "usedIn": [
+      "/c/clip-path-reveal"
+    ],
+    "bytes": 6314
+  },
+  {
+    "file": "components/tear-1.mp3",
+    "what": "sheet of paper ripped",
+    "author": "Luckius",
+    "source": "https://opengameart.org/content/various-paper-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/rift-transition",
+      "/c/rift-transition/next"
+    ],
+    "bytes": 6941
+  },
+  {
+    "file": "components/tear-2.mp3",
+    "what": "paper torn and pulled",
+    "author": "Luckius",
+    "source": "https://opengameart.org/content/various-paper-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/rift-transition",
+      "/c/rift-transition/next"
+    ],
+    "bytes": 7254
+  },
+  {
+    "file": "components/tick-1.mp3",
+    "what": "soft interface tick",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/clip-path-reveal",
+      "/c/cylinder-carousel",
+      "/c/dot-matrix-reveal"
+    ],
+    "bytes": 1298
+  },
+  {
+    "file": "components/tick-2.mp3",
+    "what": "soft interface tick",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/clip-path-reveal",
+      "/c/cylinder-carousel",
+      "/c/dot-matrix-reveal"
+    ],
+    "bytes": 985
+  },
+  {
+    "file": "components/tunnel-rush.mp3",
+    "what": "deep engine rumble loop",
+    "author": "theMinesAreShakin",
+    "source": "https://opengameart.org/content/rocket-engine",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.6s to 4.6s, looped with a 0.8s crossfade, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/c/hyperspace-tunnel"
+    ],
+    "bytes": 48946
+  },
+  {
+    "file": "components/vinyl-crackle.mp3",
+    "what": "vinyl surface crackle loop",
+    "author": "Components lab",
+    "source": "",
+    "license": "Own work (made in code)",
+    "licenseUrl": "",
+    "changes": "generated in code: random clicks and dust ticks, band-passed, faint hiss and low hum, built as a seamless 4 s loop",
+    "usedIn": [
+      "/c/record-wall"
+    ],
+    "bytes": 48946
+  },
+  {
+    "file": "components/water-drop-1.mp3",
+    "what": "small water plop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/liquid-distortion",
+      "/c/liquid-cursor-reveal"
+    ],
+    "bytes": 5060
+  },
+  {
+    "file": "components/water-drop-2.mp3",
+    "what": "water bubble plop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/liquid-distortion",
+      "/c/liquid-cursor-reveal"
+    ],
+    "bytes": 9135
+  },
+  {
+    "file": "components/water-drop-3.mp3",
+    "what": "small water splash",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/liquid-distortion",
+      "/c/liquid-cursor-reveal"
+    ],
+    "bytes": 5060
+  },
+  {
+    "file": "components/water-loop.mp3",
+    "what": "water swirling and lapping, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.2s to 5.8s, looped with a 0.6s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/c/liquid-distortion",
+      "/c/liquid-cursor-reveal"
+    ],
+    "bytes": 68067
+  },
+  {
+    "file": "components/whoosh-1.mp3",
+    "what": "short rush of air",
+    "author": "Luke.RUSTLTD",
+    "source": "https://opengameart.org/content/wind1",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 10s to 10.9s, mono, speed x1.5, levelled, MP3",
+    "usedIn": [
+      "/c/warped-grid",
+      "/c/walkthrough-zoom",
+      "/c/rift-transition",
+      "/c/rift-transition/next",
+      "/c/hyperspace-tunnel",
+      "/c/agentic-build",
+      "/c/product-flip"
+    ],
+    "bytes": 7881
+  },
+  {
+    "file": "components/whoosh-2.mp3",
+    "what": "short rush of air",
+    "author": "Luke.RUSTLTD",
+    "source": "https://opengameart.org/content/wind1",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 33s to 34.1s, mono, speed x1.3, levelled, MP3",
+    "usedIn": [
+      "/c/warped-grid",
+      "/c/walkthrough-zoom",
+      "/c/rift-transition",
+      "/c/rift-transition/next",
+      "/c/hyperspace-tunnel",
+      "/c/agentic-build",
+      "/c/product-flip"
+    ],
+    "bytes": 11016
+  }
+]
