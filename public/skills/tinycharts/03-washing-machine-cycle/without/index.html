@@ -169,5 +169,41 @@
   show();
   requestAnimationFrame(loop);
 </script>
+<script src="/sound/kit.js" data-button="br"></script>
+<script>
+/* Sound (the components lab kit, /sound/kit.js): silent until the speaker button is tapped, and nothing loads before that.
+   Recorded water filling, a drain pump, a motor whose pitch follows the drum, water sloshing while it tumbles, the door lock
+   clicking and three beeps at the end. Everything stops while the cycle is paused. The skill's version uses the same sounds. */
+(() => {
+  if (!window.LabSound) return;
+  const snd = LabSound.scope();
+  const inlet = snd.loop("tinycharts/water-in", { gain: 0 });
+  const pump = snd.loop("tinycharts/pump", { gain: 0 });
+  const slosh = snd.loop("tinycharts/slosh", { gain: 0 });
+  const motor = snd.engine({ samples: [{ name: "tinycharts/motor", rpm: 600 }], rpm: 0, load: 0.4, gain: 0 });
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  let rpm = 0, led = null, was = idx, last = 0, frame = 0;
+  const tick = (now) => {
+    frame = 0;
+    if (!LabSound.on) return;
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+    const p = idx >= 0 ? active()[idx] : null, go = !!p && running, has = (s) => go && p.on.includes(s);
+    inlet.set({ gain: has("sValve") ? 0.35 * clamp((p.water - waterLevel) / 0.04 + 0.15) : 0 }, 0.2);
+    pump.set({ gain: has("sPump") ? 0.3 : 0 }, 0.2);
+    const rot = go ? p.rot : 0;
+    rpm += ((rot >= 2 ? 1400 : rot * 600) - rpm) * Math.min(1, dt * (rot >= 2 ? 0.6 : 2.5));   // the spin winds up slowly
+    const turn = rot > 0 && rot < 2 ? Math.min(1, dirT / 0.35) : 1;                          // a pause as the drum reverses
+    motor.set({ rpm: rpm > 20 ? rpm : 0, gain: 0.3 * clamp(rpm / 300) * (0.35 + 0.65 * turn) });
+    slosh.set({ gain: rot > 0 && rot < 2 ? 0.35 * clamp(waterLevel / 0.3) * turn : 0 }, 0.15);
+    const l = document.getElementById("lockLed").getAttribute("fill");
+    if (led !== null && l !== led) snd.play("tinycharts/lock", { gain: 0.6 });
+    led = l;
+    if (idx === -2 && was !== -2) [0, 0.35, 0.7].forEach((d) => snd.play("tinycharts/beep", { gain: 0.35, rate: 0.9, delay: d }));
+    was = idx;
+    frame = requestAnimationFrame(tick);
+  };
+  LabSound.onChange((on) => { if (on && !frame) { last = 0; led = null; was = idx; frame = requestAnimationFrame(tick); } });
+})();
+</script>
 </body>
 </html>

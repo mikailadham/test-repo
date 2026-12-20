@@ -1257,3 +1257,44 @@ const LOGIC = Object.fromEntries(Object.entries(LOGICDATA).map(([k,v]) => [k,{..
 })();
 
 </script>
+<script src="/sound/kit.js" data-button="tr"></script>
+<script>
+/* Sound for the components lab (/sound/kit.js), added after the Tinycharts page above and separate from it: silent until the
+   speaker button is tapped, and nothing loads before that. It only reads the drawing (the lit state, the speed and water bars,
+   the inflow and outflow, the lock); the sheet's own code is unchanged. The plain version of this demo uses the same sounds. */
+(() => {
+  if (!window.LabSound) return;
+  const snd = LabSound.scope(), byId = (id) => document.getElementById(id);
+  const inlet = snd.loop("tinycharts/water-in", { gain: 0 });
+  const pump = snd.loop("tinycharts/pump", { gain: 0 });
+  const slosh = snd.loop("tinycharts/slosh", { gain: 0 });
+  const motor = snd.engine({ samples: [{ name: "tinycharts/motor", rpm: 600 }], rpm: 0, load: 0.4, gain: 0 });
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const IDS = ["fill", "heat", "wash", "drain", "rinse", "spin", "balance", "stopped", "open"];
+  let seen, lock = null, frame = 0;
+  const tick = () => {
+    frame = 0;
+    if (!LabSound.on) return;
+    const at = IDS.find((id) => byId("row-" + id) && byId("row-" + id).getAttribute("fill") !== "#fdf9f1") || null;
+    const shown = (id) => byId(id) && byId(id).getAttribute("opacity") === "1";
+    const rpm = parseInt((byId("gSt") || {}).textContent, 10) || 0;
+    const level = (+(byId("gW") || { getAttribute: () => 0 }).getAttribute("width") || 0) / 236 * 0.5;
+    inlet.set({ gain: shown("inflow") ? 0.35 : 0 }, 0.2);
+    pump.set({ gain: shown("outflow") ? 0.3 : 0 }, 0.2);
+    const m = rpm > 0 ? Math.max(rpm, 600 * Math.min(1, rpm / 50)) : 0;    // the motor turns much faster than the drum while it tumbles
+    motor.set({ rpm: m > 20 ? m : 0, gain: 0.3 * clamp(m / 300) });
+    slosh.set({ gain: rpm > 0 && rpm < 200 ? 0.35 * clamp(level / 0.3) : 0 }, 0.15);
+    const d = byId("shack") ? byId("shack").getAttribute("d") : "";
+    if (lock !== null && d !== lock) snd.play("tinycharts/lock", { gain: 0.6 });
+    lock = d;
+    if (seen !== undefined && at !== seen) {
+      if (at === "balance") snd.play("tinycharts/lid", { gain: 0.8, rate: 0.55, filter: { type: "lowpass", freq: 800 } });   // the lopsided thump
+      if (at === "open") [0, 0.35, 0.7].forEach((t) => snd.play("tinycharts/beep", { gain: 0.35, rate: 0.9, delay: t }));
+    }
+    seen = at;
+    frame = requestAnimationFrame(tick);
+  };
+  LabSound.onChange((on) => { if (on && !frame) { seen = undefined; lock = null; frame = requestAnimationFrame(tick); } });
+})();
+</script>
+

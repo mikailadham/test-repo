@@ -240,5 +240,59 @@
   btn.addEventListener('click', (e) => { if (state === 'idle') { go(); } else { react(); } });
   document.addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); if (state === 'idle') go(); else react(); } });
 </script>
+<script src="/sound/kit.js" data-button="br"></script>
+<script>
+/* Sound (the components lab kit, /sound/kit.js): silent until the speaker button is tapped, and nothing loads before that.
+   The skill's version of this demo uses the same recordings for the same events. Engine revs follow the step on screen. */
+(() => {
+  if (!window.LabSound) return;
+  const snd = LabSound.scope();
+  const engine = snd.engine({ samples: [{ name: "tinycharts/f1-engine", rpm: 2400 }, { name: "tinycharts/f1-engine-hi", rpm: 6000 }], rpm: 0, load: 0.3, gain: 0.5 });
+  // A standing start, gear by gear: [seconds, rpm at the start of the gear, rpm at the shift]
+  const GEARS = [[0.15, 9000, 12000], [0.95, 9800, 12000], [2.0, 10200, 12000], [3.2, 10500, 12000]];
+  const launch = (s) => {
+    if (s < 0.15) return { rpm: 11000 - 13000 * s, load: 1, gain: 0.6 };
+    let g = 0;
+    while (g < GEARS.length - 1 && s >= GEARS[g + 1][0]) g++;
+    const [t0, a, b] = GEARS[g], t1 = g < GEARS.length - 1 ? GEARS[g + 1][0] : t0 + 1.4;
+    return { rpm: a + (b - a) * Math.min(1, (s - t0) / (t1 - t0)), load: 1, gain: 0.6 * Math.max(0, Math.min(1, (4.6 - s) / 2.4)) };
+  };
+  let seen = -1, since = 0, lit = 0, gear = 0, movedAt = 0, x0 = null, frame = 0;
+  const carX = () => +((cars[0].getAttribute("transform") || "").match(/translate\(([-\d.]+)/) || [0, 0])[1];
+  const tick = (now) => {
+    frame = 0;
+    if (!LabSound.on) return;
+    if (cur !== seen) { seen = cur; since = now; movedAt = 0; }
+    const t = (now - since) / 1000;
+    // the start lights: one beep for each column that comes on
+    const n = lamps.filter((col) => col[0].getAttribute("fill") === "var(--red)").length;
+    if (n > lit && cur !== 5) snd.play("tinycharts/beep", { gain: 0.35, rate: 0.45, duration: 0.2, fadeOut: 0.05 });
+    // lights out and the cars move off the grid: the launch
+    const x = carX();
+    if (x0 !== null && x < x0 - 1) movedAt = 0;   // back on the grid
+    if ((cur === 3 || cur === 4) && x0 !== null && x > x0 + 0.5 && x < gridX[0] + 200 && !movedAt) movedAt = now;
+    x0 = x;
+    let e = { rpm: 0, load: 0.3, gain: 0.45 };
+    if (movedAt) {
+      const s = (now - movedAt) / 1000;
+      e = launch(s);
+      let g = 0;
+      while (g < GEARS.length - 1 && s >= GEARS[g + 1][0]) g++;
+      if (g > gear) snd.play("tinycharts/board", { gain: 0.3, rate: 0.7 });
+      gear = g;
+    } else {
+      gear = 0;
+      const idle = 4200 + 120 * Math.sin(now / 90);
+      if (cur === 1 && t < 5.2) e = { rpm: 6800 + 1800 * Math.sin(now / 160 + 1), load: 0.6, gain: 0.5 };   // the formation lap, weaving
+      else if (cur === 2 || cur === 5 || (cur === 1 && t >= 5.2)) e = { rpm: idle, load: 0.25, gain: 0.45 };
+      else if (cur === 3 || cur === 4) e = n ? { rpm: 5200 + n * 1000 + 300 * Math.sin(now / 45), load: 0.5, gain: 0.5 } : { rpm: state === "out" ? 10000 : idle, load: 0.4, gain: 0.45 };
+    }
+    lit = n;
+    engine.set(e);
+    frame = requestAnimationFrame(tick);
+  };
+  LabSound.onChange((on) => { if (on && !frame) { seen = -1; frame = requestAnimationFrame(tick); } });
+})();
+</script>
 </body>
 </html>

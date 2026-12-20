@@ -17,6 +17,14 @@
   },
   "difference": "Plain Claude drew six boxes side by side; the skill drew one scene at one honest scale in which the step slider moves the same pieces through the whole entry route, with the pH dial showing where endosomes actually go as they mature rather than a made-up fusion threshold.",
   "interaction": "Play or stop the tour, drag the step slider through the six steps, hover or tab to any part for a one-line explanation, Space pauses. The readout names the step and the endosome pH.",
+  "sound": {
+    "note": "A mosquito whines in for the bite, each step gives a soft blip, and the virus pops into the cell and out of the endosome. The whine is made in code; the rest are recordings, the same on both versions.",
+    "files": [
+      "anima/mosquito",
+      "anima/pop",
+      "anima/step"
+    ]
+  },
   "credits": [
     {
       "what": "anima skill: isometric SVG figure kit (blob, iso-kit), bio-audit and capture/line checks",

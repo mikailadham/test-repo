@@ -235,7 +235,7 @@ body{margin:0;background:var(--anatomy-page);color:var(--anatomy-text);font:14px
 </ul>
 <p><strong>What was simplified.</strong> A1 and A2A both occur on terminals and on the cells they talk to; each is drawn where the action shown for it happens. A2B and A3 receptors, adenosine kinase and deaminase, phosphodiesterases, β-arrestin signalling and everything downstream of PKA are left out, as is the slow build-up of extra receptors in people who drink caffeine every day. The occupancy behind the slider is a textbook competitive-binding expression with illustrative dimensionless constants: "low", "medium" and "high" are qualitative, and no occupancy, dose or blood level is claimed. How much caffeine is in a glass of teh tarik depends entirely on how it is brewed, so the figure gives no milligrams. Sizes, counts and speeds are illustrative.</p>
 <p>For education only. This figure is not medical advice and says nothing about anyone's sleep, health or caffeine use.</p>
-</footer></main><script type="module">
+</footer></main><script src="/sound/kit.js" data-button="tr"></script><script type="module">
 const model = function model(hours, drink) {
   const DRINK_AT = 10;                                // 17:00 if you woke at 07:00
   const ka = 5, ke = Math.LN2 / 5, PEAK = 0.90294;
@@ -432,4 +432,33 @@ publish();
 still();
 start();
 
+
+/* Sound (the components lab kit, /sound/kit.js): silent until the speaker button is tapped, and nothing loads before that.
+   The plain version of this demo uses the same recordings for the same events. */
+if (window.LabSound) {
+  const snd = LabSound.scope(), heard = new Map();
+  // The clock starts at 07:00: crickets come in after dusk.
+  const night = snd.loop("anima/crickets", { gain: 0 });
+  let sndFrame = 0;
+  const sndTick = () => {
+    sndFrame = 0;
+    if (!LabSound.on) return;
+    const live = playing && visible;
+    night.set({ gain: live ? 0.16 * Math.max(0, Math.min(1, (7 + hours - 18.5) / 1.5)) : 0 }, 0.6);
+    // A soft blip when adenosine docks in a pocket, a duller one when caffeine takes it.
+    for (const r of [R.a1, R.a2a]) {
+      const was = heard.get(r);
+      if (was === r.text) continue;
+      heard.set(r, r.text);
+      if (!live || was === undefined) continue;
+      const pan = r.k === "a1" ? -0.3 : 0.3;
+      if (r.text === STEPS[0]) snd.play("anima/bind", { gain: 0.34, rate: r.k === "a1" ? 1.04 : 0.94, vary: 0.03, pan });
+      else if (r.text === "pocket held by caffeine") snd.play("anima/bind", { gain: 0.3, rate: 0.78, vary: 0.03, pan, filter: { type: "lowpass", freq: 900 } });
+    }
+    sndFrame = requestAnimationFrame(sndTick);
+  };
+  LabSound.onChange((on) => { if (on && !sndFrame) sndFrame = requestAnimationFrame(sndTick); });
+  teaBox.addEventListener("change", () => { if (teaBox.checked) snd.play("anima/pour", { gain: 0.5 }); });
+  hoursBox.addEventListener("input", () => snd.play("anima/tick", { gain: 0.3, rate: 0.85 + hours * 0.02, throttle: 30 }));
+}
 </script></body></html>

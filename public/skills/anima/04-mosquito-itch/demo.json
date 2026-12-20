@@ -17,6 +17,15 @@
   },
   "difference": "Plain Claude explained the bite in five tabs; the skill drew one scene on a clock, where the same model raises the wheal, opens the vessel, fires the itch fibre and moves the marker on the chart, and a second slider walks through the five stages of reaction a person passes through over years of bites.",
   "interaction": "Drag 'time since the bite' from the moment of the bite out to three days, and 'how often this person has been bitten before' through the five stages. Hover or tab to a part for a one-line explanation; Space pauses.",
+  "sound": {
+    "note": "A mosquito whines while it feeds, histamine pops as the mast cells fire, and scratching gets quicker as the itch grows. The whine is made in code; the scratches and pops are recordings, the same on both versions.",
+    "files": [
+      "anima/mosquito",
+      "anima/pop",
+      "anima/scratch-1",
+      "anima/scratch-2"
+    ]
+  },
   "credits": [
     {
       "what": "anima skill: isometric SVG figure kit (blob, iso-kit), bio-audit and capture/line checks",

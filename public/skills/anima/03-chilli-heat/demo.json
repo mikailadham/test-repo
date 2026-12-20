@@ -17,6 +17,13 @@
   },
   "difference": "Plain Claude animated a generic channel; the skill built a figure where one gating curve drives the gate, the ion flow, the firing rate and the words in the readout at once, and says in the caption that the curve is illustrative rather than fitted.",
   "interaction": "Move the tissue temperature slider (20–50 °C) and the sambal slider (0-5) and watch the gate, the ions and the spike train answer. Hover or tab to a part for a one-line explanation; Space pauses.",
+  "sound": {
+    "note": "A soft sizzle grows with the heat, and a tick plays for every nerve signal, so more chilli means a faster crackle. Same recordings on both versions.",
+    "files": [
+      "anima/sizzle",
+      "anima/tick"
+    ]
+  },
   "credits": [
     {
       "what": "anima skill: isometric SVG figure kit (blob, iso-kit), bio-audit and capture/line checks",

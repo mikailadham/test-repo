@@ -1,0 +1,148 @@
+[
+  {
+    "file": "anima/bind.mp3",
+    "what": "soft rounded blip",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/anima/01-caffeine-adenosine/"
+    ],
+    "bytes": 3179
+  },
+  {
+    "file": "anima/crickets.mp3",
+    "what": "night crickets chirping, loop",
+    "author": "Wolfgang_",
+    "source": "https://opengameart.org/content/crickets-ambient-noise-loopable",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 1s to 8s, looped with a 0.6s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/anima/01-caffeine-adenosine/"
+    ],
+    "bytes": 84681
+  },
+  {
+    "file": "anima/heartbeat.mp3",
+    "what": "single heartbeat, lub-dub",
+    "author": "qubodup",
+    "source": "https://opengameart.org/content/heartbeat-single-sound",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.8s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/anima/05-f1-driver-heat/"
+    ],
+    "bytes": 10389
+  },
+  {
+    "file": "anima/mosquito.mp3",
+    "what": "mosquito whine: a wingbeat tone near 560 Hz with harmonics and a wandering pitch, loop",
+    "author": "Components lab",
+    "source": "",
+    "license": "Own work (made in code)",
+    "licenseUrl": "",
+    "changes": "generated in code (numpy), MP3",
+    "usedIn": [
+      "/skills/anima/02-dengue-entry/",
+      "/skills/anima/04-mosquito-itch/"
+    ],
+    "bytes": 48946
+  },
+  {
+    "file": "anima/pop.mp3",
+    "what": "single water bubble plop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/anima/02-dengue-entry/",
+      "/skills/anima/04-mosquito-itch/"
+    ],
+    "bytes": 5060
+  },
+  {
+    "file": "anima/pour.mp3",
+    "what": "a thin stream of liquid running, used as tea being poured",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/30-cc0-sfx-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 1.8s, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/anima/01-caffeine-adenosine/"
+    ],
+    "bytes": 22301
+  },
+  {
+    "file": "anima/scratch-1.mp3",
+    "what": "fabric rubbed quickly",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/anima/04-mosquito-itch/"
+    ],
+    "bytes": 8822
+  },
+  {
+    "file": "anima/scratch-2.mp3",
+    "what": "fabric rubbed quickly",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/anima/04-mosquito-itch/"
+    ],
+    "bytes": 6627
+  },
+  {
+    "file": "anima/sizzle.mp3",
+    "what": "fine crackling patter, used as a frying sizzle, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.5s to 5.5s, looped with a 0.5s crossfade, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/anima/03-chilli-heat/"
+    ],
+    "bytes": 60858
+  },
+  {
+    "file": "anima/step.mp3",
+    "what": "soft select blip",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/anima/02-dengue-entry/"
+    ],
+    "bytes": 1298
+  },
+  {
+    "file": "anima/tick.mp3",
+    "what": "tiny interface tick",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/anima/01-caffeine-adenosine/",
+      "/skills/anima/03-chilli-heat/"
+    ],
+    "bytes": 985
+  }
+]

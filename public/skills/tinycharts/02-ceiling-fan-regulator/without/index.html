@@ -166,5 +166,30 @@
   set(0);
   requestAnimationFrame(loop);
 </script>
+<script src="/sound/kit.js" data-button="br"></script>
+<script>
+/* Sound (the components lab kit, /sound/kit.js): silent until the speaker button is tapped, and nothing loads before that.
+   A recorded fan whose pitch and loudness follow the fan's speed, a soft whoosh each time a blade passes, a click per step of the knob.
+   The skill's version of this demo uses the same sounds. */
+(() => {
+  if (!window.LabSound) return;
+  const snd = LabSound.scope();
+  const fan = snd.engine({ samples: [{ name: "tinycharts/fan", rpm: 320 }], rpm: 0, load: 0.3, gain: 0 });
+  const whoosh = snd.noise({ color: "pink", gain: 0, filter: { type: "bandpass", freq: 420, q: 0.7 } });
+  let knob = null, frame = 0;
+  const tick = () => {
+    frame = 0;
+    if (!LabSound.on) return;
+    if (knob !== null && step !== knob) snd.play("tinycharts/detent", { gain: 0.6, vary: 0.04 });
+    knob = step;
+    const v = Math.max(0, speed);
+    fan.set({ rpm: v > 0.02 ? 320 * v : 0, gain: 0.4 * Math.pow(v, 0.6), load: 0.2 + 0.5 * v });
+    const pass = Math.pow(0.5 + 0.5 * Math.cos(3 * angle * Math.PI / 180), 4);   // three blades
+    whoosh.set({ gain: 0.05 * v * (0.3 + 0.7 * pass) }, 0.02);
+    frame = requestAnimationFrame(tick);
+  };
+  LabSound.onChange((on) => { if (on && !frame) frame = requestAnimationFrame(tick); });
+})();
+</script>
 </body>
 </html>

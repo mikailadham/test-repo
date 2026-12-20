@@ -174,5 +174,32 @@
   }
   requestAnimationFrame(pulse);
 </script>
+<script src="/sound/kit.js" data-button="br"></script>
+<script>
+/* Sound (the components lab kit, /sound/kit.js): silent until the speaker button is tapped, and nothing loads before that.
+   The skill's version of this demo uses the same recordings for the same events. */
+(() => {
+  if (!window.LabSound) return;
+  const snd = LabSound.scope();
+  // The engine behind the seat and the wind over the cockpit, muffled as if through a helmet: a car at racing revs.
+  const engine = snd.engine({ samples: [{ name: "tinycharts/f1-engine", rpm: 2400 }, { name: "tinycharts/f1-engine-hi", rpm: 6000 }], rpm: 10500, load: 0.3, gain: 0.16 });
+  snd.noise({ color: "pink", gain: 0.05, filter: { type: "bandpass", freq: 650, q: 0.5 } });
+  // The heartbeat follows the pulse drawn on the heart, at the page's own beats per minute.
+  let beatN = null, lastBeat = 0, frame = 0;
+  const tick = (now) => {
+    frame = 0;
+    if (!LabSound.on) return;
+    engine.set({ rpm: 10500 + 450 * Math.sin(now / 2300) + 200 * Math.sin(now / 610), load: 0.3 });
+    const bpm = 150 + (+lap.value / 56) * 25, period = 60000 / bpm, k = Math.floor(now / period);
+    if (beatN !== null && k !== beatN && now - lastBeat > period * 0.6) {
+      snd.play("anima/heartbeat", { gain: 0.55, rate: 1 + (bpm - 150) / 200, vary: 0.02 });
+      lastBeat = now;
+    }
+    beatN = k;
+    frame = requestAnimationFrame(tick);
+  };
+  LabSound.onChange((on) => { if (on && !frame) { beatN = null; frame = requestAnimationFrame(tick); } });
+})();
+</script>
 </body>
 </html>

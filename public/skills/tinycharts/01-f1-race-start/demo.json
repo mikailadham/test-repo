@@ -17,6 +17,15 @@
   },
   "difference": "Without tells the start as five cards and a reflex game. With lets you run the start yourself, and it won't let you break the rules: no green lights with crews on the grid, no red lights over a stalled car.",
   "interaction": "Without: Back and Next, then the reaction game. With: press the event buttons (or ▶ Play all); open 'The logic' for the checked rules and flow chart.",
+  "sound": {
+    "note": "Engines idle on the grid, weave through the formation lap and rev as each start light comes on, with a beep per light; at lights out they launch and shift up through the gears. The engine is a recorded racing loop whose pitch follows the revs; both versions sound the same.",
+    "files": [
+      "tinycharts/beep",
+      "tinycharts/board",
+      "tinycharts/f1-engine",
+      "tinycharts/f1-engine-hi"
+    ]
+  },
   "credits": [
     {
       "what": "Drawing kit, page shell, 'The logic' panel and the statechart check script (with): Tinycharts, free version, downloaded 20 Dec 2026 (tinycharts.zip, last modified 17 Dec 2026; the files carry no version number)",
