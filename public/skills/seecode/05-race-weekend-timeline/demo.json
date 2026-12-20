@@ -1,7 +1,7 @@
 {
   "skill": "seecode",
   "id": "05-race-weekend-timeline",
-  "title": "An F1 race weekend",
+  "title": "A Formula One race weekend",
   "kind": "html",
   "aspect": "16:10",
   "prompt": "Make a timeline of an F1 race weekend, from Friday practice to Sunday's podium.",

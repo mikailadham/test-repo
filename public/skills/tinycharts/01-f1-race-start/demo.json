@@ -1,7 +1,7 @@
 {
   "skill": "tinycharts",
   "id": "01-f1-race-start",
-  "title": "An F1 race start, from the formation lap to lights out",
+  "title": "A Formula One race start, from the formation lap to lights out",
   "kind": "html",
   "aspect": "16:10",
   "prompt": "Draw how an F1 race start works, from the formation lap to lights out.",
