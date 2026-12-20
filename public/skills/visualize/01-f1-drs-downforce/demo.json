@@ -1,0 +1,52 @@
+{
+  "skill": "visualize",
+  "id": "01-f1-drs-downforce",
+  "title": "F1 wings, downforce and DRS",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Explain how an F1 car's wings make downforce and how DRS opens the rear wing to cut drag on the straights.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A dark one-page article with an SVG side view of a car, animated airflow lines, a speed slider and a DRS open/closed button."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "A narrated 6-step 3D studio: a generic white open-wheel car with cut-through wings, live airflow ribbons, downforce/drag arrows sized by a speed-squared model, a moving DRS flap and a 'drive on the ceiling?' challenge."
+  },
+  "difference": "Plain Claude drew a flat diagram with a toggle; the skill built an orbitable 3D car whose arrows, flap and numbers come from one checked model, with a spoken tour and a source drawer behind every number.",
+  "interaction": "Press Play for the narrated walkthrough, or use the numbered step tabs / arrow keys. Drag to orbit and scroll to zoom the 3D model. Switch 'DRS closed / DRS open', open Tune to change speed, and try the Challenge (find the slowest speed where downforce beats the car's weight). Evidence lists the sources.",
+  "credits": [
+    {
+      "what": "Visualize skill v4.0: studio page engine, 3D/2D scene kit, checks",
+      "source": "https://github.com/Aaryan1524/Visualize",
+      "license": "MIT"
+    },
+    {
+      "what": "three.js 0.187 (bundled into the page by the skill)",
+      "source": "https://github.com/mrdoob/three.js",
+      "license": "MIT"
+    },
+    {
+      "what": "Narration voice generated offline with Kokoro-82M (ONNX q8, voice af_heart) via kokoro-js",
+      "source": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX",
+      "license": "Apache-2.0"
+    },
+    {
+      "what": "Manrope and IBM Plex Mono fonts embedded by the skill",
+      "source": "https://github.com/Aaryan1524/Visualize/tree/main/src/render/fonts",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "what": "Quoted passages shown in the Evidence drawer: 'Downforce' and 'Drag reduction system' articles",
+      "source": "https://en.wikipedia.org",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "what": "Quoted passages from 'Beginner's Guide to Aeronautics' (lift equation, what is lift)",
+      "source": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/",
+      "license": "NASA public information (US government work)"
+    }
+  ]
+}

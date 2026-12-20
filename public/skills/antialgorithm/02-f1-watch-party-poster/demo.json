@@ -1,0 +1,31 @@
+{
+  "skill": "antialgorithm",
+  "id": "02-f1-watch-party-poster",
+  "title": "F1 night-race watch party poster",
+  "kind": "image",
+  "aspect": "2:3",
+  "prompt": "Design a poster for an F1 night-race watch party at a rooftop bar in Kuala Lumpur, as a 400x600 SVG. Save the final SVG as final.svg in the current folder.",
+  "without": {
+    "file": "without/final.svg",
+    "thumb": "without/thumb.jpg",
+    "note": "Night skyline with a needle tower, red light trails, an italic 'LIGHTS OUT', five start lights, a chequered strip and an RSVP pill."
+  },
+  "with": {
+    "file": "with/final.svg",
+    "thumb": "with/thumb.jpg",
+    "note": "A straight-down view from the roof's edge onto a jammed KL road under street lights: 'F1 NIGHT RACE. On the big screen, 38 floors above this jam.'"
+  },
+  "difference": "The stock F1 kit (skyline, light trails, start lights, chequered flag) is gone. The skill version is about the venue instead: the 8pm KL jam far below the rooftop. The race itself is only in the type.",
+  "credits": [
+    {
+      "what": "Barlow and Barlow Condensed fonts, embedded in with/final.svg",
+      "source": "https://fontsource.org (Google Fonts)",
+      "license": "OFL-1.1"
+    },
+    {
+      "what": "antialgorithm skill (SKILL.md, visuals.md, seed.py, moves.py, check.py)",
+      "source": "https://github.com/mankidev/antialgorithm",
+      "license": "MIT"
+    }
+  ]
+}

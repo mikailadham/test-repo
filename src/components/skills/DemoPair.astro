@@ -1,0 +1,364 @@
+---
+import { markdown, type Demo, type DemoSide } from '../../data/skills';
+
+interface Props {
+  demo: Demo;
+  index: number;
+}
+
+const { demo, index } = Astro.props;
+const num = String(index + 1).padStart(2, '0');
+
+function ratio(aspect: string | undefined, fallback: string) {
+  const [w, h] = (aspect ?? fallback).split(/[:/x]/).map(Number);
+  return w > 0 && h > 0 ? { w, h } : { w: 16, h: 10 };
+}
+const r = ratio(demo.aspect, demo.kind === 'video' ? '9:16' : demo.kind === 'image' ? '2:3' : '16:10');
+const portrait = r.h > r.w;
+// Live pages are drawn at a desktop (or phone) size, then scaled down to fit the frame.
+const virtualW = portrait ? 390 : 1280;
+const virtualH = Math.round((virtualW * r.h) / r.w);
+
+const sides: { key: 'without' | 'with'; label: string; side: DemoSide }[] = [
+  { key: 'without', label: 'Without the skill', side: demo.without },
+  { key: 'with', label: 'With the skill', side: demo.with },
+];
+const url = (file?: string | null) => (file ? demo.base + file.replace(/^\.?\//, '') : undefined);
+---
+
+<article class="demo" id={`demo-${demo.id}`} data-kind={demo.kind} data-portrait={portrait ? '' : undefined}>
+  <header class="demo-title">
+    <span class="num label">{num}</span>
+    <h2 class="serif">{demo.title}</h2>
+  </header>
+
+  <div class="prompt">
+    <span class="label">Prompt, the same for both</span>
+    <p>{demo.prompt}</p>
+  </div>
+
+  <div class="pair">
+    {sides.map(({ key, label, side }) => {
+      const src = url(side.file);
+      const thumb = url(side.thumb);
+      return (
+        <figure class={`side ${key}`}>
+          <figcaption class="label">
+            <span class="dot" />
+            {label}
+          </figcaption>
+          <div class="frame" style={`aspect-ratio: ${r.w} / ${r.h}`}>
+            {demo.kind === 'html' && (
+              <button
+                class="live"
+                type="button"
+                data-src={src}
+                data-vw={virtualW}
+                data-vh={virtualH}
+                aria-label={`Load the live page: ${label.toLowerCase()}`}
+              >
+                {thumb && <img src={thumb} alt="" loading="lazy" decoding="async" />}
+                <span class="play label">▶ Load live here</span>
+              </button>
+            )}
+            {demo.kind === 'video' && <video src={src} poster={thumb} controls playsinline preload="none" />}
+            {demo.kind === 'image' && (
+              <img class="still" src={src} alt={`${demo.title}, ${label.toLowerCase()}`} loading="lazy" />
+            )}
+            {demo.kind === 'text' && <div class="text" set:html={markdown(demo.text?.[key] ?? 'Missing.')} />}
+          </div>
+          {side.note && <p class="note">{side.note}</p>}
+          {src && demo.kind !== 'text' && (
+            <a class="open label" href={src} target="_blank" rel="noopener">
+              Open full size ↗
+            </a>
+          )}
+        </figure>
+      );
+    })}
+  </div>
+
+  {demo.difference && (
+    <p class="difference">
+      <span class="label">What the skill changed</span>
+      {demo.difference}
+    </p>
+  )}
+  {demo.interaction && <p class="interaction label">How to use it: {demo.interaction}</p>}
+  {demo.credits && demo.credits.length > 0 && (
+    <details class="credits">
+      <summary class="label">Credits</summary>
+      <ul>
+        {demo.credits.map((c) => (
+          <li>
+            {c.what}: {c.source} ({c.license})
+          </li>
+        ))}
+      </ul>
+    </details>
+  )}
+</article>
+
+<script>
+  // Live pages load only when asked: ten WebGL and scroll pages at once would be heavy.
+  // Each is drawn at its own size (1280 wide, or 390 for phone screens) and scaled to the frame.
+  function fit(frame: HTMLElement, iframe: HTMLIFrameElement) {
+    const vw = Number(iframe.dataset.vw);
+    iframe.style.transform = `scale(${frame.clientWidth / vw})`;
+  }
+
+  function load(btn: HTMLButtonElement) {
+    const frame = btn.parentElement as HTMLElement;
+    const iframe = document.createElement('iframe');
+    iframe.src = btn.dataset.src!;
+    iframe.title = btn.getAttribute('aria-label')?.replace('Load the live page: ', '') ?? 'Live demo';
+    iframe.dataset.vw = btn.dataset.vw;
+    iframe.style.width = `${btn.dataset.vw}px`;
+    iframe.style.height = `${btn.dataset.vh}px`;
+    iframe.setAttribute('allow', 'autoplay; fullscreen');
+    btn.replaceWith(iframe);
+    frame.classList.add('is-live');
+    fit(frame, iframe);
+    new ResizeObserver(() => fit(frame, iframe)).observe(frame);
+  }
+
+  function setup() {
+    document.querySelectorAll<HTMLButtonElement>('.demo button.live:not([data-bound])').forEach((btn) => {
+      btn.dataset.bound = '';
+      btn.addEventListener('click', () => load(btn), { once: true });
+    });
+  }
+
+  // Fires on the first load and after every ClientRouter navigation.
+  document.addEventListener('astro:page-load', setup);
+</script>
+
+<style>
+  .demo {
+    padding-block: clamp(3rem, 7vw, 6rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .demo-title {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .demo-title h2 {
+    font-size: clamp(2rem, 4.5vw, 3.5rem);
+    line-height: 1;
+    margin: 0;
+  }
+
+  .prompt {
+    margin: 1.5rem 0 2rem;
+    padding: 1rem 1.25rem;
+    border-left: 2px solid var(--accent);
+    background: var(--bg-raised);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    max-width: 60rem;
+  }
+
+  .prompt p {
+    margin: 0.4rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(1rem, 2.5vw, 2rem);
+    align-items: start;
+  }
+
+  [data-portrait] .pair {
+    max-width: 46rem;
+  }
+
+  /* Phone screens are very tall: keep them to a phone-ish width. */
+  [data-portrait][data-kind='html'] .pair {
+    max-width: 40rem;
+  }
+
+  .side {
+    margin: 0;
+    min-width: 0;
+  }
+
+  figcaption {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+    color: var(--fg);
+  }
+
+  .dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+
+  .with .dot {
+    background: var(--accent);
+  }
+
+  .frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--bg-raised);
+  }
+
+  .with .frame {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  }
+
+  .live {
+    all: unset;
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  .live img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    transition: filter 0.3s;
+  }
+
+  .live:hover img,
+  .live:focus-visible img {
+    filter: brightness(0.6);
+  }
+
+  .play {
+    position: relative;
+    padding: 0.55em 1em;
+    border-radius: 999px;
+    background: rgba(15, 15, 14, 0.85);
+    color: var(--fg);
+    border: 1px solid var(--line);
+  }
+
+  .live:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .frame :global(iframe) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border: 0;
+    transform-origin: 0 0;
+    background: #fff;
+  }
+
+  video,
+  .still {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    background: #000;
+  }
+
+  .still {
+    background: var(--bg-raised);
+  }
+
+  [data-kind='text'] .frame {
+    aspect-ratio: auto !important;
+    max-height: 34rem;
+    overflow: auto;
+  }
+
+  .text {
+    padding: 1.25rem 1.4rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .text :global(h3),
+  .text :global(h4) {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 1.6rem;
+    line-height: 1.15;
+    margin: 0 0 0.6rem;
+  }
+
+  .text :global(p),
+  .text :global(ul),
+  .text :global(ol) {
+    margin: 0 0 0.9rem;
+  }
+
+  .text :global(ul),
+  .text :global(ol) {
+    padding-left: 1.2rem;
+  }
+
+  .note {
+    margin: 0.75rem 0 0.25rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .open {
+    text-decoration: none;
+  }
+
+  .open:hover {
+    color: var(--fg);
+  }
+
+  .difference {
+    margin: 2rem 0 0;
+    max-width: 52rem;
+    font-size: 1.125rem;
+  }
+
+  .difference .label {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--accent);
+  }
+
+  .interaction {
+    margin-top: 1rem;
+    text-transform: none;
+  }
+
+  .credits {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .credits summary {
+    cursor: pointer;
+  }
+
+  @media (max-width: 760px) {
+    .pair {
+      grid-template-columns: 1fr;
+    }
+
+    [data-portrait] .pair {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

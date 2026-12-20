@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nadia Lim — Creative Developer, Kuala Lumpur</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root {
+    --bg: #0b0b0c;
+    --fg: #ecebe6;
+    --muted: #8c8a84;
+    --accent: #ff5a36;
+    --line: rgba(236, 235, 230, .12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--fg); font-family: 'Space Grotesk', system-ui, sans-serif; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  .mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+
+  header.top {
+    position: fixed; inset: 0 0 auto 0; z-index: 20; display: flex; justify-content: space-between; align-items: center;
+    padding: 22px 32px; mix-blend-mode: difference;
+  }
+  header.top nav { display: flex; gap: 28px; }
+  header.top a:hover { color: var(--accent); }
+
+  /* hero */
+  .hero { position: relative; height: 100vh; min-height: 640px; overflow: hidden; cursor: crosshair; }
+  #field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hero-inner { position: absolute; left: 32px; right: 32px; bottom: 48px; pointer-events: none; }
+  .hero h1 {
+    font-size: clamp(64px, 14vw, 220px); font-weight: 700; line-height: .82; letter-spacing: -.06em;
+  }
+  .hero h1 .line { display: block; overflow: hidden; }
+  .hero h1 .line span { display: inline-block; transform: translateY(105%); animation: up 1s cubic-bezier(.2,.8,.2,1) forwards; }
+  .hero h1 .line:nth-child(2) span { animation-delay: .12s; }
+  .hero h1 .accent { color: var(--accent); }
+  @keyframes up { to { transform: none; } }
+  .hero-meta { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 28px; gap: 24px; flex-wrap: wrap; }
+  .hero-meta p { max-width: 420px; font-size: 18px; line-height: 1.4; color: var(--fg); opacity: 0; animation: fade 1s .6s forwards; }
+  .hero-meta .mono { color: var(--muted); opacity: 0; animation: fade 1s .8s forwards; }
+  @keyframes fade { to { opacity: 1; } }
+  .clock { color: var(--accent); }
+  .hint { position: absolute; top: 50%; right: 32px; transform: translateY(-50%) rotate(90deg); transform-origin: right center; color: var(--muted); }
+
+  /* marquee */
+  .marquee { border-block: 1px solid var(--line); overflow: hidden; white-space: nowrap; padding: 18px 0; }
+  .marquee div { display: inline-block; animation: mq 30s linear infinite; font-size: 28px; font-weight: 500; }
+  .marquee span { margin: 0 28px; }
+  .marquee i { font-style: normal; color: var(--accent); }
+  @keyframes mq { to { transform: translateX(-50%); } }
+
+  section { padding: 120px 32px; }
+  .sec-title { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 48px; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+  .sec-title h2 { font-size: clamp(36px, 5vw, 64px); font-weight: 600; letter-spacing: -.04em; }
+
+  /* work list */
+  .work { list-style: none; }
+  .work li { border-bottom: 1px solid var(--line); }
+  .work a {
+    display: grid; grid-template-columns: 60px 1fr 1fr 120px; gap: 20px; align-items: center; padding: 28px 0;
+    transition: padding .3s, color .3s;
+  }
+  .work a:hover { padding-left: 16px; color: var(--accent); }
+  .work .t { font-size: clamp(24px, 3vw, 40px); font-weight: 500; letter-spacing: -.02em; }
+  .work .c { color: var(--muted); }
+  .work .y { text-align: right; color: var(--muted); }
+  .preview {
+    position: fixed; width: 340px; height: 220px; pointer-events: none; z-index: 30; border-radius: 6px; overflow: hidden;
+    opacity: 0; transform: translate(-50%, -50%) scale(.9); transition: opacity .25s, transform .25s;
+  }
+  .preview.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .preview canvas { width: 100%; height: 100%; display: block; }
+
+  /* about */
+  .about { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+  .about p.big { font-size: clamp(24px, 2.6vw, 36px); line-height: 1.25; letter-spacing: -.02em; }
+  .about p.big em { font-style: normal; color: var(--accent); }
+  .caps { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .caps h4 { margin-bottom: 14px; color: var(--muted); }
+  .caps ul { list-style: none; line-height: 1.9; font-size: 17px; }
+
+  .clients { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); margin-top: 80px; }
+  .clients div { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 34px 20px; text-align: center; color: var(--muted); font-size: 18px; }
+
+  /* contact */
+  .contact { padding-bottom: 60px; }
+  .contact .mail { display: block; font-size: clamp(34px, 9vw, 150px); font-weight: 700; letter-spacing: -.05em; line-height: .95; transition: color .3s; }
+  .contact .mail:hover { color: var(--accent); }
+  .foot { display: flex; justify-content: space-between; margin-top: 80px; color: var(--muted); flex-wrap: wrap; gap: 16px; }
+  .foot nav { display: flex; gap: 24px; }
+
+  .reveal { opacity: 0; transform: translateY(30px); transition: 1s cubic-bezier(.2,.8,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 800px) {
+    header.top { padding: 18px; }
+    header.top nav { gap: 14px; }
+    .hint { display: none; }
+    .hero-inner { left: 18px; right: 18px; bottom: 36px; }
+    section { padding: 80px 18px; }
+    .work a { grid-template-columns: 34px 1fr; gap: 6px 12px; }
+    .work .c { grid-column: 2; }
+    .work .y { display: none; }
+    .about, .caps { grid-template-columns: 1fr; gap: 40px; }
+    .clients { grid-template-columns: 1fr 1fr; }
+    .preview { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top mono">
+  <a href="#">Nadia Lim</a>
+  <nav><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+</header>
+
+<section class="hero" style="padding:0">
+  <canvas id="field"></canvas>
+  <span class="hint mono">Move your cursor ↗</span>
+  <div class="hero-inner">
+    <h1>
+      <span class="line"><span>Creative</span></span>
+      <span class="line"><span>developer<span class="accent">.</span></span></span>
+    </h1>
+    <div class="hero-meta">
+      <p>I build web effects, shaders and motion pieces that make people stop scrolling. Based in Kuala Lumpur, working worldwide.</p>
+      <div class="mono">KL <span class="clock" id="clock">--:--</span> · GMT+8<br>Available from Feb 2027</div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee"><div>
+  <span>WebGL <i>✦</i></span><span>Creative coding <i>✦</i></span><span>Motion design <i>✦</i></span><span>Interactive installations <i>✦</i></span><span>Shaders <i>✦</i></span><span>Scroll stories <i>✦</i></span>
+  <span>WebGL <i>✦</i></span><span>Creative coding <i>✦</i></span><span>Motion design <i>✦</i></span><span>Interactive installations <i>✦</i></span><span>Shaders <i>✦</i></span><span>Scroll stories <i>✦</i></span>
+</div></div>
+
+<section id="work">
+  <div class="sec-title"><h2>Selected work</h2><span class="mono">2023 — 2026</span></div>
+  <ul class="work" id="workList"></ul>
+</section>
+
+<section id="about">
+  <div class="sec-title"><h2>About</h2><span class="mono">Kuala Lumpur, MY</span></div>
+  <div class="about">
+    <p class="big reveal">Eight years writing code that <em>moves</em>. I started making Flash banners in Petaling Jaya, now I build real-time graphics for brands, studios and museums — from a single hover effect to a full WebGL world.</p>
+    <div class="caps reveal">
+      <div><h4 class="mono">Build</h4><ul><li>WebGL / Three.js</li><li>GLSL shaders</li><li>Canvas &amp; SVG</li><li>GSAP motion</li><li>Creative front-end</li></ul></div>
+      <div><h4 class="mono">Make</h4><ul><li>Generative visuals</li><li>Motion pieces</li><li>Interactive installs</li><li>Prototypes</li><li>Workshops</li></ul></div>
+    </div>
+  </div>
+  <div class="clients reveal">
+    <div>Studio Tanah</div><div>Kopi Lab</div><div>Batik Archive</div><div>Rumah Seni</div>
+    <div>Pasar Digital</div><div>Wau Records</div><div>KL Design Week</div><div>Sinar Museum</div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="sec-title"><h2>Let's make something move</h2><span class="mono">Reply within 48h</span></div>
+  <a class="mail reveal" href="#">hello@nadialim.dev</a>
+  <div class="foot mono">
+    <span>© 2026 Nadia Lim</span>
+    <nav><a href="#">Code</a><a href="#">Sketchbook</a><a href="#">Journal</a><a href="#">CV</a></nav>
+  </div>
+</section>
+
+<div class="preview" id="preview"><canvas id="pv" width="680" height="440"></canvas></div>
+
+<script>
+// ------- hero flow field -------
+(() => {
+  const c = document.getElementById('field');
+  const ctx = c.getContext('2d');
+  let w, h, dpr, particles = [];
+  const mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999 };
+  // simple value noise
+  const perm = new Uint8Array(512);
+  for (let i = 0; i < 256; i++) perm[i] = i;
+  for (let i = 255; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
+  for (let i = 0; i < 256; i++) perm[i + 256] = perm[i];
+  const fade = t => t * t * (3 - 2 * t);
+  const grad = (hsh, x, y) => ((hsh & 1) ? x : -x) + ((hsh & 2) ? y : -y);
+  function noise(x, y) {
+    const X = Math.floor(x) & 255, Y = Math.floor(y) & 255;
+    x -= Math.floor(x); y -= Math.floor(y);
+    const u = fade(x), v = fade(y);
+    const a = perm[X] + Y, b = perm[X + 1] + Y;
+    return (1 - v) * ((1 - u) * grad(perm[a], x, y) + u * grad(perm[b], x - 1, y)) +
+           v * ((1 - u) * grad(perm[a + 1], x, y - 1) + u * grad(perm[b + 1], x - 1, y - 1));
+  }
+  function resize() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    w = c.clientWidth; h = c.clientHeight;
+    c.width = w * dpr; c.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#0b0b0c'; ctx.fillRect(0, 0, w, h);
+    const n = Math.round(w * h / 900);
+    particles = Array.from({ length: n }, () => spawn());
+  }
+  function spawn() { return { x: Math.random() * w, y: Math.random() * h, life: Math.random() * 200, hot: 0 }; }
+  let t = 0;
+  function frame() {
+    t += 0.0025;
+    mouse.x += (mouse.tx - mouse.x) * .1; mouse.y += (mouse.ty - mouse.y) * .1;
+    ctx.fillStyle = 'rgba(11,11,12,0.08)'; ctx.fillRect(0, 0, w, h);
+    ctx.lineWidth = 1;
+    for (const p of particles) {
+      const a = noise(p.x * 0.0022, p.y * 0.0022 + t) * Math.PI * 3;
+      let vx = Math.cos(a) * 1.4, vy = Math.sin(a) * 1.4;
+      const dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy;
+      if (d2 < 22000) { const f = (1 - d2 / 22000) * 4; const d = Math.sqrt(d2) || 1; vx += -dy / d * f + dx / d * f * .4; vy += dx / d * f + dy / d * f * .4; p.hot = 1; }
+      p.hot *= 0.97;
+      const nx = p.x + vx, ny = p.y + vy;
+      ctx.strokeStyle = p.hot > .05 ? `rgba(255,${90 + (1 - p.hot) * 140},54,${.35 + p.hot * .5})` : 'rgba(236,235,230,0.22)';
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(nx, ny); ctx.stroke();
+      p.x = nx; p.y = ny; p.life--;
+      if (p.life < 0 || p.x < 0 || p.x > w || p.y < 0 || p.y > h) Object.assign(p, spawn(), { life: 100 + Math.random() * 200 });
+    }
+    requestAnimationFrame(frame);
+  }
+  addEventListener('resize', resize);
+  addEventListener('pointermove', e => { mouse.tx = e.clientX; mouse.ty = e.clientY + scrollY - c.getBoundingClientRect().top - scrollY; });
+  addEventListener('pointerleave', () => { mouse.tx = mouse.ty = -9999; });
+  resize(); frame();
+})();
+
+// ------- clock -------
+function tick() {
+  document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', minute: '2-digit' });
+}
+tick(); setInterval(tick, 10000);
+
+// ------- work list + hover previews -------
+const work = [
+  { t: 'Monsoon Type', c: 'Kinetic typography experiment', y: '2026', hue: 14 },
+  { t: 'Batik Shader', c: 'Generative textile patterns · WebGL', y: '2025', hue: 40 },
+  { t: 'Kopi Lab Origins', c: 'Scroll story for a roastery', y: '2025', hue: 25 },
+  { t: 'Night Market', c: 'Interactive installation', y: '2024', hue: 280 },
+  { t: 'Tide Tables', c: 'Data-driven motion piece', y: '2024', hue: 190 },
+  { t: 'Wau Records', c: 'Audio-reactive site', y: '2023', hue: 330 },
+];
+const list = document.getElementById('workList');
+list.innerHTML = work.map((w, i) => `<li><a href="#" data-i="${i}"><span class="mono">0${i + 1}</span><span class="t">${w.t}</span><span class="c">${w.c}</span><span class="y mono">${w.y}</span></a></li>`).join('');
+const pv = document.getElementById('preview'), pc = document.getElementById('pv').getContext('2d');
+function drawPreview(i) {
+  const W = 680, H = 440, hue = work[i].hue;
+  const g = pc.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, `hsl(${hue},70%,55%)`); g.addColorStop(1, `hsl(${hue + 40},60%,15%)`);
+  pc.fillStyle = g; pc.fillRect(0, 0, W, H);
+  pc.globalCompositeOperation = 'overlay';
+  for (let k = 0; k < 40; k++) {
+    pc.strokeStyle = `hsla(${hue + k * 3},80%,${40 + k}%,.5)`; pc.lineWidth = 2;
+    pc.beginPath();
+    for (let x = 0; x <= W; x += 10) { const y = H / 2 + Math.sin(x * 0.012 + k * 0.3 + i) * (60 + k * 3) * Math.cos(k * .2); x ? pc.lineTo(x, y) : pc.moveTo(x, y); }
+    pc.stroke();
+  }
+  pc.globalCompositeOperation = 'source-over';
+  pc.fillStyle = 'rgba(0,0,0,.35)'; pc.fillRect(0, H - 60, W, 60);
+  pc.fillStyle = '#fff'; pc.font = '500 26px Space Grotesk'; pc.fillText(work[i].t, 24, H - 22);
+}
+list.addEventListener('pointerover', e => { const a = e.target.closest('a'); if (a) { drawPreview(+a.dataset.i); pv.classList.add('on'); } });
+list.addEventListener('pointerout', e => { if (!e.relatedTarget || !e.relatedTarget.closest('#workList a')) pv.classList.remove('on'); });
+addEventListener('pointermove', e => { pv.style.left = e.clientX + 'px'; pv.style.top = e.clientY + 'px'; });
+
+// ------- reveal -------
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: .2 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>

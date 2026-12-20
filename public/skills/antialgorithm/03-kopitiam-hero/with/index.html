@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kedai Kopi Ban Seng · Lebuh Carnarvon, George Town</title>
+<style>
+  @font-face { font-family: "Archivo"; src: url("fonts/archivo-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "Archivo"; src: url("fonts/archivo-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+  @font-face { font-family: "Archivo"; src: url("fonts/archivo-latin-800-normal.woff2") format("woff2"); font-weight: 800; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #07100b; }
+  body { font-family: "Archivo", system-ui, sans-serif; color: #e9efe7; }
+
+  .hero { position: relative; height: 100vh; min-height: 620px; overflow: hidden; }
+  #scene, #grain { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #grain { pointer-events: none; mix-blend-mode: overlay; opacity: .32; }
+
+  .corner { position: absolute; z-index: 2; line-height: 1.3; }
+  .corner.tl { top: 26px; left: 30px; }
+  .corner.tr { top: 28px; right: 30px; text-align: right; font-size: 14px; color: #cfdccd; }
+  h1 { font-weight: 800; font-size: 22px; letter-spacing: .01em; color: #f1f5ef; }
+  .corner.tl span { display: block; font-size: 13px; color: #b9c9b6; margin-top: 2px; }
+  .corner.tr strong { font-weight: 600; color: #f1f5ef; }
+
+  .foot {
+    position: absolute; z-index: 2; left: 30px; right: 30px; bottom: 26px;
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
+  }
+  .foot p { max-width: 560px; font-size: 17px; line-height: 1.4; color: #eef3ec; }
+  .foot p b { font-weight: 600; }
+  .btn {
+    flex: none;
+    display: inline-block; padding: 14px 22px;
+    background: #f1f5ef; color: #0c1a12;
+    font-weight: 600; font-size: 15px; text-decoration: none;
+    border-radius: 4px;
+  }
+  .btn:hover { background: #ffffff; }
+  .btn:focus-visible { outline: 3px solid #9fd0a6; outline-offset: 3px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 700px) {
+    .corner.tl { top: 20px; left: 18px; }
+    h1 { font-size: 19px; }
+    .corner.tr { top: 64px; left: 18px; right: auto; text-align: left; font-size: 12.5px; }
+    .foot { left: 18px; right: 18px; bottom: 18px; flex-direction: column; align-items: stretch; gap: 12px; }
+    .foot p { font-size: 15px; }
+    .btn { text-align: center; }
+  }
+</style>
+</head>
+<body>
+<header class="hero" id="hero">
+  <svg id="scene" aria-hidden="true"></svg>
+  <canvas id="grain" aria-hidden="true"></canvas>
+
+  <div class="corner tl">
+    <h1>Kedai Kopi Ban Seng</h1>
+    <span>since 1966</span>
+  </div>
+  <div class="corner tr">
+    <strong>Lebuh Carnarvon, George Town</strong><br>
+    7am to 2pm · shut Wednesdays
+  </div>
+
+  <div class="foot">
+    <p id="today" aria-live="polite"></p>
+    <a class="btn" href="#find">How to find us</a>
+  </div>
+  <p class="sr" id="sr-stalls"></p>
+</header>
+
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = document.getElementById('scene');
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var SHOP = { open: 7 * 60, close: 14 * 60, rest: 3 };
+  // the stalls share one roof and keep their own hours and rest days
+  var STALLS = [
+    { id: 'kopi',  name: 'Ban Seng', what: 'kopi and teh',     open: 7 * 60,      close: 14 * 60,      rest: 3 },
+    { id: 'toast', name: 'Ban Seng', what: 'toast and eggs',   open: 7 * 60,      close: 14 * 60,      rest: 3 },
+    { id: 'ckt',   name: 'Ah Huat',  what: 'char koay teow',   open: 8 * 60,      close: 13 * 60,      rest: 2 },
+    { id: 'ccf',   name: 'Gaik Lan', what: 'chee cheong fun',  open: 7 * 60,      close: 11 * 60 + 30, rest: 4 },
+    { id: 'wtm',   name: 'Ah Chye',  what: 'wantan mee',       open: 7 * 60 + 30, close: 12 * 60 + 30, rest: 5 }
+  ];
+
+  // Penang time, or ?at=0930 / ?at=tue-0930 to look at another hour
+  function now() {
+    var d = new Date(Date.now() + 8 * 3600e3);
+    var t = { day: d.getUTCDay(), mins: d.getUTCHours() * 60 + d.getUTCMinutes() };
+    var at = new URLSearchParams(location.search).get('at');
+    var m = at && at.match(/^(?:(sun|mon|tue|wed|thu|fri|sat)-)?(\d{1,2}):?(\d{2})$/i);
+    if (m) {
+      if (m[1]) t.day = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].indexOf(m[1].toLowerCase());
+      t.mins = (+m[2]) * 60 + (+m[3]);
+    }
+    return t;
+  }
+  function clock(mins) {
+    var h = Math.floor(mins / 60), mm = mins % 60, ap = h >= 12 ? 'pm' : 'am';
+    h = h % 12 || 12;
+    return h + (mm ? '.' + (mm < 10 ? '0' : '') + mm : '') + ap;
+  }
+  function state(s, t) {
+    if (t.day === SHOP.rest) return { on: false, note: 'shut on ' + DAYS[SHOP.rest] + 's' };
+    if (t.day === s.rest) return { on: false, note: 'rests on ' + DAYS[s.rest] + 's' };
+    if (t.mins < s.open) return { on: false, note: 'from ' + clock(s.open) };
+    if (t.mins >= s.close) return { on: false, note: 'done for today' };
+    return { on: true, note: 'till ' + clock(s.close) };
+  }
+
+  // seeded random so a reload keeps the same table
+  var seed = 1966;
+  function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  function R(a, b) { return a + (b - a) * rnd(); }
+
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(e);
+    return e;
+  }
+  function blob(cx, cy, r, n, jit) {
+    var pts = [];
+    for (var i = 0; i < n; i++) {
+      var a = Math.PI * 2 * i / n, rr = r * (1 + R(-jit, jit));
+      pts.push((cx + Math.cos(a) * rr).toFixed(1) + ',' + (cy + Math.sin(a) * rr).toFixed(1));
+    }
+    return pts.join(' ');
+  }
+
+  // ---------- things on the table, drawn at the origin, scale k ----------
+  function plate(g, r, k) {
+    el('circle', { r: r, fill: '#f3f1ea' }, g);
+    el('circle', { r: r - 3 * k, fill: 'none', stroke: '#d6d2c5', 'stroke-width': 1.2 * k }, g);
+    el('circle', { r: r * 0.86, fill: 'none', stroke: '#5f9a7a', 'stroke-width': 1.6 * k, 'stroke-dasharray': (5 * k) + ' ' + (3 * k) }, g);
+    el('circle', { r: r * 0.78, fill: '#efece4' }, g);
+  }
+  function shine(g, x, y, rx, ry, op) {
+    el('ellipse', { cx: x, cy: y, rx: rx, ry: ry, fill: '#ffffff', opacity: op }, g);
+  }
+  var DRAW = {
+    kopi: function (g, k) {
+      el('circle', { r: 62 * k, fill: '#f3f1ea' }, g);
+      el('circle', { r: 58 * k, fill: 'none', stroke: '#5f9a7a', 'stroke-width': 1.5 * k }, g);
+      // spoon on the saucer
+      el('path', { d: 'M' + (20 * k) + ' ' + (44 * k) + ' L' + (58 * k) + ' ' + (70 * k), stroke: '#b9b6ad', 'stroke-width': 3.2 * k, 'stroke-linecap': 'round' }, g);
+      el('ellipse', { cx: 14 * k, cy: 39 * k, rx: 8 * k, ry: 5.5 * k, fill: '#cfccc3', transform: 'rotate(34 ' + 14 * k + ' ' + 39 * k + ')' }, g);
+      el('circle', { r: 41 * k, fill: '#faf8f3', stroke: '#d4d0c4', 'stroke-width': 1.2 * k }, g);
+      el('circle', { r: 37 * k, fill: 'none', stroke: '#2f7a55', 'stroke-width': 2.4 * k }, g);
+      el('circle', { r: 33 * k, fill: '#3b2213' }, g);
+      el('circle', { r: 33 * k, fill: 'none', stroke: '#8a5a32', 'stroke-width': 2.5 * k, opacity: .8 }, g);
+      shine(g, -11 * k, -12 * k, 9 * k, 5 * k, .9);
+      shine(g, 15 * k, 9 * k, 3 * k, 2 * k, .5);
+      // handle
+      el('rect', { x: 38 * k, y: -6 * k, width: 16 * k, height: 12 * k, rx: 5 * k, fill: '#f6f4ee', stroke: '#d4d0c4', 'stroke-width': 1 * k }, g);
+    },
+    toast: function (g, k) {
+      plate(g, 68 * k, k);
+      // half-boiled eggs in their own saucer, then toast on the plate
+      var tri = function (x, y, a) {
+        var t = el('g', { transform: 'translate(' + x + ' ' + y + ') rotate(' + a + ')' }, g);
+        el('rect', { x: -46 * k, y: -15 * k, width: 92 * k, height: 30 * k, rx: 3 * k, fill: '#94602f' }, t);
+        el('rect', { x: -42 * k, y: -11 * k, width: 84 * k, height: 22 * k, rx: 2 * k, fill: '#e3c08a' }, t);
+        el('rect', { x: -38 * k, y: -6 * k, width: 76 * k, height: 12 * k, rx: 2 * k, fill: '#7d6a2c', opacity: .85 }, t);
+        el('rect', { x: R(-30, 10) * k, y: -5 * k, width: 18 * k, height: 9 * k, fill: '#f4e3a0', transform: 'rotate(' + R(-8, 8).toFixed(1) + ')' }, t);
+      };
+      tri(-6 * k, -16 * k, -8);
+      tri(4 * k, 20 * k, -14);
+    },
+    eggs: function (g, k) {
+      el('circle', { r: 40 * k, fill: '#f3f1ea' }, g);
+      el('circle', { r: 36 * k, fill: 'none', stroke: '#5f9a7a', 'stroke-width': 1.3 * k }, g);
+      // two half-boiled eggs run together, soy sauce and pepper over them
+      el('polygon', { points: blob(-3 * k, 0, 27 * k, 16, .16), fill: '#f6f3e8', opacity: .9 }, g);
+      el('polygon', { points: blob(-2 * k, -1 * k, 20 * k, 12, .22), fill: '#8a5a26', opacity: .45 }, g);
+      el('circle', { cx: -9 * k, cy: -9 * k, r: 9 * k, fill: '#f0a21c' }, g);
+      el('circle', { cx: 9 * k, cy: -4 * k, r: 8.5 * k, fill: '#e8961a' }, g);
+      for (var i = 0; i < 10; i++) el('circle', { cx: R(-20, 20) * k, cy: R(-16, 16) * k, r: .9 * k, fill: '#cfc6b0' }, g);
+      shine(g, -11 * k, -7 * k, 3 * k, 2 * k, .9);
+    },
+    ckt: function (g, k) {
+      plate(g, 78 * k, k);
+      for (var i = 0; i < 46; i++) {
+        var a = R(0, Math.PI * 2), d = R(0, 50) * k, x = Math.cos(a) * d, y = Math.sin(a) * d, b = R(0, 6.28), l = R(16, 30) * k;
+        el('path', { d: 'M' + (x - Math.cos(b) * l) + ' ' + (y - Math.sin(b) * l) + ' q ' + (Math.cos(b + 1) * 10 * k) + ' ' + (Math.sin(b + 1) * 10 * k) + ' ' + (Math.cos(b) * 2 * l) + ' ' + (Math.sin(b) * 2 * l),
+          stroke: ['#c79a5c', '#b5844a', '#d4ab70', '#9c6c38'][i % 4], 'stroke-width': R(5, 7.5) * k, fill: 'none', 'stroke-linecap': 'round' }, g);
+      }
+      for (i = 0; i < 18; i++) el('circle', { cx: R(-48, 48) * k, cy: R(-48, 48) * k, r: R(1.5, 3) * k, fill: '#3c240f', opacity: .7 }, g);
+      for (i = 0; i < 16; i++) { var x0 = R(-46, 46) * k, y0 = R(-46, 46) * k, a0 = R(0, 6.28); el('path', { d: 'M' + x0 + ' ' + y0 + ' l ' + Math.cos(a0) * 12 * k + ' ' + Math.sin(a0) * 12 * k, stroke: '#efe9d8', 'stroke-width': 2.6 * k, 'stroke-linecap': 'round' }, g); }
+      for (i = 0; i < 12; i++) { x0 = R(-46, 46) * k; y0 = R(-46, 46) * k; a0 = R(0, 6.28); el('path', { d: 'M' + x0 + ' ' + y0 + ' l ' + Math.cos(a0) * 15 * k + ' ' + Math.sin(a0) * 15 * k, stroke: '#4f7d2c', 'stroke-width': 2.2 * k, 'stroke-linecap': 'round' }, g); }
+      for (i = 0; i < 4; i++) { x0 = R(-36, 36) * k; y0 = R(-36, 36) * k; el('path', { d: 'M' + x0 + ' ' + y0 + ' a ' + 9 * k + ' ' + 9 * k + ' 0 1 1 ' + 10 * k + ' ' + 9 * k, stroke: '#e47a4b', 'stroke-width': 6 * k, fill: 'none', 'stroke-linecap': 'round' }, g); }
+      for (i = 0; i < 7; i++) el('ellipse', { cx: R(-40, 40) * k, cy: R(-40, 40) * k, rx: 4.5 * k, ry: 3.4 * k, fill: '#6a3b2a' }, g);
+      shine(g, -20 * k, -22 * k, 6 * k, 3 * k, .55);
+    },
+    ccf: function (g, k) {
+      plate(g, 70 * k, k);
+      for (var i = 0; i < 6; i++) {
+        var y = (-36 + i * 14.5) * k, x = R(-6, 6) * k;
+        el('rect', { x: x - 40 * k, y: y - 6.5 * k, width: 80 * k, height: 13 * k, rx: 6.5 * k, fill: '#efe7d7', stroke: '#d9cdb5', 'stroke-width': .8 * k, transform: 'rotate(' + R(-8, 8).toFixed(1) + ' ' + x + ' ' + y + ')' }, g);
+      }
+      var d = 'M' + (-44 * k) + ' ' + (-30 * k);
+      for (i = 0; i < 9; i++) d += ' L' + ((-36 + i * 10) * k) + ' ' + ((i % 2 ? 30 : -30) * k + R(-6, 6) * k);
+      el('path', { d: d, stroke: '#2b1a10', 'stroke-width': 5 * k, fill: 'none', 'stroke-linejoin': 'round', opacity: .9 }, g);
+      for (i = 0; i < 5; i++) el('circle', { cx: R(-34, 34) * k, cy: R(-30, 30) * k, r: R(3, 5) * k, fill: '#c2321e' }, g);
+      for (i = 0; i < 30; i++) el('ellipse', { cx: R(-40, 40) * k, cy: R(-36, 36) * k, rx: 1.3 * k, ry: .8 * k, fill: '#f6ecd0' }, g);
+    },
+    wtm: function (g, k) {
+      plate(g, 72 * k, k);
+      for (var i = 0; i < 60; i++) {
+        var a = R(0, 6.28), d = R(0, 40) * k, x = Math.cos(a) * d, y = Math.sin(a) * d, b = R(0, 6.28), l = R(14, 26) * k;
+        el('path', { d: 'M' + (x - Math.cos(b) * l) + ' ' + (y - Math.sin(b) * l) + ' q ' + (Math.cos(b + 1.2) * 8 * k) + ' ' + (Math.sin(b + 1.2) * 8 * k) + ' ' + (Math.cos(b) * 2 * l) + ' ' + (Math.sin(b) * 2 * l),
+          stroke: i % 3 ? '#d8b24e' : '#b98d2e', 'stroke-width': 2.4 * k, fill: 'none', 'stroke-linecap': 'round' }, g);
+      }
+      for (i = 0; i < 5; i++) {
+        var t = el('g', { transform: 'translate(' + (R(-10, 34) * k) + ' ' + ((-26 + i * 11) * k) + ') rotate(' + R(-25, 25).toFixed(1) + ')' }, g);
+        el('rect', { x: -14 * k, y: -6 * k, width: 28 * k, height: 12 * k, rx: 2 * k, fill: '#c45a3c' }, t);
+        el('rect', { x: -14 * k, y: -6 * k, width: 28 * k, height: 3 * k, fill: '#7e1f15' }, t);
+      }
+      for (i = 0; i < 3; i++) el('path', { d: 'M' + (-50 * k) + ' ' + ((-10 + i * 12) * k) + ' q ' + (14 * k) + ' ' + (-8 * k) + ' ' + (30 * k) + ' ' + (2 * k), stroke: '#3c7a32', 'stroke-width': 6 * k, fill: 'none', 'stroke-linecap': 'round' }, g);
+      for (i = 0; i < 3; i++) el('polygon', { points: blob((-30 + i * 18) * k, 34 * k, 8 * k, 9, .25), fill: '#f1e6cf' }, g);
+    }
+  };
+
+  // ---------- chopsticks laid out as letters ----------
+  var LETTERS = {
+    O: [[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1], [0, 1, 0, 0]],
+    P: [[0, 0, 0, 1], [0, 0, 1, 0], [1, 0, 1, .52], [1, .52, 0, .52]],
+    E: [[0, 0, 0, 1], [0, 0, 1, 0], [0, .5, .85, .5], [0, 1, 1, 1]],
+    N: [[0, 1, 0, 0], [0, 0, 1, 1], [1, 1, 1, 0]],
+    S: [[1, 0, 0, 0], [0, 0, 0, .5], [0, .5, 1, .5], [1, .5, 1, 1], [1, 1, 0, 1]],
+    H: [[0, 0, 0, 1], [1, 0, 1, 1], [0, .5, 1, .5]],
+    U: [[0, 0, 0, 1], [0, 1, 1, 1], [1, 1, 1, 0]],
+    T: [[0, 0, 1, 0], [.5, 0, .5, 1]]
+  };
+  function stick(parent, x1, y1, x2, y2, k, shadow) {
+    var dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    var ux = dx / len, uy = dy / len, over1 = R(.04, .12) * len, over2 = R(.04, .12) * len;
+    var ax = x1 - ux * over1, ay = y1 - uy * over1, bx = x2 + ux * over2, by = y2 + uy * over2;
+    var nx = -uy, ny = ux, w1 = 5.2 * k, w2 = 3.4 * k;
+    var pts = [ax + nx * w1, ay + ny * w1, bx + nx * w2, by + ny * w2, bx - nx * w2, by - ny * w2, ax - nx * w1, ay - ny * w1].map(function (v) { return v.toFixed(1); }).join(' ');
+    if (shadow) { el('polygon', { points: pts, fill: '#0c1a10', opacity: .42, transform: 'translate(' + 5 * k + ' ' + 7 * k + ')' }, parent); return; }
+    el('polygon', { points: pts, fill: '#e6d7b4', stroke: '#a99467', 'stroke-width': .8 * k }, parent);
+    el('line', { x1: ax + nx * w1 * .35, y1: ay + ny * w1 * .35, x2: bx + nx * w2 * .35, y2: by + ny * w2 * .35, stroke: '#fffaf0', 'stroke-width': 1.3 * k, opacity: .9 }, parent);
+    // the square end has a stripe, as the plastic ones do
+    el('line', { x1: ax + ux * 14 * k + nx * w1, y1: ay + uy * 14 * k + ny * w1, x2: ax + ux * 14 * k - nx * w1, y2: ay + uy * 14 * k - ny * w1, stroke: '#9b3b2a', 'stroke-width': 3 * k }, parent);
+  }
+  function word(text, x, y, w, h, gap, k) {
+    var shadows = el('g', {}), sticks = el('g', {});
+    var lines = [];
+    for (var i = 0; i < text.length; i++) {
+      var lx = x + i * (w + gap) + R(-6, 6) * k, ly = y + R(-8, 8) * k, tilt = R(-2.5, 2.5) * Math.PI / 180;
+      LETTERS[text[i]].forEach(function (s) {
+        var p = [s[0] * w, s[1] * h, s[2] * w, s[3] * h].map(function (v) { return v + R(-4, 4) * k; });
+        var rot = function (px, py) { return [lx + px * Math.cos(tilt) - py * Math.sin(tilt), ly + px * Math.sin(tilt) + py * Math.cos(tilt)]; };
+        var a = rot(p[0], p[1]), b = rot(p[2], p[3]);
+        if (rnd() < .5) { var t = a; a = b; b = t; }
+        lines.push([a[0], a[1], b[0], b[1]]);
+      });
+    }
+    lines.sort(function () { return rnd() - .5; });
+    lines.forEach(function (l) { stick(shadows, l[0], l[1], l[2], l[3], k, true); stick(sticks, l[0], l[1], l[2], l[3], k, false); });
+  }
+
+  function label(x, y, lines, anchor, dark, k) {
+    var t = el('text', { x: x, y: y, 'text-anchor': anchor || 'start', 'font-family': 'Archivo, system-ui, sans-serif', 'font-size': (14 * Math.max(k, .82)).toFixed(1), fill: dark ? '#e3ebe1' : '#15211a' });
+    lines.forEach(function (s, i) {
+      var sp = el('tspan', { x: x, dy: i ? '1.25em' : 0, 'font-weight': i ? 400 : 600 }, t);
+      sp.textContent = s;
+    });
+  }
+
+  function build() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    seed = 1966;
+    var W = svg.clientWidth, H = svg.clientHeight, port = W < 700;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var k = port ? Math.min(W / 560, .75) : Math.min(W / 1280, H / 800);
+    k = Math.max(k, .55);
+    var t = now();
+    var shopOpen = t.day !== SHOP.rest && t.mins >= SHOP.open && t.mins < SHOP.close;
+
+    // the flash: an ellipse the shape of the frame, bright in the middle, gone at the edges
+    var fx = port ? W * .5 : W * .47, fy = port ? H * .42 : H * .44;
+    var rx = port ? W * .85 : W * .6, ry = port ? H * .46 : H * .58;
+    function shade(x, y) { var dx = (x - fx) / rx, dy = (y - fy) / ry; return Math.sqrt(dx * dx + dy * dy); }
+    var defs = el('defs', {});
+    defs.innerHTML =
+      '<radialGradient id="falloff" gradientUnits="userSpaceOnUse" cx="' + fx + '" cy="' + fy + '" r="' + rx + '" gradientTransform="translate(' + fx + ' ' + fy + ') scale(1 ' + (ry / rx) + ') translate(' + (-fx) + ' ' + (-fy) + ')">' +
+      '<stop offset="0" stop-color="#fffef8" stop-opacity=".2"/><stop offset=".3" stop-color="#ffffff" stop-opacity="0"/>' +
+      '<stop offset=".6" stop-color="#0d2416" stop-opacity=".12"/><stop offset=".8" stop-color="#07170d" stop-opacity=".74"/><stop offset="1" stop-color="#040c07" stop-opacity=".95"/></radialGradient>' +
+      '<filter id="soft"><feGaussianBlur stdDeviation="' + (14 * k) + '"/></filter>' +
+      '<filter id="tube"><feGaussianBlur stdDeviation="' + (6 * k) + '"/></filter>';
+
+    // the shop behind the table, under its tube lights: green, far, out of focus
+    el('rect', { width: W, height: H, fill: '#0f2418' });
+    [[.08, .05, 260], [.66, .02, 300], [.92, .2, 200]].forEach(function (b) {
+      el('rect', { x: W * b[0], y: H * b[1], width: b[2] * k, height: 9 * k, rx: 4 * k, fill: '#d9f2d6', opacity: .55, filter: 'url(#tube)' });
+    });
+    for (var i = 0; i < 9; i++) {
+      var px = R(0, W), py = R(0, H * (port ? .14 : .3));
+      el('ellipse', { cx: px, cy: py + 60 * k, rx: 55 * k, ry: 40 * k, fill: '#06120b', opacity: .8, filter: 'url(#soft)' });
+      el('circle', { cx: px + R(-8, 8) * k, cy: py, r: 22 * k, fill: '#06120b', opacity: .85, filter: 'url(#soft)' });
+    }
+
+    // one round marble table, too close to fit
+    var tcx = port ? W * .5 : W * .42, tcy = port ? H * .64 : H * .8, tr = port ? H * .6 : H * .98;
+    el('circle', { cx: tcx, cy: tcy, r: tr + 16 * k, fill: '#2a170c' });
+    el('circle', { cx: tcx, cy: tcy, r: tr + 4 * k, fill: '#4a2a15' });
+    el('circle', { cx: tcx, cy: tcy, r: tr, fill: '#ebe8e1' });
+    var veins = el('g', { opacity: .5, fill: 'none', 'stroke-linecap': 'round' });
+    for (i = 0; i < 14; i++) {
+      var vx = R(tcx - tr, tcx + tr), vy = R(tcy - tr, tcy + tr * .3), d = 'M' + vx.toFixed(1) + ' ' + vy.toFixed(1);
+      var ang = R(-.6, .6) + (rnd() < .5 ? 0 : Math.PI);
+      for (var j = 0; j < 9; j++) { ang += R(-.5, .5); vx += Math.cos(ang) * R(30, 70) * k; vy += Math.sin(ang) * R(20, 50) * k; d += ' L' + vx.toFixed(1) + ' ' + vy.toFixed(1); }
+      el('path', { d: d, stroke: rnd() < .5 ? '#a9a8a2' : '#c3c1b9', 'stroke-width': R(.6, 2.4) * k }, veins);
+    }
+
+    // a stranger shares the table: their newspaper, cut off by the frame
+    var np = el('g', { transform: port ? 'translate(' + (W + 40 * k) + ' ' + (H * .47) + ') rotate(-24)' : 'translate(' + (W * .9) + ' ' + (H * .95) + ') rotate(-16)' });
+    el('rect', { x: -150 * k, y: -95 * k, width: 300 * k, height: 190 * k, fill: '#0c1a10', opacity: .35, transform: 'translate(' + 5 * k + ' ' + 7 * k + ')' }, np);
+    el('rect', { x: -150 * k, y: -95 * k, width: 300 * k, height: 190 * k, fill: '#dcd8cc' }, np);
+    for (var c = 0; c < 5; c++) for (var r2 = 0; r2 < 16; r2++) {
+      el('rect', { x: (-138 + c * 57) * k, y: (-80 + r2 * 10.5) * k, width: R(30, 50) * k, height: 3.2 * k, fill: '#77746c', opacity: .7 }, np);
+    }
+
+    // what is on the table depends on who is cooking now; the rest sit out where the flash does not reach
+    var spots = port ? {
+      kopi:  { lit: [W * .76, H * .365], dark: [W * 1.05, H * .3] },
+      toast: { lit: [W * .25, H * .385], dark: [W * -.08, H * .4] },
+      eggs:  { lit: [W * .52, H * .325] },
+      ckt:   { lit: [W * .27, H * .55],  dark: [W * -.1, H * .56] },
+      ccf:   { lit: [W * .74, H * .56],  dark: [W * 1.1, H * .62] },
+      wtm:   { lit: [W * .5, H * .715],  dark: [W * .5, H * 1.08] }
+    } : {
+      kopi:  { lit: [W * .8, H * .26],  dark: [W * 1.02, H * .06] },
+      toast: { lit: [W * .82, H * .54], dark: [W * 1.04, H * .5] },
+      eggs:  { lit: [W * .655, H * .36] },
+      ckt:   { lit: [W * .16, H * .68], dark: [W * -.02, H * .62] },
+      ccf:   { lit: [W * .41, H * .7],  dark: [W * .36, H * 1.04] },
+      wtm:   { lit: [W * .685, H * .7], dark: [W * .7, H * 1.05] }
+    };
+    var LAB = port ? {
+      kopi: [0, 64, 'middle'], ckt: [0, 82, 'middle'], ccf: [0, 76, 'middle'], wtm: [0, 76, 'middle']
+    } : {
+      kopi: [0, 86, 'middle'], ckt: [92, -6, 'start'], ccf: [84, -6, 'start'], wtm: [84, -6, 'start']
+    };
+    var live = [], resting = [], labels = [];
+    STALLS.forEach(function (s) {
+      var st = state(s, t), sp = spots[s.id], at = st.on ? sp.lit : sp.dark;
+      var g = el('g', { transform: 'translate(' + at[0].toFixed(1) + ' ' + at[1].toFixed(1) + ') rotate(' + R(-20, 20).toFixed(1) + ')' });
+      var sh = el('g', { transform: 'translate(' + 6 * k + ' ' + 9 * k + ')', opacity: .4 }, g);
+      el('circle', { r: (s.id === 'ckt' ? 78 : s.id === 'kopi' ? 62 : s.id === 'wtm' ? 72 : 70) * k, fill: '#0b170f' }, sh);
+      DRAW[s.id](g, k);
+      if (s.id === 'toast' && st.on) {
+        var e = el('g', { transform: 'translate(' + spots.eggs.lit[0].toFixed(1) + ' ' + spots.eggs.lit[1].toFixed(1) + ')' });
+        el('circle', { r: 40 * k, fill: '#0b170f', opacity: .4, transform: 'translate(' + 5 * k + ' ' + 8 * k + ')' }, e);
+        DRAW.eggs(e, k);
+      }
+      if (s.id === 'toast') return;   // toast and eggs belong to the house: the kopi label covers them
+      if (st.on) { labels.push([at[0] + LAB[s.id][0] * k, at[1] + LAB[s.id][1] * k, [s.name + ' · ' + s.what, st.note], LAB[s.id][2]]); live.push(s); }
+      else resting.push({ s: s, note: st.note });
+    });
+
+    // the word, in chopsticks, lying on the table under the same light
+    var L, wdt, gap, total, wx, wy;
+    if (port) { L = Math.min(150 * k, (W - 48) / (4 * .62 + 3 * .16)); wy = 128; }
+    else { L = 210 * k; wy = H * .2; }
+    wdt = L * .62; gap = L * .16; total = 4 * wdt + 3 * gap;
+    wx = port ? (W - total) / 2 : W * .08;
+    word(shopOpen ? 'OPEN' : 'SHUT', wx, wy, wdt, L, gap, k);
+
+    el('rect', { width: W, height: H, fill: 'url(#falloff)' });
+
+    // labels go on top of the light, in ink that reads on whatever is under them
+    labels.forEach(function (l) { label(l[0], l[1], l[2], l[3], shade(l[0], l[1]) > .74, k); });
+    if (!port) resting.forEach(function (r, i) {
+      label(W - 30, 122 + i * 44, [r.s.name + ' · ' + r.s.what, r.note], 'end', true, k);
+    });
+
+    // the words below the picture
+    var p = document.getElementById('today');
+    var hawkers = live.filter(function (s) { return s.id !== 'kopi'; });
+    if (shopOpen) {
+      var cooking = hawkers.map(function (s) { return s.name; });
+      p.innerHTML = '<b>Kopi and toast till 2pm.</b> ' +
+        (cooking.length ? cooking.join(cooking.length > 2 ? ', ' : ' and ').replace(/, ([^,]*)$/, ' and $1') + (cooking.length > 1 ? ' are' : ' is') + ' cooking now' : 'The stalls are done for today') +
+        (port && resting.length ? '; ' + resting.map(function (r) { return r.s.name + ' ' + r.note.replace('rests on', 'rests').replace('done for today', 'is done').replace(/^from/, 'starts at'); }).join(', ') : '') +
+        '. Pay each stall when your plate comes.';
+    } else {
+      var nd = t.day, tomorrow = (t.mins >= SHOP.close || t.day === SHOP.rest) ? (nd + 1) % 7 : nd;
+      if (tomorrow === SHOP.rest) tomorrow = (tomorrow + 1) % 7;
+      var when = tomorrow === t.day ? 'today' : (tomorrow === (t.day + 1) % 7 ? 'tomorrow' : 'on ' + DAYS[tomorrow]);
+      p.innerHTML = '<b>Shut now.</b> Kopi from 7am ' + when + '; the stalls start between 7 and 8.';
+    }
+    document.getElementById('sr-stalls').textContent = STALLS.filter(function (s) { return s.id !== 'toast'; }).map(function (s) { return s.name + ', ' + s.what + ': ' + state(s, t).note; }).join('. ');
+  }
+
+  function grain() {
+    var c = document.getElementById('grain'), w = Math.ceil(c.clientWidth), h = Math.ceil(c.clientHeight);
+    c.width = w; c.height = h;
+    var g = c.getContext('2d'), img = g.createImageData(w, h), d = img.data;
+    for (var i = 0; i < d.length; i += 4) { var v = 128 + (Math.random() - .5) * 90; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+    g.putImageData(img, 0, 0);
+  }
+  var tmr;
+  function redraw() { build(); grain(); }
+  window.addEventListener('resize', function () { clearTimeout(tmr); tmr = setTimeout(redraw, 120); });
+  redraw();
+  setInterval(build, 60000);
+})();
+</script>
+</body>
+</html>

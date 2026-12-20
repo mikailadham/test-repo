@@ -1,0 +1,56 @@
+{
+  "skill": "claude-shorts",
+  "id": "03-what-if-rain-kl",
+  "title": "What if it rains 40 days in KL?",
+  "kind": "video",
+  "aspect": "9:16",
+  "prompt": "Make a 30-second vertical cartoon short: what happens if it rains for 40 days straight in Kuala Lumpur?",
+  "without": {
+    "file": "without/video.mp4",
+    "thumb": "without/thumb.jpg",
+    "note": "Flat canvas slideshow: an emoji skyline in rain, DAY 1 / DAY 10 / DAY 40 headings, a blue circle for the tunnel and subtitles."
+  },
+  "with": {
+    "file": "with/video.mp4",
+    "thumb": "with/thumb.jpg",
+    "note": "A 3D cartoon shophouse street in the rain: the monsoon drain swallowing an afternoon storm, a cutaway of the SMART Tunnel closing to cars and filling, the two rivers swelling from above, the street turning into a river, and a muddy-confluence twist."
+  },
+  "difference": "The skill used its What-if formula (normal day, the twist, the escalation, a name-based punchline) and real KL facts (SMART Tunnel, Klang and Gombak, 'muddy confluence'), shown as places and water levels rather than day counters and captions.",
+  "credits": [
+    {
+      "what": "Narration voice (Kokoro-82M, voice af_heart, run offline via kokoro-onnx)",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "license": "Apache-2.0"
+    },
+    {
+      "what": "kokoro-onnx runtime and ONNX model files",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx",
+      "license": "MIT"
+    },
+    {
+      "what": "Inter font (WITHOUT version text)",
+      "source": "https://github.com/rsms/inter",
+      "license": "OFL-1.1"
+    },
+    {
+      "what": "Noto Color Emoji (WITHOUT version pictures)",
+      "source": "https://github.com/googlefonts/noto-emoji",
+      "license": "OFL-1.1"
+    },
+    {
+      "what": "Claude Shorts skill pack: cartoon-3d-short kit (toon cards, ink, lens blur, grade, lights, paint textures), audio DSP / instrument / SFX synthesis code",
+      "source": "https://github.com/fahniazz/claude-shorts-skills",
+      "license": "MIT"
+    },
+    {
+      "what": "Word timings: faster-whisper with the Whisper small model",
+      "source": "https://github.com/SYSTRAN/faster-whisper",
+      "license": "MIT"
+    },
+    {
+      "what": "Remotion (video renderer) and three.js (3D)",
+      "source": "https://www.remotion.dev / https://threejs.org",
+      "license": "Remotion License (free tier) / MIT"
+    }
+  ]
+}

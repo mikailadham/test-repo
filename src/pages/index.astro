@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import FloralScramble from '../components/floral-scramble/FloralScramble';
 import { componentHref, components } from '../data/components';
+import { demosFor, skillHref, skills } from '../data/skills';
 
 const built = components.filter((c) => c.status === 'built').length;
 const sets = [
@@ -22,6 +23,8 @@ const sets = [
     items: components.filter((c) => c.set === 3),
   },
 ];
+
+const skillRows = skills.map((s) => ({ ...s, demos: demosFor(s.slug).length }));
 ---
 
 <Base title="Portfolio components lab">
@@ -40,7 +43,7 @@ const sets = [
     <p class="intro">
       Forty-two components: ten from the reel “10 portfolio components that hit different”, ten effects from live sites,
       and 22 backgrounds from “22 Backgrounds to Make Designs Less Flat”. Each one is built and tested here on its own,
-      then moved into real projects.
+      then moved into real projects. Set 4 tries five Claude skills, before and after.
     </p>
   </header>
 
@@ -88,6 +91,30 @@ const sets = [
         </ol>
       </section>
     ))}
+    <section class="set">
+      <h2 class="set-title label">Set 4 · Claude skills</h2>
+      <p class="set-note">
+        “5 Claude skills” (@felix.about.ai): five demos each, plain Claude next to Claude with the skill ·{' '}
+        <a class="set-link" href="/skills">
+          See all five →
+        </a>
+      </p>
+      <ol class="list">
+        {skillRows.map((s) => (
+          <li>
+            <a class="row" href={skillHref(s)}>
+              <span class="num label">S{s.rank}</span>
+              <span class="name serif">{s.name}</span>
+              <span class="desc">
+                {s.summary}
+                <span class="source label">{s.repo}</span>
+              </span>
+              <span class={`status label ${s.demos ? 'built' : ''}`}>{s.demos ? `${s.demos} demos →` : 'Planned'}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
   </main>
 </Base>
 

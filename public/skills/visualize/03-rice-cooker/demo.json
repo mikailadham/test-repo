@@ -1,0 +1,52 @@
+{
+  "skill": "visualize",
+  "id": "03-rice-cooker",
+  "title": "How a rice cooker knows it's done",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Explain how a simple rice cooker knows when the rice is done and switches to keep-warm.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A one-page explainer with an SVG cut-away cooker and a simulated temperature chart that runs when you press COOK."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "A narrated 6-step 3D cut-away cooker: water level, steam, glowing heaters and the magnet-and-ferrite thermostat all follow a timeline model, with keep-warm vs switch-off presets and a 'when does it click?' challenge."
+  },
+  "difference": "Plain Claude showed the idea as a flat drawing plus a chart; the skill shows the actual mechanism in 3D (the magnet dropping, the lever, the warming band) driven by a minute-by-minute model, and backs the 100 °C / 130 °C / 65 °C figures with quoted sources.",
+  "interaction": "Press Play for the narrated walkthrough, or use the numbered step tabs / arrow keys. Drag to orbit and scroll to zoom the 3D model. Switch 'Keep-warm model / Switch-off model', open Tune to drag the Minute and Rice (cups) sliders, and try the Challenge. Evidence lists the sources.",
+  "credits": [
+    {
+      "what": "Visualize skill v4.0: studio page engine, 3D/2D scene kit, checks",
+      "source": "https://github.com/Aaryan1524/Visualize",
+      "license": "MIT"
+    },
+    {
+      "what": "three.js 0.187 (bundled into the page by the skill)",
+      "source": "https://github.com/mrdoob/three.js",
+      "license": "MIT"
+    },
+    {
+      "what": "Narration voice generated offline with Kokoro-82M (ONNX q8, voice af_heart) via kokoro-js",
+      "source": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX",
+      "license": "Apache-2.0"
+    },
+    {
+      "what": "Manrope and IBM Plex Mono fonts embedded by the skill",
+      "source": "https://github.com/Aaryan1524/Visualize/tree/main/src/render/fonts",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "what": "Quoted passages shown in the Evidence drawer: 'Rice cooker' and 'Curie temperature' articles",
+      "source": "https://en.wikipedia.org",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "what": "Quoted passages from US patent 4,241,288 'Electric rice cooker with two heaters'",
+      "source": "https://patents.google.com/patent/US4241288A/en",
+      "license": "Public domain (US patent text)"
+    }
+  ]
+}

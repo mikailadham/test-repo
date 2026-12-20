@@ -1,0 +1,27 @@
+{
+  "skill": "sprite-stacking",
+  "id": "04-mamak-stall",
+  "title": "Mamak stall diorama",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Make a pixel-art mamak stall diorama that looks 3D, with a spinning ceiling fan and steam rising from the teh tarik.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "Plain Claude: a low-poly corner diorama with tables, stools, counter and menu board, a three-blade fan and 2D steam particles."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "Skill: a voxel mamak corner (tiled walls, backlit menu board, drinks fridge, glass food display, chrome tea urn, roti canai griddle, TV showing football, '24 JAM' lightbox, plastic stools, a sleeping cat) with a wooden-blade fan spinning under the beam and dithered steam wisps rising from every glass of teh tarik, the urn and the griddle."
+  },
+  "difference": "Without the skill the scene is a handful of flat polygons; with it every object is a crisp voxel stack with emissive lights, contact shadows and depth-tested steam.",
+  "interaction": "Drag to turn the diorama (it swings back and forth on its own when idle).",
+  "credits": [
+    {
+      "what": "ply2d sprite-stacking runtime (bundled into ply2d.js in the skill version)",
+      "source": "https://github.com/danielwh2/ply2d (danielwh2/sprite-stacking)",
+      "license": "MIT, (c) 2026 Daniel White"
+    }
+  ]
+}

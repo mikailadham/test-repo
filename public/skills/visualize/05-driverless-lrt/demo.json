@@ -1,0 +1,42 @@
+{
+  "skill": "visualize",
+  "id": "05-driverless-lrt",
+  "title": "How driverless trains keep apart",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Explain how a driverless metro line like KL's LRT keeps trains a safe distance apart (moving-block CBTC signalling).",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A canvas simulation of two trains on a line with fixed-block vs moving-block buttons, an emergency-stop button, a time-speed slider and notes on the control loop."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "A narrated 6-step 2D studio diagram: trains report position by radio to a wayside zone controller, a movement-authority limit trails the train ahead, braking distance is drawn to scale, and moving-block vs fixed-block presets with a 'how close can it run?' challenge."
+  },
+  "difference": "Plain Claude made a lively free-running simulation; the skill made a guided, narrated lesson where the safety margin, braking distance and block borders are computed by a checked model and every statement links to a quoted source.",
+  "interaction": "Press Play for the narrated walkthrough, or use the numbered step tabs / arrow keys. Switch 'Moving block (CBTC) / Fixed blocks (signals)', open Tune to change Train B's speed and the gap, and try the Challenge. Evidence lists the sources.",
+  "credits": [
+    {
+      "what": "Visualize skill v4.0: studio page engine, 3D/2D scene kit, checks",
+      "source": "https://github.com/Aaryan1524/Visualize",
+      "license": "MIT"
+    },
+    {
+      "what": "Narration voice generated offline with Kokoro-82M (ONNX q8, voice af_heart) via kokoro-js",
+      "source": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX",
+      "license": "Apache-2.0"
+    },
+    {
+      "what": "Manrope and IBM Plex Mono fonts embedded by the skill",
+      "source": "https://github.com/Aaryan1524/Visualize/tree/main/src/render/fonts",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "what": "Quoted passages shown in the Evidence drawer: 'Communications-based train control', 'Moving block' and 'Kelana Jaya line' articles",
+      "source": "https://en.wikipedia.org",
+      "license": "CC BY-SA 4.0"
+    }
+  ]
+}

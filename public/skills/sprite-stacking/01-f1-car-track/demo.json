@@ -1,0 +1,32 @@
+{
+  "skill": "sprite-stacking",
+  "id": "01-f1-car-track",
+  "title": "F1 car on a small track",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Make a pixel-art F1 car you can drive around a small track in the browser, and make it look 3D.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "Plain Claude: a tiny flat-shaded polygon renderer with a chase camera behind a boxy purple car, a lap timer and touch buttons."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "Skill: a voxel F1 car built with the skill's articulate.py (rig check passed), drawn as stacked slices from above with 4-phase spinning, steering wheels, projected shadows, one outline pass, start-light gantry, skid marks, dust and gravel puffs, minimap and HUD. Original violet/lime livery, no number or sponsors."
+  },
+  "difference": "Without the skill it is a low-poly chase-cam toy with box-shaped parts; with it the car is a detailed pixel-art voxel model whose wheels spin and steer, seen top-down on a textured track with real shadows and tyre dust.",
+  "interaction": "Arrow keys or WASD to drive, R to reset (the skill version adds Space for handbrake). On touch screens use the on-screen buttons.",
+  "credits": [
+    {
+      "what": "ply2d sprite-stacking runtime (bundled into ply2d.js in the skill version)",
+      "source": "https://github.com/danielwh2/ply2d (danielwh2/sprite-stacking)",
+      "license": "MIT, (c) 2026 Daniel White"
+    },
+    {
+      "what": "articulate.py from the sprite-stacking skill, used offline to build the car body and 4-phase spinning wheel strips",
+      "source": "https://github.com/danielwh2/sprite-stacking (skills/sprite-stacking/scripts)",
+      "license": "MIT, (c) 2026 Daniel White"
+    }
+  ]
+}

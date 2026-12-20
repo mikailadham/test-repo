@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mamak Stall Diorama</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2a2320; font-family: ui-monospace, Menlo, Consolas, monospace; color: #fff; }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { image-rendering: pixelated; display: block; cursor: grab; touch-action: none; }
+  #title { position: absolute; top: 14px; left: 16px; font-size: 16px; text-shadow: 2px 2px 0 #0008; }
+  #hint { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 13px; opacity: .8; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="c"></canvas></div>
+<div id="title">Mamak Corner · 24 Jam</div>
+<div id="hint">Drag to rotate the diorama</div>
+<script>
+// mini3d: a tiny flat-shaded polygon renderer for low-res pixel canvases.
+// World: x right, y forward, z up. Painter's algorithm, per-face Lambert shading.
+function Mini3D(canvas, W, H) {
+  const ctx = canvas.getContext('2d');
+  canvas.width = W; canvas.height = H;
+  ctx.imageSmoothingEnabled = false;
+  const R = {
+    ctx, W, H, faces: [],
+    cam: { x: 0, y: 0, z: 0, yaw: 0, pitch: 0.6, dist: 200, focal: 260, ortho: false, scale: 1, cx: W / 2, cy: H / 2 },
+    light: norm([-0.45, -0.55, 0.7]), lightColor: [1, 1, 1], amb: 0.45, dif: 0.7,
+  };
+  function norm(v) { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  R.norm = norm;
+  let cs, sn, cp, spc, camPos;
+  function setup() {
+    const c = R.cam;
+    cs = Math.cos(c.yaw); sn = Math.sin(c.yaw); cp = Math.cos(c.pitch); spc = Math.sin(c.pitch);
+    const y1 = -c.dist * cp;
+    camPos = [c.x + y1 * sn, c.y + y1 * cs, c.z + c.dist * spc];
+  }
+  R.project = function (p) {
+    const c = R.cam;
+    const x = p[0] - c.x, y = p[1] - c.y, z = p[2] - c.z;
+    const x1 = x * cs - y * sn, y1 = x * sn + y * cs;
+    const sy = y1 * spc + z * cp;
+    const depth = y1 * cp - z * spc + c.dist;
+    if (c.ortho) return [c.cx + x1 * c.scale, c.cy - sy * c.scale, depth];
+    const k = c.focal / Math.max(depth, 0.001);
+    return [c.cx + x1 * k, c.cy - sy * k, depth];
+  };
+  R.begin = function () { setup(); R.faces.length = 0; };
+  function shade(col, n, o) {
+    if (o && o.emissive) return col;
+    const d = Math.max(0, n[0] * R.light[0] + n[1] * R.light[1] + n[2] * R.light[2]);
+    const k = R.amb + R.dif * d;
+    const lc = R.lightColor;
+    return [col[0] * k * lc[0], col[1] * k * lc[1], col[2] * k * lc[2]];
+  }
+  // pts: array of [x,y,z] in world space, wound counter-clockwise seen from outside.
+  R.poly = function (pts, col, o) {
+    o = o || {};
+    const n = norm(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0])));
+    if (!o.twoSided) {
+      const toCam = sub(camPos, pts[0]);
+      if (R.cam.ortho) {
+        // view direction for ortho
+        const vd = [-sn * cp, -cs * cp, spc];
+        if (n[0] * vd[0] + n[1] * vd[1] + n[2] * vd[2] <= 0) return null;
+      } else if (n[0] * toCam[0] + n[1] * toCam[1] + n[2] * toCam[2] <= 0) return null;
+    }
+    const sp = []; let dsum = 0;
+    for (const p of pts) {
+      const q = R.project(p);
+      if (!R.cam.ortho && q[2] < 2) return null;
+      sp.push(q); dsum += q[2];
+    }
+    const f = { sp, depth: dsum / pts.length + (o.bias || 0), col: shade(col, n, o), layer: o.layer || 0, alpha: o.alpha == null ? 1 : o.alpha, decals: null };
+    R.faces.push(f);
+    return f;
+  };
+  // decal: drawn right after its parent face (windows, signs) so it never sinks behind it.
+  R.decal = function (parent, pts, col, o) {
+    if (!parent) return;
+    o = o || {};
+    const sp = pts.map(R.project);
+    const n = norm(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0])));
+    (parent.decals || (parent.decals = [])).push({ sp, col: shade(col, n, o), alpha: o.alpha == null ? 1 : o.alpha });
+  };
+  function rotz(p, ang, px, py) {
+    if (!ang) return p;
+    const c = Math.cos(ang), s = Math.sin(ang), dx = p[0] - px, dy = p[1] - py;
+    return [px + dx * c - dy * s, py + dx * s + dy * c, p[2]];
+  }
+  R.rotz = rotz;
+  // Box centred at (x,y), from z to z+h. o.rot rotates around (o.px,o.py) (default centre).
+  // Returns faces {top, front(-y), back(+y), left(-x), right(+x)} for decals.
+  R.box = function (x, y, z, w, d, h, col, o) {
+    o = o || {};
+    const a = o.rot || 0, px = o.px == null ? x : o.px, py = o.py == null ? y : o.py;
+    const hw = w / 2, hd = d / 2;
+    const P = [
+      [x - hw, y - hd, z], [x + hw, y - hd, z], [x + hw, y + hd, z], [x - hw, y + hd, z],
+      [x - hw, y - hd, z + h], [x + hw, y - hd, z + h], [x + hw, y + hd, z + h], [x - hw, y + hd, z + h],
+    ].map(p => rotz(p, a, px, py));
+    const top = o.topCol || col;
+    const r = {};
+    r.top = R.poly([P[4], P[5], P[6], P[7]], top, o);
+    if (o.bottom) r.bottom = R.poly([P[3], P[2], P[1], P[0]], col, o);
+    r.front = R.poly([P[0], P[1], P[5], P[4]], col, o);
+    r.right = R.poly([P[1], P[2], P[6], P[5]], col, o);
+    r.back = R.poly([P[2], P[3], P[7], P[6]], col, o);
+    r.left = R.poly([P[3], P[0], P[4], P[7]], col, o);
+    r.P = P;
+    return r;
+  };
+  R.fillPoly = function (sp, col, alpha) {
+    const ctx = R.ctx;
+    ctx.globalAlpha = alpha;
+    const s = 'rgb(' + (col[0] | 0) + ',' + (col[1] | 0) + ',' + (col[2] | 0) + ')';
+    ctx.fillStyle = s; ctx.strokeStyle = s; ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.moveTo(sp[0][0], sp[0][1]);
+    for (let i = 1; i < sp.length; i++) ctx.lineTo(sp[i][0], sp[i][1]);
+    ctx.closePath(); ctx.fill();
+    if (alpha >= 1) ctx.stroke();
+    ctx.globalAlpha = 1;
+  };
+  R.render = function () {
+    R.faces.sort((a, b) => (a.layer - b.layer) || (b.depth - a.depth));
+    for (const f of R.faces) {
+      R.fillPoly(f.sp, f.col, f.alpha);
+      if (f.decals) for (const d of f.decals) R.fillPoly(d.sp, d.col, d.alpha);
+    }
+  };
+  R.hex = function (h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  return R;
+}
+
+</script>
+<script>
+const W = 320, H = 200;
+const canvas = document.getElementById('c');
+const R = Mini3D(canvas, W, H), hex = R.hex, ctx = R.ctx;
+function fit() { const s = Math.min(innerWidth / W, innerHeight / H); canvas.style.width = W * s + 'px'; canvas.style.height = H * s + 'px'; }
+addEventListener('resize', fit); fit();
+const cam = R.cam; cam.pitch = 0.62; cam.dist = 380; cam.focal = 420; cam.z = 14; cam.cy = H * 0.55;
+R.light = R.norm([-0.4, -0.7, 0.8]); R.amb = 0.5; R.dif = 0.6;
+
+let yaw = -0.5, target = -0.5, dragging = false, lx = 0, idle = 10;
+canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; });
+canvas.addEventListener('pointermove', e => { if (!dragging) return; target = Math.max(-1.5, Math.min(0.5, target + (e.clientX - lx) * 0.01)); lx = e.clientX; idle = 0; });
+addEventListener('pointerup', () => { dragging = false; canvas.style.cursor = 'grab'; });
+
+const C = {
+  base: hex('#5a3b26'), floorA: hex('#d8d2c4'), floorB: hex('#b9b2a2'), wall: hex('#9cc7a4'), wall2: hex('#e9d27a'),
+  steel: hex('#c9ced3'), counter: hex('#d9a23a'), marble: hex('#eeeeea'), leg: hex('#7d858c'), red: hex('#d63a35'), blue: hex('#2f6fd1'),
+  tea: hex('#b97a3d'), foam: hex('#f1e2c4'), glass: hex('#cfe8f0'), dark: hex('#2a2a2e'), fan: hex('#e8e4da'), wood: hex('#7a4f2e'),
+};
+function cyl(x, y, z, r, h, col, n, o) {
+  n = n || 8; o = o || {};
+  const top = [], bot = [];
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; top.push([x + Math.cos(a) * r, y + Math.sin(a) * r, z + h]); bot.push([x + Math.cos(a) * r, y + Math.sin(a) * r, z]); }
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n; R.poly([bot[i], bot[j], top[j], top[i]], col, o); }
+  return R.poly(top, o.topCol || col, o);
+}
+function stool(x, y, col) { cyl(x, y, 0, 3.2, 7, col, 6); }
+function table(x, y) {
+  cyl(x, y, 0, 1.2, 12, C.leg, 4);
+  cyl(x, y, 0, 5, 1, C.leg, 6);
+  cyl(x, y, 12, 11, 1.4, C.marble, 10);
+}
+function glass(x, y) { return cyl(x, y, 13.4, 1.6, 4.5, C.tea, 6, { topCol: C.foam }); }
+
+// steam particles
+const sources = [[-18, -10, 18], [-14, -8, 18], [22, -14, 18], [-40, 30, 26]];
+let steam = [];
+function spawnSteam(dt) {
+  for (const s of sources) if (Math.random() < dt * 9) steam.push({ x: s[0] + (Math.random() - 0.5), y: s[1] + (Math.random() - 0.5), z: s[2], t: 0, ph: Math.random() * 6 });
+}
+
+let last = performance.now(), T = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt; idle += dt;
+  if (!dragging && idle > 2) target = -0.5 + Math.sin(T * 0.3) * 0.5;
+  yaw += (target - yaw) * Math.min(1, dt * 4);
+  cam.yaw = yaw;
+  ctx.fillStyle = '#2a2320'; ctx.fillRect(0, 0, W, H);
+  const vg = ctx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, 200); vg.addColorStop(0, '#4a3a30'); vg.addColorStop(1, '#1d1714');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+
+  R.begin();
+  // base slab with tiled floor
+  const base = R.box(0, 0, -6, 130, 100, 6, C.base, { topCol: C.floorA, layer: -1 });
+  for (let i = 0; i < 13; i++) for (let j = 0; j < 10; j++) if ((i + j) & 1) {
+    const x = -65 + i * 10, y = -50 + j * 10;
+    R.decal(base.top, [[x, y, 0.05], [x + 10, y, 0.05], [x + 10, y + 10, 0.05], [x, y + 10, 0.05]], C.floorB);
+  }
+  // back wall + left wall
+  const back = R.box(0, 48.5, 0, 130, 3, 46, C.wall, { topCol: hex('#7aa983') });
+  const left = R.box(-63.5, 0, 0, 3, 94, 46, C.wall2, { topCol: hex('#c9b05a') });
+  // menu board on back wall
+  R.decal(back.front, [[-30, 46.9, 26], [30, 46.9, 26], [30, 46.9, 40], [-30, 46.9, 40]], hex('#1f2a24'));
+  const items = ['#f2c94c', '#eb5757', '#f2994a', '#6fcf97', '#f2c94c', '#56ccf2'];
+  for (let k = 0; k < 6; k++) { const cx = -26 + (k % 3) * 18, cz = 36 - Math.floor(k / 3) * 6; R.decal(back.front, [[cx, 46.8, cz], [cx + 12, 46.8, cz], [cx + 12, 46.8, cz + 2], [cx, 46.8, cz + 2]], hex(items[k]), { emissive: true }); }
+  // tube light
+  R.box(0, 46, 43, 40, 1.5, 1.5, hex('#ffffff'), { emissive: true });
+  // TV on left wall
+  const tv = R.box(-60, 10, 30, 3, 22, 13, C.dark);
+  R.decal(tv.right, [[-58.4, 0.5, 31.5], [-58.4, 19.5, 31.5], [-58.4, 19.5, 41.5], [-58.4, 0.5, 41.5]], hex('#3fa34d'), { emissive: true });
+  // stall counter along the back
+  const ctr = R.box(-28, 36, 0, 64, 14, 16, C.counter, { topCol: C.steel });
+  R.decal(ctr.front, [[-58, 28.9, 6], [2, 28.9, 6], [2, 28.9, 12], [-58, 28.9, 12]], hex('#c2302b'));
+  // big pots + mugs on counter
+  cyl(-44, 36, 16, 5, 8, C.steel, 8, { topCol: hex('#8a5a2e') });
+  cyl(-40, 30, 16, 3, 6, C.steel, 8, { topCol: hex('#e8e8e8') });
+  for (let k = 0; k < 4; k++) cyl(-30 + k * 4, 34, 16, 1.4, 3.5, C.glass, 6, { topCol: C.foam });
+  // roti display case
+  R.box(-6, 37, 16, 14, 10, 8, C.glass, { alpha: 0.55, layer: 0 });
+  R.box(-6, 37, 16, 12, 8, 1.5, hex('#e3b04b'));
+  // chiller on the right
+  const fridge = R.box(44, 40, 0, 18, 12, 34, hex('#dfe6ea'));
+  R.decal(fridge.front, [[37, 33.9, 6], [51, 33.9, 6], [51, 33.9, 30], [37, 33.9, 30]], hex('#8fd0e8'), { emissive: true });
+  // tables, stools, drinks
+  table(-16, -8); table(24, -14);
+  stool(-28, -8, C.red); stool(-16, -21, C.blue); stool(-4, -6, C.red); stool(-14, 5, C.blue);
+  stool(12, -14, C.blue); stool(36, -14, C.red); stool(24, -27, C.red);
+  glass(-18, -10); glass(-14, -8); glass(22, -14);
+  cyl(-12, -12, 13.4, 3, 0.6, C.marble, 8, { topCol: hex('#f3d9a0') }); // roti canai plate
+  // ceiling beam + fan
+  R.box(0, -5, 54, 130, 4, 3, C.wood);
+  R.box(0, -5, 46, 1, 1, 8, C.dark);
+  cyl(0, -5, 44, 2.6, 2.5, C.fan, 6);
+  const ang = T * 9;
+  for (let k = 0; k < 3; k++) R.box(0 + 11, -5, 45.2, 18, 4, 0.6, C.fan, { rot: ang + k * Math.PI * 2 / 3, px: 0, py: -5, bottom: true });
+  R.render();
+
+  // steam: projected sprites drawn on top
+  spawnSteam(dt);
+  for (const s of steam) {
+    s.t += dt; s.z += dt * 7;
+    const p = R.project([s.x + Math.sin(s.t * 3 + s.ph) * 1.2, s.y, s.z]);
+    const a = Math.max(0, 0.6 * (1 - s.t / 2.2)), sz = 1 + Math.floor(s.t * 1.5);
+    ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.fillRect(Math.round(p[0]) - (sz >> 1), Math.round(p[1]) - (sz >> 1), sz, sz);
+  }
+  steam = steam.filter(s => s.t < 2.2);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

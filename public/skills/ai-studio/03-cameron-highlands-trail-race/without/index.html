@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kabus 50 — Cameron Highlands Trail Race</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root {
+    --forest: #0f2a1f;
+    --moss: #2f5d45;
+    --tea: #7fb069;
+    --mist: #e8efe9;
+    --sun: #f4a259;
+    --ink: #0a1a14;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: var(--mist); color: var(--ink); line-height: 1.55; }
+  h1, h2, h3, .display { font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: .01em; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  .btn { display: inline-block; background: var(--sun); color: var(--ink); font-weight: 700; padding: 14px 26px; border-radius: 4px; text-transform: uppercase; letter-spacing: .06em; font-size: 14px; transition: transform .2s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.line { background: transparent; color: var(--mist); border: 2px solid var(--mist); }
+
+  nav { position: fixed; inset: 0 0 auto 0; z-index: 30; padding: 18px 0; transition: background .3s; }
+  nav.solid { background: rgba(15, 42, 31, .92); backdrop-filter: blur(8px); }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; color: var(--mist); }
+  nav .brand { font-family: 'Oswald'; font-size: 22px; font-weight: 700; letter-spacing: .04em; }
+  nav .links { display: flex; gap: 28px; font-size: 14px; font-weight: 500; }
+
+  /* hero */
+  .hero { position: relative; height: 100vh; min-height: 680px; background: linear-gradient(#2c4a3e 0%, #6b8f7c 45%, #c9d8cc 70%, var(--mist) 100%); overflow: hidden; color: var(--mist); }
+  .hero svg.ridges { position: absolute; bottom: 0; left: 0; width: 100%; height: 70%; }
+  .hero .sunball { position: absolute; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, #ffd8a8, #f4a25900 70%); top: 22%; right: 18%; }
+  .hero-text { position: relative; z-index: 2; padding-top: 22vh; }
+  .hero .tag { font-weight: 600; letter-spacing: .2em; font-size: 13px; text-transform: uppercase; }
+  .hero h1 { font-size: clamp(64px, 12vw, 168px); line-height: .9; font-weight: 700; margin: 12px 0 18px; }
+  .hero h1 span { color: var(--sun); }
+  .hero p.sub { font-size: 20px; max-width: 520px; opacity: .92; }
+  .hero .cta { margin-top: 30px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .mist { position: absolute; left: -20%; width: 140%; height: 140px; background: radial-gradient(ellipse at center, rgba(255,255,255,.55), transparent 70%); filter: blur(10px); animation: drift 22s linear infinite alternate; }
+  @keyframes drift { to { transform: translateX(12%); } }
+
+  .stats { background: var(--forest); color: var(--mist); }
+  .stats .wrap { display: grid; grid-template-columns: repeat(5, 1fr); }
+  .stats div.s { padding: 30px 10px; border-right: 1px solid rgba(232,239,233,.12); text-align: center; }
+  .stats div.s:last-child { border: 0; }
+  .stats b { font-family: 'Oswald'; font-size: 38px; display: block; line-height: 1.1; }
+  .stats span { font-size: 13px; opacity: .7; text-transform: uppercase; letter-spacing: .08em; }
+
+  /* course */
+  .course { position: relative; height: 600vh; background: var(--forest); color: var(--mist); }
+  .course-sticky { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: 1.3fr 1fr; overflow: hidden; }
+  .map { position: relative; padding: 90px 20px 20px 40px; }
+  .map svg { width: 100%; height: 100%; }
+  .route-bg { fill: none; stroke: rgba(232,239,233,.12); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+  .route { fill: none; stroke: var(--sun); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .cp circle { fill: var(--forest); stroke: rgba(232,239,233,.4); stroke-width: 3; transition: all .3s; }
+  .cp text { fill: rgba(232,239,233,.4); font-size: 15px; font-weight: 600; transition: fill .3s; }
+  .cp.on circle { fill: var(--sun); stroke: var(--mist); }
+  .cp.on text { fill: var(--mist); }
+  .runner { fill: var(--mist); }
+  .contour { fill: none; stroke: rgba(127,176,105,.13); stroke-width: 1.2; }
+  .panel { padding: 110px 48px 40px 20px; display: flex; flex-direction: column; justify-content: center; }
+  .panel .label { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--tea); font-weight: 600; }
+  .readout { display: flex; gap: 36px; margin: 10px 0 24px; }
+  .readout b { font-family: 'Oswald'; font-size: 64px; line-height: 1; display: block; }
+  .readout small { opacity: .6; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
+  .stage h3 { font-size: 34px; line-height: 1.1; margin-bottom: 10px; }
+  .stage p { opacity: .8; font-size: 17px; max-width: 420px; min-height: 80px; }
+  .profile { margin-top: 30px; height: 120px; }
+  .profile svg { width: 100%; height: 100%; }
+
+  section.block { padding: 110px 0; }
+  .head { margin-bottom: 50px; max-width: 680px; }
+  .head .label { color: var(--moss); font-weight: 700; letter-spacing: .14em; font-size: 13px; text-transform: uppercase; }
+  .head h2 { font-size: clamp(40px, 5vw, 64px); line-height: 1; margin: 10px 0 14px; }
+  .head p { font-size: 18px; color: #3d544a; }
+
+  .cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .cat { background: #fff; border-radius: 10px; padding: 32px; border-top: 6px solid var(--moss); }
+  .cat.main { background: var(--forest); color: var(--mist); border-top-color: var(--sun); }
+  .cat h3 { font-size: 46px; line-height: 1; }
+  .cat .meta { font-size: 14px; opacity: .7; margin: 6px 0 20px; }
+  .cat ul { list-style: none; font-size: 15px; line-height: 2; }
+  .cat .price { font-family: 'Oswald'; font-size: 34px; margin-top: 18px; }
+  .cat .price small { font-size: 14px; font-family: 'Inter'; opacity: .6; }
+  .cat .btn { margin-top: 18px; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; }
+  .sched li { list-style: none; display: grid; grid-template-columns: 110px 1fr; padding: 14px 0; border-bottom: 1px solid rgba(10,26,20,.12); }
+  .sched b { font-family: 'Oswald'; font-size: 20px; color: var(--moss); }
+  .kit { columns: 2; list-style: none; line-height: 2.1; }
+  .kit li::before { content: "✓ "; color: var(--moss); font-weight: 700; }
+
+  .final { background: var(--forest); color: var(--mist); text-align: center; padding: 130px 0; position: relative; overflow: hidden; }
+  .final h2 { font-size: clamp(48px, 8vw, 110px); line-height: .95; }
+  .final p { opacity: .8; margin: 18px auto 30px; max-width: 520px; font-size: 18px; }
+  footer { background: var(--ink); color: rgba(232,239,233,.6); padding: 30px 0; font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  @media (max-width: 860px) {
+    nav .links { display: none; }
+    .stats .wrap { grid-template-columns: repeat(2, 1fr); }
+    .stats div.s:nth-child(5) { grid-column: span 2; }
+    .course-sticky { grid-template-columns: 1fr; grid-template-rows: 55% 45%; }
+    .map { padding: 70px 10px 0; }
+    .panel { padding: 0 20px 24px; justify-content: flex-start; }
+    .readout { gap: 22px; margin: 4px 0 10px; }
+    .readout b { font-size: 38px; }
+    .stage h3 { font-size: 22px; }
+    .stage p { font-size: 14px; min-height: 60px; }
+    .profile { height: 60px; margin-top: 10px; }
+    .cats, .two { grid-template-columns: 1fr; }
+    .kit { columns: 1; }
+  }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="wrap">
+    <a class="brand" href="#">KABUS 50</a>
+    <div class="links"><a href="#course">Course</a><a href="#race">Categories</a><a href="#info">Race info</a></div>
+    <a class="btn" href="#register" style="padding:10px 18px">Register</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="sunball"></div>
+  <svg class="ridges" viewBox="0 0 1440 560" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#4d6e60" opacity=".55" d="M0 250 L120 190 L220 230 L340 140 L470 210 L560 160 L690 230 L820 120 L950 200 L1080 150 L1200 220 L1320 170 L1440 210 L1440 560 L0 560 Z"/>
+    <path fill="#365646" opacity=".8" d="M0 330 L140 260 L260 310 L380 240 L520 300 L640 250 L780 320 L900 230 L1040 300 L1180 250 L1300 310 L1440 270 L1440 560 L0 560 Z"/>
+    <path fill="#22402f" d="M0 410 L160 350 L300 400 L420 340 L560 390 L700 330 L860 400 L1000 350 L1150 410 L1290 360 L1440 400 L1440 560 L0 560 Z"/>
+    <path fill="#0f2a1f" d="M0 480 Q 200 440 360 470 T 720 465 T 1080 470 T 1440 455 L1440 560 L0 560 Z"/>
+  </svg>
+  <div class="mist" style="bottom:28%"></div>
+  <div class="mist" style="bottom:12%; animation-duration: 30s; opacity:.7"></div>
+  <div class="wrap hero-text">
+    <div class="tag">Cameron Highlands · 13 March 2027</div>
+    <h1>Kabus<br><span>50</span> km</h1>
+    <p class="sub">Fifty kilometres of mossy forest, tea-estate ridges and three summits above the clouds of Pahang.</p>
+    <div class="cta"><a class="btn" href="#register">Register now</a><a class="btn line" href="#course">Explore the course</a></div>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="wrap">
+    <div class="s"><b>50 KM</b><span>Distance</span></div>
+    <div class="s"><b>+2,850 M</b><span>Elevation gain</span></div>
+    <div class="s"><b>2,031 M</b><span>Highest point</span></div>
+    <div class="s"><b>14 H</b><span>Cut-off</span></div>
+    <div class="s"><b>3 ITRA</b><span>Points</span></div>
+  </div>
+</div>
+
+<section class="course" id="course">
+  <div class="course-sticky">
+    <div class="map">
+      <svg id="mapSvg" viewBox="0 0 700 620" aria-label="Course map">
+        <g id="contours"></g>
+        <path class="route-bg" id="routeBg" d=""/>
+        <path class="route" id="route" d=""/>
+        <g id="cps"></g>
+        <circle class="runner" id="runner" r="8"/>
+      </svg>
+    </div>
+    <div class="panel">
+      <div class="label">The course · scroll to run it</div>
+      <div class="readout">
+        <div><b id="km">0.0</b><small>Kilometre</small></div>
+        <div><b id="ele">1,440</b><small>Metres ASL</small></div>
+      </div>
+      <div class="stage"><h3 id="stTitle">Start · Tanah Rata</h3><p id="stText">5:00 am, headlamps on. The race leaves the town square and climbs straight into the forest.</p></div>
+      <div class="profile"><svg id="prof" viewBox="0 0 500 120" preserveAspectRatio="none"></svg></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="race">
+  <div class="wrap">
+    <div class="head"><div class="label">Categories</div><h2>Pick your climb</h2><p>Three distances, one mountain town. All categories finish under the arch in Tanah Rata.</p></div>
+    <div class="cats">
+      <div class="cat main"><h3>50 KM</h3><div class="meta">+2,850 m · 14 h cut-off · 3 ITRA pts</div><ul><li>Start 05:00 · Tanah Rata</li><li>6 aid stations</li><li>Finisher medal + jacket</li></ul><div class="price">RM 380 <small>early bird</small></div><a class="btn" href="#register">Enter 50K</a></div>
+      <div class="cat"><h3>25 KM</h3><div class="meta">+1,350 m · 8 h cut-off · 1 ITRA pt</div><ul><li>Start 07:00 · Tanah Rata</li><li>3 aid stations</li><li>Finisher medal + tee</li></ul><div class="price">RM 220 <small>early bird</small></div><a class="btn" href="#register">Enter 25K</a></div>
+      <div class="cat"><h3>12 KM</h3><div class="meta">+520 m · 4 h cut-off</div><ul><li>Start 08:30 · Tanah Rata</li><li>1 aid station</li><li>Finisher medal + tee</li></ul><div class="price">RM 130 <small>early bird</small></div><a class="btn" href="#register">Enter 12K</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="info" style="background:#fff">
+  <div class="wrap two">
+    <div>
+      <div class="head" style="margin-bottom:24px"><div class="label">Race weekend</div><h2>Schedule</h2></div>
+      <ul class="sched">
+        <li><b>Fri 12 Mar</b><span>Race-kit collection, 2–8 pm, Tanah Rata community hall</span></li>
+        <li><b>Fri 19:30</b><span>Mandatory race briefing (50K)</span></li>
+        <li><b>Sat 05:00</b><span>50K start</span></li>
+        <li><b>Sat 07:00</b><span>25K start</span></li>
+        <li><b>Sat 08:30</b><span>12K start</span></li>
+        <li><b>Sat 19:00</b><span>50K cut-off &amp; prize giving</span></li>
+      </ul>
+    </div>
+    <div>
+      <div class="head" style="margin-bottom:24px"><div class="label">Be ready</div><h2>Mandatory kit</h2></div>
+      <ul class="kit">
+        <li>Headlamp + spare batteries</li><li>Waterproof jacket</li><li>1 L water minimum</li><li>Emergency blanket</li><li>Whistle</li><li>Charged phone</li><li>Reusable cup</li><li>500 kcal of food</li><li>Long-sleeve base layer</li><li>Race bib, visible</li>
+      </ul>
+      <p style="margin-top:24px;color:#3d544a">Temperatures at the summits can drop to 12°C before sunrise. Trails get slippery after afternoon rain — trail shoes with good grip are strongly recommended.</p>
+    </div>
+  </div>
+</section>
+
+<section class="final" id="register">
+  <div class="wrap">
+    <h2>Run above<br>the clouds</h2>
+    <p>Early-bird entries close 31 December 2026 or when 600 slots are filled. Limited to keep the forest trails healthy.</p>
+    <a class="btn" href="#">Register for Kabus 50</a>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>© 2026 Kabus 50 · Cameron Highlands, Pahang</span><span>Contact · Volunteers · Leave no trace</span></div></footer>
+
+<script>
+// ---- course geometry (stylised, not survey-accurate) ----
+const pts = [
+  [120, 520], [150, 470], [210, 455], [240, 400], [200, 340], [230, 280], [300, 250], [330, 190],
+  [300, 130], [360, 90], [430, 110], [470, 170], [540, 160], [600, 210], [590, 280], [530, 310],
+  [560, 370], [520, 430], [450, 420], [400, 470], [330, 500], [260, 540], [180, 560], [120, 520]
+];
+// Catmull-Rom to bezier for a smooth trail
+function smooth(p) {
+  let d = `M${p[0][0]},${p[0][1]}`;
+  for (let i = 0; i < p.length - 1; i++) {
+    const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${p2[0]},${p2[1]}`;
+  }
+  return d;
+}
+const d = smooth(pts);
+const route = document.getElementById('route');
+document.getElementById('routeBg').setAttribute('d', d);
+route.setAttribute('d', d);
+const L = route.getTotalLength();
+route.style.strokeDasharray = L;
+route.style.strokeDashoffset = L;
+
+// contour rings for a topo feel
+const cg = document.getElementById('contours');
+[[340, 160, 9], [560, 240, 7], [230, 330, 6], [470, 450, 5]].forEach(([x, y, n]) => {
+  for (let i = 1; i <= n; i++) {
+    const e = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+    e.setAttribute('cx', x + i * 3); e.setAttribute('cy', y - i * 2);
+    e.setAttribute('rx', i * 22); e.setAttribute('ry', i * 15);
+    e.setAttribute('class', 'contour'); cg.appendChild(e);
+  }
+});
+
+// elevation profile (km -> metres)
+const elev = [[0,1440],[4,1720],[7,1980],[9,2031],[12,1650],[16,1480],[19,1820],[22,1950],[25,1600],[28,1520],[31,1780],[35,2010],[38,1700],[42,1560],[46,1620],[50,1440]];
+function eleAt(km) {
+  for (let i = 0; i < elev.length - 1; i++) {
+    const [a, ea] = elev[i], [b, eb] = elev[i + 1];
+    if (km <= b) return ea + (eb - ea) * (km - a) / (b - a);
+  }
+  return 1440;
+}
+const prof = document.getElementById('prof');
+const px = km => km / 50 * 500, py = e => 115 - (e - 1350) / 750 * 105;
+let pd = `M0,120 ` + elev.map(([k, e]) => `L${px(k)},${py(e)}`).join(' ') + ' L500,120 Z';
+prof.innerHTML = `
+  <defs><clipPath id="clip"><rect id="clipR" x="0" y="0" width="0" height="120"/></clipPath></defs>
+  <path d="${pd}" fill="rgba(232,239,233,.1)"/>
+  <path d="${pd}" fill="#f4a259" opacity=".85" clip-path="url(#clip)"/>`;
+const clipR = document.getElementById('clipR');
+
+// checkpoints
+const cps = [
+  { at: 0, km: 0, name: 'Tanah Rata', t: 'Start · Tanah Rata', p: '5:00 am, headlamps on. The race leaves the town square and climbs straight into the forest.' },
+  { at: .18, km: 9, name: 'Gn. Brinchang', t: 'CP1 · Gunung Brinchang', p: 'The roof of the race at 2,031 m. Mossy forest, boardwalk and — if the mist lifts — sunrise over Perak.' },
+  { at: .36, km: 18, name: 'Tea ridges', t: 'CP2 · The tea ridges', p: 'Rolling estate roads between endless rows of tea. Fast running, big views, careful on the wet clay.' },
+  { at: .55, km: 27.5, name: 'Robinson Falls', t: 'CP3 · Robinson Falls', p: 'Down to the river and the waterfall. Refill bottles here — the next climb is the hardest of the day.' },
+  { at: .72, km: 36, name: 'Gn. Beremban', t: 'CP4 · Gunung Beremban', p: 'Roots, ropes and steep steps to the second summit. Power-hike it; the trail rewards patience.' },
+  { at: .87, km: 43.5, name: 'Gn. Jasar', t: 'CP5 · Gunung Jasar', p: 'Last summit, short and sharp. From here it is all downhill through pine back to town.' },
+  { at: 1, km: 50, name: 'Finish', t: 'Finish · Tanah Rata', p: 'Under the arch, medal on, teh tarik in hand. You just ran 50 km above the clouds.' },
+];
+const cpG = document.getElementById('cps');
+cps.forEach((c, i) => {
+  if (i === cps.length - 1) return;
+  const pt = route.getPointAtLength(L * c.at);
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.setAttribute('class', 'cp');
+  const right = pt.x < 350, far = pt.x > 520;
+  g.innerHTML = far
+    ? `<circle cx="${pt.x}" cy="${pt.y}" r="9"/><text x="${pt.x}" y="${pt.y - 18}" text-anchor="middle">${c.name}</text>`
+    : `<circle cx="${pt.x}" cy="${pt.y}" r="9"/><text x="${pt.x + (right ? -16 : 16)}" y="${pt.y + 5}" text-anchor="${right ? 'end' : 'start'}">${c.name}</text>`;
+  cpG.appendChild(g);
+  c.el = g;
+});
+
+const course = document.getElementById('course');
+const runner = document.getElementById('runner');
+const kmEl = document.getElementById('km'), eleEl = document.getElementById('ele');
+const stT = document.getElementById('stTitle'), stP = document.getElementById('stText');
+let curStage = -1;
+function update() {
+  const r = course.getBoundingClientRect();
+  const p = Math.min(1, Math.max(0, -r.top / (course.offsetHeight - innerHeight)));
+  route.style.strokeDashoffset = L * (1 - p);
+  const pt = route.getPointAtLength(L * p);
+  runner.setAttribute('cx', pt.x); runner.setAttribute('cy', pt.y);
+  const km = p * 50;
+  kmEl.textContent = km.toFixed(1);
+  eleEl.textContent = Math.round(eleAt(km)).toLocaleString();
+  clipR.setAttribute('width', px(km));
+  let s = 0; cps.forEach((c, i) => { if (p >= c.at - 0.001) s = i; if (c.el) c.el.classList.toggle('on', p >= c.at); });
+  if (s !== curStage) { curStage = s; stT.textContent = cps[s].t; stP.textContent = cps[s].p; }
+  document.getElementById('nav').classList.toggle('solid', scrollY > 60);
+}
+addEventListener('scroll', update, { passive: true });
+addEventListener('resize', update);
+update();
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "skill": "ai-studio",
+  "id": "03-cameron-highlands-trail-race",
+  "title": "KABUS 50, Cameron Highlands Ultra Trail",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "A one-page site for a 50 km trail-running race in the Cameron Highlands, with the course drawing itself as you scroll.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "Hand-built page: SVG ridge hero with mist, stats bar, a 600vh sticky course map where the route draws by stroke-dashoffset with a runner dot, checkpoints, km/elevation readout and profile; categories, schedule, kit list, CTA."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "Started from the skill's SELENE build: a six-layer dawn hero (mist clears, the sun rises over the ridges, tree ferns close in, a runner and tea rows rise), a reel of four race-day stills, the 50 km loop drawn in four legs over a contour map with distance and climb counters, distances and a registration countdown. All art made in code."
+  },
+  "difference": "Without draws the course in a sticky map panel; with wraps it in a layered sunrise hero, a race-day reel and a contour-map course with leg-by-leg copy.",
+  "interaction": "Scroll",
+  "credits": [
+    {
+      "what": "Fonts (without): Oswald, Inter",
+      "source": "Google Fonts, served locally",
+      "license": "SIL Open Font License 1.1"
+    },
+    {
+      "what": "Page structure and scroll code (with): SELENE library build",
+      "source": "Scrolltide (scrolltide.co/templates/selene)",
+      "license": "© Scrolltide; free library build, used here for the owner's own site, not for redistribution as a template"
+    },
+    {
+      "what": "Fonts (with): Archivo, Fraunces, Inter, JetBrains Mono",
+      "source": "Google Fonts, served locally",
+      "license": "SIL Open Font License 1.1"
+    },
+    {
+      "what": "React, Lenis, Tailwind CSS (compiled into the bundle)",
+      "source": "npm",
+      "license": "MIT"
+    },
+    {
+      "what": "Hero layers, contour map and stills",
+      "source": "Made for this demo in code (SVG and canvas rendered with Playwright)",
+      "license": "Own work"
+    }
+  ]
+}

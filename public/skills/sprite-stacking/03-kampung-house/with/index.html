@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rumah Kampung – sprite-stacked kampung house</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #8fd0ec; overflow: hidden; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #fff; -webkit-user-select: none; user-select: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; touch-action: none; cursor: grab; }
+  header { position: fixed; top: 14px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; gap: 10px; }
+  h1 { margin: 0; font-size: 18px; letter-spacing: .5px; text-shadow: 2px 2px 0 rgba(0,0,0,.35); }
+  h1 small { display: block; font-size: 12px; font-weight: 400; opacity: .9; margin-top: 3px; }
+  button { pointer-events: auto; font: 700 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #2a1a10; background: #ffe7a8; border: 0; border-radius: 0; padding: 9px 14px; cursor: pointer;
+    box-shadow: 0 0 0 2px #2a1a10, 4px 4px 0 0 #2a1a10; }
+  button:active { transform: translate(2px, 2px); box-shadow: 0 0 0 2px #2a1a10, 2px 2px 0 0 #2a1a10; }
+  body.night button { background: #2b3a6e; color: #ffe7a8; }
+  #hint { position: fixed; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 13px; pointer-events: none; padding: 0 12px; color: #1f4a5e; font-weight: 700; }
+  body.night #hint { color: #cfd8ff; font-weight: 400; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Sprite-stacked Malaysian kampung house on stilts, turning slowly on a small island"></canvas>
+<header><h1>Rumah Kampung<small>house on stilts · sprite stacked</small></h1><button id="dn" type="button">☾ Night</button></header>
+<div id="hint">Drag to turn the house · N or the button for day / night</div>
+<script type="module">
+import { createVolume, MAT_SATIN, makeLight, applyOutlines, createStage, createFxBuffer, splatFxDiscZ, compositeFxZ, packRgba, BAYER4 } from "./ply2d.js";
+import { createView, place, draw, shadowMultiply, grade, glow, lightPool, hexRgb, hash, mixc, shade, orbitControls } from "./kit.js";
+
+const SQ = 0.75, LIFT = 1.0;
+const view = createView(document.getElementById("c"), { minArtW: 215, minArtH: 196, maxScale: 6 });
+let scratch = createStage(view.aw, view.ah), fx = createFxBuffer(view.aw, view.ah);
+view.onResize = (v) => { scratch = createStage(v.aw, v.ah); fx = createFxBuffer(v.aw, v.ah); };
+
+// ---------- palette ----------
+const P = (h) => hexRgb(h);
+const WALL = P("#b8794a"), WALL_D = P("#93603b"), WALL_L = P("#d39a62"), WALL_B = P("#7a4c2e");
+const POST = P("#5a3825"), BEAM = P("#4a2f20"), FLOOR = P("#a46a3f"), FLOOR2 = P("#b97c4b");
+const TRIM = P("#f1e6c8"), TRIM_D = P("#d8c9a2"), SHUT = P("#3f9a86"), SHUT_D = P("#2f7a6a");
+const ROOF = P("#b2492f"), ROOF_D = P("#8d3624"), ROOF_L = P("#c95f3d"), RIDGE = P("#8e8f8c");
+const UMPAK = P("#cfc8b8"), PLASTER = P("#efe9dc"), TREAD = P("#b5553a"), TILE_B = P("#3b6fb3"), TILE_W = P("#f4f1e8");
+const INT_DAY = P("#2c1b12"), LAMP_IN = P("#ffc96b"), LAMP_HOT = P("#ffe9a8"), BRICK = P("#9b5a40");
+const G1 = P("#6aa83c"), G2 = P("#5a9533"), G3 = P("#7fbd49"), G4 = P("#4c8230");
+const SAND = P("#dcc38c"), SAND_D = P("#c8ab73"), SOIL = P("#7a5332"), SOIL_D = P("#5f3f26"), SOIL_L = P("#93673f"), ROCK = P("#9a958a");
+const WATER = P("#3f8fb8"), WATER_L = P("#7cc3df");
+const TRUNK = P("#8a6a48"), TRUNK_D = P("#6c5136"), FROND = P("#4f9a3a"), FROND_D = P("#3b7a2e"), FROND_L = P("#79bf4e"), COCO = P("#7a5a2a");
+const BAN = P("#86cc52"), BAN_D = P("#5fa13c"), BAN_S = P("#c2d872");
+const LEAF = P("#2f6e2c"), LEAF_L = P("#46903a"), RED = P("#e0322e"), RED_D = P("#b3201f"), YEL = P("#ffd23f");
+
+// ---------- house (showcase tier: 52 x 74 x 57, hollow lit interior behind recessed windows) ----------
+function buildHouse(night) {
+  const W = 52, L = 74, H = 57, v = createVolume(W, L, H);
+  const INT = night ? LAMP_IN : INT_DAY;
+  const B = (x0, y0, z0, x1, y1, z1, c, m = 0, e = false) => v.fillBox(x0, y0, z0, x1, y1, z1, c, m, e);
+  const S = (x, y, z, c, m = 0, e = false) => v.set(x, y, z, c, m, e);
+  const lit = (x0, y0, z0, x1, y1, z1) => B(x0, y0, z0, x1, y1, z1, INT, 0, night);
+  const post = (x, y, z1, foot = true) => { if (foot) B(x - 1, y - 1, 0, x + 2, y + 2, 1, UMPAK); B(x, y, 2, x + 1, y + 1, z1, POST); };
+  const plank = (k, z, base = WALL) => (k % 3 === 0 ? WALL_D : (hash(k, 7) < 0.3 ? WALL_L : base));
+
+  // ---- rumah ibu (main hall): walls x 8..43, y 18..47; floor z 12..13; walls z 14..29 ----
+  for (const x of [16, 25, 34]) for (const y of [17, 27, 37, 47]) post(x, y, 11);
+  for (const y of [27, 37]) { post(7, y, 11); post(43, y, 11); }
+  B(7, 17, 11, 44, 48, 11, BEAM);
+  B(8, 18, 12, 43, 47, 13, FLOOR);
+  for (let x = 8; x <= 43; x++) { S(x, 48, 12, BEAM); S(x, 17, 12, BEAM); }
+  lit(9, 19, 14, 42, 46, 29);
+  for (let z = 14; z <= 29; z++) {
+    for (let y = 18; y <= 47; y++) { const c = z <= 15 ? WALL_B : z === 29 ? TRIM : plank(y, z); S(8, y, z, c); S(43, y, z, c); }
+    for (let x = 8; x <= 43; x++) { const c = z <= 15 ? WALL_B : z === 29 ? TRIM : plank(x, z); S(x, 18, z, c); S(x, 47, z, c); }
+  }
+  // window on an x-face (side walls): opening, trim frame, open shutters folded flat, carved vent above
+  const sideWindow = (xw, xo, y0, y1) => {
+    for (let z = 16; z <= 26; z++) for (let y = y0 - 1; y <= y1 + 1; y++) S(xw, y, z, TRIM);
+    for (let z = 17; z <= 25; z++) for (let y = y0; y <= y1; y++) v.clear(xw, y, z);
+    for (let y = y0; y <= y1; y++) S(xo, y, 16, TRIM_D);
+    for (let z = 17; z <= 25; z++) { const c = z % 2 ? SHUT : SHUT_D; for (const y of [y0 - 3, y0 - 2, y1 + 2, y1 + 3]) S(xo, y, z, c); }
+    for (let y = y0; y <= y1; y++) for (let z = 27; z <= 28; z++) if ((y + z) % 2 === 0) v.clear(xw, y, z); else S(xw, y, z, TRIM);
+  };
+  const faceWindow = (yw, yo, x0, x1, z0 = 17, z1 = 25) => {
+    for (let z = z0 - 1; z <= z1 + 1; z++) for (let x = x0 - 1; x <= x1 + 1; x++) S(x, yw, z, TRIM);
+    for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) v.clear(x, yw, z);
+    for (let z = z0; z <= z1; z++) { const c = z % 2 ? SHUT : SHUT_D; for (const x of [x0 - 3, x0 - 2, x1 + 2, x1 + 3]) S(x, yo, z, c); }
+    for (let x = x0; x <= x1; x++) for (let z = z1 + 2; z <= z1 + 3; z++) if ((x + z) % 2 === 0) v.clear(x, yw, z); else S(x, yw, z, TRIM);
+  };
+  for (const [a, b] of [[21, 24], [30, 33], [39, 42]]) { sideWindow(8, 7, a, b); sideWindow(43, 44, a, b); }
+  faceWindow(47, 48, 12, 15); faceWindow(47, 48, 36, 39);
+  faceWindow(18, 17, 12, 15); faceWindow(18, 17, 36, 39);
+  // front door (open, warm interior behind) with carved transom
+  for (let z = 14; z <= 26; z++) for (let x = 22; x <= 29; x++) S(x, 47, z, TRIM);
+  for (let z = 14; z <= 25; z++) for (let x = 23; x <= 28; x++) v.clear(x, 47, z);
+  for (let x = 23; x <= 28; x++) for (let z = 27; z <= 28; z++) if ((x + z) % 2) v.clear(x, 47, z);
+  // corner posts (tiang seri) run from footing to eave
+  for (const [x, y] of [[7, 17], [43, 17], [7, 47], [43, 47]]) post(x, y, 29);
+
+  // ---- main roof: steep gable, ridge along y, corrugated zinc, cream barge boards + crossed finials ----
+  const zr = (x) => 47.5 - Math.abs(x - 25.5);
+  for (let x = 9; x <= 42; x++) for (let z = 30; z < zr(x) - 2.5; z++) { v.set(x, 19, z, INT, 0, night); v.set(x, 46, z, INT, 0, night); } // attic glow behind the gable vents
+  for (let x = 3; x <= 48; x++) {
+    const top = zr(x);
+    for (let y = 14; y <= 51; y++) for (let z = Math.ceil(top - 2); z <= Math.floor(top); z++) {
+      const edge = y === 14 || y === 51, ridge = Math.abs(x - 25.5) < 1.5;
+      const c = edge ? TRIM : ridge ? RIDGE : (y % 3 === 0 ? ROOF_D : ROOF);
+      S(x, y, z, c);
+    }
+    for (const y of [14, 51]) S(x, y, Math.ceil(top - 3), TRIM_D);
+  }
+  // tebar layar: sunburst gable panels with a ring of vents
+  for (const yg of [17, 48]) for (let x = 8; x <= 43; x++) for (let z = 30; z < zr(x) - 1.5; z++) {
+    const a = Math.atan2(x - 25.5, z - 29.5), d = Math.hypot(x - 25.5, (z - 29.5) * 1.1);
+    const ray = Math.floor((a + Math.PI / 2) / (Math.PI / 13)) % 2;
+    if (d > 6.5 && d < 8.2 && ray === 0) { v.clear(x, yg, z); continue; }
+    S(x, yg, z, d < 3.6 ? WALL_D : ray ? TRIM : WALL_L);
+  }
+  for (const y of [14, 15, 50, 51]) for (let k = 0; k <= 4; k++) for (const s of [-1, 1]) {
+    const x = 25.5 + s * (k + 0.5);
+    S(x, y, 47 + k, TRIM); S(x, y, 46 + k, TRIM_D);
+  }
+
+  // ---- serambi (front veranda): floor z 10..11, railings, lean-to roof ----
+  for (const x of [10, 17, 33, 40]) post(x, 58, 23);
+  for (const x of [10, 40]) post(x, 52, 9);
+  B(10, 48, 9, 41, 59, 9, BEAM);
+  for (let x = 10; x <= 41; x++) for (let y = 49; y <= 59; y++) { S(x, y, 10, BEAM); S(x, y, 11, x % 4 === 0 ? FLOOR : FLOOR2); }
+  const rail = (x, y, k) => { S(x, y, 16, TRIM); S(x, y, 12, TRIM_D); if (k % 3 !== 2) for (let z = 13; z <= 15; z++) S(x, y, z, TRIM); };
+  for (let x = 10; x <= 41; x++) if (x < 22 || x > 29) { rail(x, 58, x); rail(x, 59, x); }
+  for (let y = 49; y <= 59; y++) { rail(10, y, y); rail(11, y, y); rail(40, y, y); rail(41, y, y); }
+  for (const x of [10, 17, 33, 40]) for (let z = 12; z <= 23; z++) { S(x, 58, z, POST); S(x + 1, 58, z, POST); S(x, 59, z, POST); S(x + 1, 59, z, POST); }
+  for (let y = 47; y <= 62; y++) {
+    const top = 29.5 - (y - 47) * 0.5;
+    for (let x = 6; x <= 45; x++) for (let z = Math.ceil(top - 1.6); z <= Math.floor(top); z++) {
+      const c = y === 62 ? TRIM : (x % 3 === 0 ? ROOF_D : ROOF);
+      S(x, y, z, c);
+    }
+  }
+  for (let x = 6; x <= 45; x++) S(x, 62, 20, TRIM_D);
+
+  // ---- tangga: tiled Melaka-style front stairs ----
+  for (let y = 60; y <= 69; y++) {
+    const st = 9 - Math.floor((y - 60) / 2) * 2, front = (y - 60) % 2 === 1;
+    for (let x = 23; x <= 28; x++) {
+      for (let z = 0; z < st; z++) S(x, y, z, front ? ((x + z) % 2 ? TILE_B : TILE_W) : PLASTER);
+      S(x, y, st, TREAD);
+    }
+    const wt = Math.round(12.5 - (y - 60) * 1.05);
+    for (const x of [21, 22, 29, 30]) { for (let z = 0; z < wt; z++) S(x, y, z, PLASTER); S(x, y, wt, TREAD); }
+  }
+  for (const x of [21, 22, 29, 30]) for (const y of [68, 69]) for (let z = 0; z <= 5; z++) S(x, y, z, z === 5 ? TREAD : PLASTER);
+  if (night) for (const x of [21.5, 29.5]) { S(x, 68.5, 6, LAMP_HOT, 0, true); S(x, 68.5, 7, P("#ffb347"), 0, true); }
+  else for (const x of [21.5, 29.5]) S(x, 68.5, 6, P("#6b4a2a"));
+
+  // ---- selang (covered link) + dapur (kitchen) at the back ----
+  B(22, 14, 10, 29, 17, 11, FLOOR);
+  for (let z = 12; z <= 22; z++) for (let y = 14; y <= 17; y++) { S(22, y, z, plank(y, z)); S(29, y, z, plank(y, z)); }
+  for (let y = 15; y <= 16; y++) for (let z = 16; z <= 20; z++) { v.clear(22, y, z); v.clear(29, y, z); }
+  lit(23, 14, 12, 28, 17, 22);
+  B(20, 13, 23, 31, 17, 24, ROOF_D);
+  for (const x of [14, 25, 36]) for (const y of [3, 12]) post(x, y, 7);
+  B(14, 3, 8, 37, 13, 9, FLOOR);
+  lit(15, 4, 10, 36, 12, 22);
+  for (let z = 10; z <= 22; z++) {
+    for (let y = 3; y <= 13; y++) { const c = z <= 11 ? WALL_B : z === 22 ? TRIM : plank(y, z); S(14, y, z, c); S(37, y, z, c); }
+    for (let x = 14; x <= 37; x++) { const c = z <= 11 ? WALL_B : z === 22 ? TRIM : plank(x, z); S(x, 3, z, c); if (x < 22 || x > 29) S(x, 13, z, c); }
+  }
+  // kitchen windows: louvred, back and sides
+  for (const [x0, x1] of [[17, 20], [31, 34]]) for (let z = 14; z <= 19; z++) for (let x = x0; x <= x1; x++) { if (z % 2) v.clear(x, 3, z); else S(x, 3, z, SHUT); }
+  for (const xw of [14, 37]) for (let z = 14; z <= 19; z++) for (let y = 6; y <= 10; y++) { if (z % 2) v.clear(xw, y, z); else S(xw, y, z, SHUT); }
+  const zk = (y) => 31.5 - Math.abs(y - 8);
+  for (let y = 0; y <= 16; y++) {
+    const top = zk(y);
+    for (let x = 11; x <= 40; x++) for (let z = Math.ceil(top - 2); z <= Math.floor(top); z++) {
+      const edge = x === 11 || x === 40, ridge = Math.abs(y - 8) < 1.2;
+      S(x, y, z, edge ? TRIM : ridge ? RIDGE : (x % 3 === 0 ? ROOF_D : ROOF));
+    }
+  }
+  for (const xg of [14, 37]) for (let y = 3; y <= 13; y++) for (let z = 23; z < zk(y) - 1.5; z++) S(xg, y, z, y % 2 ? WALL_L : WALL);
+  // wood-stove chimney
+  B(32, 4, 24, 34, 6, 34, BRICK); B(31, 3, 34, 35, 7, 35, P("#6e3b28")); B(32, 4, 35, 34, 6, 35, P("#2a1a14"));
+  // firewood stacked under the kitchen
+  for (let k = 0; k < 3; k++) for (let x = 17; x <= 23; x++) for (let y = 6 + k; y <= 6 + k; y++) for (let z = 2; z <= 4 - (k === 1 ? 0 : 1); z++) S(x, y, z, x === 17 ? P("#d8b27a") : (z + k) % 2 ? P("#7a5130") : P("#8d6038"));
+  return v.build({ normals: true, pivot: [(W - 1) / 2, (L - 1) / 2, 0] });
+}
+
+// ---------- island ----------
+const IS = 132, IT = 14, IC = (IS - 1) / 2;
+const HOUSE_X = 0, HOUSE_Y = -9; // house centre in island-local coords
+const lamanD = (x, y) => Math.hypot((x - 0) / 30, (y - 39) / 16);
+const POND = [-40, 40];
+const pondD = (x, y) => Math.hypot((x - POND[0]) / 11, (y - POND[1]) / 7.5);
+function sdRound(x, y, half, r) { const qx = Math.abs(x) - half + r, qy = Math.abs(y) - half + r; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r; }
+function vnoise(x, y, s) { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi; const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s); const u = fx * fx * (3 - 2 * fx), w = fy * fy * (3 - 2 * fy); return a + (b - a) * u + (c - a) * w + (a - b - c + d) * u * w; }
+function buildIsland() {
+  const v = createVolume(IS, IS, IT);
+  for (let z = 0; z < IT; z++) {
+    const depth = IT - 1 - z;
+    for (let y = 0; y < IS; y++) for (let x = 0; x < IS; x++) {
+      const lx = x - IC, ly = y - IC;
+      const wob = (vnoise(x * 0.12, y * 0.12, 3) - 0.5) * 5;
+      const sd = sdRound(lx, ly, 63, 24) + depth * 0.55 + (depth > 2 ? wob : wob * 0.3);
+      if (sd > 0) continue;
+      let c;
+      if (depth === 0) {
+        const n = vnoise(x * 0.18, y * 0.18, 1), n2 = hash(x, y, 9);
+        c = n > 0.62 ? G3 : n < 0.33 ? G2 : G1;
+        if (n2 < 0.05) c = G4; else if (n2 > 0.97) c = G3;
+        const ld = lamanD(lx, ly);
+        if (ld < 1) c = n2 < 0.12 ? SAND_D : SAND;
+        else if (ld < 1.12 && n2 < 0.5) c = SAND;
+        // path of stepping stones from the laman to the island edge
+        if (Math.abs(lx) < 4 && ly > 52 && ((ly | 0) % 5) < 3) c = ROCK;
+        // pond: water one layer lower, stone rim
+        const pd = pondD(lx, ly);
+        if (pd < 1) continue;
+        if (pd < 1.22) c = hash(x, y, 4) < 0.5 ? ROCK : P("#b2ac9f");
+        if (sd > -1.4) c = G4; // grass lip
+      } else if (depth === 1) {
+        const pd = pondD(lx, ly);
+        if (pd < 1) { const lily = hash(x >> 1, y >> 1, 6) < 0.12 && pd < 0.8; c = lily ? P("#4f9a3a") : (hash(x, y, 7) < 0.08 ? WATER_L : WATER); }
+        else c = sd > -1.5 ? SOIL_L : G2;
+      } else {
+        const band = (z + Math.round(vnoise(x * 0.2, y * 0.2, 5) * 2)) % 4;
+        c = band === 0 ? SOIL_D : band === 2 ? SOIL_L : SOIL;
+        if (hash(x, y, z) < 0.04) c = ROCK;
+      }
+      v.set(x, y, z, c);
+    }
+  }
+  return v.build({ normals: true, pivot: [IC, IC, IT] });
+}
+
+// ---------- props ----------
+function buildPalm(seed, height, lean) {
+  const W = 40, L = 40, H = height + 9, c = (W - 1) / 2, v = createVolume(W, L, H);
+  let tx = c, ty = c;
+  for (let z = 0; z <= height; z++) {
+    const t = z / height; tx = c - lean * 0.5 + lean * t * t; ty = c;
+    const r = 1.7 - 0.35 * t;
+    for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (x * x + y * y <= r * r + 0.3) v.set(tx + x, ty + y, z, z % 3 === 0 ? TRUNK_D : (x < 0 ? P("#9c7b56") : TRUNK));
+  }
+  const cz = height + 1;
+  for (let i = 0; i < 10; i++) {
+    const a = i / 10 * Math.PI * 2 + seed + (hash(i, seed * 10 | 0) - 0.5) * 0.4, Lf = 14 + hash(i, 3) * 4, ca = Math.cos(a), sa = Math.sin(a);
+    for (let s = 0; s <= Lf; s += 0.5) {
+      const px = tx + ca * s, py = ty + sa * s, pz = cz + 1 + s * 0.55 - s * s * 0.05;
+      const wv = (1 - s / Lf) * 3.2 + 0.6;
+      for (let o = -wv; o <= wv; o += 0.5) {
+        const col = Math.abs(o) < 0.6 ? FROND_D : ((Math.floor(s * 1.4) + (o > 0 ? 1 : 0)) % 2 ? FROND : (o > 0 ? FROND_L : FROND));
+        v.set(px - sa * o, py + ca * o, pz - Math.abs(o) * 0.45, col);
+      }
+    }
+  }
+  for (let k = 0; k < 4; k++) { const a = k * 1.6 + seed; v.fillSphere(tx + Math.cos(a) * 1.8, ty + Math.sin(a) * 1.8, cz - 1, 1.3, COCO, MAT_SATIN); }
+  v.fillSphere(tx, ty, cz + 0.5, 1.8, FROND_D);
+  return v.build({ normals: true, pivot: [c, c, 0] });
+}
+function buildBanana(seed) {
+  const W = 28, L = 28, H = 27, c = (W - 1) / 2, v = createVolume(W, L, H);
+  for (let z = 0; z <= 13; z++) for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (x * x + y * y <= 4.6) v.set(c + x, c + y, z, (z + x) % 4 === 0 ? BAN_S : P("#8fae4c"));
+  for (let i = 0; i < 7; i++) {
+    const a = i / 7 * Math.PI * 2 + seed, ca = Math.cos(a), sa = Math.sin(a), Lf = 10 + hash(i, 5) * 3, z0 = 11 + (i % 3) * 2;
+    for (let s = 0; s <= Lf; s += 0.35) {
+      const pz = z0 + s * 0.9 - s * s * 0.075, wv = Math.sin(Math.PI * Math.min(1, s / Lf * 0.92 + 0.08)) * 4.4 + 0.6;
+      for (let o = -wv; o <= wv; o += 0.35) {
+        if (Math.abs(o) > wv - 1 && hash(Math.round(s * 1.5), i * 3 + (o > 0 ? 1 : 0), 11) < 0.28) continue; // torn edges
+        const col = Math.abs(o) < 0.6 ? BAN_S : (o > 0 ? BAN : BAN_D);
+        const x = c + ca * s - sa * o, y = c + sa * s + ca * o, z = pz - Math.abs(o) * 0.22;
+        v.set(x, y, z, col); v.set(x, y, z - 1, BAN_D);
+      }
+    }
+  }
+  v.fillSphere(c + 3, c + 1, 10, 2.2, P("#b8cf4a")); v.fillSphere(c + 3.5, c + 1, 7, 1.6, P("#7a2b52"));
+  return v.build({ normals: true, pivot: [c, c, 0] });
+}
+function buildBush(seed) {
+  const W = 16, c = (W - 1) / 2, H = 11, v = createVolume(W, W, H);
+  const R = 6.6, Rz = R * Math.sqrt(1 - SQ * SQ) / LIFT * 1.35;
+  for (let z = 0; z < H; z++) for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+    const dx = x - c, dy = y - c, dz = (z - 1.5) / Rz;
+    const rr = Math.hypot(dx, dy) / (R + (vnoise(x * 0.6, y * 0.6 + z, seed) - 0.5) * 1.6);
+    if (rr * rr + Math.max(0, dz) ** 2 > 1 || dz < -0.4) continue;
+    const n = hash(x, y * 7 + z, seed);
+    let col = n < 0.35 ? LEAF : LEAF_L;
+    if (n > 0.93 && rr > 0.55) col = RED;
+    v.set(x, y, z, col);
+  }
+  for (let k = 0; k < 7; k++) { const a = k * 2.1 + seed, r = 4 + (k % 2); const x = c + Math.cos(a) * r, y = c + Math.sin(a) * r, z = 4 + (k % 3) * 1.5; v.set(x, y, z, RED); v.set(x + 1, y, z, RED_D); v.set(x, y + 1, z, RED); v.set(x + 0.5, y + 0.5, z + 1, YEL); }
+  return v.build({ normals: true, pivot: [c, c, 0] });
+}
+function buildJar() {
+  const W = 10, c = 4.5, H = 10, v = createVolume(W, W, H);
+  const prof = (z) => z < 1 ? 2.6 : z < 7 ? 2.6 + Math.sin((z - 1) / 6 * Math.PI) * 1.8 : z < 8 ? 2.4 : 2.9;
+  for (let z = 0; z < 9; z++) for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+    const r = Math.hypot(x - c, y - c), p = prof(z);
+    if (r > p) continue;
+    if (z >= 7 && r < p - 1) { if (z === 7) v.set(x, y, z, P("#24384a")); continue; }
+    v.set(x, y, z, z === 4 ? P("#c9a24a") : z % 3 === 0 ? P("#5a2f18") : P("#71401f"), MAT_SATIN);
+  }
+  return v.build({ normals: true, pivot: [c, c, 0] });
+}
+function buildLamp(night) {
+  const v = createVolume(6, 6, 22);
+  v.fillBox(2, 2, 0, 3, 3, 15, POST); v.fillBox(1, 1, 0, 4, 4, 1, UMPAK);
+  v.fillBox(1, 1, 16, 4, 4, 19, night ? LAMP_HOT : P("#e8f0e6"), 0, night);
+  for (const [x, y] of [[1, 1], [4, 1], [1, 4], [4, 4]]) v.fillBox(x, y, 16, x, y, 19, BEAM);
+  v.fillBox(0, 0, 20, 5, 5, 20, BEAM); v.fillBox(1, 1, 21, 4, 4, 21, BEAM);
+  return v.build({ normals: true, pivot: [2.5, 2.5, 0] });
+}
+function buildMoto(night) {
+  const v = createVolume(7, 18, 11), cx = 3;
+  for (const yc of [3.5, 14]) for (let y = 0; y < 18; y++) for (let z = 0; z < 8; z++) {
+    const d = Math.hypot(y - yc, z - 3.5);
+    if (d < 3.6) for (const x of [2, 3, 4]) if (x === 3 || d < 3.1) v.set(x, y, z, d > 2.4 ? P("#1d1d20") : P("#9aa0a6"), d > 2.4 ? 0 : MAT_SATIN);
+  }
+  v.fillBox(2, 5, 4, 4, 12, 6, P("#c8302b")); v.fillBox(2, 4, 7, 4, 9, 7, P("#26262a")); v.fillBox(2, 11, 6, 4, 14, 8, P("#c8302b"));
+  v.fillBox(0, 13, 9, 6, 14, 9, P("#3a3a3e")); v.fillBox(2, 15, 7, 4, 15, 8, night ? LAMP_HOT : P("#f3f0d8"), 0, night);
+  v.fillBox(2, 2, 6, 4, 4, 7, P("#26262a"));
+  return v.build({ normals: true, pivot: [cx, 8.5, 0] });
+}
+function buildChicken(peck) {
+  const v = createVolume(6, 8, 8);
+  v.fillSphere(2.5, 3.5, 3.2, 2.3, P("#f5f1e6")); v.fillBox(2, 1, 4, 3, 1, 6, P("#e9e1cc"));
+  const hy = peck ? 6.2 : 5.5, hz = peck ? 2.2 : 5.6;
+  v.fillSphere(2.5, hy, hz, 1.3, P("#fbf8ef")); v.fillBox(2, hy - 0.5, hz + 1, 3, hy + 0.5, hz + 1.8, RED); v.fillBox(2, hy + 1.4, hz - 0.2, 3, hy + 1.6, hz + 0.2, P("#f2b53a"));
+  v.fillBox(2, 3, 0, 2, 3, 1, P("#e8a23a")); v.fillBox(3, 4, 0, 3, 4, 1, P("#e8a23a"));
+  return v.build({ normals: true, pivot: [2.5, 3.5, 0] });
+}
+
+const t0 = performance.now();
+const HOUSE = [buildHouse(false), buildHouse(true)], ISLAND = buildIsland();
+const PALMS = [buildPalm(0.3, 44, 7), buildPalm(1.7, 50, -8), buildPalm(2.9, 38, 5)];
+const BANANA = buildBanana(0.4), BUSHES = [buildBush(1), buildBush(2), buildBush(3)], JAR = buildJar();
+const LAMP = [buildLamp(false), buildLamp(true)], MOTO = [buildMoto(false), buildMoto(true)], CHICK = [buildChicken(false), buildChicken(true)];
+console.info("kampung volumes built in", Math.round(performance.now() - t0), "ms");
+
+// island-local placement (x right, y toward the viewer at turn 0)
+const PROPS = [
+  { k: "palm", i: 0, x: -46, y: -32, yaw: 0.3, ph: 0 },
+  { k: "palm", i: 1, x: 47, y: -14, yaw: 1.2, ph: 2 },
+  { k: "palm", i: 2, x: 44, y: 46, yaw: -0.8, ph: 4 },
+  { k: "banana", x: -47, y: 6, yaw: 0.6 },
+  { k: "banana", x: -32, y: -50, yaw: 2.4 },
+  { k: "bush", i: 0, x: -17, y: 31, yaw: 0 }, { k: "bush", i: 1, x: 18, y: 30, yaw: 1 },
+  { k: "bush", i: 2, x: 54, y: 18, yaw: 2 }, { k: "bush", i: 0, x: -54, y: 30, yaw: 3 }, { k: "bush", i: 2, x: 30, y: -50, yaw: 4 },
+  { k: "jar", x: -9, y: 29, yaw: 0 },
+  { k: "lamp", x: -9, y: 54, yaw: 0 }, { k: "lamp", x: 9, y: 54, yaw: 0 },
+  { k: "moto", x: 24, y: 40, yaw: 0.9 },
+];
+const chickens = [0, 1, 2].map(i => ({ x: -8 + i * 9, y: 38 + (i % 2) * 5, h: i * 2, t: i, peck: 0 }));
+const fireflies = Array.from({ length: 18 }, (_, i) => ({ cx: [-17, 18, 54, -54, 30, -47, -40][i % 7] * 1, cy: [31, 30, 18, 30, -50, 6, 40][i % 7], ph: i * 1.7, r: 6 + (i % 4) * 2, z: 6 + (i % 5) * 3 }));
+const stars = Array.from({ length: 90 }, (_, i) => ({ u: hash(i, 1, 77), v: hash(i, 2, 77), b: hash(i, 3, 77), ph: hash(i, 4, 77) * 6 }));
+const clouds = Array.from({ length: 4 }, (_, i) => ({ u: i / 4 + hash(i, 1, 5) * 0.2, v: 0.08 + hash(i, 2, 5) * 0.22, s: 0.7 + hash(i, 3, 5) * 0.6 }));
+const smoke = [];
+let smokeAcc = 0;
+
+// ---------- interaction ----------
+const st = { yaw: -0.55, vel: 0, dragging: false, idle: 9 };
+orbitControls(view.canvas, st, { yawSpeed: 0.012 });
+let night = 0, nightTarget = 0;
+const btn = document.getElementById("dn");
+function toggle() { nightTarget = nightTarget ? 0 : 1; btn.textContent = nightTarget ? "☀ Day" : "☾ Night"; document.body.classList.toggle("night", !!nightTarget); }
+btn.addEventListener("click", toggle);
+addEventListener("keydown", (e) => { if (e.key === "n" || e.key === "N") toggle(); if (e.key === "ArrowLeft") st.yaw -= 0.15; if (e.key === "ArrowRight") st.yaw += 0.15; });
+
+// intro: slice-spread settle (stacks arrive stretched and spring down onto the island)
+let intro = 0;
+
+const lerp = (a, b, t) => a + (b - a) * t;
+const lerpC = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+const SKY_D = [P("#5fb8e6"), P("#7cc6ec"), P("#97d3ef"), P("#b2dff2"), P("#cbe9f3"), P("#ddf0f2")];
+const SKY_N = [P("#060b20"), P("#0a1330"), P("#0f1b3e"), P("#15244c"), P("#1c2e58"), P("#253a66")];
+const SMOKE_RAMP = { 1: [packRgba(178, 180, 186), packRgba(208, 210, 214), packRgba(236, 236, 240)] };
+const SMOKE_RAMP_N = { 1: [packRgba(62, 70, 98), packRgba(82, 90, 120), packRgba(104, 112, 140)] };
+
+let last = performance.now(), T = 0;
+// translucent dithered smoke wisp, depth-tested against the shared z-buffer
+function wisp(stage, cx, cy, r, a, depth, col) {
+  const { aw, ah, buf32, idBuf, zBuf } = stage;
+  for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
+    if (x < 0 || y < 0 || x >= aw || y >= ah) continue;
+    const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / r;
+    if (d > 1) continue;
+    const cover = a * (d < 0.5 ? 1 : 1 - (d - 0.5) * 1.6);
+    if (BAYER4[((y & 3) << 2) | (x & 3)] >= cover * 16) continue;
+    const i = y * aw + x;
+    if (idBuf[i] && zBuf[i] > depth) continue;
+    const c = buf32[i], k = 0.6;
+    const rr = (c & 255) + (col[0] - (c & 255)) * k, gg = (c >>> 8 & 255) + (col[1] - (c >>> 8 & 255)) * k, bb = (c >>> 16 & 255) + (col[2] - (c >>> 16 & 255)) * k;
+    buf32[i] = (0xff000000 | (bb << 16) | (gg << 8) | rr) >>> 0;
+  }
+}
+function frame(now) {
+  const dt = Math.max(0, Math.min(1 / 30, (now - last) / 1000)); last = now; T += dt; intro += dt;
+  st.idle += dt;
+  if (!st.dragging) { st.yaw += st.vel * dt; st.vel *= Math.exp(-2.2 * dt); if (st.idle > 1.5) st.yaw += 0.16 * dt * Math.min(1, (st.idle - 1.5)); }
+  night += (nightTarget - night) * Math.min(1, dt * 2.4);
+  if (Math.abs(nightTarget - night) < 0.002) night = nightTarget;
+  const n = night, th = st.yaw, ct = Math.cos(th), sn = Math.sin(th);
+  const rot = (x, y) => [x * ct - y * sn, x * sn + y * ct];
+
+  const { stage, aw, ah } = view;
+  const buf = stage.buf32;
+  const originX = Math.floor(aw / 2), originY = Math.floor(Math.min(ah * 0.6, ah / 2 + 34));
+  const light = makeLight([lerp(-0.5, 0.35, n), lerp(-0.42, -0.6, n), 0.78], SQ, { ambient: lerp(1.0, 0.8, n), emissiveBoost: 1.1 + n * 0.15 });
+  const dc = { originX, originY, squash: SQ, lift: LIFT, light };
+
+  // sky: stepped bands, clouds by day, stars + moon by night
+  stage.clear(0);
+  const bands = SKY_D.length;
+  for (let y = 0; y < ah; y++) {
+    const k = Math.min(bands - 1, Math.floor(y / ah * bands * 1.25));
+    const c = packRgba(...lerpC(SKY_D[k], SKY_N[k], n));
+    buf.fill(c, y * aw, y * aw + aw);
+    if ((y & 3) === 0 && y > 0) { const kk = Math.min(bands - 1, Math.floor((y - 1) / ah * bands * 1.25)); if (kk !== k) for (let x = (y >> 2) & 1; x < aw; x += 2) buf[(y - 1) * aw + x] = c; }
+  }
+  if (n < 0.98) for (const cl of clouds) {
+    const cx = ((cl.u + T * 0.004) % 1.2 - 0.1) * aw, cy = cl.v * ah, s = cl.s;
+    for (const [ox, oy, r] of [[0, 0, 9], [10, 2, 7], [-10, 3, 6], [4, -5, 7]]) {
+      const R = r * s;
+      for (let y = Math.floor(cy + oy * s - R * 0.6); y <= cy + oy * s + R * 0.6; y++) for (let x = Math.floor(cx + ox * s - R); x <= cx + ox * s + R; x++) {
+        if (x < 0 || y < 0 || x >= aw || y >= ah || y > cy + 4 * s) continue;
+        const d = Math.hypot((x - cx - ox * s) / R, (y - cy - oy * s) / (R * 0.6));
+        if (d > 1 || BAYER4[((y & 3) << 2) | (x & 3)] < n * 16) continue;
+        buf[y * aw + x] = y > cy + 1 * s ? packRgba(...lerpC(P("#e4f2f7"), SKY_N[1], n)) : packRgba(...lerpC(P("#ffffff"), SKY_N[2], n));
+      }
+    }
+  }
+  if (n > 0.02) {
+    for (const s of stars) {
+      const x = Math.floor(s.u * aw), y = Math.floor(s.v * ah * 0.62);
+      const tw = Math.sin(T * 2 + s.ph) * 0.5 + 0.5;
+      if (BAYER4[((y & 3) << 2) | (x & 3)] >= n * 16) continue;
+      const b = s.b > 0.85 ? 255 : 170 + tw * 60;
+      buf[y * aw + x] = packRgba(b, b, Math.min(255, b + 20));
+      if (s.b > 0.93 && tw > 0.6 && x > 0 && y > 0 && x < aw - 1) { const d = packRgba(120, 130, 170); buf[y * aw + x - 1] = d; buf[y * aw + x + 1] = d; buf[(y - 1) * aw + x] = d; buf[(y + 1) * aw + x] = d; }
+    }
+    // crescent moon
+    const mx = Math.floor(aw * 0.8), my = Math.floor(ah * 0.16), mr = 8;
+    for (let y = -mr - 1; y <= mr + 1; y++) for (let x = -mr - 1; x <= mr + 1; x++) {
+      const d = Math.hypot(x, y), d2 = Math.hypot(x - 4, y - 2);
+      const px = mx + x, py = my + y;
+      if (px < 0 || py < 0 || px >= aw || py >= ah || BAYER4[((py & 3) << 2) | (px & 3)] >= n * 16) continue;
+      if (d <= mr && d2 > mr - 1) buf[py * aw + px] = d2 < mr ? packRgba(230, 222, 180) : packRgba(255, 246, 205);
+      else if (d <= mr + 1 && d2 > mr - 1) buf[py * aw + px] = packRgba(60, 70, 110);
+    }
+  }
+
+  // ---- stacks ----
+  const settle = (delay) => { const t = Math.max(0, intro - delay); return t <= 0 ? 2.6 : 1 + 1.6 * Math.exp(-t * 4.2) * Math.cos(t * 9); };
+  const isl = place(ISLAND, 0, 0, 0, th);
+  draw(stage, isl, dc, 511);
+  const shadowers = [];
+  const [hx, hy] = rot(HOUSE_X, HOUSE_Y);
+  const house = place(HOUSE[n > 0.5 ? 1 : 0], hx, hy, 0, th);
+  house.sliceSpread = Math.max(1, settle(0.15)); house.spreadZ0 = 0;
+  draw(stage, house, dc, 2); shadowers.push(house);
+  let pid = 3;
+  for (const p of PROPS) {
+    const [x, y] = rot(p.x, p.y);
+    const vol = p.k === "palm" ? PALMS[p.i] : p.k === "banana" ? BANANA : p.k === "bush" ? BUSHES[p.i] : p.k === "jar" ? JAR : p.k === "lamp" ? LAMP[n > 0.5 ? 1 : 0] : MOTO[n > 0.5 ? 1 : 0];
+    const inst = place(vol, x, y, 0, th + p.yaw);
+    inst.sliceSpread = Math.max(1, settle(0.35 + ((pid * 0.07) % 0.5))); inst.spreadZ0 = 0;
+    if (p.k === "palm" || p.k === "banana") { const w = Math.sin(T * 1.1 + (p.ph || 0)) * (p.k === "palm" ? 1.6 : 0.7); inst.swayX = w; inst.swayY = w * 0.3; }
+    draw(stage, inst, dc, pid++); shadowers.push(inst);
+  }
+  for (const c of chickens) {
+    c.t -= dt;
+    if (c.t <= 0) { c.t = 0.6 + hash(c.x | 0, T * 10 | 0, 3) * 1.6; c.h += (hash(T * 100 | 0, c.y | 0, 1) - 0.5) * 2.4; c.peck = hash(c.x * 10 | 0, T * 50 | 0, 2) < 0.45 ? 1 : 0; }
+    if (!c.peck && n < 0.5) { c.x += -Math.sin(c.h) * 7 * dt; c.y += Math.cos(c.h) * 7 * dt; }
+    if (lamanD(c.x, c.y) > 0.9) c.h = Math.atan2(-(0 - c.x), 39 - c.y);
+    const [x, y] = rot(c.x, c.y);
+    const inst = place(CHICK[c.peck && (T * 6 | 0) % 2 ? 1 : 0], x, y, 0, th + c.h);
+    draw(stage, inst, dc, pid++); shadowers.push(inst);
+  }
+  shadowMultiply(stage, scratch, shadowers, { originX, originY, squash: SQ, near: lerp(0.66, 0.8, n), far: lerp(0.82, 0.9, n), onlyPad: true });
+  applyOutlines(stage, { outlineCol: packRgba(30, 20, 16), creaseCol: packRgba(52, 34, 24) });
+
+  // ---- night: blue grade on the diorama, warm window spill on the ground, emissive bloom ----
+  if (n > 0.01) {
+    grade(stage, [lerp(1, 0.5, n), lerp(1, 0.56, n), lerp(1, 0.9, n)], [0, 0, 10 * n], true);
+    const pools = [[-30, -8, 16], [30, -8, 16], [0, 31, 18], [0, -46, 12], [-9, 54, 10], [9, 54, 10]];
+    for (const [x, y, r] of pools) { const [wx, wy] = rot(x, y + (x === 0 && y > 50 ? 0 : 0)); lightPool(stage, originX + wx, originY + wy * SQ, r, SQ, [255, 190, 90], 0.3 * n); }
+    glow(stage, 0.55 * n, n > 0.6 ? 3 : 0);
+  }
+
+  // ---- chimney smoke: emitted at the chimney's pose at birth, then only wind + buoyancy ----
+  smokeAcc += dt;
+  if (smokeAcc > 0.42) {
+    smokeAcc = 0;
+    const [x, y] = rot(HOUSE_X + 33 - 25.5, HOUSE_Y + 5 - 36.5);
+    smoke.push({ x, y, z: 36, age: 0, life: 3.4, seed: hash(T * 100 | 0, 3, 9) });
+  }
+  for (let i = smoke.length - 1; i >= 0; i--) {
+    const p = smoke[i]; p.age += dt; p.x += (5 + Math.sin(p.age * 1.7 + p.seed * 6) * 2) * dt; p.y -= 1.5 * dt; p.z += (7 - p.age * 1.2) * dt;
+    if (p.age > p.life) { smoke.splice(i, 1); continue; }
+    const u = p.age / p.life, r = 1.4 + Math.sqrt(u) * 3.4, a = (u < 0.1 ? u / 0.1 : 1 - (u - 0.1) / 0.9) * 0.9;
+    wisp(stage, originX + p.x, originY + p.y * SQ - p.z, r, a, p.y * light.cosE + p.z * light.sinE, n > 0.5 ? [120, 130, 160] : [236, 238, 242]);
+  }
+  // ---- fireflies (kelip-kelip): depth-tested single pixels with a tiny cross when bright ----
+  if (n > 0.5) for (const f of fireflies) {
+    const blink = Math.sin(T * 3.1 + f.ph * 2.3);
+    if (blink < 0.1) continue;
+    const a = T * 0.5 + f.ph;
+    const lx = f.cx + Math.cos(a) * f.r, ly = f.cy + Math.sin(a * 1.3) * f.r * 0.6, lz = f.z + Math.sin(T * 1.7 + f.ph) * 2;
+    const [wx, wy] = rot(lx, ly);
+    const sx = Math.round(originX + wx), sy = Math.round(originY + wy * SQ - lz), d = wy * light.cosE + lz * light.sinE;
+    if (sx < 1 || sy < 1 || sx >= aw - 1 || sy >= ah - 1) continue;
+    const i = sy * aw + sx;
+    if (stage.idBuf[i] && stage.zBuf[i] > d) continue;
+    buf[i] = packRgba(236, 255, 140);
+    if (blink > 0.75) { const h = packRgba(150, 190, 70); for (const o of [-1, 1, -aw, aw]) if (!(stage.idBuf[i + o] && stage.zBuf[i + o] > d)) buf[i + o] = h; }
+  }
+  view.present();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__kampung = { st, toggle, setNight(v) { night = nightTarget = v; btn.textContent = v ? "☀ Day" : "☾ Night"; document.body.classList.toggle("night", !!v); }, skipIntro() { intro = 9; } };
+</script>
+</body>
+</html>

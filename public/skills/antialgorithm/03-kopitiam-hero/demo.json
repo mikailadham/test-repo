@@ -1,0 +1,37 @@
+{
+  "skill": "antialgorithm",
+  "id": "03-kopitiam-hero",
+  "title": "Kopitiam website hero",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Build the hero section of the website for a 60-year-old kopitiam in George Town, Penang, as one HTML file.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "Cream page with a Playfair serif headline, a Peranakan-tile pattern, an illustrated cup in a circle, an 'Est. 1966' badge, two buttons and a row of stats."
+  },
+  "with": {
+    "file": "with/index.html?at=sat-0930",
+    "thumb": "with/thumb.jpg",
+    "note": "A flash photo of one marble table: OPEN or SHUT spelled in chopsticks, with plates from whichever stalls are cooking right now in Penang. Stalls that are resting sit in the dark."
+  },
+  "difference": "Plain Claude built a template hero: headline, buttons, stats. The skill's hero answers what a visitor actually wants to know, which stalls are cooking right now, and the picture changes with the hour.",
+  "interaction": "The skill's version follows the real time in Penang, so most of the day it shows SHUT. Here it opens at Saturday 9:30am, when the stalls are cooking; remove ?at=sat-0930 from the address to see it live.",
+  "credits": [
+    {
+      "what": "Playfair Display and Inter fonts (without/fonts)",
+      "source": "https://fontsource.org (Google Fonts)",
+      "license": "OFL-1.1"
+    },
+    {
+      "what": "Archivo font (with/fonts)",
+      "source": "https://fontsource.org (Google Fonts)",
+      "license": "OFL-1.1"
+    },
+    {
+      "what": "antialgorithm skill (SKILL.md, visuals.md, seed.py, moves.py, check.py)",
+      "source": "https://github.com/mankidev/antialgorithm",
+      "license": "MIT"
+    }
+  ]
+}

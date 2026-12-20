@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hock Lam Kopitiam · George Town, Penang · Since 1966</title>
+<style>
+  @font-face { font-family: "Playfair Display"; src: url("fonts/playfair-display-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Playfair Display"; src: url("fonts/playfair-display-latin-700-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
+  @font-face { font-family: "Inter"; src: url("fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Inter"; src: url("fonts/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+  :root {
+    --cream: #f7efe1;
+    --paper: #fbf6ec;
+    --coffee: #3b2416;
+    --coffee-2: #6b4329;
+    --tile: #1f6f63;
+    --tile-light: #cfe5df;
+    --red: #b3352b;
+    --gold: #d9a441;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Inter", system-ui, sans-serif; color: var(--coffee); background: var(--cream); }
+
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 85% 30%, rgba(217,164,65,.18), transparent 45%),
+      var(--cream);
+  }
+  /* Peranakan-tile inspired pattern band */
+  .hero::before {
+    content: "";
+    position: absolute; inset: 0 0 auto auto;
+    width: 42%; height: 100%;
+    background-color: var(--tile-light);
+    background-image:
+      radial-gradient(circle at 50% 50%, var(--tile) 0 6px, transparent 7px),
+      radial-gradient(circle at 0 0, var(--tile) 0 10px, transparent 11px),
+      radial-gradient(circle at 100% 0, var(--tile) 0 10px, transparent 11px),
+      radial-gradient(circle at 0 100%, var(--tile) 0 10px, transparent 11px),
+      radial-gradient(circle at 100% 100%, var(--tile) 0 10px, transparent 11px),
+      linear-gradient(45deg, transparent 46%, rgba(31,111,99,.35) 47% 53%, transparent 54%),
+      linear-gradient(-45deg, transparent 46%, rgba(31,111,99,.35) 47% 53%, transparent 54%);
+    background-size: 56px 56px;
+    opacity: .55;
+    clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  nav {
+    position: relative; z-index: 2;
+    display: flex; align-items: center; justify-content: space-between;
+    max-width: 1200px; margin: 0 auto; padding: 28px 32px;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--coffee); }
+  .logo-mark {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--red); color: var(--paper);
+    display: grid; place-items: center;
+    font-family: "Playfair Display", serif; font-weight: 700; font-size: 18px;
+    box-shadow: inset 0 0 0 3px var(--paper), 0 0 0 2px var(--red);
+  }
+  .logo-text { line-height: 1.1; }
+  .logo-text strong { font-family: "Playfair Display", serif; font-size: 20px; display: block; }
+  .logo-text span { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--coffee-2); }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--coffee); font-weight: 600; font-size: 15px; }
+  .nav-links a:hover { color: var(--red); }
+  .nav-cta {
+    padding: 10px 20px; border-radius: 999px; border: 2px solid var(--coffee);
+    text-decoration: none; color: var(--coffee); font-weight: 600; font-size: 14px;
+  }
+
+  .hero-inner {
+    position: relative; z-index: 2;
+    max-width: 1200px; margin: 0 auto; padding: 40px 32px 80px;
+    display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--paper); border: 1px solid rgba(59,36,22,.15);
+    padding: 8px 14px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; color: var(--coffee-2);
+  }
+  .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tile); }
+  h1 {
+    font-family: "Playfair Display", serif; font-weight: 700;
+    font-size: clamp(40px, 5.6vw, 72px); line-height: 1.05;
+    margin: 24px 0 20px; letter-spacing: -.01em;
+  }
+  h1 em { color: var(--red); font-style: italic; }
+  .lead { font-size: 18px; line-height: 1.65; color: var(--coffee-2); max-width: 520px; }
+  .ctas { display: flex; gap: 14px; margin-top: 34px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 16px 28px; border-radius: 999px;
+    font-weight: 600; font-size: 16px; text-decoration: none;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .btn-primary { background: var(--coffee); color: var(--paper); box-shadow: 0 10px 24px rgba(59,36,22,.25); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(59,36,22,.3); }
+  .btn-ghost { background: transparent; color: var(--coffee); border: 2px solid rgba(59,36,22,.25); }
+  .btn-ghost:hover { border-color: var(--coffee); }
+
+  .stats { display: flex; gap: 40px; margin-top: 48px; }
+  .stat strong { display: block; font-family: "Playfair Display", serif; font-size: 34px; color: var(--coffee); }
+  .stat span { font-size: 13px; color: var(--coffee-2); }
+
+  .visual { position: relative; display: grid; place-items: center; }
+  .card {
+    position: relative;
+    width: min(420px, 100%); aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--paper);
+    box-shadow: 0 30px 60px rgba(59,36,22,.18), inset 0 0 0 14px #fff, inset 0 0 0 16px rgba(59,36,22,.08);
+    display: grid; place-items: center;
+  }
+  .card svg { width: 78%; height: auto; }
+  .steam path { animation: rise 3.5s ease-in-out infinite; opacity: 0; }
+  .steam path:nth-child(2) { animation-delay: .8s; }
+  .steam path:nth-child(3) { animation-delay: 1.6s; }
+  @keyframes rise {
+    0% { transform: translateY(10px); opacity: 0; }
+    40% { opacity: .7; }
+    100% { transform: translateY(-16px); opacity: 0; }
+  }
+  .badge {
+    position: absolute; top: 6%; right: 2%;
+    width: 120px; height: 120px; border-radius: 50%;
+    background: var(--red); color: var(--paper);
+    display: grid; place-items: center; text-align: center;
+    transform: rotate(-12deg);
+    box-shadow: 0 12px 24px rgba(179,53,43,.3);
+    font-family: "Playfair Display", serif;
+  }
+  .badge small { display: block; font-family: "Inter", sans-serif; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; }
+  .badge b { font-size: 34px; line-height: 1; }
+  .note {
+    position: absolute; bottom: 4%; left: -2%;
+    background: #fff; border-radius: 16px; padding: 14px 18px;
+    box-shadow: 0 14px 30px rgba(59,36,22,.15);
+    font-size: 14px; display: flex; gap: 12px; align-items: center;
+  }
+  .note .ico { width: 36px; height: 36px; border-radius: 10px; background: var(--tile-light); display: grid; place-items: center; color: var(--tile); font-weight: 700; }
+  .note strong { display: block; font-size: 14px; }
+  .note span { color: var(--coffee-2); font-size: 12px; }
+
+  @media (max-width: 900px) {
+    .hero::before { width: 100%; height: 38%; top: auto; bottom: 0; clip-path: polygon(0 20%, 100% 0, 100% 100%, 0 100%); }
+    .nav-links { display: none; }
+    .hero-inner { grid-template-columns: 1fr; padding-top: 12px; gap: 40px; }
+    .stats { gap: 24px; }
+    .badge { width: 96px; height: 96px; }
+    .badge b { font-size: 26px; }
+  }
+  @media (max-width: 480px) {
+    nav { padding: 20px; }
+    .nav-cta { display: none; }
+    .hero-inner { padding: 8px 20px 56px; }
+    .lead { font-size: 16px; }
+    .btn { padding: 14px 22px; font-size: 15px; }
+    .stat strong { font-size: 26px; }
+    .note { left: 0; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <nav>
+    <a href="#" class="logo">
+      <div class="logo-mark">HL</div>
+      <div class="logo-text">
+        <strong>Hock Lam Kopitiam</strong>
+        <span>George Town · Since 1966</span>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#story">Our Story</a></li>
+      <li><a href="#visit">Visit</a></li>
+    </ul>
+    <a href="#visit" class="nav-cta">Find us</a>
+  </nav>
+
+  <div class="hero-inner">
+    <div class="copy">
+      <span class="eyebrow"><span class="dot"></span> Open daily · 7am – 3pm · Lebuh Chulia</span>
+      <h1>Sixty years of <em>kopi</em>, kaya &amp; good mornings.</h1>
+      <p class="lead">Since 1966, three generations of our family have roasted coffee beans in butter and sugar, toasted bread over charcoal and served George Town its breakfast — the same way, at the same marble tables.</p>
+      <div class="ctas">
+        <a href="#menu" class="btn btn-primary">See our menu →</a>
+        <a href="#visit" class="btn btn-ghost">Get directions</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong>60</strong><span>years in George Town</span></div>
+        <div class="stat"><strong>3</strong><span>generations</span></div>
+        <div class="stat"><strong>800+</strong><span>cups poured daily</span></div>
+      </div>
+    </div>
+
+    <div class="visual">
+      <div class="card">
+        <svg viewBox="0 0 300 260" aria-label="A cup of kopi on a saucer">
+          <g class="steam" fill="none" stroke="#b08a6a" stroke-width="5" stroke-linecap="round">
+            <path d="M120 70 C 110 50, 135 40, 122 18"/>
+            <path d="M150 66 C 140 46, 165 36, 152 14"/>
+            <path d="M180 70 C 170 50, 195 40, 182 18"/>
+          </g>
+          <ellipse cx="150" cy="222" rx="130" ry="26" fill="#e9dcc7"/>
+          <ellipse cx="150" cy="216" rx="110" ry="20" fill="#fff" stroke="#d9c7aa" stroke-width="3"/>
+          <path d="M70 92 H230 L214 196 Q210 214 190 214 H110 Q90 214 86 196 Z" fill="#fff" stroke="#d9c7aa" stroke-width="3"/>
+          <path d="M80 120 H220" stroke="#1f6f63" stroke-width="6"/>
+          <path d="M82 134 H218" stroke="#1f6f63" stroke-width="2"/>
+          <path d="M230 112 C 268 110, 270 168, 222 170" fill="none" stroke="#d9c7aa" stroke-width="10"/>
+          <ellipse cx="150" cy="92" rx="80" ry="12" fill="#5a3520"/>
+          <ellipse cx="140" cy="90" rx="40" ry="5" fill="#7a4a2c" opacity=".7"/>
+        </svg>
+      </div>
+      <div class="badge"><div><small>Est.</small><b>1966</b><small>Penang</small></div></div>
+      <div class="note">
+        <div class="ico">★</div>
+        <div><strong>Kopi-O &amp; roti bakar</strong><span>Our bestseller since day one</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+</body>
+</html>

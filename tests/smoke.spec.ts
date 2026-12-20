@@ -1,11 +1,14 @@
 import { test, expect } from '@playwright/test';
 import { builtPages, scrollThrough, watchErrors } from './helpers';
 
-test('gallery lists all 42 components in three sets and links the built ones', async ({ page }) => {
+test('gallery lists all 42 components in three sets, then the five skills, and links the built ones', async ({
+  page,
+}) => {
   const errors = watchErrors(page);
   await page.goto('/');
-  await expect(page.locator('.set')).toHaveCount(3);
-  await expect(page.locator('.list > li')).toHaveCount(42);
+  await expect(page.locator('.set')).toHaveCount(4);
+  await expect(page.locator('.list > li')).toHaveCount(47);
+  await expect(page.locator('a.row[href^="/skills/"]')).toHaveCount(5);
   await expect(page.locator('a.row[href^="/c/"]')).toHaveCount(builtPages.length);
   await expect(page.locator('a.row[href^="/backgrounds/"]')).toHaveCount(22);
   await expect(page.locator('a.set-link[href="/backgrounds"]')).toBeVisible();

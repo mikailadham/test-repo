@@ -1,0 +1,26 @@
+{
+  "skill": "antialgorithm",
+  "id": "04-kampung-cozy-game",
+  "title": "Cozy kampung game pitch",
+  "kind": "text",
+  "aspect": "16:10",
+  "prompt": "Give me a name and a one-paragraph pitch for a cozy game set in a Malaysian kampung, plus its core loop in three bullets.",
+  "without": {
+    "file": "without/pitch.md",
+    "thumb": "without/thumb.jpg",
+    "note": "'Kampung Kita': come back to grandma's stilt house, farm, fish, cook nasi lemak and rendang, and bring the village and its festivals back to life."
+  },
+  "with": {
+    "file": "with/pitch.md",
+    "thumb": "with/thumb.jpg",
+    "note": "'Take This to Mak Ngah': you are the kid carrying covered plates between two feuding aunts' kitchens. A plate never goes back empty, and you decide what to repeat at each door."
+  },
+  "difference": "The plain pitch is a farming life-sim decorated with Malaysian props. The skill builds the whole game from one everyday kampung custom, returning a neighbour's plate with food on it. It also drops the headers and bold labels and ends with one question about who the game is for.",
+  "credits": [
+    {
+      "what": "antialgorithm skill (SKILL.md, visuals.md, seed.py, moves.py, check.py)",
+      "source": "https://github.com/mankidev/antialgorithm",
+      "license": "MIT"
+    }
+  ]
+}

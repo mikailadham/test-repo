@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Port Calvera Night Grand Prix — Tickets</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root {
+    --night: #070b1a;
+    --navy: #0e1530;
+    --neon: #ff2d55;
+    --cyan: #2de2e6;
+    --gold: #ffc857;
+    --fg: #f1f3ff;
+    --muted: #8a93b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--night); color: var(--fg); font-family: 'Inter', system-ui, sans-serif; }
+  h1, h2, h3, .hud, .display { font-family: 'Rajdhani', sans-serif; text-transform: uppercase; }
+  a { color: inherit; text-decoration: none; }
+  .btn { display: inline-block; background: var(--neon); color: #fff; font-family: 'Rajdhani'; font-weight: 700; font-size: 17px; letter-spacing: .08em; text-transform: uppercase; padding: 13px 26px; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); transition: background .2s; }
+  .btn:hover { background: #ff5577; }
+  .btn.ghost { background: transparent; box-shadow: inset 0 0 0 2px var(--cyan); color: var(--cyan); clip-path: none; }
+
+  nav { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; justify-content: space-between; align-items: center; padding: 16px 32px; background: linear-gradient(rgba(7,11,26,.95), rgba(7,11,26,0)); }
+  .brand { font-family: 'Rajdhani'; font-weight: 700; font-size: 22px; letter-spacing: .06em; }
+  .brand span { color: var(--neon); }
+  nav .links { display: flex; gap: 28px; font-size: 14px; color: var(--muted); }
+  nav .links a:hover { color: var(--fg); }
+
+  /* hero */
+  .hero { position: relative; height: 100vh; min-height: 640px; overflow: hidden; display: flex; align-items: flex-end; padding: 0 32px 80px; }
+  #sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero-inner { position: relative; z-index: 2; max-width: 760px; }
+  .date { color: var(--cyan); font-weight: 600; letter-spacing: .2em; font-size: 14px; text-transform: uppercase; }
+  .hero h1 { font-size: clamp(56px, 10vw, 140px); line-height: .85; font-weight: 700; margin: 14px 0 20px; }
+  .hero h1 em { font-style: normal; color: transparent; -webkit-text-stroke: 2px var(--neon); }
+  .hero p { color: #c5cbe6; font-size: 19px; max-width: 520px; line-height: 1.5; }
+  .hero .cta { margin-top: 30px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .countdown { position: absolute; right: 32px; bottom: 80px; z-index: 2; display: flex; gap: 18px; text-align: center; }
+  .countdown div { background: rgba(14,21,48,.75); border: 1px solid rgba(45,226,230,.25); padding: 12px 14px; min-width: 76px; }
+  .countdown b { font-family: 'Rajdhani'; font-size: 40px; display: block; line-height: 1; }
+  .countdown small { color: var(--muted); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+
+  /* lap */
+  .lap { position: relative; height: 700vh; background: radial-gradient(ellipse at 50% 40%, #121a3d, var(--night) 70%); }
+  .lap-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  .track-wrap { position: absolute; inset: 70px 360px 20px 20px; }
+  .track-wrap svg { width: 100%; height: 100%; }
+  .water { fill: #0a1430; }
+  .track-edge { fill: none; stroke: #1c2650; stroke-width: 22; stroke-linejoin: round; }
+  .track { fill: none; stroke: #2a3566; stroke-width: 12; stroke-linejoin: round; }
+  .trail { fill: none; stroke: var(--neon); stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 6px var(--neon)); }
+  .car { fill: #fff; filter: drop-shadow(0 0 10px var(--neon)) drop-shadow(0 0 4px #fff); }
+  .corner text { fill: var(--muted); font-family: 'Rajdhani'; font-weight: 600; font-size: 16px; }
+  .corner circle { fill: var(--night); stroke: var(--muted); stroke-width: 2; }
+  .corner.on circle { fill: var(--gold); stroke: var(--gold); }
+  .corner.on text { fill: var(--gold); }
+  .buildings rect { fill: #10183a; }
+  .buildings rect.lit { fill: #ffc857; opacity: .5; }
+  .hud { position: absolute; left: 32px; top: 90px; display: flex; gap: 26px; }
+  .hud div { min-width: 90px; }
+  .hud b { font-size: 46px; font-weight: 700; line-height: 1; display: block; font-variant-numeric: tabular-nums; }
+  .hud small { color: var(--muted); font-size: 12px; letter-spacing: .14em; font-family: 'Inter'; }
+  .hud .spd b { color: var(--cyan); }
+  .panel { position: absolute; right: 32px; top: 50%; transform: translateY(-50%); width: 320px; }
+  .ticket { background: linear-gradient(160deg, #18214a, #0e1530); border: 1px solid rgba(45,226,230,.2); padding: 26px; position: relative; transition: opacity .3s; }
+  .ticket::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--neon); }
+  .ticket .zone { color: var(--cyan); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; }
+  .ticket h3 { font-size: 34px; line-height: 1; margin: 8px 0 10px; }
+  .ticket p { color: #c5cbe6; font-size: 15px; line-height: 1.5; min-height: 70px; }
+  .ticket .row { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
+  .ticket .price { font-family: 'Rajdhani'; font-size: 32px; font-weight: 700; }
+  .ticket .price small { font-size: 14px; color: var(--muted); }
+  .sector-bar { display: flex; gap: 6px; margin-top: 16px; }
+  .sector-bar i { flex: 1; height: 6px; background: #1c2650; }
+  .sector-bar i.done { background: #b84dff; }
+  .sector-bar i.cur { background: var(--gold); }
+
+  section.block { padding: 120px 32px; max-width: 1200px; margin: 0 auto; }
+  .head h2 { font-size: clamp(40px, 6vw, 76px); line-height: .9; }
+  .head p { color: var(--muted); margin: 14px 0 50px; font-size: 18px; max-width: 560px; }
+  .tiers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .tier { background: var(--navy); padding: 26px; border-top: 3px solid var(--cyan); display: flex; flex-direction: column; }
+  .tier.hot { border-top-color: var(--neon); background: linear-gradient(180deg, #2a1030, var(--navy)); }
+  .tier h3 { font-size: 26px; }
+  .tier .from { color: var(--muted); font-size: 13px; margin-top: 16px; }
+  .tier .price { font-family: 'Rajdhani'; font-size: 42px; font-weight: 700; line-height: 1; }
+  .tier ul { list-style: none; color: #c5cbe6; font-size: 14px; line-height: 2; margin: 16px 0 22px; flex: 1; }
+  .tier ul li::before { content: "▸ "; color: var(--neon); }
+  .badge { align-self: flex-start; background: var(--neon); font-size: 11px; font-weight: 700; letter-spacing: .1em; padding: 4px 8px; margin-bottom: 10px; text-transform: uppercase; }
+
+  .sched { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .day { border: 1px solid #1c2650; padding: 26px; }
+  .day h3 { font-size: 28px; color: var(--cyan); }
+  .day ul { list-style: none; margin-top: 14px; }
+  .day li { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid #1c2650; font-size: 15px; }
+  .day li b { font-family: 'Rajdhani'; color: var(--gold); min-width: 52px; }
+
+  .final { text-align: center; padding: 140px 32px; background: linear-gradient(180deg, var(--night), #1a0b24); }
+  .final h2 { font-size: clamp(48px, 9vw, 120px); line-height: .9; }
+  .final p { color: var(--muted); margin: 18px 0 30px; font-size: 18px; }
+  footer { padding: 30px 32px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; border-top: 1px solid #1c2650; flex-wrap: wrap; gap: 10px; }
+
+  @media (max-width: 900px) {
+    nav { padding: 14px 18px; }
+    nav .links { display: none; }
+    .hero { padding: 0 18px 150px; }
+    .countdown { left: 18px; right: auto; bottom: 40px; gap: 8px; }
+    .countdown div { min-width: 64px; padding: 8px; }
+    .countdown b { font-size: 28px; }
+    .track-wrap { inset: 130px 10px 230px 10px; }
+    .hud { left: 18px; top: 70px; gap: 16px; }
+    .hud b { font-size: 30px; }
+    .hud div { min-width: 0; }
+    .panel { left: 12px; right: 12px; width: auto; top: auto; bottom: 14px; transform: none; }
+    .ticket { padding: 16px 18px; }
+    .ticket h3 { font-size: 24px; }
+    .ticket p { font-size: 13px; min-height: 0; }
+    .ticket .row { margin-top: 10px; }
+    .tiers, .sched { grid-template-columns: 1fr; }
+    section.block { padding: 80px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="brand" href="#">PORT CALVERA <span>GP</span></a>
+  <div class="links"><a href="#lap">The lap</a><a href="#tickets">Tickets</a><a href="#schedule">Schedule</a></div>
+  <a class="btn" href="#tickets" style="padding:9px 20px;font-size:15px">Buy tickets</a>
+</nav>
+
+<header class="hero">
+  <canvas id="sky"></canvas>
+  <div class="hero-inner">
+    <div class="date">20 – 22 August 2027 · Under the lights</div>
+    <h1>Port Calvera<br><em>Night</em> Grand Prix</h1>
+    <p>5.1 km of harbour-front streets, 19 corners and 300 km/h past the water — after dark. Three nights of racing, music and the best seats in the city.</p>
+    <div class="cta"><a class="btn" href="#tickets">Get tickets</a><a class="btn ghost" href="#lap">Ride the lap ↓</a></div>
+  </div>
+  <div class="countdown" id="countdown">
+    <div><b id="cd-d">00</b><small>Days</small></div>
+    <div><b id="cd-h">00</b><small>Hours</small></div>
+    <div><b id="cd-m">00</b><small>Mins</small></div>
+    <div><b id="cd-s">00</b><small>Secs</small></div>
+  </div>
+</header>
+
+<section class="lap" id="lap">
+  <div class="lap-sticky">
+    <div class="hud">
+      <div><b id="lapTime">0:00.000</b><small>LAP TIME</small></div>
+      <div class="spd"><b id="speed">0</b><small>KM/H</small></div>
+      <div><b id="gear">N</b><small>GEAR</small></div>
+    </div>
+    <div class="track-wrap">
+      <svg viewBox="0 0 800 560" id="trackSvg">
+        <path class="water" d="M0 400 Q 200 360 360 420 T 800 380 L800 560 L0 560 Z"/>
+        <g class="buildings" id="bld"></g>
+        <path class="track-edge" id="edge"/>
+        <path class="track" id="track"/>
+        <path class="trail" id="trail"/>
+        <g id="corners"></g>
+        <circle class="car" id="car" r="7"/>
+      </svg>
+    </div>
+    <div class="panel">
+      <div class="ticket" id="ticket">
+        <div class="zone" id="tZone">Start / finish</div>
+        <h3 id="tName">Pit Straight Grandstand</h3>
+        <p id="tDesc">Watch the grid line up under the lights and the pit stops below you.</p>
+        <div class="row"><div class="price" id="tPrice">RM 1,280 <small>/ 3 days</small></div><a class="btn" href="#tickets" style="padding:10px 18px;font-size:15px">Select</a></div>
+        <div class="sector-bar"><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="tickets">
+  <div class="head"><h2>Tickets</h2><p>All tickets include access to the circuit park, fan zone and evening concerts. Kids under 12 go free in walkabout zones.</p></div>
+  <div class="tiers">
+    <div class="tier"><h3>Walkabout</h3><div class="from">3-day from</div><div class="price">RM 298</div><ul><li>Zone 4 access</li><li>Big screens</li><li>Concerts nightly</li></ul><a class="btn" href="#">Buy</a></div>
+    <div class="tier"><h3>Marina Grandstand</h3><div class="from">3-day from</div><div class="price">RM 680</div><ul><li>Reserved seat</li><li>Chicane + harbour view</li><li>Zone 3 + 4 access</li></ul><a class="btn" href="#">Buy</a></div>
+    <div class="tier hot"><span class="badge">Selling fast</span><h3>Pit Straight</h3><div class="from">3-day from</div><div class="price">RM 1,280</div><ul><li>Start/finish view</li><li>Pit lane above</li><li>Podium ceremony</li></ul><a class="btn" href="#">Buy</a></div>
+    <div class="tier"><h3>Harbour Club</h3><div class="from">3-day from</div><div class="price">RM 4,900</div><ul><li>Hospitality suite</li><li>Food &amp; drinks</li><li>Pit lane walk</li></ul><a class="btn" href="#">Enquire</a></div>
+  </div>
+</section>
+
+<section class="block" id="schedule" style="padding-top:0">
+  <div class="head"><h2>Race weekend</h2><p>All times local. Gates open at 4 pm each day.</p></div>
+  <div class="sched">
+    <div class="day"><h3>Fri 20 Aug</h3><ul><li><b>18:30</b>Practice 1</li><li><b>21:00</b>Practice 2</li><li><b>22:30</b>Harbour stage concert</li></ul></div>
+    <div class="day"><h3>Sat 21 Aug</h3><ul><li><b>18:30</b>Practice 3</li><li><b>21:00</b>Qualifying</li><li><b>22:30</b>Fan zone DJ set</li></ul></div>
+    <div class="day"><h3>Sun 22 Aug</h3><ul><li><b>19:00</b>Drivers' parade</li><li><b>20:00</b>Grand Prix — 61 laps</li><li><b>22:15</b>Podium &amp; fireworks</li></ul></div>
+  </div>
+</section>
+
+<section class="final">
+  <h2>Lights out<br>at 8 pm.</h2>
+  <p>Grandstands sold out last year in 9 days.</p>
+  <a class="btn" href="#tickets">Secure your seat</a>
+</section>
+
+<footer><span>© 2027 Port Calvera Night Grand Prix · A fictional event</span><span>Accessibility · Getting here · FAQ · Terms</span></footer>
+
+<script>
+// ---- hero skyline canvas ----
+(() => {
+  const c = document.getElementById('sky'), x = c.getContext('2d');
+  let W, H, bl = [], t = 0;
+  function size() {
+    W = c.width = c.clientWidth * devicePixelRatio; H = c.height = c.clientHeight * devicePixelRatio;
+    bl = []; let px = 0;
+    while (px < W) { const w = (30 + Math.random() * 80) * devicePixelRatio; bl.push({ x: px, w, h: (80 + Math.random() * 300) * devicePixelRatio, seed: Math.random() }); px += w + 4 * devicePixelRatio; }
+  }
+  function draw() {
+    t += 1;
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#05081a'); g.addColorStop(.6, '#1a1040'); g.addColorStop(1, '#2a0f35');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const base = H * .72;
+    bl.forEach(b => {
+      x.fillStyle = '#0b1030'; x.fillRect(b.x, base - b.h, b.w, b.h);
+      for (let yy = base - b.h + 10; yy < base - 10; yy += 14 * devicePixelRatio) for (let xx = b.x + 6; xx < b.x + b.w - 6; xx += 12 * devicePixelRatio) {
+        const on = Math.sin(xx * 12.9 + yy * 78.2 + b.seed * 100) > .55;
+        if (on) { x.fillStyle = 'rgba(255,200,87,.55)'; x.fillRect(xx, yy, 4 * devicePixelRatio, 6 * devicePixelRatio); }
+      }
+    });
+    // water + reflections
+    x.fillStyle = '#060a1c'; x.fillRect(0, base, W, H - base);
+    for (let i = 0; i < 60; i++) {
+      const yy = base + 6 + i * 4 * devicePixelRatio, off = Math.sin(t * .03 + i) * 20;
+      x.fillStyle = `rgba(255,45,85,${.25 - i * .004})`; x.fillRect(W * .2 + off, yy, W * .25, 2);
+      x.fillStyle = `rgba(45,226,230,${.18 - i * .003})`; x.fillRect(W * .6 - off, yy, W * .2, 2);
+    }
+    // streak of a car passing on the bridge road
+    const sx = (t * 18) % (W * 1.6) - W * .3;
+    const sg = x.createLinearGradient(sx - 300, 0, sx, 0); sg.addColorStop(0, 'rgba(255,45,85,0)'); sg.addColorStop(1, 'rgba(255,45,85,1)');
+    x.fillStyle = sg; x.fillRect(sx - 300, base - 6, 300, 4 * devicePixelRatio);
+    requestAnimationFrame(draw);
+  }
+  addEventListener('resize', size); size(); draw();
+})();
+
+// ---- countdown ----
+const race = new Date('2027-08-22T20:00:00+08:00');
+function cd() {
+  let s = Math.max(0, (race - Date.now()) / 1000);
+  const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); s = Math.floor(s - m * 60);
+  [['cd-d', d], ['cd-h', h], ['cd-m', m], ['cd-s', s]].forEach(([id, v]) => document.getElementById(id).textContent = String(v).padStart(2, '0'));
+}
+cd(); setInterval(cd, 1000);
+
+// ---- the lap ----
+const P = [[120,300],[300,300],[420,300],[470,270],[470,200],[420,170],[380,120],[420,80],[560,80],[640,110],[690,170],[680,250],[620,280],[600,330],[660,360],[700,400],[640,450],[480,440],[340,430],[200,440],[110,420],[80,360],[120,300]];
+function smooth(p) {
+  let d = `M${p[0]}`;
+  for (let i = 0; i < p.length - 1; i++) {
+    const p0 = p[i - 1] || p[p.length - 2], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p[1];
+    const k = 0.18;
+    d += ` C${p1[0] + (p2[0] - p0[0]) * k},${p1[1] + (p2[1] - p0[1]) * k} ${p2[0] - (p3[0] - p1[0]) * k},${p2[1] - (p3[1] - p1[1]) * k} ${p2[0]},${p2[1]}`;
+  }
+  return d;
+}
+const D = smooth(P);
+['edge', 'track', 'trail'].forEach(id => document.getElementById(id).setAttribute('d', D));
+const trail = document.getElementById('trail'), car = document.getElementById('car');
+const L = trail.getTotalLength();
+trail.style.strokeDasharray = L; trail.style.strokeDashoffset = L;
+
+// city blocks inside the circuit
+const bld = document.getElementById('bld');
+for (let i = 0; i < 26; i++) {
+  const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  const x = 160 + Math.random() * 440, y = 120 + Math.random() * 260;
+  r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', 14 + Math.random() * 30); r.setAttribute('height', 10 + Math.random() * 24);
+  if (Math.random() > .7) r.setAttribute('class', 'lit');
+  bld.appendChild(r);
+}
+
+const stops = [
+  { at: 0, n: 'T1', zone: 'Start / finish', name: 'Pit Straight Grandstand', desc: 'Watch the grid line up under the lights and the pit stops right below you.', price: 'RM 1,280' },
+  { at: .14, n: 'T3', zone: 'Sector 1 · Zone 2', name: 'Lighthouse Hairpin', desc: 'Heaviest braking zone on the lap: 310 to 80 km/h. Overtakes happen here.', price: 'RM 820' },
+  { at: .38, n: 'T8', zone: 'Sector 2 · Zone 3', name: 'Old Town Esses', desc: 'Cars flick between century-old shophouses inches from the walls.', price: 'RM 590' },
+  { at: .62, n: 'T13', zone: 'Sector 2 · Zone 3', name: 'Marina Chicane', desc: 'Grandstand on the water. Yachts behind you, sparks in front of you.', price: 'RM 680' },
+  { at: .8, n: 'T16', zone: 'Sector 3 · Zone 4', name: 'Harbour Bridge Straight', desc: 'Walkabout zone along the fastest part of the circuit: 318 km/h top speed.', price: 'RM 298' },
+];
+const cg = document.getElementById('corners');
+stops.forEach(s => {
+  const p = trail.getPointAtLength(L * s.at + 1);
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'corner');
+  g.innerHTML = `<circle cx="${p.x}" cy="${p.y}" r="7"/><text x="${p.x + 12}" y="${p.y - 12}">${s.n}</text>`;
+  cg.appendChild(g); s.el = g;
+});
+
+// speed model: slow at corners, fast on straights
+function speedAt(p) {
+  let v = 300;
+  stops.slice(1).forEach(s => { const d = Math.abs(p - s.at); if (d < .06) v = Math.min(v, 90 + d / .06 * 210); });
+  return v;
+}
+const lap = document.getElementById('lap');
+const tName = document.getElementById('tName'), tZone = document.getElementById('tZone'), tDesc = document.getElementById('tDesc'), tPrice = document.getElementById('tPrice');
+const bars = [...document.querySelectorAll('.sector-bar i')];
+let cur = -1;
+function update() {
+  const r = lap.getBoundingClientRect();
+  const p = Math.min(1, Math.max(0, -r.top / (lap.offsetHeight - innerHeight)));
+  trail.style.strokeDashoffset = L * (1 - p);
+  const pt = trail.getPointAtLength(L * p);
+  car.setAttribute('cx', pt.x); car.setAttribute('cy', pt.y);
+  const v = p === 0 ? 0 : Math.round(speedAt(p));
+  document.getElementById('speed').textContent = v;
+  document.getElementById('gear').textContent = v === 0 ? 'N' : Math.min(8, Math.max(2, Math.ceil(v / 42)));
+  const tt = p * 92.417;
+  document.getElementById('lapTime').textContent = `${Math.floor(tt / 60)}:${(tt % 60).toFixed(3).padStart(6, '0')}`;
+  let s = 0; stops.forEach((st, i) => { if (p >= st.at) s = i; st.el.classList.toggle('on', p >= st.at); });
+  if (s !== cur) {
+    cur = s; const st = stops[s];
+    tName.textContent = st.name; tZone.textContent = st.zone; tDesc.textContent = st.desc;
+    tPrice.innerHTML = `${st.price} <small>/ 3 days</small>`;
+  }
+  const sec = Math.min(2, Math.floor(p * 3));
+  bars.forEach((b, i) => { b.className = i < sec ? 'done' : i === sec ? 'cur' : ''; });
+}
+addEventListener('scroll', update, { passive: true });
+addEventListener('resize', update);
+update();
+</script>
+</body>
+</html>

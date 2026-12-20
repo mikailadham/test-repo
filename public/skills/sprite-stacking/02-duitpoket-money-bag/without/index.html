@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DuitPoket – Money Bag Pickup</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #f5f3ec; overflow: hidden; font-family: ui-monospace, Menlo, Consolas, monospace; color: #064e56; }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { image-rendering: pixelated; display: block; cursor: pointer; }
+  header { position: absolute; top: 14px; left: 18px; right: 18px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+  .brand { font-weight: 700; font-size: 20px; letter-spacing: .5px; }
+  .bal { background: #064e56; color: #f5f3ec; padding: 6px 12px; border-radius: 999px; font-size: 14px; }
+  #hint { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 13px; opacity: .75; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="c"></canvas></div>
+<header><div class="brand">DuitPoket</div><div class="bal" id="bal">Balance RM 1,250.00</div></header>
+<div id="hint">Click or tap the bag to collect it</div>
+<script>
+const W = 192, H = 120;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+cv.width = W; cv.height = H;
+function fit() { const s = Math.min(innerWidth / W, innerHeight / H); cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px'; }
+addEventListener('resize', fit); fit();
+const img = ctx.createImageData(W, H), buf = img.data;
+const hex = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const BG = hex('#f5f3ec');
+const TEAL = ['#03181d', '#064e56', '#0b6b74', '#2a8d93', '#6cc0bd'].map(hex);
+const GOLD = ['#6b3f0a', '#b07a14', '#e2ac2c', '#f7d35a', '#fff1b0'].map(hex);
+const CREAM = hex('#f5f3ec'), CREAM2 = hex('#d9d3c2');
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+function px(x, y, c) { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; buf[i] = c[0]; buf[i + 1] = c[1]; buf[i + 2] = c[2]; buf[i + 3] = 255; }
+function tone(pal, l, x, y) { const d = (BAYER[(y & 3) * 4 + (x & 3)] / 16 - 0.5) * 0.22; let k = Math.round((l + d) * (pal.length - 1)); return pal[Math.max(0, Math.min(pal.length - 1, k))]; }
+const L = (() => { const v = [-0.55, 0.6, 0.6], l = Math.hypot(...v); return v.map(a => a / l); })();
+
+// "RM" in a tiny pixel font
+const GLYPH = ['1110 10001', '1001 11011', '1110 10101', '1010 10001', '1001 10001'].map(r => r.replace(' ', '0'));
+// bag profile: radius as a function of height h (0 bottom .. 1 top)
+function prof(h) {
+  if (h < 0.7) { const t = (h - 0.34) / 0.38; return Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), 2.6)), 1 / 2.6); }
+  if (h < 0.8) return 0.30;
+  const t = (h - 0.8) / 0.2; return 0.30 + 0.16 * Math.sin(t * Math.PI * 0.75);
+}
+function drawBag(cx, by, spin, sx, sy, alpha) {
+  const R = 24 * sx, HB = 50 * sy;
+  for (let y = 0; y < HB; y++) {
+    const h = y / HB, r = prof(h) * R;
+    const sy0 = Math.round(by - y);
+    // frilly top edge
+    if (h > 0.93) { continue; }
+    for (let x = -Math.ceil(r); x <= Math.ceil(r); x++) {
+      if (Math.abs(x) > r) continue;
+      if (h > 0.86) { const wav = Math.sin((x / r) * 6 + spin * 0) * 0.5 + 0.5; if ((h - 0.86) / 0.07 > wav) continue; }
+      const nx = x / (r + 0.01), phi = Math.asin(Math.max(-1, Math.min(1, nx)));
+      const nz = Math.cos(phi);
+      // vertical slope from profile
+      const dr = (prof(Math.min(1, h + 0.02)) - prof(Math.max(0, h - 0.02))) / 0.04 * R / HB;
+      let n = [nx, -dr * 0.6 - (h < 0.08 ? 0.6 : 0), nz]; const nl = Math.hypot(...n); n = n.map(a => a / nl);
+      let lam = Math.max(0, n[0] * L[0] + n[1] * L[1] + n[2] * L[2]);
+      let col;
+      if (h > 0.74 && h < 0.82) col = tone(GOLD, 0.25 + lam * 0.75, x, y); // rope tie
+      else {
+        col = tone(TEAL, 0.12 + lam * 0.85, cx + x, sy0);
+        // RM mark wraps around the bag surface
+        let u = phi + spin; u = Math.atan2(Math.sin(u), Math.cos(u));
+        if (Math.abs(u) < 0.8 && h > 0.2 && h < 0.52) {
+          const gx = Math.floor((u + 0.8) / 1.6 * 10), gy = Math.floor((0.52 - h) / 0.32 * 5);
+          if (GLYPH[gy] && GLYPH[gy][gx] === '1') col = lam > 0.45 ? CREAM : CREAM2;
+        }
+      }
+      px(cx + x, sy0, col);
+    }
+  }
+}
+function drawCoin(cx, cy, r, spin) {
+  const c = Math.cos(spin), rx = Math.max(0.6, r * Math.abs(c));
+  for (let y = -r; y <= r; y++) for (let x = -Math.ceil(rx) - 1; x <= Math.ceil(rx) + 1; x++) {
+    const e = (x * x) / (rx * rx) + (y * y) / (r * r);
+    if (e <= 1) {
+      let l = 0.55 + 0.35 * (-y / r) * 0.6 + (c > 0 ? 0.1 : -0.05);
+      if (e > 0.62) l -= 0.25; // rim
+      if (e < 0.18 && Math.abs(c) > 0.5) l += 0.2;
+      px(cx + x, cy + y, tone(GOLD, l, x, y));
+    } else if (Math.abs(c) < 0.35 && Math.abs(x) <= 1 && Math.abs(y) <= r) px(cx + x, cy + y, GOLD[1]);
+  }
+}
+function shadow(cx, cy, rx, ry, k) {
+  for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) {
+    if ((x * x) / (rx * rx) + (y * y) / (ry * ry) <= 1 && BAYER[((cy + y) & 3) * 4 + ((cx + x) & 3)] / 16 < k) px(cx + x, cy + y, [214, 208, 192]);
+  }
+}
+function sparkle(x, y, t) { const s = Math.floor(t) % 2 ? 2 : 1; const c = [255, 255, 255]; px(x, y, c); for (let i = 1; i <= s; i++) { px(x + i, y, c); px(x - i, y, c); px(x, y + i, c); px(x, y - i, c); } }
+
+// ---------- state ----------
+let bal = 1250, state = 'idle', popT = 0, burst = [], floats = [];
+const coins = [0, 1, 2, 3, 4].map(i => ({ a: i * Math.PI * 2 / 5, s: i * 0.7 }));
+function money(v) { return 'RM ' + v.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+cv.addEventListener('pointerdown', () => {
+  if (state !== 'idle') return;
+  state = 'pop'; popT = 0;
+  for (let i = 0; i < 18; i++) burst.push({ x: W / 2, y: 62, vx: (Math.random() - 0.5) * 90, vy: -40 - Math.random() * 70, s: Math.random() * 6, life: 1.4 });
+  bal += 50; document.getElementById('bal').textContent = 'Balance ' + money(bal);
+  floats.push({ x: W / 2, y: 40, t: 0 });
+});
+
+let last = performance.now(), T = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt;
+  for (let i = 0; i < buf.length; i += 4) { buf[i] = BG[0]; buf[i + 1] = BG[1]; buf[i + 2] = BG[2]; buf[i + 3] = 255; }
+  // dotted floor pattern
+  for (let y = 84; y < H; y += 6) for (let x = (y / 6 & 1) * 6; x < W; x += 12) px(x, y, [230, 226, 214]);
+  const groundY = 96;
+  let scale = 1;
+  if (state === 'pop') { popT += dt; scale = Math.max(0, 1 - popT * 4); if (popT > 1.4) { state = 'spawn'; popT = 0; } }
+  else if (state === 'spawn') { popT += dt; scale = Math.min(1, popT * 2.5); if (popT > 0.4) state = 'idle'; }
+  // bounce
+  const ph = (T * 1.3) % 1, hop = Math.sin(ph * Math.PI);
+  const lift = hop * 16, squash = ph < 0.08 || ph > 0.92 ? 0.12 * (1 - Math.min(ph, 1 - ph) / 0.08) : 0;
+  const spin = T * 2.2;
+  if (scale > 0) shadow(W / 2, groundY + 1, Math.round(20 - lift * 0.5), Math.round(4 - lift * 0.1), 0.55 * scale);
+  // coins orbiting: back half first
+  const orbit = coins.map(c => { const a = c.a + T * 1.4; return { x: W / 2 + Math.cos(a) * 38, z: Math.sin(a), y: groundY - 30 - lift * 0.6 + Math.sin(T * 3 + c.a) * 3, s: c.s + T * 5 }; });
+  if (scale > 0) for (const o of orbit) if (o.z < 0) drawCoin(Math.round(o.x), Math.round(o.y + o.z * 6), 4, o.s);
+  if (scale > 0) drawBag(W / 2, groundY - lift, spin, (1 + squash) * scale, (1 - squash) * scale);
+  if (scale > 0) for (const o of orbit) if (o.z >= 0) drawCoin(Math.round(o.x), Math.round(o.y + o.z * 6), 5, o.s);
+  // burst coins
+  for (const b of burst) { b.vy += 160 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.s += dt * 10; b.life -= dt; if (b.y > groundY) { b.y = groundY; b.vy *= -0.45; b.vx *= 0.7; } drawCoin(Math.round(b.x), Math.round(b.y - 4), 4, b.s); }
+  burst = burst.filter(b => b.life > 0);
+  // sparkles
+  if (state === 'idle') for (let i = 0; i < 3; i++) { const a = T * 0.7 + i * 2.1; if (Math.sin(T * 4 + i * 1.7) > 0.4) sparkle(Math.round(W / 2 + Math.cos(a * 1.3) * 30), Math.round(groundY - 40 - lift + Math.sin(a) * 18), T * 6); }
+  ctx.putImageData(img, 0, 0);
+  // floating +RM text
+  ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
+  for (const f of floats) { f.t += dt; ctx.globalAlpha = Math.max(0, 1 - f.t); ctx.fillStyle = '#064e56'; ctx.fillText('+RM 50', f.x, f.y - f.t * 20); }
+  ctx.globalAlpha = 1; floats = floats.filter(f => f.t < 1);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

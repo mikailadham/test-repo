@@ -1,0 +1,56 @@
+{
+  "skill": "claude-shorts",
+  "id": "04-invented-umbrella",
+  "title": "How you invented the umbrella",
+  "kind": "video",
+  "aspect": "9:16",
+  "prompt": "Make a 30-second vertical cartoon short: how you invented the umbrella.",
+  "without": {
+    "file": "without/video.mp4",
+    "thumb": "without/thumb.jpg",
+    "note": "Flat canvas slideshow: an emoji face under a different umbrella shape per stage (leaf, skin, paper, steel) with stage headings and subtitles."
+  },
+  "with": {
+    "file": "with/video.mp4",
+    "thumb": "with/thumb.jpg",
+    "note": "A 3D cartoon kampung lane in the rain: you hold a leaf, then a leaf roof on a bamboo frame that the wind flips, a folding oiled-paper parasol, a London aside where Jonas Hanway is jeered, and a cloth-and-steel umbrella."
+  },
+  "difference": "The skill built the evolution-ladder formula (each fix has a flaw that forces the next rung) with a real historical aside (Jonas Hanway, 1750s London) and a score that steps up a key at each rung, in one continuous 3D set instead of title cards.",
+  "credits": [
+    {
+      "what": "Narration voice (Kokoro-82M, voice af_heart, run offline via kokoro-onnx)",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "license": "Apache-2.0"
+    },
+    {
+      "what": "kokoro-onnx runtime and ONNX model files",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx",
+      "license": "MIT"
+    },
+    {
+      "what": "Inter font (WITHOUT version text)",
+      "source": "https://github.com/rsms/inter",
+      "license": "OFL-1.1"
+    },
+    {
+      "what": "Noto Color Emoji (WITHOUT version pictures)",
+      "source": "https://github.com/googlefonts/noto-emoji",
+      "license": "OFL-1.1"
+    },
+    {
+      "what": "Claude Shorts skill pack: cartoon-3d-short kit (toon cards, ink, lens blur, grade, lights, paint textures), audio DSP / instrument / SFX synthesis code",
+      "source": "https://github.com/fahniazz/claude-shorts-skills",
+      "license": "MIT"
+    },
+    {
+      "what": "Word timings: faster-whisper with the Whisper small model",
+      "source": "https://github.com/SYSTRAN/faster-whisper",
+      "license": "MIT"
+    },
+    {
+      "what": "Remotion (video renderer) and three.js (3D)",
+      "source": "https://www.remotion.dev / https://threejs.org",
+      "license": "Remotion License (free tier) / MIT"
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+ "body": {
+  "w": 26,
+  "l": 60,
+  "h": 13,
+  "offset": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "pivot": [
+   12.5,
+   29.5,
+   0.0
+  ],
+  "normals": true,
+  "emissive": true,
+  "materials": true
+ },
+ "wheel_front_p0": {
+  "w": 4,
+  "l": 9,
+  "h": 9,
+  "offset": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "pivot": [
+   2.0,
+   5.5,
+   0.0
+  ],
+  "normals": true,
+  "emissive": false,
+  "materials": true
+ },
+ "wheel_front_p1": {
+  "w": 4,
+  "l": 9,
+  "h": 9,
+  "offset": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "pivot": [
+   2.0,
+   5.5,
+   0.0
+  ],
+  "normals": true,
+  "emissive": false,
+  "materials": true
+ },
+ "wheel_front_p2": {
+  "w": 4,
+  "l": 9,
+  "h": 9,
+  "offset": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "pivot": [
+   2.0,
+   5.5,
+   0.0
+  ],
+  "normals": true,
+  "emissive": false,
+  "materials": true
+ },
+ "wheel_front_p3": {
+  "w": 4,
+  "l": 9,
+  "h": 9,
+  "offset": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "pivot": [
+   2.0,
+   5.5,
+   0.0
+  ],
+  "normals": true,
+  "emissive": false,
+  "materials": true
+ },
+ "wheel_rear_p0": {
+  "w": 5,
+  "l": 9,
+  "h": 10,
+  "offset": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "pivot": [
+   2.5,
+   5.5,
+   0.0
+  ],
+  "normals": true,
+  "emissive": false,
+  "materials": true
+ },
+ "wheel_rear_p1": {
+  "w": 5,
+  "l": 9,
+  "h": 10,
+  "offset": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "pivot": [
+   2.5,
+   5.5,
+   0.0
+  ],
+  "normals": true,
+  "emissive": false,
+  "materials": true
+ },
+ "wheel_rear_p2": {
+  "w": 5,
+  "l": 9,
+  "h": 10,
+  "offset": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "pivot": [
+   2.5,
+   5.5,
+   0.0
+  ],
+  "normals": true,
+  "emissive": false,
+  "materials": true
+ },
+ "wheel_rear_p3": {
+  "w": 5,
+  "l": 9,
+  "h": 10,
+  "offset": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "pivot": [
+   2.5,
+   5.5,
+   0.0
+  ],
+  "normals": true,
+  "emissive": false,
+  "materials": true
+ }
+}

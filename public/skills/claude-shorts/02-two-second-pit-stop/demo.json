@@ -1,0 +1,56 @@
+{
+  "skill": "claude-shorts",
+  "id": "02-two-second-pit-stop",
+  "title": "The two-second pit stop",
+  "kind": "video",
+  "aspect": "9:16",
+  "prompt": "Make a 30-second vertical cartoon short about an F1 pit crew changing four tyres in two seconds.",
+  "without": {
+    "file": "without/video.mp4",
+    "thumb": "without/thumb.jpg",
+    "note": "Flat top-down canvas diagram: a red car shape, dots for the crew, labels like JACK and ZIP!, a green light and a subtitle box."
+  },
+  "with": {
+    "file": "with/video.mp4",
+    "thumb": "with/thumb.jpg",
+    "note": "A 3D cartoon pit box: a generic yellow open-wheel car brakes in, a 20-strong crew lifts it on two jacks, three people per wheel, a macro of the single wheel nut, the green light, and a pit board reading 1.8."
+  },
+  "difference": "The skill staged the stop as a filmed scene with cuts (crane, low jack angle, macro of the nut, the fan who looks up too late) and built the script around a real record (1.8 s) and a reading-speed hook, instead of a labelled diagram.",
+  "credits": [
+    {
+      "what": "Narration voice (Kokoro-82M, voice af_heart, run offline via kokoro-onnx)",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "license": "Apache-2.0"
+    },
+    {
+      "what": "kokoro-onnx runtime and ONNX model files",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx",
+      "license": "MIT"
+    },
+    {
+      "what": "Inter font (WITHOUT version text)",
+      "source": "https://github.com/rsms/inter",
+      "license": "OFL-1.1"
+    },
+    {
+      "what": "Noto Color Emoji (WITHOUT version pictures)",
+      "source": "https://github.com/googlefonts/noto-emoji",
+      "license": "OFL-1.1"
+    },
+    {
+      "what": "Claude Shorts skill pack: cartoon-3d-short kit (toon cards, ink, lens blur, grade, lights, paint textures), audio DSP / instrument / SFX synthesis code",
+      "source": "https://github.com/fahniazz/claude-shorts-skills",
+      "license": "MIT"
+    },
+    {
+      "what": "Word timings: faster-whisper with the Whisper small model",
+      "source": "https://github.com/SYSTRAN/faster-whisper",
+      "license": "MIT"
+    },
+    {
+      "what": "Remotion (video renderer) and three.js (3D)",
+      "source": "https://www.remotion.dev / https://threejs.org",
+      "license": "Remotion License (free tier) / MIT"
+    }
+  ]
+}
