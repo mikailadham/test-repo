@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a mechanical watch keeps time</title>
+<style>
+  :root { --bg:#14120f; --card:#1e1b17; --ink:#efe8dc; --muted:#a99f8f; --gold:#d9b25f; --ruby:#c0283c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family: Georgia, "Times New Roman", serif; line-height:1.6; }
+  .wrap { max-width:1160px; margin:0 auto; padding:28px 28px 40px; }
+  h1 { font-weight:normal; font-size:clamp(26px,3.2vw,38px); margin:0 0 4px; }
+  .lede { color:var(--muted); margin:0 0 20px; max-width:760px; font-size:17px; }
+  .grid { display:grid; grid-template-columns:1.1fr 1fr; gap:22px; }
+  .card { background:var(--card); border-radius:12px; padding:18px; border:1px solid #2d2822; }
+  svg { width:100%; height:auto; display:block; }
+  .controls { display:flex; gap:14px; align-items:center; flex-wrap:wrap; font-family:system-ui, sans-serif; font-size:14px; margin-top:8px; }
+  button { background:var(--gold); color:#1a1612; border:0; border-radius:6px; padding:8px 14px; font-weight:600; cursor:pointer; }
+  input[type=range] { width:160px; }
+  h2 { font-size:20px; font-weight:normal; color:var(--gold); margin:0 0 6px; }
+  .chain { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-family:system-ui, sans-serif; font-size:13px; margin:8px 0 14px; }
+  .chain span { background:#2a251f; padding:4px 8px; border-radius:5px; }
+  .chain i { color:var(--muted); font-style:normal; }
+  dl { margin:0; }
+  dt { color:var(--gold); margin-top:10px; }
+  dd { margin:2px 0 0 0; color:#ddd3c3; }
+  .ticks { font-family:system-ui, sans-serif; color:var(--muted); font-size:13px; }
+  @media (max-width:860px){ .grid{grid-template-columns:1fr;} .wrap{padding:18px 14px 30px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>How a mechanical watch keeps time</h1>
+  <p class="lede">A spring provides the power, but it's the <b>balance wheel</b> swinging back and forth at a steady rate that sets the time. The <b>escapement</b> is the clever bit between them: it lets the gears move forward one small step per swing and gives the balance a tiny push to keep it going.</p>
+  <div class="grid">
+    <div class="card">
+      <svg viewBox="0 0 560 420" id="mech" aria-label="Swiss lever escapement">
+        <defs>
+          <radialGradient id="g1" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f1d58e"/><stop offset="1" stop-color="#b88e3a"/></radialGradient>
+        </defs>
+        <!-- escape wheel -->
+        <g id="escape" transform="translate(150 230)"></g>
+        <!-- pallet fork -->
+        <g id="fork" transform="translate(290 230)">
+          <path d="M -70 -6 L 0 -10 L 0 10 L -70 6 Z" fill="#9aa0a8"/>
+          <path d="M 0 -6 L 110 -4 L 110 4 L 0 6 Z" fill="#9aa0a8"/>
+          <rect x="-82" y="-30" width="10" height="22" rx="2" fill="var(--ruby)" transform="rotate(-20 -77 -19)"/>
+          <rect x="-82" y="8" width="10" height="22" rx="2" fill="var(--ruby)" transform="rotate(20 -77 19)"/>
+          <path d="M 110 -12 L 126 -12 L 126 -4 L 116 -4 L 116 4 L 126 4 L 126 12 L 110 12 Z" fill="#9aa0a8"/>
+          <circle r="7" fill="#555"/>
+        </g>
+        <!-- balance wheel -->
+        <g transform="translate(440 230)">
+          <circle r="92" fill="none" stroke="url(#g1)" stroke-width="10"/>
+          <g id="balance">
+            <line x1="-88" y1="0" x2="88" y2="0" stroke="#c9a14a" stroke-width="6"/>
+            <line x1="0" y1="-88" x2="0" y2="88" stroke="#c9a14a" stroke-width="6"/>
+            <circle r="92" fill="none" stroke="#d9b25f" stroke-width="10"/>
+            <circle cx="-30" cy="0" r="5" fill="var(--ruby)"/>
+          </g>
+          <!-- hairspring -->
+          <path id="spring" fill="none" stroke="#7fa7c9" stroke-width="1.5"/>
+          <circle r="8" fill="#555"/>
+        </g>
+        <text x="80" y="390" fill="#a99f8f" font-size="13" font-family="system-ui">escape wheel</text>
+        <text x="240" y="390" fill="#a99f8f" font-size="13" font-family="system-ui">pallet fork</text>
+        <text x="390" y="390" fill="#a99f8f" font-size="13" font-family="system-ui">balance + hairspring</text>
+        <text x="20" y="34" fill="#efe8dc" font-size="16" font-family="system-ui" id="tickText">tick</text>
+      </svg>
+      <div class="controls">
+        <button id="pause">Pause</button>
+        <label>Speed <input type="range" id="speed" min="0.05" max="1" step="0.05" value="0.25"></label>
+        <span class="ticks">Real watch: <b>8 ticks per second</b> (28,800 beats/hour)</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>The chain of parts</h2>
+      <div class="chain"><span>Mainspring</span><i>→</i><span>Gear train</span><i>→</i><span>Escape wheel</span><i>→</i><span>Pallet fork</span><i>→</i><span>Balance wheel</span></div>
+      <dl>
+        <dt>Mainspring</dt>
+        <dd>A coiled ribbon of spring steel inside a drum (the barrel). Winding the crown, or a swinging rotor in an automatic, tightens it. It wants to unwind and turn the gears, and usually stores enough for about 40–80 hours.</dd>
+        <dt>Gear train</dt>
+        <dd>A row of wheels that steps the slow, strong turn of the barrel up into the fast turning of the escape wheel. The hands are driven from this train, so if it moves at the right speed the hands show the right time.</dd>
+        <dt>Escapement (escape wheel + pallet fork)</dt>
+        <dd>The escape wheel has angled teeth. The pallet fork has two jewelled "pallets" that alternately catch and release a tooth. Every time the fork flips, one tooth escapes, the train moves a tiny step, and the tooth slides along the pallet giving the fork a small push. That's the tick.</dd>
+        <dt>Balance wheel and hairspring</dt>
+        <dd>The balance is a small weighted wheel attached to a very fine spiral hairspring. Like a pendulum, it swings back and forth at a natural rate set by its inertia and the stiffness of the spring. A pin (the impulse jewel) on the balance knocks the fork each time it swings through the middle, which unlocks the escape wheel, and the fork passes the wheel's push back to the balance to keep it swinging.</dd>
+      </dl>
+      <p style="color:var(--muted)">Because the balance's rhythm hardly depends on how hard it swings, the watch keeps steady time even as the mainspring runs down. A good one is accurate to a few seconds a day.</p>
+    </div>
+  </div>
+</div>
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+  const esc = document.getElementById('escape');
+  const teeth = 15, R = 80;
+  const wheel = document.createElementNS(NS, 'g');
+  let d = '';
+  for (let i = 0; i < teeth; i++) {
+    const a0 = (i / teeth) * 2 * Math.PI, a1 = a0 + 0.12, a2 = a0 + (2 * Math.PI / teeth);
+    const p = (r, a) => `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`;
+    d += (i === 0 ? 'M ' : 'L ') + p(R - 14, a0) + ' L ' + p(R, a0 + 0.05) + ' L ' + p(R - 3, a1) + ' L ' + p(R - 14, a2) + ' ';
+  }
+  d += 'Z';
+  const path = document.createElementNS(NS, 'path');
+  path.setAttribute('d', d); path.setAttribute('fill', '#c9a14a'); path.setAttribute('stroke', '#8c6d2c');
+  wheel.appendChild(path);
+  for (let i = 0; i < 5; i++) {
+    const s = document.createElementNS(NS, 'line');
+    const a = i / 5 * 2 * Math.PI;
+    s.setAttribute('x1', 0); s.setAttribute('y1', 0);
+    s.setAttribute('x2', Math.cos(a) * (R - 16)); s.setAttribute('y2', Math.sin(a) * (R - 16));
+    s.setAttribute('stroke', '#c9a14a'); s.setAttribute('stroke-width', 6);
+    wheel.appendChild(s);
+  }
+  const hub = document.createElementNS(NS, 'circle'); hub.setAttribute('r', 10); hub.setAttribute('fill', '#555'); wheel.appendChild(hub);
+  esc.appendChild(wheel);
+
+  const balance = document.getElementById('balance'), fork = document.getElementById('fork'), spring = document.getElementById('spring');
+  const tickText = document.getElementById('tickText');
+  let phase = 0, running = true, speed = 0.25, last = null, escAngle = 0, escTarget = 0, forkSide = 1, ticks = 0;
+  document.getElementById('pause').onclick = (e) => { running = !running; e.target.textContent = running ? 'Pause' : 'Play'; };
+  document.getElementById('speed').oninput = (e) => speed = +e.target.value;
+
+  function springPath(theta) {
+    let s = '';
+    for (let t = 0; t <= 1; t += 0.01) {
+      const r = 12 + t * 55;
+      const a = t * Math.PI * 2 * 6 + theta * (1 - t) * 0.6;
+      s += (t === 0 ? 'M' : 'L') + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1) + ' ';
+    }
+    return s;
+  }
+
+  function loop(ts) {
+    if (last == null) last = ts; const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+    if (running) {
+      const prev = Math.sin(phase);
+      phase += dt * 2 * Math.PI * 4 * speed; // 4 Hz scaled
+      const cur = Math.sin(phase);
+      if ((prev < 0) !== (cur < 0)) { // balance passes centre -> fork flips, wheel escapes half a tooth
+        forkSide *= -1; escTarget += 360 / teeth / 2; ticks++;
+        tickText.textContent = ticks % 2 ? 'tick' : 'tock';
+      }
+    }
+    const amp = 270; // degrees of balance amplitude (total ~ +/-270)
+    const theta = Math.sin(phase) * amp;
+    balance.setAttribute('transform', `rotate(${theta})`);
+    spring.setAttribute('d', springPath(theta * Math.PI / 180));
+    escAngle += (escTarget - escAngle) * Math.min(1, dt * 30);
+    esc.firstChild.setAttribute('transform', `rotate(${escAngle})`);
+    fork.setAttribute('transform', `translate(290 230) rotate(${forkSide * 6})`);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+</script>
+</body>
+</html>

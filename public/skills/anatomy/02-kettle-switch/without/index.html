@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How an electric kettle knows to switch itself off</title>
+<style>
+  :root { --bg:#f6f4ef; --card:#ffffff; --ink:#1f2328; --muted:#5f6670; --blue:#2f7fd8; --hot:#e2552d; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+  .wrap { max-width:1160px; margin:0 auto; padding:28px 28px 40px; }
+  h1 { margin:0 0 6px; font-size:clamp(24px,3vw,34px); }
+  .lede { color:var(--muted); margin:0 0 20px; max-width:780px; }
+  .grid { display:grid; grid-template-columns: 1.1fr 1fr; gap:22px; }
+  .card { background:var(--card); border-radius:14px; padding:18px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  svg { width:100%; height:auto; display:block; }
+  .controls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+  button { background:var(--blue); color:#fff; border:0; border-radius:8px; padding:10px 16px; font-weight:600; cursor:pointer; font-size:15px; }
+  button:disabled { opacity:.5; cursor:default; }
+  .status { font-weight:600; }
+  .stats { display:flex; gap:12px; margin-top:12px; flex-wrap:wrap; }
+  .stat { background:#f1f3f6; border-radius:10px; padding:8px 12px; min-width:110px; }
+  .stat b { display:block; font-size:20px; font-variant-numeric:tabular-nums; }
+  .stat span { color:var(--muted); font-size:12px; }
+  ol { padding-left:20px; }
+  li { margin:8px 0; }
+  h2 { font-size:19px; margin:4px 0 8px; }
+  .note { background:#fff7e6; border-left:4px solid #f0a500; padding:10px 12px; border-radius:6px; margin-top:12px; font-size:14px; }
+  @media (max-width: 860px){ .grid{grid-template-columns:1fr;} .wrap{padding:18px 14px 30px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>How does an electric kettle know when to switch itself off?</h1>
+  <p class="lede">A kettle has no electronics in most cases. It uses a small <b>bimetallic disc</b> that snaps when it gets hot, and it gets hot because the kettle channels <b>steam</b> onto it when the water boils.</p>
+  <div class="grid">
+    <div class="card">
+      <svg viewBox="0 0 560 420" aria-label="Kettle cross-section">
+        <!-- body -->
+        <path d="M120 90 L340 90 Q360 90 362 110 L380 360 Q382 380 362 380 L100 380 Q80 380 82 360 L100 110 Q102 90 120 90 Z" fill="#e9eef4" stroke="#7a8794" stroke-width="3"/>
+        <!-- water -->
+        <clipPath id="body"><path d="M120 90 L340 90 Q360 90 362 110 L380 360 Q382 380 362 380 L100 380 Q80 380 82 360 L100 110 Q102 90 120 90 Z"/></clipPath>
+        <rect id="water" x="70" y="170" width="330" height="220" fill="#7fb6ee" clip-path="url(#body)"/>
+        <g id="bubbles" clip-path="url(#body)"></g>
+        <!-- element -->
+        <rect id="element" x="100" y="362" width="262" height="10" rx="4" fill="#8a8f99"/>
+        <!-- lid -->
+        <rect x="140" y="74" width="180" height="18" rx="6" fill="#c7d0da" stroke="#7a8794" stroke-width="2"/>
+        <!-- spout -->
+        <path d="M100 150 L40 110 L50 100 L104 128 Z" fill="#e9eef4" stroke="#7a8794" stroke-width="3"/>
+        <!-- handle -->
+        <path d="M362 120 Q470 120 470 230 Q470 340 372 340" fill="none" stroke="#7a8794" stroke-width="22" stroke-linecap="round"/>
+        <!-- steam tube -->
+        <path d="M352 120 L420 120 L440 300" fill="none" stroke="#b9c3ce" stroke-width="10" stroke-linejoin="round"/>
+        <path id="steamPath" d="M352 120 L420 120 L440 300" fill="none" stroke="#ffffff" stroke-width="5" stroke-dasharray="8 10" opacity="0"/>
+        <!-- bimetal disc -->
+        <g transform="translate(440 318)">
+          <path id="disc" d="M-22 0 Q0 -10 22 0" fill="none" stroke="#c46b2f" stroke-width="5"/>
+          <rect x="-4" y="4" width="8" height="26" fill="#555" id="rod"/>
+        </g>
+        <!-- switch -->
+        <g id="switch" transform="translate(440 372)">
+          <rect x="-26" y="-6" width="52" height="16" rx="6" fill="#333"/>
+          <circle id="led" cx="0" cy="2" r="5" fill="#444"/>
+        </g>
+        <!-- base -->
+        <rect x="70" y="384" width="420" height="20" rx="8" fill="#555c66"/>
+        <text x="150" y="410" font-size="12" fill="#fff">power base</text>
+        <text x="460" y="100" font-size="12" fill="#5f6670">steam channel</text>
+        <text x="470" y="322" font-size="12" fill="#5f6670">bimetal disc</text>
+        <text x="190" y="356" font-size="12" fill="#5f6670">heating element</text>
+        <text id="tempLabel" x="190" y="230" font-size="28" fill="#1f2328" font-weight="700">20 °C</text>
+      </svg>
+      <div class="controls">
+        <button id="on">Switch on</button>
+        <span class="status" id="status">Off</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="sTemp">20</b><span>water °C</span></div>
+        <div class="stat"><b id="sDisc">20</b><span>disc °C</span></div>
+        <div class="stat"><b id="sTime">0:00</b><span>time (sped up)</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Step by step</h2>
+      <ol>
+        <li><b>You press the switch down.</b> This pushes two contacts together and latches them, so mains current flows through the heating element under the base plate.</li>
+        <li><b>The water heats up.</b> A 2–3 kW element heats a litre of water from tap temperature to boiling in about 2–3 minutes.</li>
+        <li><b>Steam is produced.</b> Once the water boils, steam rises and escapes. The kettle is designed so that steam is forced down a small <b>channel or tube</b> towards the back, near the handle.</li>
+        <li><b>The bimetallic disc warms up.</b> The disc is made of two metals bonded together that expand by different amounts. It is pressed into a dish shape, so when it reaches its trip temperature (around 100 °C) it suddenly <b>snaps</b> from one curve to the other.</li>
+        <li><b>The snap trips the switch.</b> The disc pushes a small rod that knocks the latch, the contacts spring apart and the switch pops up. You hear the "click".</li>
+        <li><b>It resets.</b> Once it cools, the disc snaps back, so the kettle can be switched on again.</li>
+      </ol>
+      <div class="note"><b>Boil-dry protection:</b> there is usually a second bimetal (or a fuse) pressed against the element. If you switch on an empty kettle the element gets far hotter than 100 °C and this second device cuts the power.</div>
+      <p style="color:var(--muted);font-size:14px">Why steam and not the water temperature? Water at sea level can't get hotter than 100 °C, but it can sit near that for a while before it actually boils. Steam only appears in quantity once it's properly boiling, so it's a reliable signal.</p>
+    </div>
+  </div>
+</div>
+<script>
+  const water = document.getElementById('water'), bubbles = document.getElementById('bubbles');
+  const steamPath = document.getElementById('steamPath'), disc = document.getElementById('disc'), rod = document.getElementById('rod');
+  const led = document.getElementById('led'), element = document.getElementById('element');
+  const btn = document.getElementById('on'), status = document.getElementById('status');
+  const sTemp = document.getElementById('sTemp'), sDisc = document.getElementById('sDisc'), sTime = document.getElementById('sTime'), tempLabel = document.getElementById('tempLabel');
+  let on = false, T = 20, D = 20, t = 0, last = null, dash = 0;
+  const bubbleEls = [];
+  for (let i = 0; i < 26; i++) {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('r', 2 + Math.random() * 4);
+    c.setAttribute('fill', 'rgba(255,255,255,0.8)');
+    c.dataset.x = 110 + Math.random() * 250; c.dataset.y = 370 - Math.random() * 190;
+    c.dataset.s = 40 + Math.random() * 80;
+    bubbles.appendChild(c); bubbleEls.push(c);
+  }
+  btn.onclick = () => { if (on) return; on = true; T = Math.max(T, 20); t = 0; btn.disabled = true; status.textContent = 'Heating…'; };
+  function loop(ts) {
+    if (last == null) last = ts; const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+    const speed = 12; // sim seconds per real second
+    if (on) {
+      t += dt * speed;
+      T = Math.min(100, T + dt * speed * 0.55); // ~2.5 min to boil
+    } else {
+      T = Math.max(20, T - dt * speed * 0.02);
+    }
+    const boiling = on && T >= 100;
+    // disc temperature follows steam
+    const target = boiling ? 105 : Math.min(T, 60);
+    D += (target - D) * Math.min(1, dt * speed * 0.08);
+    if (on && D >= 98) { on = false; btn.disabled = false; status.textContent = 'Click! Switched off'; }
+    // visuals
+    sTemp.textContent = Math.round(T); sDisc.textContent = Math.round(D);
+    tempLabel.textContent = Math.round(T) + ' °C';
+    const m = Math.floor(t / 60), s = Math.floor(t % 60);
+    sTime.textContent = m + ':' + String(s).padStart(2, '0');
+    led.setAttribute('fill', on ? '#3fa9ff' : '#444');
+    element.setAttribute('fill', on ? '#e2552d' : '#8a8f99');
+    const k = (T - 20) / 80;
+    water.setAttribute('fill', `rgb(${Math.round(127 + 60 * k)},${Math.round(182 - 30 * k)},${Math.round(238 - 70 * k)})`);
+    const vigor = on ? Math.max(0, (T - 70) / 30) : 0;
+    bubbleEls.forEach(c => {
+      let y = +c.dataset.y - dt * c.dataset.s * (0.5 + vigor * 2);
+      if (y < 175) y = 370;
+      c.dataset.y = y;
+      c.setAttribute('cx', c.dataset.x); c.setAttribute('cy', y);
+      c.setAttribute('opacity', vigor.toFixed(2));
+    });
+    steamPath.setAttribute('opacity', boiling || (D > 90) ? 1 : 0);
+    dash -= dt * 60; steamPath.setAttribute('stroke-dashoffset', dash);
+    const snapped = D >= 98 || (!on && D > 80);
+    disc.setAttribute('d', snapped ? 'M-22 0 Q0 12 22 0' : 'M-22 0 Q0 -10 22 0');
+    rod.setAttribute('y', snapped ? 10 : 4);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+</script>
+</body>
+</html>

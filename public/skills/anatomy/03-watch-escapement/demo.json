@@ -1,0 +1,32 @@
+{
+  "skill": "anatomy",
+  "id": "03-watch-escapement",
+  "title": "Mechanical watch escapement",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Explain how a mechanical watch keeps time.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "Made cold in one pass: a dark serif page with an animated escape wheel, pallet fork and balance with hairspring, a speed slider and a 'chain of parts' text column."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "Built with the anatomy skill: a simplified watch movement on a holder: mainspring barrel with ratchet and click, fourth wheel with seconds hand, escape wheel, pallet fork with banking pins, roller and impulse jewel, balance wheel with hairspring under its cock. The balance swings at 4 Hz; each swing through centre flips the fork, the escape wheel steps 12 degrees, and the seconds hand moves 0.75 degrees per beat."
+  },
+  "difference": "Without the skill the escapement is a flat animation next to prose; with it the whole train from barrel to balance is one object, and the beat count, escape-wheel steps and seconds hand all come from the same 4 Hz model at 1/40, 1/10 or real speed.",
+  "interaction": "Runs at 1/40 speed. Buttons switch between 1/40, 1/10 and real time; tap the figure or press Space to pause; arrow keys change speed. Reduced motion shows it paused.",
+  "credits": [
+    {
+      "what": "Isometric drawing kit (iso-kit, lathe helpers) and its line/capture checks, inlined into the WITH page with its MIT notice",
+      "source": "anatomy skill, https://github.com/wheresryan22/anatomy (commit 1482e84)",
+      "license": "MIT"
+    },
+    {
+      "what": "Movement figures (28,800 beats per hour, 15-tooth escape wheel, about 270 degree amplitude, 52 degree lift angle)",
+      "source": "Standard published values for modern Swiss lever movements; no single source",
+      "license": "Facts only"
+    }
+  ]
+}

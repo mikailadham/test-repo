@@ -1,0 +1,47 @@
+{
+  "skill": "anatomy",
+  "id": "01-f1-carbon-brakes",
+  "title": "F1 carbon brakes from 330 km/h",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Explain how an F1 car's carbon brakes stop it from 330 km/h.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "Made cold in one pass: a dark explainer page with a flat front-on disc and caliper diagram, a 'Brake from 330 km/h' button with speed, g, temperature and distance counters, and three text sections."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "Built with the anatomy skill: an isometric brake dynamometer (drilled carbon disc, six-piston caliper, flywheels, master cylinder, pressure and speed dials, pyrometer). One physics model drives the speed needle, pedal pressure, pad travel, disc spin and a heat glow that climbs to about 930 °C; the caption numbers come from the same model."
+  },
+  "difference": "Without the skill the brakes are a flat diagram beside counters and paragraphs; with it the brake corner itself is the explanation, and every needle, glow and number moves from one stopping model tuned to real Monza figures.",
+  "interaction": "Plays an idle tour (flat out, brake, turn-in, accelerate). Press and hold the figure, hold Space, or use the 'Brake from 330 km/h' button to brake; reduced motion shows the end state.",
+  "credits": [
+    {
+      "what": "Isometric drawing kit (iso-kit, lathe helpers) and its line/capture checks, inlined into the WITH page with its MIT notice",
+      "source": "anatomy skill, https://github.com/wheresryan22/anatomy (commit 1482e84)",
+      "license": "MIT"
+    },
+    {
+      "what": "Braking figures for Monza's first chicane (about 336 to 89 km/h in 2.75 s, peak about 5.2 to 5.5 g)",
+      "source": "Autosport coverage of F1 braking at Monza, found via web search",
+      "license": "Facts only; no text or images reused"
+    },
+    {
+      "what": "2022-rules front disc size (328 mm, 32 mm thick), 3 mm minimum hole size and 1,000 to 1,100 holes",
+      "source": "PMW Magazine, 2022 article on the F1 brake-system rule changes",
+      "license": "Facts only"
+    },
+    {
+      "what": "Disc temperatures up to about 1,200 °C",
+      "source": "Formula1.com, 'F1 explains the incredible technology behind braking systems'",
+      "license": "Facts only"
+    },
+    {
+      "what": "Front disc mass of about 1.75 kg (pre-2026 cars)",
+      "source": "The Drive, 2026 article on the redesigned F1 brakes",
+      "license": "Facts only"
+    }
+  ]
+}

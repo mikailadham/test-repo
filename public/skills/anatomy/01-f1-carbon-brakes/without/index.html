@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How F1 carbon brakes stop a car from 330 km/h</title>
+<style>
+  :root { --bg:#0f1115; --panel:#181b22; --ink:#e8eaf0; --muted:#9aa3b2; --hot:#ff5a1f; --accent:#4cc3ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+  header { padding:28px 32px 8px; max-width:1180px; margin:0 auto; }
+  h1 { margin:0 0 6px; font-size:clamp(24px,3.2vw,36px); }
+  header p { margin:0; color:var(--muted); max-width:760px; }
+  main { max-width:1180px; margin:0 auto; padding:16px 32px 48px; display:grid; grid-template-columns: 1.25fr 1fr; gap:24px; }
+  .panel { background:var(--panel); border-radius:14px; padding:18px; }
+  .sim svg { width:100%; height:auto; display:block; }
+  .controls { display:flex; gap:10px; align-items:center; margin-top:12px; flex-wrap:wrap; }
+  button { background:var(--hot); color:#fff; border:0; border-radius:8px; padding:10px 18px; font-weight:600; cursor:pointer; font-size:15px; }
+  button.secondary { background:#2a2f3a; }
+  .readouts { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:14px; }
+  .readout { background:#11141a; border-radius:10px; padding:10px; text-align:center; }
+  .readout b { display:block; font-size:22px; font-variant-numeric:tabular-nums; }
+  .readout span { font-size:12px; color:var(--muted); }
+  h2 { font-size:19px; margin:18px 0 6px; }
+  h2:first-child { margin-top:0; }
+  ul { padding-left:20px; margin:6px 0; }
+  li { margin:4px 0; }
+  .facts { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  .fact { background:#11141a; border-radius:10px; padding:10px 12px; }
+  .fact b { color:var(--accent); font-size:18px; display:block; }
+  .fact span { color:var(--muted); font-size:13px; }
+  footer { max-width:1180px; margin:0 auto; padding:0 32px 32px; color:var(--muted); font-size:13px; }
+  @media (max-width: 860px) { main { grid-template-columns:1fr; padding:12px 16px 32px; } header { padding:20px 16px 4px; } .readouts { grid-template-columns:repeat(2,1fr); } footer{padding:0 16px 24px;} }
+</style>
+</head>
+<body>
+<header>
+  <h1>How an F1 car's carbon brakes stop it from 330 km/h</h1>
+  <p>At the end of a long straight an F1 car goes from over 330 km/h to corner speed in roughly 3 seconds and well under 150 metres. The brakes have to turn several megajoules of motion into heat, fast, again and again for a whole race.</p>
+</header>
+<main>
+  <section class="panel sim">
+    <svg viewBox="0 0 640 400" aria-label="Brake disc and caliper diagram">
+      <defs>
+        <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffcf6b" stop-opacity="0.9"/>
+          <stop offset="60%" stop-color="#ff5a1f" stop-opacity="0.6"/>
+          <stop offset="100%" stop-color="#ff5a1f" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <!-- wheel rim -->
+      <circle cx="250" cy="200" r="175" fill="#1d2129" stroke="#2c3240" stroke-width="10"/>
+      <!-- disc -->
+      <g id="disc">
+        <circle id="discFace" cx="250" cy="200" r="130" fill="#2b2b2e" stroke="#444" stroke-width="2"/>
+        <g id="holes"></g>
+        <circle cx="250" cy="200" r="58" fill="#3a3f4a"/>
+        <circle cx="250" cy="200" r="20" fill="#20242c"/>
+      </g>
+      <circle id="heat" cx="250" cy="200" r="150" fill="url(#glow)" opacity="0"/>
+      <!-- caliper -->
+      <g>
+        <path d="M 330 95 Q 420 200 330 305 L 365 315 Q 460 200 365 85 Z" fill="#c9ccd3" stroke="#8a8f99" stroke-width="2"/>
+        <rect id="pad1" x="335" y="140" width="14" height="120" rx="4" fill="#6b5844"/>
+        <text x="420" y="80" fill="#c9ccd3" font-size="14">6-piston caliper</text>
+        <text x="420" y="98" fill="#9aa3b2" font-size="12">squeezes pads onto disc</text>
+      </g>
+      <text x="40" y="30" fill="#9aa3b2" font-size="13">Carbon-carbon disc (~1,000+ drilled cooling holes)</text>
+      <!-- speed bar -->
+      <text x="470" y="250" fill="#9aa3b2" font-size="12">Speed</text>
+      <rect x="470" y="260" width="140" height="14" rx="7" fill="#2a2f3a"/>
+      <rect id="speedBar" x="470" y="260" width="140" height="14" rx="7" fill="#4cc3ff"/>
+      <text x="470" y="300" fill="#9aa3b2" font-size="12">Disc temperature</text>
+      <rect x="470" y="310" width="140" height="14" rx="7" fill="#2a2f3a"/>
+      <rect id="tempBar" x="470" y="310" width="20" height="14" rx="7" fill="#ff5a1f"/>
+    </svg>
+    <div class="controls">
+      <button id="brake">Brake from 330 km/h</button>
+      <button id="reset" class="secondary">Reset</button>
+    </div>
+    <div class="readouts">
+      <div class="readout"><b id="rSpeed">330</b><span>km/h</span></div>
+      <div class="readout"><b id="rG">0.0</b><span>deceleration (g)</span></div>
+      <div class="readout"><b id="rTemp">450</b><span>disc temp (°C)</span></div>
+      <div class="readout"><b id="rDist">0</b><span>distance (m)</span></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>1. The job: get rid of energy</h2>
+    <p>A car of about 800 kg (with driver) at 330 km/h carries about <b>3.4 MJ</b> of kinetic energy (½mv²). Stopping means converting almost all of it into heat in a couple of seconds, which is a peak power of well over a megawatt per car.</p>
+
+    <h2>2. Why carbon-carbon</h2>
+    <ul>
+      <li>Discs and pads are both made of <b>carbon fibre in a carbon matrix</b>. They are very light and keep their strength at temperatures that would fade or warp steel.</li>
+      <li>They only grip properly when hot: the working window is roughly <b>400–1,000 °C</b>. Cold carbon brakes feel weak, which is why drivers weave and brake hard on the formation lap.</li>
+      <li>Each disc is drilled with well over a thousand small radial holes so air pumped through by the spinning disc carries heat away.</li>
+    </ul>
+
+    <h2>3. The tyres and the air do a lot of work too</h2>
+    <ul>
+      <li>At high speed the wings push the car down with more than its own weight, so the tyres can take a much bigger braking force, around <b>5–6 g</b> at the start of the stop.</li>
+      <li>Aerodynamic drag alone slows the car by over 1 g at 300+ km/h.</li>
+      <li>As speed falls, downforce falls with it, so the driver has to ease off the pedal ("trail braking") to avoid locking a wheel.</li>
+    </ul>
+
+    <h2>4. The rear axle is shared with the hybrid</h2>
+    <p>The rear brakes are <b>brake-by-wire</b>: an electronic system blends the friction brakes with the MGU-K, which slows the rear wheels by charging the battery. The driver feels one consistent pedal.</p>
+
+    <div class="facts">
+      <div class="fact"><b>~3 s</b><span>330 km/h to a slow corner</span></div>
+      <div class="fact"><b>5–6 g</b><span>peak deceleration</span></div>
+      <div class="fact"><b>~1,000 °C</b><span>peak disc temperature</span></div>
+      <div class="fact"><b>~160 kg</b><span>force on the pedal</span></div>
+    </div>
+  </section>
+</main>
+<footer>Numbers are approximate and vary by track, car and season. The animation uses a simplified model: deceleration = drag + grip, with grip growing with the square of speed.</footer>
+<script>
+  // drilled holes pattern
+  const holes = document.getElementById('holes');
+  for (let ring = 0; ring < 4; ring++) {
+    const r = 72 + ring * 15;
+    const n = 36 + ring * 6;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + ring * 0.1;
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', 250 + Math.cos(a) * r);
+      c.setAttribute('cy', 200 + Math.sin(a) * r);
+      c.setAttribute('r', 2.2);
+      c.setAttribute('fill', '#15171b');
+      holes.appendChild(c);
+    }
+  }
+  const disc = document.getElementById('disc');
+  const heat = document.getElementById('heat');
+  const discFace = document.getElementById('discFace');
+  const speedBar = document.getElementById('speedBar');
+  const tempBar = document.getElementById('tempBar');
+  const pad = document.getElementById('pad1');
+  const rSpeed = document.getElementById('rSpeed'), rG = document.getElementById('rG'), rTemp = document.getElementById('rTemp'), rDist = document.getElementById('rDist');
+
+  const g = 9.81, vStart = 330 / 3.6, vEnd = 80 / 3.6;
+  let v = vStart, temp = 450, dist = 0, braking = false, angle = 0, last = null;
+
+  function decel(v) { // m/s^2
+    const drag = 1.2 * g * (v / vStart) ** 2;
+    const grip = (1.3 + 3.2 * (v / vStart) ** 2) * g;
+    return drag + grip;
+  }
+
+  function draw(a) {
+    rSpeed.textContent = Math.round(v * 3.6);
+    rG.textContent = (a / g).toFixed(1);
+    rTemp.textContent = Math.round(temp);
+    rDist.textContent = Math.round(dist);
+    speedBar.setAttribute('width', Math.max(6, 140 * v / vStart));
+    const t = Math.min(1, (temp - 200) / 900);
+    tempBar.setAttribute('width', Math.max(10, 140 * t));
+    heat.setAttribute('opacity', Math.max(0, (temp - 500) / 600).toFixed(2));
+    const red = Math.round(43 + 180 * Math.max(0, (temp - 450) / 650));
+    discFace.setAttribute('fill', `rgb(${red},${Math.round(43 + 40 * t)},46)`);
+    pad.setAttribute('x', braking ? 330 : 335);
+    disc.setAttribute('transform', `rotate(${angle} 250 200)`);
+  }
+
+  function loop(ts) {
+    if (last == null) last = ts;
+    const dt = Math.min(0.05, (ts - last) / 1000);
+    last = ts;
+    let a = 0;
+    if (braking) {
+      a = decel(v);
+      const vNew = Math.max(vEnd, v - a * dt);
+      dist += (v + vNew) / 2 * dt;
+      // most of the energy goes into the brakes; very rough heating model
+      const energy = 0.5 * 800 * (v * v - vNew * vNew) * 0.75 / 4; // per corner
+      temp += energy / 6500; // effective heat capacity
+      v = vNew;
+      if (v <= vEnd + 0.01) braking = false;
+    }
+    temp -= (temp - 300) * 0.25 * dt; // cooling
+    angle += (v * dt / 0.33) * 57.3 * 0.15;
+    draw(a);
+    requestAnimationFrame(loop);
+  }
+  document.getElementById('brake').onclick = () => { v = vStart; dist = 0; braking = true; };
+  document.getElementById('reset').onclick = () => { v = vStart; dist = 0; temp = 450; braking = false; };
+  requestAnimationFrame(loop);
+</script>
+</body>
+</html>
