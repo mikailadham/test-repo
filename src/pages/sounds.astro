@@ -4,6 +4,7 @@ import { groupName, soundGroups } from '../data/sounds';
 
 const groups = soundGroups();
 const total = groups.reduce((n, g) => n + g.credits.length, 0);
+const shareAlike = groups.some((g) => g.credits.some((c) => /BY-SA/.test(c.license)));
 const size = (bytes: number) =>
   bytes >= 1024 * 1024 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 ---
@@ -23,6 +24,11 @@ const size = (bytes: number) =>
       libraries under open licences, cut and levelled for this site; a few are made in code. Thanks to everyone who
       shared them.
     </p>
+    {shareAlike && (
+      <p class="intro share-alike">
+        The files marked CC BY-SA are share-alike: the edited versions used here are offered under that same licence.
+      </p>
+    )}
   </header>
   <main class="wrap">
     {groups.map((g) => (
@@ -94,6 +100,11 @@ const size = (bytes: number) =>
     font-size: 1.125rem;
     color: var(--muted);
     margin: 0;
+  }
+
+  .share-alike {
+    margin-top: 0.75rem;
+    font-size: 1rem;
   }
 
   main {

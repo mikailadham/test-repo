@@ -154,5 +154,45 @@ function loop(now){let dt=Math.min(0.05,(now-last)/1000);last=now;const sim=$('s
   requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script>
+<!-- lab-sound -->
+<script src="/sound/kit.js" data-button="br"></script>
+<script>
+/* Sound (components lab). Off until the speaker button is tapped. Reads the diagram's engine rpm, shift clock and ring
+   positions: the engine follows the rpm (the conventional shift cuts it until the next gear drives) and the dog
+   rings click as they touch, lock and let go. */
+(function () {
+  var L = window.LabSound;
+  if (!L) return;
+  var s = L.scope();
+  var eng = s.engine({ samples: [{ name: 'teardown/race-mid', rpm: 9000 }, { name: 'teardown/race-high', rpm: 11800 }], rpm: 11500, load: 0.8, gain: 0, loadFilter: 0.5 });
+  var prev = null;
+  function dogs(e0, e1, pan) {
+    if (e0 < 0.35 && e1 >= 0.35) s.play('teardown/dog-click', { gain: 0.45, vary: 0.05, pan: pan });
+    if (e0 < 0.95 && e1 >= 0.95) s.play('teardown/dog-clunk', { gain: 0.7, vary: 0.04, pan: pan });
+    if (e0 >= 0.9 && e1 < 0.9) s.play('teardown/dog-click', { gain: 0.35, rate: 0.85, vary: 0.05, pan: pan });
+  }
+  function frame() {
+    try {
+      if (typeof rpm === 'number') {
+        var t = shiftT;
+        var cut = t >= 0 && mode === 'conv' ? (t < 65 ? 1 : 0) : 0;
+        var g = (t >= 0 ? 0.6 : 1) * (1 - 0.8 * cut);
+        eng.set({ rpm: rpm, load: t >= 0 ? 0.85 * (1 - cut) : 0.85, gain: 0.32 * g });
+        if (prev) {
+          if (t >= 0 && prev.t < 0) s.play('teardown/paddle', { gain: 0.5, vary: 0.03 });
+          dogs(prev.r3, ring3, -0.25);
+          dogs(prev.r4, ring4, 0.25);
+        }
+        prev = { t: t, r3: ring3, r4: ring4 };
+      }
+    } catch (e) {
+      /* sound must never stop the page */
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<!-- /lab-sound -->
 </body>
 </html>

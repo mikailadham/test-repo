@@ -43,5 +43,21 @@
       "source": "Product listings of small electric cane juice machines (no maker named in the demo)",
       "license": "Facts, restated"
     }
-  ]
+  ],
+  "sound": {
+    "note": "A motor hum with a gear whine that follows the speed, a fibrous crunch each time the stalk goes through a gap between the rollers, juice dripping into the tray and pouring into the glass.",
+    "files": [
+      "teardown/cane-crunch-1",
+      "teardown/cane-crunch-2",
+      "teardown/cane-crunch-3",
+      "teardown/drip-1",
+      "teardown/drip-2",
+      "teardown/drip-3",
+      "teardown/glass-down",
+      "teardown/juice-pour",
+      "teardown/juice-pour-glass",
+      "teardown/motor-hum",
+      "teardown/switch"
+    ]
+  }
 }

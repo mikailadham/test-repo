@@ -43,5 +43,19 @@
       "source": "Owner's-manual style specification sheets of common 110 cc underbone engines (no maker named in the demo)",
       "license": "Facts, restated"
     }
-  ]
+  ],
+  "sound": {
+    "note": "A real single-cylinder engine recording that rises in pitch with the rpm and the throttle, the centrifugal clutch grabbing and locking, and the cam chain ticking. Slow it right down and you hear each firing stroke, spark and valve click on its own.",
+    "files": [
+      "teardown/chain-tick",
+      "teardown/clutch-bite",
+      "teardown/clutch-lock",
+      "teardown/single-high",
+      "teardown/single-idle",
+      "teardown/single-mid",
+      "teardown/single-thump",
+      "teardown/spark-tick",
+      "teardown/valve-tick"
+    ]
+  }
 }
