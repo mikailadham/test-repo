@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Not found · Components lab" description="This page doesn't exist.">
+  <main class="wrap">
+    <p class="label">404</p>
+    <h1 class="serif">Nothing here</h1>
+    <p class="intro">This page doesn't exist, or it moved.</p>
+    <p class="links label">
+      <a href="/">← Components lab</a>
+      <a href="/skills">Claude skills →</a>
+    </p>
+  </main>
+</Base>
+
+<style>
+  main {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 4rem;
+  }
+
+  h1 {
+    font-size: clamp(3rem, 9vw, 7.5rem);
+    line-height: 0.95;
+    margin: 0.25em 0 0.35em;
+  }
+
+  .intro {
+    max-width: 40rem;
+    font-size: 1.125rem;
+    color: var(--muted);
+    margin: 0 0 2.5rem;
+  }
+
+  .links {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .links a {
+    text-decoration: none;
+  }
+
+  .links a:hover {
+    color: var(--fg);
+  }
+</style>
