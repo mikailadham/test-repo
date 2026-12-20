@@ -87,7 +87,7 @@ const url = (file?: string | null) => (file ? demo.base + file.replace(/^\.?\//,
   {demo.interaction && <p class="interaction label">How to use it: {demo.interaction}</p>}
   {demo.sound && (
     <p class="sound label">
-      Sound, added afterwards and the same on both sides (tap the speaker in a live page): {demo.sound.note}{' '}
+      Sound, added afterwards and the same on both sides (load a live page, then tap Sound): {demo.sound.note}{' '}
       <a href="/sounds">Sound credits</a>
     </p>
   )}
@@ -126,6 +126,44 @@ const url = (file?: string | null) => (file ? demo.base + file.replace(/^\.?\//,
     frame.classList.add('is-live');
     fit(frame, iframe);
     new ResizeObserver(() => fit(frame, iframe)).observe(frame);
+    soundToggle(frame, iframe);
+  }
+
+  // The live page has its own speaker button, but scaled down it is too small to tap on a phone.
+  // This one sits under the frame at full size and drives the same switch (the page is same-origin).
+  interface FrameSound {
+    on: boolean;
+    toggle(): void;
+    onChange(fn: (on: boolean) => void): () => void;
+  }
+
+  function soundToggle(frame: HTMLElement, iframe: HTMLIFrameElement) {
+    const figure = frame.closest('figure');
+    if (!figure) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sound-toggle label';
+    btn.hidden = true;
+    (figure.querySelector('.open') ?? frame).after(btn);
+    iframe.addEventListener('load', () => {
+      let found: FrameSound | undefined;
+      try {
+        found = (iframe.contentWindow as unknown as { LabSound?: FrameSound }).LabSound;
+      } catch {
+        found = undefined;
+      }
+      btn.hidden = !found;
+      if (!found) return;
+      const kit = found;
+      const paint = (on: boolean) => {
+        btn.setAttribute('aria-pressed', String(on));
+        btn.textContent = on ? 'Sound on' : 'Sound off';
+        btn.setAttribute('aria-label', on ? 'Sound on. Tap to turn it off' : 'Sound off. Tap to turn it on');
+      };
+      kit.onChange(paint);
+      paint(kit.on);
+      btn.onclick = () => kit.toggle();
+    });
   }
 
   function setup() {
@@ -329,6 +367,31 @@ const url = (file?: string | null) => (file ? demo.base + file.replace(/^\.?\//,
 
   .open:hover {
     color: var(--fg);
+  }
+
+  /* Made by the script once a live page with sound has loaded. */
+  .side :global(.sound-toggle) {
+    margin-left: 1rem;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .side :global(.sound-toggle)::before {
+    content: '♪ ';
+  }
+
+  .side :global(.sound-toggle:hover) {
+    color: var(--fg);
+  }
+
+  .side :global(.sound-toggle[aria-pressed='true']) {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #111;
   }
 
   .difference {
