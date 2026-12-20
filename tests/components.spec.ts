@@ -616,10 +616,61 @@ test.describe('cylinder carousel', () => {
     // Dragged left by most of the width: several cards further on (it only drifts one card in ~6s on its own).
     await expect.poll(async () => ((await frontIndex(cc)) - before + 18) % 18).toBeGreaterThanOrEqual(2);
 
-    await page.waitForTimeout(1500); // let the throw settle
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await expect(cc).toHaveClass(/cc--over-card/);
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    // Wait for the throw to end: the card in front holds still for a second (on its own it takes ~6s
+    // to turn one card). A press while it's still spinning fast only stops it, and opens nothing.
+    let held = -1;
+    await expect
+      .poll(
+        async () => {
+          const index = await frontIndex(cc);
+          const still = index === held;
+          held = index;
+          return still;
+        },
+        { intervals: [1000], timeout: 10_000 },
+      )
+      .toBe(true);
+
+    // overCard() nudges the pointer at the centre by a pixel, so it really moves, and says whether the
+    // carousel then counts it as over a card. Chrome passes a move to the page at its next frame, which can
+    // be after mouse.move() returns, so note what the carousel made of each move (this listener runs after
+    // its own) and wait for the one just made.
+    type Move = { x: number; over: boolean };
+    await cc.evaluate((node) =>
+      node.addEventListener('pointermove', (e) => {
+        const move: Move = { x: (e as PointerEvent).clientX, over: node.classList.contains('cc--over-card') };
+        (window as unknown as { __ccMove: Move }).__ccMove = move;
+      }),
+    );
+    const centre = { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
+    let nudge = 0;
+    const overCard = async () => {
+      const x = centre.x + (nudge ^= 1);
+      await page.mouse.move(x, centre.y);
+      const seen = await page.waitForFunction((x) => {
+        const move = (window as unknown as { __ccMove?: Move }).__ccMove;
+        return move?.x === x && (move.over ? 'card' : 'gap');
+      }, x);
+      return (await seen.jsonValue()) === 'card';
+    };
+
+    // Hovering the card in front makes the pointer a hand. The class is only worked out when the pointer
+    // moves, and the cylinder keeps turning slowly, so try until it is: for a moment the centre can be
+    // over the gap between two cards.
+    await expect.poll(overCard).toBe(true);
+
+    // Click it. Holding the button down stops the turn, so check again once pressed: in the moment
+    // since the hover, the card may have turned out from under the pointer. If so, let go (over the
+    // gap, which opens nothing) and press again.
+    await expect
+      .poll(async () => {
+        await page.mouse.down();
+        if (await overCard()) return true;
+        await page.mouse.up();
+        return false;
+      })
+      .toBe(true);
+    await page.mouse.up();
     await expect(page).toHaveURL(/#work-\d+$/);
     expect(errors).toEqual([]);
   });
