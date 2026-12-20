@@ -1,0 +1,37 @@
+{
+  "skill": "anatomy",
+  "id": "02-kettle-switch",
+  "title": "How a kettle switches itself off",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Explain how an electric kettle knows to switch itself off.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "Made cold in one pass: a light page with a kettle cross-section, a 'Switch on' button that heats the water, steam running down a channel to a bimetal disc that snaps, plus numbered steps."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "Built with the anatomy skill: a cordless kettle on its base with the handle cover off, showing the steam tube, the dished bimetal snap disc, trip bar, contacts, switch and lamp. A heat model (2.2 kW, 1 L) brings it to the boil at 25x time, then steam heats the disc until it flips, lifts the trip bar and pops the switch about 5 s after the boil."
+  },
+  "difference": "Without the skill it is a schematic with text steps; with it you watch the actual switch parts in the handle react, and the snap happens at the moment the model says the steam reaches 90 °C.",
+  "interaction": "Plays an idle tour (switch on, boil, click off, cool, repeat). Tap the figure, press Space or Enter, or use 'Switch on'; it refuses to switch on until the disc has cooled and reset.",
+  "credits": [
+    {
+      "what": "Isometric drawing kit (iso-kit, lathe helpers) and its line/capture checks, inlined into the WITH page with its MIT notice",
+      "source": "anatomy skill, https://github.com/wheresryan22/anatomy (commit 1482e84)",
+      "license": "MIT"
+    },
+    {
+      "what": "Steam switch layout and the roughly 30 °C gap between the disc's snap and reset points",
+      "source": "US patent 6,914,514, 'Switch for water boiling appliance such as a kettle', https://patents.google.com/patent/US6914514",
+      "license": "Facts only"
+    },
+    {
+      "what": "Steam route down the handle to a bimetal near the base",
+      "source": "Ingenia, 'How do kettles know when to switch off?', https://www.ingenia.org.uk/articles/how-do-kettles-know-when-to-switch-off",
+      "license": "Facts only"
+    }
+  ]
+}

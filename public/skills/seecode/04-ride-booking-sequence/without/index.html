@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sequence: booking an e-hailing ride</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: #1f2430; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 22px 24px 40px; }
+  h1 { font-size: 23px; margin: 0 0 4px; }
+  .sub { margin: 0 0 14px; color: #5f6878; font-size: 14px; }
+  .controls { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; flex-wrap: wrap; }
+  button { font: inherit; font-size: 13.5px; padding: 6px 12px; border-radius: 6px; border: 1px solid #c9ced8; background: #f5f6f8; cursor: pointer; }
+  button:hover { background: #e9ecf1; }
+  #stepinfo { font-size: 13.5px; color: #3a4252; margin-left: 8px; }
+  .scroller { overflow-x: auto; border: 1px solid #e3e6eb; border-radius: 8px; }
+  svg { display: block; min-width: 1000px; width: 100%; height: auto; }
+  .actor rect { fill: #eef2ff; stroke: #6271d6; stroke-width: 1.4; }
+  .actor text { font-size: 13px; font-weight: 700; fill: #1f2430; }
+  .life { stroke: #b8bfcc; stroke-dasharray: 5 5; }
+  .msg line { stroke: #3a4252; stroke-width: 1.4; }
+  .msg.ret line { stroke-dasharray: 6 4; }
+  .msg text { font-size: 12px; fill: #1f2430; }
+  .msg .n { font-size: 10.5px; fill: #fff; font-weight: 700; }
+  .msg circle { fill: #3a4252; }
+  .msg.dim { opacity: .25; }
+  .msg.on line { stroke: #e2541b; stroke-width: 2.2; }
+  .msg.on circle { fill: #e2541b; }
+  .frag rect { fill: rgba(250, 200, 60, .08); stroke: #c79a1a; stroke-width: 1.2; }
+  .frag text { font-size: 11.5px; fill: #8a6a0a; font-weight: 700; }
+  .note rect { fill: #fff8d6; stroke: #d8c66a; }
+  .note text { font-size: 11.5px; fill: #5a4e10; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Booking an e-hailing ride: from "Book" to "Your driver has arrived"</h1>
+  <p class="sub">A generic ride-hailing app. Solid arrows are requests or pushes, dashed arrows are responses.</p>
+  <div class="controls">
+    <button id="prev">◀ Prev</button>
+    <button id="next">Next ▶</button>
+    <button id="all">Show all</button>
+    <span id="stepinfo"></span>
+  </div>
+  <div class="scroller"><svg id="seq"></svg></div>
+</div>
+<script>
+const actors = ["Rider", "Rider app", "Ride API", "Pricing", "Dispatch", "Location service", "Driver app", "Driver"];
+// [from, to, text, isReturn]
+const steps = [
+  [0, 1, "Taps Book (pickup, drop-off, car type)"],
+  [1, 2, "POST /trips"],
+  [2, 3, "Quote fare and ETA"],
+  [3, 2, "Fare + surge factor", true],
+  [2, 1, "Trip created: status SEARCHING", true],
+  [2, 4, "Find a driver for trip"],
+  [4, 5, "Nearby available drivers?"],
+  [5, 4, "Drivers within radius, ranked by ETA", true],
+  [4, 6, "Offer trip to Driver A (push)", false, "frag"],
+  [6, 4, "No answer in 15 s (timeout)", true, "frag"],
+  [4, 6, "Offer trip to Driver B (push)"],
+  [6, 7, "Shows offer: pickup, distance"],
+  [7, 6, "Accepts"],
+  [6, 4, "Accept", true],
+  [4, 2, "Driver assigned", true],
+  [2, 1, "Driver name, car, plate, ETA (push)"],
+  [1, 0, "\"Driver is on the way\""],
+  [6, 5, "GPS position every few seconds", false, "loop"],
+  [5, 2, "Driver location update", false, "loop"],
+  [2, 1, "Live location + new ETA (websocket)", false, "loop"],
+  [5, 2, "Driver within 100 m of pickup"],
+  [2, 1, "\"Driver arriving\" notification"],
+  [7, 6, "Taps Arrived"],
+  [6, 2, "Status ARRIVED"],
+  [2, 1, "\"Your driver has arrived\" + wait timer", false],
+  [1, 0, "Rider walks to the car"],
+];
+
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("seq");
+const W = 1180, TOP = 30, colW = (W - 80) / actors.length, rowH = 30;
+const ax = i => 40 + colW * i + colW / 2;
+const H = TOP + 60 + steps.length * rowH + 60;
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+function add(parent, tag, a, txt) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; parent.appendChild(e); return e; }
+
+// fragments (drawn first, behind)
+function frag(kind, label) {
+  const idx = steps.map((s, i) => s[4] === kind ? i : -1).filter(i => i >= 0);
+  if (!idx.length) return;
+  const y0 = TOP + 60 + idx[0] * rowH + 4, y1 = TOP + 60 + (idx[idx.length - 1] + 1) * rowH + 6;
+  const g = add(svg, "g", { class: "frag" });
+  add(g, "rect", { x: ax(1) - 70, y: y0, width: ax(7) - ax(1) + 140, height: y1 - y0, rx: 4 });
+  add(g, "text", { x: ax(1) - 64, y: y0 + 14 }, label);
+}
+frag("frag", "alt  Driver A does not respond");
+frag("loop", "loop  until driver reaches pickup");
+
+actors.forEach((a, i) => {
+  add(svg, "line", { class: "life", x1: ax(i), y1: TOP + 36, x2: ax(i), y2: H - 40 });
+  [TOP, H - 40].forEach(y => {
+    const g = add(svg, "g", { class: "actor" });
+    add(g, "rect", { x: ax(i) - colW / 2 + 8, y, width: colW - 16, height: 34, rx: 6 });
+    add(g, "text", { x: ax(i), y: y + 22, "text-anchor": "middle" }, a);
+  });
+});
+
+const msgs = steps.map((s, i) => {
+  const [f, t, text, ret] = s;
+  const y = TOP + 60 + i * rowH + 20;
+  const g = add(svg, "g", { class: "msg" + (ret ? " ret" : "") });
+  const x1 = ax(f), x2 = ax(t);
+  const dir = Math.sign(x2 - x1);
+  add(g, "line", { x1, y1: y, x2: x2 - dir * 6, y2: y, "marker-end": "url(#ah)" });
+  add(g, "circle", { cx: x1 + dir * 12, cy: y, r: 8 });
+  add(g, "text", { class: "n", x: x1 + dir * 12, y: y + 3.5, "text-anchor": "middle" }, i + 1);
+  add(g, "text", { x: (x1 + x2) / 2, y: y - 5, "text-anchor": "middle" }, text);
+  return g;
+});
+
+const defs = add(svg, "defs", {});
+const m = add(defs, "marker", { id: "ah", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto" });
+add(m, "path", { d: "M0 0 L10 5 L0 10 z", fill: "#3a4252" });
+
+let cur = -1;
+function show() {
+  msgs.forEach((g, i) => {
+    g.classList.toggle("on", i === cur);
+    g.classList.toggle("dim", cur >= 0 && i > cur);
+  });
+  document.getElementById("stepinfo").textContent = cur < 0 ? `${steps.length} messages` : `Step ${cur + 1} of ${steps.length}: ${steps[cur][2]}`;
+}
+document.getElementById("next").onclick = () => { cur = Math.min(steps.length - 1, cur + 1); show(); };
+document.getElementById("prev").onclick = () => { cur = Math.max(0, cur - 1); show(); };
+document.getElementById("all").onclick = () => { cur = -1; show(); };
+show();
+</script>
+</body>
+</html>

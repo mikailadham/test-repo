@@ -2,7 +2,8 @@
 import Base from '../layouts/Base.astro';
 import FloralScramble from '../components/floral-scramble/FloralScramble';
 import { componentHref, components } from '../data/components';
-import { demosFor, skillHref, skills } from '../data/skills';
+import { demosFor, skillHref, skillsInSet } from '../data/skills';
+import { tools } from '../data/tools';
 
 const built = components.filter((c) => c.status === 'built').length;
 const sets = [
@@ -24,7 +25,21 @@ const sets = [
   },
 ];
 
-const skillRows = skills.map((s) => ({ ...s, demos: demosFor(s.slug).length }));
+const skillSets = [
+  {
+    title: 'Set 4 · Claude skills',
+    note: '“5 Claude skills” (@felix.about.ai): five demos each, plain Claude next to Claude with the skill, and a download for each',
+    link: { href: '/skills', text: 'See all skills →' },
+    rows: skillsInSet(4),
+  },
+  {
+    title: 'Set 5 · more skills and three libraries',
+    note: 'Six more skills from a second reel, five demos and a download each, then the three web libraries the reel ends with',
+    link: { href: '/skills#set-5', text: 'See Set 5 →' },
+    rows: skillsInSet(5),
+    tools,
+  },
+].map((set) => ({ ...set, rows: set.rows.map((s) => ({ ...s, demos: demosFor(s.slug).length })) }));
 ---
 
 <Base title="Portfolio components lab">
@@ -43,7 +58,8 @@ const skillRows = skills.map((s) => ({ ...s, demos: demosFor(s.slug).length }));
     <p class="intro">
       Forty-two components: ten from the reel “10 portfolio components that hit different”, ten effects from live sites,
       and 22 backgrounds from “22 Backgrounds to Make Designs Less Flat”. Each one is built and tested here on its own,
-      then moved into real projects. Set 4 tries five Claude skills, before and after.
+      then moved into real projects. Sets 4 and 5 try eleven Claude skills, before and after, each with a download, and
+      three libraries for the web.
     </p>
   </header>
 
@@ -91,30 +107,47 @@ const skillRows = skills.map((s) => ({ ...s, demos: demosFor(s.slug).length }));
         </ol>
       </section>
     ))}
-    <section class="set">
-      <h2 class="set-title label">Set 4 · Claude skills</h2>
-      <p class="set-note">
-        “5 Claude skills” (@felix.about.ai): five demos each, plain Claude next to Claude with the skill ·{' '}
-        <a class="set-link" href="/skills">
-          See all five →
-        </a>
-      </p>
-      <ol class="list">
-        {skillRows.map((s) => (
-          <li>
-            <a class="row" href={skillHref(s)}>
-              <span class="num label">S{s.rank}</span>
-              <span class="name serif">{s.name}</span>
-              <span class="desc">
-                {s.summary}
-                <span class="source label">{s.repo}</span>
-              </span>
-              <span class={`status label ${s.demos ? 'built' : ''}`}>{s.demos ? `${s.demos} demos →` : 'Planned'}</span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    </section>
+    {skillSets.map((set) => (
+      <section class="set">
+        <h2 class="set-title label">{set.title}</h2>
+        <p class="set-note">
+          {set.note} ·{' '}
+          <a class="set-link" href={set.link.href}>
+            {set.link.text}
+          </a>
+        </p>
+        <ol class="list">
+          {set.rows.map((s) => (
+            <li>
+              <a class="row" href={skillHref(s)}>
+                <span class="num label">S{s.rank}</span>
+                <span class="name serif">{s.name}</span>
+                <span class="desc">
+                  {s.summary}
+                  <span class="source label">{s.repo}</span>
+                </span>
+                <span class={`status label ${s.demos ? 'built' : ''}`}>
+                  {s.demos ? `${s.demos} demos →` : 'Planned'}
+                </span>
+              </a>
+            </li>
+          ))}
+          {set.tools?.map((t, n) => (
+            <li>
+              <a class="row" href={`/tools/${t.slug}`}>
+                <span class="num label">L{n + 1}</span>
+                <span class="name serif">{t.name}</span>
+                <span class="desc">
+                  {t.summary}
+                  <span class="source label">{t.repo}</span>
+                </span>
+                <span class="status label built">Live →</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
   </main>
 </Base>
 

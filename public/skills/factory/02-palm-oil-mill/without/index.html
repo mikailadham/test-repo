@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palm Oil Mill - 60 t FFB/hour</title>
+<style>
+  :root { --bg:#f6f4ee; --ink:#1f2a1f; --muted:#5f6b5c; --card:#ffffff; --line:#d9d4c4; --oil:#d98a1c; --green:#3f7d3a; --steam:#7d97b3; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 Georgia, "Times New Roman", serif; }
+  .top { padding:24px 30px 10px; }
+  h1 { margin:0; font:700 28px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .top p { margin:8px 0 0; color:var(--muted); max-width:860px; }
+  main { display:grid; grid-template-columns: 1fr 320px; gap:20px; padding:12px 30px 30px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  h2 { font:600 16px system-ui, sans-serif; margin:0 0 10px; }
+  svg { width:100%; height:auto; display:block; }
+  .box rect { fill:#fbfaf5; stroke:#9a917a; stroke-width:1.5; rx:8; }
+  .box text { font:600 13px system-ui, sans-serif; fill:#2b3a2a; text-anchor:middle; }
+  .box .sub { font:400 11px system-ui, sans-serif; fill:#6c7768; }
+  .flow { fill:none; stroke-width:4; stroke-dasharray:8 8; animation:dash 1.2s linear infinite; }
+  .f-fruit { stroke:#a5452a; } .f-oil { stroke:var(--oil); } .f-nut { stroke:#7a5a3a; } .f-fibre { stroke:#9b8f55; } .f-steam { stroke:var(--steam); stroke-dasharray:3 7; }
+  @keyframes dash { to { stroke-dashoffset:-16; } }
+  table { width:100%; border-collapse:collapse; font:14px system-ui, sans-serif; }
+  td { padding:6px 4px; border-bottom:1px solid #eee8d8; }
+  td:last-child { text-align:right; font-weight:600; }
+  label { display:block; margin-top:12px; font:13px system-ui, sans-serif; color:var(--muted); }
+  input[type=range] { width:100%; }
+  .legend { display:flex; flex-wrap:wrap; gap:14px; font:12px system-ui, sans-serif; color:var(--muted); margin-top:8px; }
+  .legend i { display:inline-block; width:18px; height:4px; vertical-align:middle; margin-right:6px; }
+  .notes li { margin:6px 0; }
+  @media (max-width:860px) { main { grid-template-columns:1fr; padding:10px 14px 20px; } .top { padding:16px 14px 6px; } h1 { font-size:22px; } }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>A 60 t/h palm oil mill</h1>
+  <p>A mill of this size is common in Malaysia. Fresh fruit bunches (FFB) must be processed within about 24 hours of harvest, so the mill runs long shifts during peak crop. Below is the process flow and a mass balance for one hour of operation.</p>
+</div>
+<main>
+  <div>
+    <div class="card">
+      <h2>Process flow</h2>
+      <svg viewBox="0 0 900 470" role="img" aria-label="Palm oil mill process flow">
+        <!-- flows -->
+        <path class="flow f-fruit" d="M110 70 H190"/>
+        <path class="flow f-fruit" d="M330 70 H410"/>
+        <path class="flow f-fruit" d="M550 70 H630"/>
+        <path class="flow f-fruit" d="M700 100 V170"/>
+        <path class="flow f-oil" d="M630 200 H550"/>
+        <path class="flow f-oil" d="M410 200 H330"/>
+        <path class="flow f-oil" d="M190 200 H110"/>
+        <path class="flow f-nut" d="M700 230 V300"/>
+        <path class="flow f-nut" d="M630 330 H550"/>
+        <path class="flow f-nut" d="M410 330 H330"/>
+        <path class="flow f-fibre" d="M770 330 H840 V420"/>
+        <path class="flow f-fruit" d="M480 100 Q480 140 520 140 H860"/>
+        <path class="flow f-steam" d="M840 400 V440 H260 V100"/>
+
+        <g class="box"><rect x="10" y="40" width="100" height="60"/><text x="60" y="68">Reception</text><text class="sub" x="60" y="85">weighbridge, ramp</text></g>
+        <g class="box"><rect x="190" y="40" width="140" height="60"/><text x="260" y="68">Sterilisation</text><text class="sub" x="260" y="85">steam ~3 bar, 75-90 min</text></g>
+        <g class="box"><rect x="410" y="40" width="140" height="60"/><text x="480" y="68">Threshing</text><text class="sub" x="480" y="85">rotary drum stripper</text></g>
+        <g class="box"><rect x="630" y="40" width="140" height="60"/><text x="700" y="68">Digestion</text><text class="sub" x="700" y="85">~90-95 &deg;C</text></g>
+        <g class="box"><rect x="630" y="170" width="140" height="60"/><text x="700" y="198">Pressing</text><text class="sub" x="700" y="215">twin-screw press</text></g>
+        <g class="box"><rect x="410" y="170" width="140" height="60"/><text x="480" y="198">Clarification</text><text class="sub" x="480" y="215">screen, settling tank</text></g>
+        <g class="box"><rect x="190" y="170" width="140" height="60"/><text x="260" y="198">Purify &amp; dry</text><text class="sub" x="260" y="215">centrifuge, vacuum dryer</text></g>
+        <g class="box"><rect x="10" y="170" width="100" height="60"/><text x="60" y="198">CPO tank</text><text class="sub" x="60" y="215">crude palm oil</text></g>
+        <g class="box"><rect x="630" y="300" width="140" height="60"/><text x="700" y="328">Depericarper</text><text class="sub" x="700" y="345">nut / fibre split</text></g>
+        <g class="box"><rect x="410" y="300" width="140" height="60"/><text x="480" y="328">Nut cracking</text><text class="sub" x="480" y="345">ripple mill</text></g>
+        <g class="box"><rect x="190" y="300" width="140" height="60"/><text x="260" y="328">Kernel recovery</text><text class="sub" x="260" y="345">claybath / hydrocyclone</text></g>
+        <g class="box"><rect x="780" y="380" width="110" height="40"/><text x="835" y="405">Boiler</text></g>
+        <g class="box"><rect x="790" y="120" width="100" height="40"/><text x="840" y="138">EFB</text><text class="sub" x="840" y="152">mulch / fuel</text></g>
+      </svg>
+      <div class="legend">
+        <span><i style="background:#a5452a"></i>Fruit / bunches</span>
+        <span><i style="background:#d98a1c"></i>Oil</span>
+        <span><i style="background:#7a5a3a"></i>Nuts &amp; kernels</span>
+        <span><i style="background:#9b8f55"></i>Fibre &amp; shell (fuel)</span>
+        <span><i style="background:#7d97b3"></i>Steam</span>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h2>Notes</h2>
+      <ul class="notes">
+        <li><b>Sterilisation</b> stops the enzymes that raise free fatty acid (FFA) and loosens the fruit from the bunch.</li>
+        <li><b>Fibre and shell</b> from the nuts are burnt in the boiler, so the mill is largely self-sufficient in steam and power.</li>
+        <li><b>POME</b> (palm oil mill effluent) from clarification and sterilisation goes to treatment ponds or a biogas plant.</li>
+        <li><b>Oil extraction rate (OER)</b> in Malaysia averages around 20% of FFB weight; kernel extraction rate (KER) is about 5%.</li>
+      </ul>
+    </div>
+  </div>
+  <aside>
+    <div class="card">
+      <h2>Mass balance (per hour)</h2>
+      <table>
+        <tr><td>FFB processed</td><td id="mFfb">60.0 t</td></tr>
+        <tr><td>Crude palm oil</td><td id="mCpo"></td></tr>
+        <tr><td>Palm kernels</td><td id="mPk"></td></tr>
+        <tr><td>Empty fruit bunches</td><td id="mEfb"></td></tr>
+        <tr><td>Mesocarp fibre</td><td id="mFib"></td></tr>
+        <tr><td>Shell</td><td id="mShell"></td></tr>
+        <tr><td>POME</td><td id="mPome"></td></tr>
+      </table>
+      <label>Throughput: <b id="lFfb">60</b> t FFB/h<input id="ffb" type="range" min="20" max="90" value="60"></label>
+      <label>OER: <b id="lOer">20.0</b> %<input id="oer" type="range" min="17" max="23" step="0.1" value="20"></label>
+      <label>KER: <b id="lKer">5.0</b> %<input id="ker" type="range" min="4" max="6.5" step="0.1" value="5"></label>
+      <label>Hours per day: <b id="lHrs">20</b><input id="hrs" type="range" min="8" max="24" value="20"></label>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h2>Per day</h2>
+      <table>
+        <tr><td>FFB</td><td id="dFfb"></td></tr>
+        <tr><td>CPO</td><td id="dCpo"></td></tr>
+        <tr><td>Kernels</td><td id="dPk"></td></tr>
+        <tr><td>Tanker loads (30 t)</td><td id="dTank"></td></tr>
+      </table>
+    </div>
+  </aside>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const t = v => v.toFixed(1) + ' t';
+function update() {
+  const ffb = +$('ffb').value, oer = +$('oer').value/100, ker = +$('ker').value/100, hrs = +$('hrs').value;
+  $('lFfb').textContent = ffb; $('lOer').textContent = (oer*100).toFixed(1); $('lKer').textContent = (ker*100).toFixed(1); $('lHrs').textContent = hrs;
+  $('mFfb').textContent = t(ffb);
+  $('mCpo').textContent = t(ffb*oer);
+  $('mPk').textContent = t(ffb*ker);
+  $('mEfb').textContent = t(ffb*0.22);
+  $('mFib').textContent = t(ffb*0.13);
+  $('mShell').textContent = t(ffb*0.06);
+  $('mPome').textContent = (ffb*0.65).toFixed(0) + ' m\u00b3';
+  $('dFfb').textContent = (ffb*hrs).toFixed(0) + ' t';
+  $('dCpo').textContent = (ffb*hrs*oer).toFixed(0) + ' t';
+  $('dPk').textContent = (ffb*hrs*ker).toFixed(0) + ' t';
+  $('dTank').textContent = Math.ceil(ffb*hrs*oer/30);
+}
+['ffb','oer','ker','hrs'].forEach(id => $(id).addEventListener('input', update));
+update();
+</script>
+</body>
+</html>

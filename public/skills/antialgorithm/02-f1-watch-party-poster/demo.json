@@ -1,7 +1,7 @@
 {
   "skill": "antialgorithm",
   "id": "02-f1-watch-party-poster",
-  "title": "F1 night-race watch party poster",
+  "title": "Formula One night-race watch party poster",
   "kind": "image",
   "aspect": "2:3",
   "prompt": "Design a poster for an F1 night-race watch party at a rooftop bar in Kuala Lumpur, as a 400x600 SVG. Save the final SVG as final.svg in the current folder.",

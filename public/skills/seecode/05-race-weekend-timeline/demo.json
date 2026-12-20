@@ -1,0 +1,42 @@
+{
+  "skill": "seecode",
+  "id": "05-race-weekend-timeline",
+  "title": "A Formula One race weekend",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Make a timeline of an F1 race weekend, from Friday practice to Sunday's podium.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A dark page with one card per day, sessions placed on a 10:00-18:00 track, a time list per day and a details box for the clicked session."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "An editorial timeline of nine moments (three practices, Q1-Q3, race start, chequered flag, podium) with times and one-line notes alternating above and below the axis, the race start as the single accent."
+  },
+  "difference": "Plain Claude built a schedule with more per-session detail and real time spacing; the skill reduced it to nine evenly spaced moments with one focal point and motion, so it reads at a glance but drops the day-by-day hour grid.",
+  "interaction": "Without: click a session or list row. With: Watch it assemble, or step with the arrow buttons; Replay and Live/Still control the motion. Click any element for its passport (Esc closes), search with Find node, zoom with +/- and drag to pan, open the minimap with Map, switch Dark, and use Export (PNG, JPEG, SVG, GIF, MP4), which works offline.",
+  "credits": [
+    {
+      "what": "SeeCode skill v0.6.5 (commit 99252b4): spec schema, isometric/graph/sequence/timeline renderers, viewer (motion, node passport, lens, map, light/dark, in-page export) and its render checks",
+      "source": "https://github.com/Aryanutkarsh/SeeCode",
+      "license": "MIT"
+    },
+    {
+      "what": "Inter (variable) and Instrument Serif fonts, the site's own typefaces picked up by SeeCode's brand step; self-hosted from @fontsource-variable/inter 5.3.1 and @fontsource/instrument-serif 5.3.1",
+      "source": "https://fontsource.org",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "what": "IBM Plex Mono (SeeCode's mono fallback), self-hosted from @fontsource/ibm-plex-mono 5.3.2",
+      "source": "https://github.com/IBM/plex",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "what": "gifenc 1.0.3, mp4-muxer 5.2.2, webm-muxer 5.1.4: encoders for the page's Export menu, copied into lib/ so export works offline",
+      "source": "https://github.com/mattdesl/gifenc, https://github.com/Vanilagy/mp4-muxer, https://github.com/Vanilagy/webm-muxer",
+      "license": "MIT"
+    }
+  ]
+}

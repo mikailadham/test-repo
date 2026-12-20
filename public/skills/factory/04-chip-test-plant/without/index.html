@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chip Assembly &amp; Test Plant, Penang - 1 million units/day</title>
+<style>
+  :root { --bg:#0d1117; --card:#161b22; --line:#30363d; --ink:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --ok:#3fb950; --warn:#d29922; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14.5px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding:22px 28px 8px; border-bottom:1px solid var(--line); }
+  h1 { margin:0; font-size:25px; }
+  header p { margin:6px 0 10px; color:var(--muted); max-width:900px; }
+  main { padding:18px 28px 28px; display:grid; grid-template-columns: 1fr 300px; gap:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  h2 { margin:0 0 12px; font-size:15px; }
+  .flow { display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; }
+  .st { flex:1 1 120px; min-width:120px; background:#0d1117; border:1px solid var(--line); border-radius:8px; padding:10px; position:relative; overflow:hidden; }
+  .st b { display:block; font-size:13px; }
+  .st small { color:var(--muted); font-size:11.5px; display:block; }
+  .st .bar { height:5px; background:#21262d; border-radius:3px; margin-top:8px; overflow:hidden; }
+  .st .bar i { display:block; height:100%; background:var(--accent); }
+  .st .m { font-size:20px; font-weight:700; color:var(--accent); margin-top:4px; }
+  .pulse { position:absolute; top:0; left:-30%; width:30%; height:100%; background:linear-gradient(90deg, transparent, rgba(88,166,255,.10), transparent); animation:pulse 2.4s linear infinite; }
+  @keyframes pulse { to { left:110%; } }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { padding:7px 6px; border-bottom:1px solid var(--line); text-align:right; }
+  th:first-child, td:first-child { text-align:left; }
+  th { color:var(--muted); font-weight:600; }
+  .big { font-size:28px; font-weight:700; color:var(--ok); }
+  label { display:block; margin-top:12px; color:var(--muted); font-size:12.5px; }
+  input[type=range] { width:100%; }
+  .muted { color:var(--muted); font-size:12.5px; }
+  @media (max-width:860px) { main { grid-template-columns:1fr; padding:12px 14px 20px; } header { padding:16px 14px 6px; } h1 { font-size:21px; } table { font-size:12px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Semiconductor assembly &amp; test plant &middot; Penang &middot; 1,000,000 units/day</h1>
+  <p>Penang is one of the world's big centres for semiconductor back-end work: taking finished wafers from a fab and turning them into packaged, tested chips. This page sizes a plant that packages a small leadframe package (a QFN-style chip) at one million units a day, running 24/7.</p>
+</header>
+<main>
+  <div>
+    <div class="card">
+      <h2>Process flow &middot; machines needed per step</h2>
+      <div class="flow" id="flow"></div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h2>Capacity table</h2>
+      <table id="tbl">
+        <thead><tr><th>Step</th><th>UPH / machine</th><th>Needed UPH</th><th>Machines</th><th>Utilisation</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="muted">UPH = units per hour. Machine rates are typical illustrative figures for a small package; real rates depend on die size, wire count and test time. Utilisation = needed load &divide; (machines &times; UPH &times; OEE).</p>
+    </div>
+  </div>
+  <aside>
+    <div class="card">
+      <h2>Plant target</h2>
+      <div class="big" id="target">1,000,000</div>
+      <div class="muted">good units per day</div>
+      <label>Output per day: <b id="lOut">1.0</b> million<input id="out" type="range" min="0.2" max="3" step="0.1" value="1"></label>
+      <label>OEE (overall equipment effectiveness): <b id="lOee">85</b>%<input id="oee" type="range" min="50" max="95" value="85"></label>
+      <label>Wires per chip: <b id="lWires">32</b><input id="wires" type="range" min="8" max="96" step="4" value="32"></label>
+      <label>Test time per chip: <b id="lTest">1.2</b> s<input id="test" type="range" min="0.3" max="5" step="0.1" value="1.2"></label>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h2>Totals</h2>
+      <table>
+        <tr><td>Per hour</td><td id="tHour"></td></tr>
+        <tr><td>Per second</td><td id="tSec"></td></tr>
+        <tr><td>Total machines</td><td id="tMach"></td></tr>
+        <tr><td>Wafers / day (8,000 die)</td><td id="tWaf"></td></tr>
+      </table>
+    </div>
+  </aside>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const steps = [
+  { name:'Wafer backgrind', note:'thin wafer to final thickness', uph:() => 25*8000, unit:'die' },
+  { name:'Wafer saw', note:'dice wafer into chips', uph:() => 1.5*8000 },
+  { name:'Die attach', note:'pick die onto leadframe', uph:() => 12000 },
+  { name:'Wire bond', note:'gold/copper wires die to leads', uph:() => 3600 / (+$('wires').value / 18 + 0.3) },
+  { name:'Mould', note:'encapsulate in epoxy', uph:() => 9000 },
+  { name:'Laser mark', note:'part number & lot code', uph:() => 20000 },
+  { name:'Plating', note:'tin-plate exposed leads', uph:() => 40000 },
+  { name:'Singulation', note:'saw strips into units', uph:() => 15000 },
+  { name:'Final test', note:'ATE + quad-site handler', uph:() => 4 * 3600 / (+$('test').value + 0.4) },
+  { name:'Tape & reel', note:'vision check, pack', uph:() => 20000 },
+];
+const yieldBefore = [0.995, 0.99, 0.995, 0.99, 0.995, 0.998, 0.998, 0.995, 0.97, 0.998];
+
+function update() {
+  const out = +$('out').value * 1e6, oee = +$('oee').value / 100;
+  $('lOut').textContent = (+$('out').value).toFixed(1);
+  $('lOee').textContent = Math.round(oee*100);
+  $('lWires').textContent = $('wires').value;
+  $('lTest').textContent = (+$('test').value).toFixed(1);
+  $('target').textContent = Math.round(out).toLocaleString();
+  const perHour = out / 24;
+  // work backwards through yields to find needed starts at each step
+  const need = new Array(steps.length);
+  let n = perHour;
+  for (let i = steps.length - 1; i >= 0; i--) { n = n / yieldBefore[i]; need[i] = n; }
+  const flow = $('flow'); flow.innerHTML = '';
+  const tb = $('tbl').querySelector('tbody'); tb.innerHTML = '';
+  let total = 0;
+  steps.forEach((s, i) => {
+    const uph = s.uph();
+    const machines = Math.ceil(need[i] / (uph * oee));
+    const util = need[i] / (machines * uph * oee);
+    total += machines;
+    const d = document.createElement('div'); d.className = 'st';
+    d.innerHTML = `<div class="pulse" style="animation-delay:${i*0.24}s"></div><b>${s.name}</b><small>${s.note}</small><div class="m">${machines}</div><small>machines</small><div class="bar"><i style="width:${Math.round(util*100)}%"></i></div>`;
+    flow.appendChild(d);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${s.name}</td><td>${Math.round(uph).toLocaleString()}</td><td>${Math.round(need[i]).toLocaleString()}</td><td>${machines}</td><td>${Math.round(util*100)}%</td>`;
+    tb.appendChild(tr);
+  });
+  $('tHour').textContent = Math.round(perHour).toLocaleString();
+  $('tSec').textContent = (perHour/3600).toFixed(1);
+  $('tMach').textContent = total;
+  $('tWaf').textContent = Math.ceil(need[0]*24/8000);
+}
+['out','oee','wires','test'].forEach(id => $(id).addEventListener('input', update));
+update();
+</script>
+</body>
+</html>

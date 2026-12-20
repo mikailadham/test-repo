@@ -1,0 +1,215 @@
+---
+/**
+ * Vanta, live: pick an effect. It starts when the stage scrolls into view and is destroyed when it leaves.
+ * Without WebGL, or with reduced motion, the stage keeps its plain gradient.
+ */
+const effects = [
+  { id: 'net', name: 'Net' },
+  { id: 'fog', name: 'Fog' },
+  { id: 'halo', name: 'Halo' },
+  { id: 'cells', name: 'Cells' },
+  { id: 'dots', name: 'Dots' },
+  { id: 'rings', name: 'Rings' },
+  { id: 'globe', name: 'Globe' },
+  { id: 'clouds', name: 'Clouds' },
+];
+---
+
+<div class="vanta-demo" data-vanta-demo>
+  <div class="stage" data-stage>
+    <p class="caption serif" aria-live="polite">
+      <span data-name>Net</span>
+    </p>
+  </div>
+  <div class="picker" role="group" aria-label="Effect">
+    {effects.map((e, i) => (
+      <button type="button" data-effect={e.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+        {e.name}
+      </button>
+    ))}
+  </div>
+  <p class="off label" data-off hidden></p>
+</div>
+
+<script>
+  import { prefersReducedMotion } from '../../lib/reduced-motion';
+
+  type Effect = { destroy: () => void };
+  type Make = (options: Record<string, unknown>) => Effect;
+
+  // One import each, so only the effect you pick is downloaded.
+  const loaders: Record<string, () => Promise<unknown>> = {
+    net: () => import('vanta/dist/vanta.net.min.js'),
+    fog: () => import('vanta/dist/vanta.fog.min.js'),
+    halo: () => import('vanta/dist/vanta.halo.min.js'),
+    cells: () => import('vanta/dist/vanta.cells.min.js'),
+    dots: () => import('vanta/dist/vanta.dots.min.js'),
+    rings: () => import('vanta/dist/vanta.rings.min.js'),
+    globe: () => import('vanta/dist/vanta.globe.min.js'),
+    clouds: () => import('vanta/dist/vanta.clouds.min.js'),
+  };
+
+  const bg = 0x0f0f0e;
+  const accent = 0xff5c39;
+  const options: Record<string, Record<string, unknown>> = {
+    net: { color: accent, backgroundColor: bg, points: 11, maxDistance: 21, spacing: 17 },
+    fog: { highlightColor: accent, midtoneColor: 0x8a2f1c, lowlightColor: 0x2b2340, baseColor: bg, blurFactor: 0.55 },
+    halo: { backgroundColor: bg, baseColor: 0x1a0d08, amplitudeFactor: 1.4, size: 1.2 },
+    cells: { color1: bg, color2: accent, size: 1.6, speed: 1.2 },
+    dots: { color: accent, color2: 0xffd166, backgroundColor: bg, size: 3, spacing: 30 },
+    rings: { backgroundColor: bg, color: accent },
+    globe: { color: accent, color2: 0xf1ede6, backgroundColor: bg, size: 1.1 },
+    clouds: { speed: 0.8 },
+  };
+
+  const hasWebGL = () => {
+    try {
+      return !!document.createElement('canvas').getContext('webgl2');
+    } catch {
+      return false;
+    }
+  };
+
+  let cleanup: (() => void) | null = null;
+
+  function setup() {
+    cleanup?.();
+    cleanup = null;
+    const root = document.querySelector<HTMLElement>('[data-vanta-demo]');
+    if (!root) return;
+    const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+    const nameEl = root.querySelector<HTMLElement>('[data-name]')!;
+    const off = root.querySelector<HTMLElement>('[data-off]')!;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-effect]')];
+
+    const reason = prefersReducedMotion()
+      ? 'Reduced motion is on, so the effects stay still: this is the plain background.'
+      : !hasWebGL()
+        ? 'This browser has no WebGL, so you see the plain background the page falls back to.'
+        : '';
+    off.hidden = !reason;
+    off.textContent = reason;
+
+    let current = 'net';
+    let effect: Effect | null = null;
+    let visible = false;
+    let ticket = 0;
+
+    const stop = () => {
+      ticket++;
+      effect?.destroy();
+      effect = null;
+      stage.dataset.running = 'false';
+    };
+
+    const start = async () => {
+      if (reason || effect) return;
+      const mine = ++ticket;
+      const [mod, THREE] = await Promise.all([loaders[current](), import('three')]);
+      if (mine !== ticket || !visible) return;
+      const m = mod as { default?: Make | { default?: Make } };
+      const make = (typeof m.default === 'function' ? m.default : m.default?.default) as Make;
+      effect = make({
+        el: stage,
+        THREE: { ...THREE },
+        mouseControls: true,
+        touchControls: true,
+        gyroControls: false,
+        minHeight: 200,
+        minWidth: 200,
+        ...options[current],
+      });
+      stage.dataset.running = 'true';
+      stage.dataset.effect = current;
+    };
+
+    const seen = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) start();
+      else stop();
+    });
+    seen.observe(stage);
+
+    const onPick = (event: Event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('[data-effect]');
+      if (!button || button.dataset.effect === current) return;
+      current = button.dataset.effect!;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      nameEl.textContent = button.textContent!.trim();
+      stop();
+      if (visible) start();
+    };
+    root.addEventListener('click', onPick);
+
+    cleanup = () => {
+      seen.disconnect();
+      root.removeEventListener('click', onPick);
+      stop();
+    };
+  }
+
+  document.addEventListener('astro:page-load', setup);
+  document.addEventListener('astro:before-swap', () => {
+    cleanup?.();
+    cleanup = null;
+  });
+</script>
+
+<style>
+  .vanta-demo {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .stage {
+    position: relative;
+    height: clamp(18rem, 55vh, 32rem);
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(60% 80% at 70% 30%, rgb(255 92 57 / 0.35), transparent 70%),
+      radial-gradient(50% 60% at 20% 80%, rgb(255 209 102 / 0.18), transparent 70%), var(--bg);
+  }
+
+  .caption {
+    position: absolute;
+    left: 1.25rem;
+    bottom: 1rem;
+    z-index: 1;
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    line-height: 1;
+    color: var(--fg);
+    text-shadow: 0 2px 18px rgb(0 0 0 / 0.6);
+    pointer-events: none;
+  }
+
+  .picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .picker button {
+    padding: 0.5em 1em;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg);
+    cursor: pointer;
+  }
+
+  .picker button:hover {
+    border-color: var(--muted);
+  }
+
+  .picker button[aria-pressed='true'] {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .off {
+    margin: 0;
+    text-transform: none;
+  }
+</style>

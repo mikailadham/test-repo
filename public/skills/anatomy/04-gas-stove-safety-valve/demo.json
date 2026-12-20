@@ -1,0 +1,32 @@
+{
+  "skill": "anatomy",
+  "id": "04-gas-stove-safety-valve",
+  "title": "Gas stove flame-failure valve",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Explain how a gas stove's flame-failure safety valve stops gas when the flame goes out.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "Made cold in one pass: a light page with a burner, thermocouple and valve diagram, buttons to push and turn, let go, blow the flame out and turn off, and a millivolt readout with text steps."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "Built with the anatomy skill: a hob burner on a bench with its gas tap and push-in knob, a see-through flame-failure magnet unit (coil, armature, rod, spring, valve disc and seat), a thermocouple in the flame with its copper lead, an igniter and spark box, and a millivolt meter. One model heats and cools the tip, turns that into millivolts, and drops the armature below 2 mV."
+  },
+  "difference": "Without the skill the safety valve is a labelled box; with it you can see the knob push the disc open, the magnet hold the armature while the flame burns, and the spring snap it shut about 18 s after the flame goes out, all from one thermocouple model.",
+  "interaction": "Plays an idle tour (push in and light, let go, blow out, valve shuts, turn off). Press and hold the figure, hold Space, or hold 'Push in & light'; 'Blow it out' (or B) kills the flame; 'Turn off' closes the tap. Let go too early and the valve shuts.",
+  "credits": [
+    {
+      "what": "Isometric drawing kit (iso-kit, lathe helpers) and its line/capture checks, inlined into the WITH page with its MIT notice",
+      "source": "anatomy skill, https://github.com/wheresryan22/anatomy (commit 1482e84)",
+      "license": "MIT"
+    },
+    {
+      "what": "Thermocouple output (about 30 mV open-circuit, about half under load) and magnet drop-out of 1 to 2 mV",
+      "source": "'Describe pilot thermocouple systems', Plumbing Level 3 (BCcampus Open Education), https://opentextbc.ca/plumbing3e/chapter/describe-pilot-thermocouple-systems/",
+      "license": "Facts only (the textbook is CC BY 4.0; no text or images reused)"
+    }
+  ]
+}

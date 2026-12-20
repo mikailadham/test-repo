@@ -1,0 +1,63 @@
+{
+ "type": "timeline",
+ "title": "A Formula One race weekend, Friday practice to Sunday podium",
+ "subtitle": "A standard (non-sprint) weekend at typical European local times",
+ "caption": "Qualifying is one hour in three rounds: of 22 cars, six drop out after each of the first two, and from then on cars are in parc fermé, set-ups locked until the race. The race runs the fewest laps past 305 km (Monaco is shorter), two hours at most.",
+ "events": [
+  {
+   "id": "fp1",
+   "label": "Practice 1",
+   "when": "Fri 13:30",
+   "sub": "60 min, set-up tests"
+  },
+  {
+   "id": "fp2",
+   "label": "Practice 2",
+   "when": "Fri 17:00",
+   "sub": "60 min, long runs on fuel"
+  },
+  {
+   "id": "fp3",
+   "label": "Practice 3",
+   "when": "Sat 12:30",
+   "sub": "60 min, final tune"
+  },
+  {
+   "id": "q1",
+   "label": "Q1",
+   "when": "Sat 16:00",
+   "sub": "18 min, slowest 6 out"
+  },
+  {
+   "id": "q2",
+   "label": "Q2",
+   "when": "Sat 16:25",
+   "sub": "15 min, 6 more out"
+  },
+  {
+   "id": "q3",
+   "label": "Q3",
+   "when": "Sat 16:48",
+   "sub": "12 min, top 10 for pole"
+  },
+  {
+   "id": "race",
+   "label": "Race start",
+   "when": "Sun 15:00",
+   "sub": "formation lap, then lights out",
+   "focal": true
+  },
+  {
+   "id": "flag",
+   "label": "Chequered flag",
+   "when": "Sun ~16:30",
+   "sub": "top 10 score points"
+  },
+  {
+   "id": "podium",
+   "label": "Podium",
+   "when": "Sun ~16:45",
+   "sub": "top three, then anthems"
+  }
+ ]
+}

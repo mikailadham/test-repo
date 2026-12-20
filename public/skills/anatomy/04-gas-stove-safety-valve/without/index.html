@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a gas stove's flame-failure valve works</title>
+<style>
+  :root { --bg:#f3f5f8; --card:#fff; --ink:#1b1f24; --muted:#5d6672; --flame:#2f6bff; --ok:#1f9d55; --bad:#d93a3a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height:1.55; }
+  .wrap { max-width:1160px; margin:0 auto; padding:26px 26px 40px; }
+  h1 { font-size:clamp(24px,3vw,34px); margin:0 0 6px; }
+  .lede { color:var(--muted); margin:0 0 18px; max-width:800px; }
+  .grid { display:grid; grid-template-columns:1.15fr 1fr; gap:22px; }
+  .card { background:var(--card); border-radius:14px; padding:18px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  svg { width:100%; height:auto; display:block; }
+  .controls { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  button { border:0; border-radius:8px; padding:9px 14px; font-weight:600; cursor:pointer; font-size:14px; background:#e6ebf2; color:#1b1f24; }
+  button.primary { background:var(--flame); color:#fff; }
+  button.danger { background:var(--bad); color:#fff; }
+  .meters { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+  .meter { background:#f1f4f8; border-radius:10px; padding:8px 10px; }
+  .meter b { display:block; font-size:20px; font-variant-numeric:tabular-nums; }
+  .meter span { font-size:12px; color:var(--muted); }
+  h2 { font-size:19px; margin:0 0 8px; }
+  ol { padding-left:20px; margin:0; }
+  li { margin:8px 0; }
+  .why { margin-top:14px; background:#eef4ff; padding:10px 12px; border-radius:8px; font-size:14px; }
+  #msg { margin-top:10px; font-weight:600; min-height:1.4em; }
+  @media (max-width:860px){ .grid{grid-template-columns:1fr;} .wrap{padding:16px 14px 30px;} .meters{grid-template-columns:1fr 1fr 1fr;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>How a gas stove's flame-failure safety valve works</h1>
+  <p class="lede">Many gas hobs have a <b>flame failure device (FFD)</b>. A small metal probe next to the burner, called a <b>thermocouple</b>, makes a tiny electric current while the flame heats it. That current holds a magnetic valve open. If the flame goes out, the probe cools, the current stops, and a spring shuts the gas off.</p>
+  <div class="grid">
+    <div class="card">
+      <svg viewBox="0 0 600 400" aria-label="Burner, thermocouple and valve diagram">
+        <!-- hob surface -->
+        <rect x="20" y="170" width="300" height="12" fill="#2b2f36"/>
+        <!-- burner -->
+        <rect x="90" y="140" width="140" height="30" rx="8" fill="#545a63"/>
+        <rect x="80" y="130" width="160" height="14" rx="6" fill="#3d424a"/>
+        <!-- flames -->
+        <g id="flames" opacity="0"></g>
+        <!-- thermocouple -->
+        <rect x="240" y="100" width="8" height="70" rx="3" fill="#b5873a" id="tc"/>
+        <circle cx="244" cy="100" r="6" fill="#b5873a" id="tcTip"/>
+        <text x="256" y="96" font-size="12" fill="#5d6672">thermocouple</text>
+        <!-- igniter -->
+        <rect x="70" y="112" width="6" height="30" fill="#e0e0e0"/>
+        <text x="20" y="104" font-size="12" fill="#5d6672">spark igniter</text>
+        <g id="spark" opacity="0"><path d="M73 110 L80 100 L76 100 L84 88" stroke="#ffd23f" stroke-width="2" fill="none"/></g>
+        <!-- gas pipe from valve to burner -->
+        <path d="M160 182 L160 300 L380 300" fill="none" stroke="#9aa3ad" stroke-width="12"/>
+        <path id="gasFlow" d="M380 300 L160 300 L160 182" fill="none" stroke="#7cc4ff" stroke-width="5" stroke-dasharray="6 10" opacity="0"/>
+        <!-- thermocouple wire -->
+        <path d="M244 170 L244 230 Q244 250 270 250 L430 250 L430 272" fill="none" stroke="#b5873a" stroke-width="3"/>
+        <!-- valve body -->
+        <rect x="380" y="272" width="170" height="60" rx="8" fill="#d7dce3" stroke="#8b949f" stroke-width="2"/>
+        <rect x="410" y="282" width="40" height="40" rx="4" fill="#9c5f2a" id="magnet"/>
+        <text x="408" y="345" font-size="12" fill="#5d6672">electromagnet</text>
+        <g id="plunger">
+          <rect x="452" y="292" width="50" height="20" fill="#6b7480"/>
+          <rect x="502" y="286" width="8" height="32" fill="#2e333a"/>
+        </g>
+        <path d="M512 302 l6 -8 l6 16 l6 -16 l6 16 l6 -8" stroke="#555" stroke-width="2" fill="none" id="springZ"/>
+        <!-- knob -->
+        <circle cx="560" cy="200" r="26" fill="#2e333a"/>
+        <rect x="557" y="178" width="6" height="18" fill="#fff" id="knobMark"/>
+        <text x="510" y="160" font-size="12" fill="#5d6672">control knob</text>
+        <line x1="560" y1="226" x2="530" y2="272" stroke="#2e333a" stroke-width="6"/>
+        <text x="390" y="365" font-size="12" fill="#5d6672" id="valveText">Valve: CLOSED</text>
+      </svg>
+      <div class="controls">
+        <button class="primary" id="push">Push in &amp; turn (hold)</button>
+        <button id="release">Let go of knob</button>
+        <button class="danger" id="blow">Flame blown out</button>
+        <button id="off">Turn off</button>
+      </div>
+      <div id="msg"></div>
+      <div class="meters">
+        <div class="meter"><b id="mTemp">25</b><span>probe °C</span></div>
+        <div class="meter"><b id="mMv">0.0</b><span>thermocouple mV</span></div>
+        <div class="meter"><b id="mValve">Closed</b><span>gas valve</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>What happens when you light it</h2>
+      <ol>
+        <li><b>Push and turn the knob.</b> Pushing in mechanically presses the valve open against its spring. Gas flows and the igniter sparks.</li>
+        <li><b>Hold it for a few seconds.</b> The flame heats the tip of the thermocouple. A thermocouple is two different metals joined at the tip; heating the joint makes a small voltage, around 20–30 millivolts.</li>
+        <li><b>Let go.</b> By now the current through the coil of the electromagnet is strong enough to hold the valve's iron armature against the magnet, so the valve stays open on its own.</li>
+        <li><b>If the flame goes out</b> (a pot boils over, or a gust of wind), the probe cools. Within several seconds to under a minute the voltage drops below what the magnet needs, and the spring snaps the valve shut.</li>
+      </ol>
+      <div class="why"><b>Why it's safe by design:</b> the valve needs energy from the flame to stay open. Anything that goes wrong (no flame, broken wire, worn thermocouple) makes it fail closed. It needs no batteries or mains power.</div>
+      <p style="color:var(--muted);font-size:14px">This is why you have to hold the knob in for a few seconds when lighting, and why the burner goes out if you let go too early.</p>
+    </div>
+  </div>
+</div>
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+  const flamesG = document.getElementById('flames');
+  const flames = [];
+  for (let i = 0; i < 9; i++) {
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('fill', i % 2 ? '#5d8cff' : '#2f6bff');
+    flamesG.appendChild(p); flames.push({ el: p, x: 92 + i * 17, ph: Math.random() * 6 });
+  }
+  let holding = false, flame = false, valveOpen = false, temp = 25, t = 0, last = null, msg = '';
+  const $ = id => document.getElementById(id);
+  const HOLD_MV = 8; // mV needed to hold the armature (illustrative)
+  function mv(T) { return Math.max(0, (T - 25) * 0.04); } // ~0.04 mV/°C, roughly type K
+
+  $('push').onclick = () => { holding = true; valveOpen = true; flame = true; msg = 'Holding the knob in: valve held open by your hand. Probe heating…'; spark = 0.4; };
+  $('release').onclick = () => { if (!holding) return; holding = false; msg = mv(temp) >= HOLD_MV ? 'Released. The magnet holds the valve open.' : 'Released too early. Not enough voltage: valve snaps shut.'; };
+  $('blow').onclick = () => { if (!flame) return; flame = false; msg = 'Flame is out. Gas still flowing while the probe cools…'; };
+  $('off').onclick = () => { holding = false; valveOpen = false; flame = false; msg = 'Turned off.'; };
+  let spark = 0;
+  function loop(ts) {
+    if (last == null) last = ts; const dt = Math.min(0.05, (ts - last) / 1000); last = ts; t += dt;
+    const target = flame ? 600 : 25;
+    const rate = flame ? 0.45 : 0.12; // heats faster than it cools
+    temp += (target - temp) * Math.min(1, rate * dt);
+    const v = mv(temp);
+    if (valveOpen && !holding && v < HOLD_MV) {
+      valveOpen = false; flame = false;
+      msg = msg.startsWith('Released too') ? msg : 'Voltage too low: the spring has closed the valve. Gas is OFF.';
+    }
+    if (!valveOpen) flame = false;
+    $('mTemp').textContent = Math.round(temp);
+    $('mMv').textContent = v.toFixed(1);
+    $('mValve').textContent = valveOpen ? 'Open' : 'Closed';
+    $('mValve').style.color = valveOpen ? (flame ? '#1f9d55' : '#d93a3a') : '#1b1f24';
+    $('valveText').textContent = 'Valve: ' + (valveOpen ? 'OPEN' : 'CLOSED');
+    $('msg').textContent = msg;
+    flamesG.setAttribute('opacity', flame ? 1 : 0);
+    flames.forEach(f => {
+      const h = 26 + Math.sin(t * 9 + f.ph) * 5;
+      f.el.setAttribute('d', `M${f.x} 130 Q${f.x - 7} ${130 - h * 0.5} ${f.x + 1} ${130 - h} Q${f.x + 8} ${130 - h * 0.5} ${f.x + 8} 130 Z`);
+    });
+    $('gasFlow').setAttribute('opacity', valveOpen ? 1 : 0);
+    $('gasFlow').setAttribute('stroke-dashoffset', -t * 40);
+    $('plunger').setAttribute('transform', valveOpen ? 'translate(-6 0)' : 'translate(0 0)');
+    const k = Math.min(1, (temp - 25) / 500);
+    $('tcTip').setAttribute('fill', `rgb(${Math.round(181 + 74 * k)},${Math.round(135 - 60 * k)},${Math.round(58 - 30 * k)})`);
+    $('knobMark').setAttribute('transform', valveOpen ? 'rotate(-60 560 200)' : '');
+    spark = Math.max(0, spark - dt);
+    $('spark').setAttribute('opacity', spark > 0 && (Math.floor(t * 20) % 2) ? 1 : 0);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+</script>
+</body>
+</html>

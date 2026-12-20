@@ -1,0 +1,52 @@
+{
+  "skill": "teardown",
+  "id": "05-lift-safety-brake",
+  "title": "What holds a lift up, and what catches it",
+  "kind": "html",
+  "aspect": "16:9",
+  "prompt": "Show how a lift is held up, and what stops it falling if the rope breaks.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A canvas shaft with car, counterweight and ropes, Call up / down, Break the ropes and Reset buttons, and readouts for speed, governor and safety gear."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "A 3D traction lift (machine room, 5 ropes, counterweight, governor loop, safety gear, buffers) driven by the car's equation of motion: normal runs at 1 m/s, a power cut where the spring brake stops it, and a rope break in slow motion where the governor trips at 1.25 m/s, its rope lifts the wedges and the car is held on the rails after about 30 cm. Live panels for speed history, what is holding the car, rope loads and safety factor, the governor gauge and the safety gear."
+  },
+  "difference": "Without lists the safety parts next to a simple animation. With shows the chain of events at the right speed: you see the governor turn faster, its jaws close, the wedges climb the rail and the counterweight drop onto its buffer, with the numbers worked out from the motion.",
+  "interaction": "Leave it alone for the auto tour (a pointer drives it). Click a subsystem button to open it up, switch cameras and cutaways (section, x-ray), drag to orbit, scroll to zoom, use the action buttons and the slow-motion slider. Any input takes over; 25 s of quiet hands it back to the tour. On a phone the panels stack under the 3D view.",
+  "credits": [
+    {
+      "what": "Build script, shader warm-up helper and the live-page design (studio, console, auto tour) adapted from the skill's V8 example (with)",
+      "source": "teardown skill, github.com/elvarofficial/teardown (built on whaleyxbt/claude-motion)",
+      "license": "MIT"
+    },
+    {
+      "what": "three.js, inlined into the page by the skill's build (with)",
+      "source": "github.com/mrdoob/three.js via npm",
+      "license": "MIT"
+    },
+    {
+      "what": "Fonts Inter and JetBrains Mono, inlined by the build (with)",
+      "source": "Fontsource (@fontsource-variable/inter, @fontsource/jetbrains-mono)",
+      "license": "SIL Open Font License 1.1"
+    },
+    {
+      "what": "3D models, panels and all drawings (both versions)",
+      "source": "Built in code for this demo",
+      "license": "Own work"
+    },
+    {
+      "what": "Rope safety factor of at least 12 for three or more ropes on a traction machine; progressive safety gear average deceleration 0.2-1 g (masses, rope sizes and trip speeds are a model)",
+      "source": "EN 81-20 (lift safety rules), as summarised in public sources",
+      "license": "Facts, restated"
+    },
+    {
+      "what": "Governor tripping speed no less than 115 % of rated speed",
+      "source": "California Code of Regulations, Title 8, Elevator Safety Orders",
+      "license": "Facts, restated"
+    }
+  ]
+}

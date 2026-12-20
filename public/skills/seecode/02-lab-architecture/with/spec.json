@@ -1,0 +1,183 @@
+{
+ "type": "architecture",
+ "title": "How the components lab is built and served",
+ "subtitle": "An Astro static site: built once, served as plain files, tested against the same build",
+ "caption": "Pages render to static HTML at build time; only React islands ship JavaScript and hydrate as they scroll into view. Demos are plain folders: the build reads each demo.json for the skills pages and copies the files into dist/ untouched.",
+ "nodes": [
+  {
+   "id": "pages",
+   "label": "Pages + layouts",
+   "sub": "src/pages/*.astro",
+   "row": 1,
+   "col": 0,
+   "group": "repo"
+  },
+  {
+   "id": "demos",
+   "label": "Demo folders",
+   "sub": "public/skills/*",
+   "kind": "store",
+   "row": 2,
+   "col": 0,
+   "group": "repo"
+  },
+  {
+   "id": "build",
+   "label": "astro build",
+   "sub": "Astro 7 + React",
+   "focal": true,
+   "row": 1,
+   "col": 1,
+   "group": "repo"
+  },
+  {
+   "id": "dist",
+   "label": "dist/",
+   "sub": "static HTML + JS",
+   "kind": "store",
+   "row": 1,
+   "col": 2,
+   "group": "repo"
+  },
+  {
+   "id": "tests",
+   "label": "Playwright",
+   "sub": "desktop + Pixel 7",
+   "row": 2,
+   "col": 2,
+   "group": "repo"
+  },
+  {
+   "id": "railway",
+   "label": "Railway",
+   "sub": "Railpack, Node 22",
+   "row": 1,
+   "col": 3
+  },
+  {
+   "id": "browser",
+   "label": "Browser",
+   "kind": "external",
+   "row": 1,
+   "col": 4,
+   "group": "client"
+  },
+  {
+   "id": "islands",
+   "label": "React islands",
+   "sub": "client:visible",
+   "row": 0,
+   "col": 4,
+   "group": "client"
+  },
+  {
+   "id": "motion",
+   "label": "GSAP + Lenis",
+   "sub": "ScrollTrigger, smooth scroll",
+   "row": 2,
+   "col": 4,
+   "group": "client"
+  }
+ ],
+ "groups": [
+  {
+   "id": "repo",
+   "label": "In the repo: build and tests",
+   "style": "dashed"
+  },
+  {
+   "id": "client",
+   "label": "In the visitor's browser",
+   "style": "dashed"
+  }
+ ],
+ "edges": [
+  [
+   "pages",
+   "build",
+   "render",
+   "primary"
+  ],
+  [
+   "demos",
+   "build",
+   "demo.json"
+  ],
+  [
+   "build",
+   "dist",
+   "write",
+   "primary"
+  ],
+  [
+   "dist",
+   "railway",
+   "deploy",
+   "primary"
+  ],
+  [
+   "railway",
+   "browser",
+   "HTTPS",
+   "primary"
+  ],
+  [
+   "browser",
+   "islands",
+   "hydrate"
+  ],
+  [
+   "browser",
+   "motion",
+   "scroll"
+  ],
+  [
+   "dist",
+   "tests",
+   "preview",
+   "async"
+  ]
+ ],
+ "evidence": [
+  {
+   "id": "pages",
+   "file": "src/layouts/Base.astro",
+   "line": 36,
+   "note": "base layout starts the scroll motion"
+  },
+  {
+   "id": "build",
+   "file": "astro.config.mjs",
+   "line": 6,
+   "note": "React integration"
+  },
+  {
+   "id": "demos",
+   "file": "src/data/skills.ts",
+   "note": "demosFor() reads public/skills/<skill>/*/demo.json at build time"
+  },
+  {
+   "id": "tests",
+   "file": "playwright.config.ts",
+   "line": 17,
+   "note": "build, then astro preview; desktop and Pixel 7 projects"
+  },
+  {
+   "id": "railway",
+   "file": "README.md",
+   "note": "Railpack runs npm run build and serves dist/; package.json pins Node 22"
+  },
+  {
+   "id": "islands",
+   "file": "src/pages/c/book-flip.astro",
+   "line": 59,
+   "note": "an island with client:visible"
+  },
+  {
+   "id": "motion",
+   "file": "src/lib/scroll.ts",
+   "line": 1,
+   "note": "Lenis wired to GSAP ScrollTrigger"
+  }
+ ]
+}

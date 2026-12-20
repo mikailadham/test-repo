@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a ceiling fan regulator works</title>
+<style>
+  :root { --bg: #f6f3ee; --ink: #1f2328; --muted: #6b7280; --line: #ddd6cb; --card: #fffdf9; --accent: #0f766e; --warm: #d97706; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1200px; margin: 0 auto; padding: 26px 32px 36px; }
+  h1 { margin: 0 0 4px; font-size: 30px; letter-spacing: -0.01em; }
+  .sub { margin: 0 0 20px; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 22px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  svg { width: 100%; height: auto; display: block; }
+  .knobwrap { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; }
+  .readout { font-variant-numeric: tabular-nums; }
+  .readout .big { font-size: 44px; font-weight: 700; line-height: 1; }
+  .readout .row { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--line); padding: 6px 0; font-size: 14px; }
+  .readout .row span:last-child { font-weight: 600; }
+  .btns { display: flex; gap: 8px; margin-top: 12px; }
+  button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  .steps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 14px; }
+  .steps div { text-align: center; padding: 6px 0; border-radius: 8px; border: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .steps div.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  p { margin: 0 0 10px; }
+  .note { color: var(--muted); font-size: 13px; }
+  .wire { fill: none; stroke: #9ca3af; stroke-width: 3; }
+  .wire.live { stroke: var(--warm); }
+  .lbl { font-size: 12px; fill: #4b5563; }
+  @media (max-width: 760px) {
+    main { padding: 18px 16px 28px; }
+    h1 { font-size: 24px; }
+    .grid, .knobwrap { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>How a ceiling fan regulator works</h1>
+  <p class="sub">Turn the knob: each click sends a little more voltage to the fan's motor, so it spins faster.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="knobwrap">
+        <svg viewBox="0 0 220 220" id="knobSvg" aria-label="Regulator knob" style="cursor:pointer">
+          <rect x="10" y="10" width="200" height="200" rx="18" fill="#fff" stroke="#d1d5db"/>
+          <g id="ticks"></g>
+          <g id="knob" style="transition: transform .25s ease">
+            <circle cx="110" cy="110" r="52" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2"/>
+            <circle cx="110" cy="110" r="40" fill="#f3f4f6"/>
+            <rect x="106" y="62" width="8" height="26" rx="4" fill="#374151"/>
+          </g>
+        </svg>
+        <div class="readout">
+          <div class="big" id="stepBig">OFF</div>
+          <div class="row"><span>Voltage to motor</span><span id="volts">0 V</span></div>
+          <div class="row"><span>Fan speed</span><span id="pct">0%</span></div>
+          <div class="row"><span>Approx. rpm</span><span id="rpm">0</span></div>
+          <div class="btns">
+            <button id="down">&#8634; Down</button>
+            <button id="up">Up &#8635;</button>
+          </div>
+        </div>
+      </div>
+      <div class="steps" id="steps"></div>
+      <p class="note" style="margin-top:10px">Click the knob, use the buttons or press &larr; / &rarr;.</p>
+    </div>
+
+    <div class="card">
+      <svg viewBox="0 0 560 300" aria-label="Circuit and fan">
+        <!-- mains -->
+        <rect x="14" y="110" width="70" height="80" rx="8" fill="#fff" stroke="#9ca3af"/>
+        <text x="49" y="145" text-anchor="middle" font-size="13" font-weight="600">Mains</text>
+        <text x="49" y="163" text-anchor="middle" class="lbl">240 V 50 Hz</text>
+        <!-- wires -->
+        <path id="w1" class="wire" d="M84 130 H170"/>
+        <path id="w2" class="wire" d="M290 130 H360"/>
+        <path class="wire live" d="M84 170 H120 V250 H460 V160" style="stroke:#9ca3af"/>
+        <!-- regulator box -->
+        <rect x="170" y="80" width="120" height="100" rx="10" fill="#fff" stroke="#9ca3af"/>
+        <text x="230" y="102" text-anchor="middle" font-size="13" font-weight="600">Regulator</text>
+        <g id="caps"></g>
+        <text x="230" y="172" text-anchor="middle" class="lbl" id="capLbl">switch open</text>
+        <!-- fan -->
+        <g transform="translate(460 130)">
+          <line x1="0" y1="-120" x2="0" y2="-30" stroke="#6b7280" stroke-width="4"/>
+          <g id="blades">
+            <ellipse cx="0" cy="-50" rx="12" ry="44" fill="#a8a29e"/>
+            <ellipse cx="0" cy="-50" rx="12" ry="44" fill="#a8a29e" transform="rotate(120)"/>
+            <ellipse cx="0" cy="-50" rx="12" ry="44" fill="#a8a29e" transform="rotate(240)"/>
+          </g>
+          <circle r="26" fill="#57534e"/>
+          <text y="4" text-anchor="middle" fill="#fff" font-size="11">motor</text>
+        </g>
+        <path d="M360 130 H434" class="wire" id="w3"/>
+      </svg>
+      <h2>What's inside</h2>
+      <p>A ceiling fan uses a small induction motor. Its speed depends on how much voltage it gets: less voltage means a weaker magnetic pull and more slip, so the rotor turns slower.</p>
+      <p>A modern step regulator puts <b>capacitors in series</b> with the fan. Each step switches in a different capacitor (or combination), and the capacitor "eats" part of the voltage without getting hot. Old-style regulators did the same job with a big resistor coil, which wasted the extra power as heat. On step 5 the fan is connected straight to the mains.</p>
+      <p class="note">Voltages and speeds shown are typical for a 240 V fan and vary between models.</p>
+    </div>
+  </div>
+</main>
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+  const labels = ['OFF', '1', '2', '3', '4', '5'];
+  const volts = [0, 110, 140, 170, 205, 240];
+  const pcts  = [0, 35, 50, 65, 82, 100];
+  const maxRpm = 320;
+  const angles = [-135, -81, -27, 27, 81, 135];
+  const ticks = document.getElementById('ticks');
+  labels.forEach((l, i) => {
+    const a = (angles[i] - 90) * Math.PI / 180;
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', 110 + Math.cos(a) * 80);
+    t.setAttribute('y', 114 + Math.sin(a) * 80);
+    t.setAttribute('text-anchor', 'middle');
+    t.setAttribute('font-size', '14');
+    t.setAttribute('font-weight', '600');
+    t.textContent = l;
+    t.style.cursor = 'pointer';
+    t.addEventListener('click', (e) => { e.stopPropagation(); set(i); });
+    ticks.appendChild(t);
+  });
+  const stepsEl = document.getElementById('steps');
+  labels.forEach((l, i) => { const d = document.createElement('div'); d.textContent = l; d.onclick = () => set(i); d.style.cursor = 'pointer'; stepsEl.appendChild(d); });
+
+  const caps = document.getElementById('caps');
+  for (let i = 0; i < 4; i++) {
+    const g = document.createElementNS(NS, 'g');
+    g.innerHTML = `<line x1="${190 + i * 25}" y1="118" x2="${190 + i * 25}" y2="148" stroke="#6b7280" stroke-width="3"/><line x1="${198 + i * 25}" y1="118" x2="${198 + i * 25}" y2="148" stroke="#6b7280" stroke-width="3"/>`;
+    caps.appendChild(g);
+  }
+
+  let step = 0, speed = 0, angle = 0, last = performance.now();
+  function set(i) {
+    step = Math.max(0, Math.min(5, i));
+    document.getElementById('knob').style.transform = `rotate(${angles[step]}deg)`;
+    document.getElementById('knob').style.transformOrigin = '110px 110px';
+    document.getElementById('stepBig').textContent = step === 0 ? 'OFF' : 'Step ' + step;
+    document.getElementById('volts').textContent = volts[step] + ' V';
+    document.getElementById('pct').textContent = pcts[step] + '%';
+    document.getElementById('rpm').textContent = '~' + Math.round(maxRpm * pcts[step] / 100);
+    [...stepsEl.children].forEach((d, k) => d.classList.toggle('on', k === step));
+    ['w1', 'w2', 'w3'].forEach(id => document.getElementById(id).classList.toggle('live', step > 0));
+    [...caps.children].forEach((g, k) => g.querySelectorAll('line').forEach(l => l.setAttribute('stroke', (step > 0 && step < 5 && k === 4 - step) ? '#d97706' : '#6b7280')));
+    document.getElementById('capLbl').textContent = step === 0 ? 'switch open' : step === 5 ? 'direct (bypass)' : 'capacitor ' + (5 - step) + ' in series';
+  }
+  document.getElementById('knobSvg').addEventListener('click', () => set(step === 5 ? 0 : step + 1));
+  document.getElementById('up').onclick = () => set(step + 1);
+  document.getElementById('down').onclick = () => set(step - 1);
+  document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') set(step + 1); if (e.key === 'ArrowLeft') set(step - 1); });
+
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const target = pcts[step] / 100;
+    speed += (target - speed) * dt * 0.8; // fan takes a few seconds to change speed
+    angle = (angle + speed * 900 * dt) % 360;
+    document.getElementById('blades').setAttribute('transform', `rotate(${angle})`);
+    requestAnimationFrame(loop);
+  }
+  set(0);
+  requestAnimationFrame(loop);
+</script>
+</body>
+</html>

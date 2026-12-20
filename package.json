@@ -15,7 +15,8 @@
     "test": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "bake": "node scripts/bake-backgrounds.mjs"
+    "bake": "node scripts/bake-backgrounds.mjs",
+    "pack-skills": "node scripts/package-skills.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",
@@ -26,7 +27,8 @@
     "lenis": "^1.3.30",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "vanta": "^0.5.24"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

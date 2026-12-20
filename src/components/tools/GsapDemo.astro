@@ -1,0 +1,160 @@
+---
+/**
+ * GSAP, live: one timeline with three plugins that used to be paid (SplitText, DrawSVG, MorphSVG),
+ * with Play and a scrub slider. Reduced motion shows the end state; the slider still works.
+ */
+const star = Array.from({ length: 10 }, (_, i) => {
+  const r = i % 2 ? 26 : 62;
+  const a = -Math.PI / 2 + (i * Math.PI) / 5;
+  return `${(480 + r * Math.cos(a)).toFixed(1)},${(110 + r * Math.sin(a)).toFixed(1)}`;
+});
+const starPath = `M${star.join(' L')} Z`;
+---
+
+<div class="gsap-demo" data-gsap-demo>
+  <p class="headline serif" data-split>
+    Every plugin, free
+  </p>
+  <svg viewBox="0 0 600 220" role="img" aria-label="A line drawing itself and a circle turning into a star">
+    <path
+      class="line"
+      data-line
+      d="M20 180 C 90 40, 170 40, 220 120 S 330 210, 380 80"
+      fill="none"
+      stroke-width="5"
+      stroke-linecap="round"
+    ></path>
+    <path class="shape" data-circle d="M480 48 A62 62 0 1 1 479.9 48 Z"></path>
+    <path data-star d={starPath} fill="none" visibility="hidden"></path>
+  </svg>
+  <div class="controls">
+    <button type="button" data-play>
+      Play
+    </button>
+    <label class="scrub">
+      <span class="label">Scrub</span>
+      <input type="range" min="0" max="1" step="0.001" value="0" data-scrub />
+    </label>
+  </div>
+</div>
+
+<script>
+  import { gsap } from 'gsap';
+  import { SplitText } from 'gsap/SplitText';
+  import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
+  import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin';
+  import { prefersReducedMotion } from '../../lib/reduced-motion';
+
+  gsap.registerPlugin(SplitText, DrawSVGPlugin, MorphSVGPlugin);
+
+  let cleanup: (() => void) | null = null;
+
+  function setup() {
+    cleanup?.();
+    cleanup = null;
+    const root = document.querySelector<HTMLElement>('[data-gsap-demo]');
+    if (!root) return;
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const scrub = q<HTMLInputElement>('[data-scrub]');
+    const play = q<HTMLButtonElement>('[data-play]');
+
+    const split = SplitText.create(q('[data-split]'), { type: 'chars', aria: 'auto' });
+    const tl = gsap
+      .timeline({ paused: true, onUpdate: () => (scrub.value = String(tl.progress())) })
+      .from(split.chars, { yPercent: 110, opacity: 0, stagger: 0.035, duration: 0.8, ease: 'expo.out' })
+      .from(q('[data-line]'), { drawSVG: 0, duration: 1.4, ease: 'power2.inOut' }, '<0.2')
+      .to(q('[data-circle]'), { morphSVG: q('[data-star]'), duration: 1, ease: 'back.inOut(1.6)' }, '-=0.7');
+
+    if (prefersReducedMotion()) tl.progress(1);
+
+    // Start when it comes into view, once.
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        seen.disconnect();
+        if (!prefersReducedMotion()) tl.play(0);
+      },
+      { threshold: 0.4 },
+    );
+    seen.observe(root);
+
+    const onPlay = () => (prefersReducedMotion() ? tl.progress(1) : tl.play(0));
+    const onScrub = () => tl.pause().progress(Number(scrub.value));
+    play.addEventListener('click', onPlay);
+    scrub.addEventListener('input', onScrub);
+
+    cleanup = () => {
+      seen.disconnect();
+      play.removeEventListener('click', onPlay);
+      scrub.removeEventListener('input', onScrub);
+      tl.kill();
+      split.revert();
+    };
+  }
+
+  document.addEventListener('astro:page-load', setup);
+  document.addEventListener('astro:before-swap', () => {
+    cleanup?.();
+    cleanup = null;
+  });
+</script>
+
+<style>
+  .gsap-demo {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .headline {
+    font-size: clamp(2.6rem, 8vw, 6rem);
+    line-height: 1;
+    margin: 0;
+    overflow: hidden;
+    padding-bottom: 0.1em;
+  }
+
+  svg {
+    width: 100%;
+    max-width: 44rem;
+    height: auto;
+  }
+
+  .line {
+    stroke: var(--accent);
+  }
+
+  .shape {
+    fill: var(--fg);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+
+  .controls button {
+    padding: 0.6em 1.2em;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg);
+    cursor: pointer;
+  }
+
+  .controls button:hover {
+    border-color: var(--accent);
+  }
+
+  .scrub {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1 1 14rem;
+  }
+
+  .scrub input {
+    flex: 1;
+    accent-color: var(--accent);
+  }
+</style>

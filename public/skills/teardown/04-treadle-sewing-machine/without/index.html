@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How a treadle sewing machine makes a stitch</title>
+<style>
+  :root{--bg:#f4efe6;--card:#fffaf2;--line:#e0d6c4;--ink:#2b2320;--mut:#7a6d62;--red:#c0392b;--blue:#2c6fbb}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 Georgia,"Times New Roman",serif}
+  main{max-width:1180px;margin:0 auto;padding:16px}
+  h1{font-size:23px;margin:0 0 4px}
+  .sub{color:var(--mut);margin:0 0 12px}
+  .grid{display:grid;grid-template-columns:1fr 1.4fr;gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+  canvas{display:block;width:100%;height:360px}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0;font-family:system-ui,sans-serif;font-size:14px}
+  button{background:#3a2f2a;color:#fff;border:0;border-radius:8px;padding:7px 14px;font:inherit;cursor:pointer}
+  input[type=range]{width:220px}
+  .phase{font-family:system-ui,sans-serif;background:#efe6d6;border-radius:10px;padding:10px 12px;margin:8px 0}
+  .phase b{color:var(--red)}
+  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;font-family:system-ui,sans-serif;font-size:13px}
+  .steps div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+  .steps div.on{border-color:var(--red);box-shadow:0 0 0 2px #c0392b33}
+  h3{margin:0 0 4px;font-size:14px}
+  .key{font-family:system-ui,sans-serif;font-size:13px;color:var(--mut)}
+  .key span{display:inline-block;width:18px;height:4px;vertical-align:middle;margin:0 4px 0 10px}
+  @media (max-width:820px){.grid{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}canvas{height:300px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>How a treadle sewing machine makes a stitch</h1>
+  <p class="sub">Your feet turn the wheel; the machine ties two threads together inside the cloth, once for every turn of the handwheel. This is called a <b>lockstitch</b>.</p>
+  <div class="grid">
+    <div class="card"><canvas id="treadle"></canvas><div class="key" style="padding:4px">Foot power: rocking the treadle pushes the pitman rod, which turns the big flywheel. A leather belt carries that up to the small handwheel on the machine head, so it spins several times faster.</div></div>
+    <div class="card"><canvas id="stitch"></canvas>
+      <div class="key"><span style="background:var(--red)"></span>top thread (from the spool)<span style="background:var(--blue)"></span>bottom thread (from the bobbin)</div>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="play">Pause</button>
+    <label>Handwheel <input type="range" id="ang" min="0" max="359" value="0"></label>
+    <label>Speed <input type="range" id="spd" min="0.05" max="1.5" step="0.05" value="0.35"></label>
+    <span id="deg"></span>
+  </div>
+  <div class="phase" id="phase"></div>
+  <div class="steps" id="steps">
+    <div><h3>1. Needle down</h3>The needle carries the top thread down through the cloth and the hole in the needle plate.</div>
+    <div><h3>2. Loop forms</h3>As the needle starts back up, friction in the cloth holds the thread, so a small loop bulges out beside the needle.</div>
+    <div><h3>3. Hook catches it</h3>The point of the hook (or shuttle, on many old treadles) sweeps past and snags the loop.</div>
+    <div><h3>4. Round the bobbin</h3>The hook pulls the loop right round the bobbin case, so the bobbin thread ends up inside the loop.</div>
+    <div><h3>5. Pull tight &amp; feed</h3>The take-up lever jerks up and pulls the knot into the middle of the cloth; the feed dogs move the cloth on one stitch.</div>
+  </div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const tc=$('treadle'),tx=tc.getContext('2d'),sc=$('stitch'),sx=sc.getContext('2d');
+let TW,TH,SW,SH;
+function fit(c,x){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;x.setTransform(d,0,0,d,0,0);return[r.width,r.height]}
+function resize(){[TW,TH]=fit(tc,tx);[SW,SH]=fit(sc,sx)}addEventListener('resize',resize);resize();
+let th=0,playing=true,spd=0.35,stitches=0,fabricOff=0,lastTh=0;
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play'};
+$('ang').oninput=e=>{th=+e.target.value;playing=false;$('play').textContent='Play'};
+$('spd').oninput=e=>spd=+e.target.value;
+const phases=[[0,150,0],[150,200,1],[200,230,2],[230,320,3],[320,360,4]];
+const texts=['<b>Needle going down.</b> It pushes the top thread through the cloth. The take-up lever comes down to give it slack.',
+'<b>Needle at the bottom, starting to rise.</b> The thread is held by the cloth so it bulges into a loop on one side of the needle.',
+'<b>The hook point passes the needle</b> just above its eye and picks up the loop.',
+'<b>The hook carries the loop around the bobbin case.</b> The take-up lever stays low to let enough thread down for the big loop.',
+'<b>The take-up lever rises</b> and pulls the loop back up off the hook, locking the top thread round the bobbin thread in the middle of the cloth. The feed dogs then rise and push the cloth on one stitch length.'];
+function phaseOf(a){for(const p of phases)if(a>=p[0]&&a<p[1])return p[2];return 4}
+function drawTreadle(){
+  const w=TW,h=TH,c=tx;c.clearRect(0,0,w,h);const s=Math.min(w/360,h/360);c.save();c.translate(w/2,0);c.scale(s,s);
+  const a=th*Math.PI/180;const fw=a/4; // flywheel turns ~1/4 as fast
+  // table + head
+  c.fillStyle='#6b4a2f';c.fillRect(-160,60,320,14);
+  c.fillStyle='#1d1d1d';c.beginPath();c.roundRect(-110,6,170,40,10);c.fill();c.fillRect(-110,40,24,22);c.fillRect(40,20,20,40);
+  c.fillStyle='#c9a24a';c.font='11px system-ui';c.fillText('machine head',-80,30);
+  // handwheel
+  c.save();c.translate(80,30);c.rotate(a);c.strokeStyle='#888';c.lineWidth=4;c.beginPath();c.arc(0,0,20,0,7);c.stroke();c.beginPath();c.moveTo(-20,0);c.lineTo(20,0);c.stroke();c.restore();
+  // stand
+  c.strokeStyle='#2a2a2a';c.lineWidth=6;c.beginPath();c.moveTo(-140,74);c.lineTo(-130,340);c.moveTo(140,74);c.lineTo(130,340);c.stroke();
+  // flywheel
+  const fx=80,fy=210,FR=60;c.save();c.translate(fx,fy);c.rotate(fw);c.strokeStyle='#333';c.lineWidth=6;c.beginPath();c.arc(0,0,FR,0,7);c.stroke();
+  for(let i=0;i<5;i++){c.rotate(Math.PI*2/5);c.lineWidth=3;c.beginPath();c.moveTo(0,0);c.lineTo(FR,0);c.stroke()}c.restore();
+  // belt
+  c.strokeStyle='#8b5a2b';c.lineWidth=2;c.beginPath();c.moveTo(60,30);c.lineTo(fx-FR,fy);c.moveTo(100,30);c.lineTo(fx+FR,fy);c.stroke();
+  // crank pin + pitman
+  const pinX=fx+Math.cos(fw)*22,pinY=fy+Math.sin(fw)*22;
+  const pedalPivot=[-60,320];const pedalEnd=[pinX-40,330+Math.sin(fw)*8];
+  c.strokeStyle='#555';c.lineWidth=5;c.beginPath();c.moveTo(pinX,pinY);c.lineTo(pinX-20,325+Math.sin(fw)*14);c.stroke();
+  // treadle plate
+  const tilt=Math.sin(fw)*0.12;c.save();c.translate(0,326);c.rotate(tilt);c.fillStyle='#3b3b3b';c.fillRect(-110,-6,200,12);c.restore();
+  c.fillStyle='#c0392b';c.beginPath();c.arc(pinX,pinY,5,0,7);c.fill();
+  c.fillStyle='#5a4a3e';c.font='12px system-ui';c.fillText('flywheel',fx+FR+4,fy);c.fillText('treadle',-100,350);c.fillText('pitman rod',pinX-6,280);c.fillText('belt',100,120);
+  c.restore();
+}
+function drawStitch(){
+  const w=SW,h=SH,c=sx;c.clearRect(0,0,w,h);const s=Math.min(w/560,h/360);c.save();c.translate(w/2,0);c.scale(s,s);
+  const a=th*Math.PI/180;
+  const needleTip=150-Math.cos(a)*-1*0+ (1-Math.cos(a))*55; // 150 at top, 260 at bottom
+  const fabY=190;
+  // fabric (moves during feed)
+  c.fillStyle='#d9c7a7';c.fillRect(-280,fabY,560,14);c.fillStyle='#cdb894';c.fillRect(-280,fabY+14,560,10);
+  // needle plate
+  c.fillStyle='#9aa0a6';c.fillRect(-280,fabY+24,250,6);c.fillRect(10,fabY+24,270,6);
+  // feed dogs
+  const fd=phaseOf(th)===4||th<20;const dogUp=fd?6:0;const dogX=fd?((th>=320?th-320:th+40)/60)*-18:0;
+  c.fillStyle='#555';for(let i=0;i<3;i++)c.fillRect(-90+i*16+dogX,fabY+28-dogUp,10,6);
+  // finished stitches
+  const sl=36;for(let i=0;i<6;i++){const x=-sl*(i+1)-fabricOff;if(x<-280)break;c.strokeStyle='#c0392b';c.lineWidth=3;c.beginPath();c.moveTo(x,fabY-1);c.lineTo(x+sl,fabY-1);c.stroke();c.strokeStyle='#2c6fbb';c.beginPath();c.moveTo(x,fabY+25);c.lineTo(x+sl,fabY+25);c.stroke();c.strokeStyle='#c0392b';c.lineWidth=2;c.beginPath();c.moveTo(x,fabY);c.lineTo(x,fabY+12);c.stroke();c.strokeStyle='#2c6fbb';c.beginPath();c.moveTo(x,fabY+12);c.lineTo(x,fabY+24);c.stroke()}
+  // bobbin + hook below
+  const hx=40,hy=300;c.fillStyle='#bfc5cc';c.beginPath();c.arc(hx,hy,46,0,7);c.fill();c.fillStyle='#e5e8eb';c.beginPath();c.arc(hx,hy,30,0,7);c.fill();
+  c.fillStyle='#2c6fbb';c.beginPath();c.arc(hx,hy,16,0,7);c.fill();
+  const hookA=a*2-Math.PI*0.6;c.save();c.translate(hx,hy);c.rotate(hookA);c.strokeStyle='#5f6870';c.lineWidth=6;c.beginPath();c.arc(0,0,48,0,Math.PI*1.4);c.stroke();c.fillStyle='#222';c.beginPath();c.moveTo(48,0);c.lineTo(62,-6);c.lineTo(44,-8);c.fill();c.restore();
+  c.fillStyle='#5a4a3e';c.font='12px system-ui';c.fillText('hook + bobbin case',hx+56,hy+40);
+  // bobbin thread up to the cloth
+  c.strokeStyle='#2c6fbb';c.lineWidth=2;c.beginPath();c.moveTo(hx,hy-16);c.quadraticCurveTo(10,fabY+40,0,fabY+25);c.stroke();
+  // take-up lever
+  const tu=th<160?40+th/160*40:th<320?80:80-(th-320)/40*60; // y of lever eye (higher number = lower)
+  c.strokeStyle='#333';c.lineWidth=6;c.beginPath();c.moveTo(-160,60);c.lineTo(-100,tu);c.stroke();c.fillStyle='#c0392b';c.beginPath();c.arc(-100,tu,5,0,7);c.fill();
+  c.fillStyle='#5a4a3e';c.fillText('take-up lever',-210,40);
+  // needle
+  c.fillStyle='#777';c.fillRect(-8,0,16,needleTip-80);c.fillStyle='#c8ccd0';c.beginPath();c.moveTo(-3,needleTip-80);c.lineTo(3,needleTip-80);c.lineTo(1,needleTip);c.lineTo(-1,needleTip);c.fill();
+  const eye=needleTip-10;c.fillStyle='#fff';c.fillRect(-1,eye-3,2,5);
+  // top thread: from lever to needle eye, then through
+  c.strokeStyle='#c0392b';c.lineWidth=2;c.beginPath();c.moveTo(-100,tu);c.lineTo(-20,40);c.lineTo(-4,eye);c.stroke();
+  const ph=phaseOf(th);
+  c.beginPath();c.moveTo(0,eye);
+  if(ph===0){c.lineTo(-2,fabY);c.lineTo(-sl-fabricOff+0,fabY)}
+  else if(ph===1){c.quadraticCurveTo(-12,eye+12,0,fabY+30);c.moveTo(0,fabY);c.lineTo(-sl,fabY)}
+  else if(ph===2||ph===3){const k=ph===2?(th-200)/30*0.3:0.3+(th-230)/90*0.7;
+    const lr=16+k*40;c.moveTo(0,fabY+24);c.ellipse(hx-6,hy-6,lr+4,lr,0,Math.PI*1.25,Math.PI*1.25+Math.PI*2*Math.min(1,k*1.1));c.moveTo(0,fabY);c.lineTo(-sl,fabY)}
+  else{const k=(th-320)/40;const lr=60*(1-k);c.moveTo(0,fabY+12);if(lr>4)c.ellipse(hx*(1-k),hy-(hy-fabY-12)*k,lr*0.8,lr*0.6,0,0,Math.PI*2);c.moveTo(0,fabY);c.lineTo(-sl,fabY)}
+  c.stroke();
+  c.restore();
+}
+function step(dt){if(playing){const nt=th+dt*spd*360;if(nt>=360){stitches++}th=nt%360;$('ang').value=Math.floor(th)}
+  // fabric creeps during feed
+  fabricOff=(th>=320)?(th-320)/60*36:(th<20?(th+40)/60*36:0);if(fabricOff>36)fabricOff=36;
+  const ph=phaseOf(th);$('phase').innerHTML=texts[ph];$('deg').textContent='handwheel '+Math.floor(th)+'°  ·  stitches sewn: '+stitches;
+  document.querySelectorAll('#steps div').forEach((d,i)=>d.classList.toggle('on',i===ph))}
+let last=performance.now();function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);drawTreadle();drawStitch();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script>
+</body>
+</html>

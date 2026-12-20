@@ -1,0 +1,42 @@
+{
+  "skill": "seecode",
+  "id": "03-mamak-floor-plan",
+  "title": "A 24-hour mamak, floor plan",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Make a floor plan of a 24-hour mamak restaurant.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A flat 2D SVG plan of a double shop-lot with coloured zones, chair-ringed tables, numbered badges and a 12-item legend underneath."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "An isometric cutaway of the shop-lot from back lane to main road: low-walled kitchen block, nasi kandar counter, roti canai station (the focus), teh tarik bar, cashier, big screen, sinks, tables with stools and the five-foot way, revealed in phases."
+  },
+  "difference": "Plain Claude's plan has to be decoded through a numbered legend; the skill's 3D plan names each station where it stands and builds the mamak up phase by phase, from the shell to the roadside tables.",
+  "interaction": "Without: static plan. With: Watch it assemble, or step with the arrow buttons; Replay and Live/Still control the motion. Click any element for its passport (Esc closes), search with Find node, zoom with +/- and drag to pan, open the minimap with Map, switch Dark, and use Export (PNG, JPEG, SVG, GIF, MP4), which works offline.",
+  "credits": [
+    {
+      "what": "SeeCode skill v0.6.5 (commit 99252b4): spec schema, isometric/graph/sequence/timeline renderers, viewer (motion, node passport, lens, map, light/dark, in-page export) and its render checks",
+      "source": "https://github.com/Aryanutkarsh/SeeCode",
+      "license": "MIT"
+    },
+    {
+      "what": "Inter (variable) and Instrument Serif fonts, the site's own typefaces picked up by SeeCode's brand step; self-hosted from @fontsource-variable/inter 5.3.1 and @fontsource/instrument-serif 5.3.1",
+      "source": "https://fontsource.org",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "what": "IBM Plex Mono (SeeCode's mono fallback), self-hosted from @fontsource/ibm-plex-mono 5.3.2",
+      "source": "https://github.com/IBM/plex",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "what": "gifenc 1.0.3, mp4-muxer 5.2.2, webm-muxer 5.1.4: encoders for the page's Export menu, copied into lib/ so export works offline",
+      "source": "https://github.com/mattdesl/gifenc, https://github.com/Vanilagy/mp4-muxer, https://github.com/Vanilagy/webm-muxer",
+      "license": "MIT"
+    }
+  ]
+}

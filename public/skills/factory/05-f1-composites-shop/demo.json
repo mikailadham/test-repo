@@ -1,0 +1,38 @@
+{
+  "skill": "factory",
+  "id": "05-f1-composites-shop",
+  "title": "Formula One composites shop, 40 front-wing elements a week",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "An F1 team's composites shop that makes 40 carbon front-wing elements a week.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A dark page with seven process cards (ply cutting to finishing, with hours), a simplified week schedule of autoclave loads and lay-up shifts, and a sizing table with sliders for volume, lay-up hours, parts per load and cycle time."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "A 3D composites shop: CNC ply cutter, kitting, a clean room with five lay-up bays, bagging bench, autoclave, 5-axis trim, ultrasonic C-scan, insert bonding, paint booths and a load-test rig, run by a discrete-event simulation with a live HUD. One CSS rule was added afterwards to hide the corner labels on narrow screens, where they collided with the prompt."
+  },
+  "difference": "Plain Claude divided hours by shifts and drew a schedule. The skill simulates the flow and shows hand lay-up, not the autoclave, as the constraint: 5 lay-up bays give about 12 elements a day where 40 a week needs 8, 4 bays still make it (about 9), and 3 fall short at about 6.8 a day.",
+  "interaction": "Drag to orbit and scroll to zoom. The HUD shows throughput over the last 4 production hours against the target, takt, WIP, lead time, the bottleneck and one bar per station (busy, blocked, starved, down). Click a station on the floor or in the list to open the inspector: change the number of machines with minus and plus, drag the cycle-time and buffer sliders, read the sizing formula, and get a 3-day forecast from the same simulation. The speed buttons at the bottom left change how fast production time runs. Try this: click Lay-up clean room and press minus twice (three bays). The forecast drops to about 6.8 elements a day, 85 % of target. With a 3-hour takt the headline number moves in steps, because it counts only the last 4 production hours.",
+  "credits": [
+    {
+      "what": "Factory skill: page runtime, discrete-event simulation engine, 3D machine kit, build and check scripts (all inlined into with/index.html by its build script)",
+      "source": "https://github.com/AirsupHQ/factory-skill",
+      "license": "MIT"
+    },
+    {
+      "what": "three.js r185 and the addons the skill uses, bundled into the page by the skill",
+      "source": "https://github.com/mrdoob/three.js",
+      "license": "MIT"
+    }
+  ],
+  "sources": [
+    {
+      "what": "Cure of a common aerospace epoxy prepreg: 7 bar, 110 C for 60 min, then 180 C for 120 min",
+      "source": "https://energy.ornl.gov/CFCrush/materials/uou/8552_eu.pdf"
+    }
+  ]
+}

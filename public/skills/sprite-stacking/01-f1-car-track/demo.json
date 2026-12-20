@@ -1,7 +1,7 @@
 {
   "skill": "sprite-stacking",
   "id": "01-f1-car-track",
-  "title": "F1 car on a small track",
+  "title": "Formula One car on a small track",
   "kind": "html",
   "aspect": "16:10",
   "prompt": "Make a pixel-art F1 car you can drive around a small track in the browser, and make it look 3D.",

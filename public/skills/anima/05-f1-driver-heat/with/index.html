@@ -1,0 +1,427 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>An F1 driver in the heat | anima</title><style>
+.iso{
+  --anatomy-page:#0b0b0b;--anatomy-card:#131313;--anatomy-text:#a3a3a3;--anatomy-strong:#e6e6e6;--anatomy-muted:#6e6e6e;
+  --anatomy-paper:#131313;--anatomy-face:#1b1b1b;--anatomy-top:#1c1c1c;
+  --anatomy-shade-0:#0f0f0f;--anatomy-shade-1:#121212;--anatomy-shade-2:#151515;--anatomy-shade-3:#181818;
+  --anatomy-lit-top:#262626;--anatomy-lit-shade:#1d1d1d;
+  --anatomy-hi:#d4d4d4;--anatomy-mid:#6a6a6a;--anatomy-lo:#3e3e3e;--anatomy-faint:#2a2a2a;--anatomy-lit:#ffffff;
+  --anatomy-halo:#050505;--anatomy-halo-opacity:.9;--anatomy-dot:#e6e6e6;
+  --anatomy-red:#ff6b6b;--anatomy-green:#6be0a0;--anatomy-blue:#6b9bff;
+  --anatomy-weight:.6px;--anatomy-ease:cubic-bezier(.32,.72,0,1);
+  --anatomy-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --anatomy-lift:inset 0 1px 0 0 #ffffff0a,inset 0 0 0 1px #ffffff06,0 0 0 1px #00000026,0 1px 1px -.5px #00000014,0 3px 3px -1.5px #00000014,0 6px 6px -3px #00000014,0 12px 12px -6px #00000014;
+}
+.iso[data-theme="light"]{
+  --anatomy-page:#f2f2ef;--anatomy-card:#fbfbfa;--anatomy-text:#57575a;--anatomy-strong:#18181a;--anatomy-muted:#8c8c90;
+  --anatomy-paper:#fbfbfa;--anatomy-face:#ffffff;--anatomy-top:#ffffff;
+  --anatomy-shade-0:#dcdcd9;--anatomy-shade-1:#e5e5e2;--anatomy-shade-2:#ededea;--anatomy-shade-3:#f4f4f1;
+  --anatomy-lit-top:#ffffff;--anatomy-lit-shade:#eeeeeb;
+  --anatomy-hi:#26262a;--anatomy-mid:#8a8a8f;--anatomy-lo:#b4b4b8;--anatomy-faint:#d4d4d6;--anatomy-lit:#000000;
+  --anatomy-halo:#8a8a80;--anatomy-halo-opacity:.32;--anatomy-dot:#3a3a3e;
+  --anatomy-red:#e5484d;--anatomy-green:#30a46c;--anatomy-blue:#3e63dd;
+  --anatomy-lift:inset 0 1px 0 0 #ffffff,0 0 0 1px #0000000f,0 1px 1px -.5px #0000000a,0 3px 3px -1.5px #0000000a,0 6px 6px -3px #0000000a,0 12px 12px -6px #0000000a;
+}
+.iso-svg{display:block;width:100%;height:auto;overflow:visible}
+.iso-svg path,.iso-svg circle{vector-effect:non-scaling-stroke}
+.iso-fill{fill:var(--anatomy-paper);stroke:none}
+.iso-solid[data-lit]>.iso-fill{fill:var(--anatomy-face)}
+.iso-shade,.iso-top{stroke:none}
+.iso-shade[data-shade="0"]{fill:var(--anatomy-shade-0)}
+.iso-shade[data-shade="1"]{fill:var(--anatomy-shade-1)}
+.iso-shade[data-shade="2"]{fill:var(--anatomy-shade-2)}
+.iso-shade[data-shade="3"]{fill:var(--anatomy-shade-3)}
+.iso-top{fill:var(--anatomy-top)}
+.iso-solid[data-lit]>.iso-top{fill:var(--anatomy-lit-top)}
+.iso-solid[data-lit]>.iso-shade{fill:var(--anatomy-lit-shade)}
+.iso-solid[data-seamless]>.iso-shade,.iso-solid[data-seamless]>.iso-top{stroke-width:.4;stroke-linejoin:round}
+.iso-solid[data-seamless]>.iso-shade[data-shade="0"]{stroke:var(--anatomy-shade-0)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="1"]{stroke:var(--anatomy-shade-1)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="2"]{stroke:var(--anatomy-shade-2)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="3"]{stroke:var(--anatomy-shade-3)}
+.iso-solid[data-seamless]>.iso-top{stroke:var(--anatomy-top)}
+.iso-solid[data-seamless][data-lit]>.iso-top{stroke:var(--anatomy-lit-top)}
+.iso-solid[data-seamless][data-lit]>.iso-shade{stroke:var(--anatomy-lit-shade)}
+.iso-solid[data-lit]>.iso-edge{stroke:var(--anatomy-lit)}
+.iso-halo{fill:var(--anatomy-halo);stroke:none;filter:blur(9px);opacity:var(--anatomy-halo-opacity);transform:translateY(3px)}
+.iso-line{fill:none;stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight);stroke-linecap:round;stroke-linejoin:round}
+.iso-line[data-tone="hi"]{stroke:var(--anatomy-hi)}
+.iso-line[data-tone="mid"]{stroke:var(--anatomy-mid)}
+.iso-line[data-tone="lo"]{stroke:var(--anatomy-lo)}
+.iso-line[data-tone="faint"]{stroke:var(--anatomy-faint)}
+.iso-line[data-tone="lit"]{stroke:var(--anatomy-lit)}
+.iso-line[data-tone="red"]{stroke:var(--anatomy-red)}
+.iso-line[data-tone="green"]{stroke:var(--anatomy-green)}
+.iso-line[data-tone="blue"]{stroke:var(--anatomy-blue)}
+.iso-line[data-dotted]{stroke-dasharray:.01 3.5;stroke-width:1}
+.iso-line[data-dashed]{stroke-dasharray:3 3}
+.iso-line[data-flow]{stroke-dasharray:2 6}
+.iso-wire-end{fill:var(--anatomy-paper);stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight)}
+.iso-wire[data-tone="hi"] .iso-wire-end{stroke:var(--anatomy-hi)}
+.iso-wire[data-tone="mid"] .iso-wire-end{stroke:var(--anatomy-mid)}
+.iso-wire[data-tone="faint"] .iso-wire-end{stroke:var(--anatomy-faint)}
+.iso-wire[data-tone="lit"] .iso-wire-end{stroke:var(--anatomy-lit)}
+.iso-dots circle{fill:var(--anatomy-dot);stroke:none;opacity:.32}
+.iso-dots[data-tone="hi"] circle{opacity:.85}
+.iso-dots[data-tone="mid"] circle{opacity:.45}
+.iso-dots[data-tone="lo"] circle{opacity:.22}
+.iso-dots[data-tone="faint"] circle{opacity:.12}
+.iso-face-text{fill:var(--anatomy-mid);font-family:var(--anatomy-mono);letter-spacing:.04em}
+.iso-face-text[data-tone="hi"]{fill:var(--anatomy-hi)}
+.iso-face-text[data-tone="lo"]{fill:var(--anatomy-lo)}
+.iso-face-text[data-tone="faint"]{fill:var(--anatomy-faint)}
+.tb-body{fill:var(--anatomy-shade-2);stroke:none}
+.tb-shine{fill:var(--anatomy-top);stroke:none}
+.tb-shade{fill:var(--anatomy-shade-0);stroke:none}
+.tb-ring{fill:none;stroke:var(--anatomy-lo);stroke-width:.45;stroke-linecap:butt;stroke-linejoin:round}
+.tb-ring[data-tone="mid"]{stroke:var(--anatomy-mid)}
+.tb-ring[data-tone="faint"]{stroke:var(--anatomy-faint)}
+.tb-ring[data-tone="hi"]{stroke:var(--anatomy-hi)}
+@keyframes iso-flow{to{stroke-dashoffset:-32}}
+@keyframes iso-pulse{0%,100%{opacity:.18}12%{opacity:1}40%{opacity:.18}}
+.iso-line[data-flow]{animation:iso-flow 1600ms linear infinite}
+.iso-dots circle[data-pulse]{animation:iso-pulse 1600ms steps(1,end) infinite;animation-delay:var(--pulse-at,0ms)}
+.iso-figure{margin:32px 0 36px}
+.iso-plate{position:relative;padding:52px 24px;border-radius:0;background:var(--anatomy-card);box-shadow:0 0 0 1px var(--anatomy-mid);--anatomy-paper:var(--anatomy-card)}
+.iso-plate-corners{position:absolute;inset:18px 20px;pointer-events:none}
+.iso-plate-corner{position:absolute;color:var(--anatomy-muted);font-family:var(--anatomy-mono);font-size:10.5px;line-height:1;letter-spacing:.04em;white-space:nowrap}
+.iso-plate-corner[data-corner="fig"]{top:0;left:0;color:var(--anatomy-text)}
+.iso-plate-corner[data-corner="title"]{top:0;right:0;text-transform:uppercase;letter-spacing:.1em}
+.iso-plate-corner[data-corner="hint"]{bottom:0;left:0;text-transform:uppercase;letter-spacing:.1em}
+.iso-plate-corner[data-corner="readout"]{right:0;bottom:0;color:var(--anatomy-text);font-variant-numeric:tabular-nums}
+.iso-plate .iso-svg{margin:0 auto}
+.iso-legend{display:grid;gap:8px;margin-top:12px;color:var(--anatomy-muted);font-size:13px;line-height:1.55}
+.iso-keys{display:flex;flex-wrap:wrap;gap:6px 18px}
+.iso-key{display:inline-flex;align-items:center;gap:7px}
+.iso-swatch{width:16px;height:10px;flex:none;overflow:visible}
+.iso-swatch path{fill:none;stroke:var(--anatomy-hi);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.iso-swatch[data-mark="raised"] path,.iso-swatch[data-mark="flat"] path{stroke:var(--anatomy-mid)}
+.iso-swatch[data-mark="lit"] path{stroke:var(--anatomy-lit)}
+.iso-swatch[data-mark="dim"] path{stroke:var(--anatomy-lo)}
+.iso-swatch[data-mark="dotted"] path{stroke-dasharray:.01 3;stroke-width:1.4}
+.iso-swatch[data-mark="dashed"] path{stroke-dasharray:3 2.5}
+.iso-swatch[data-mark="red"] path{stroke:var(--anatomy-red)}
+.iso-swatch[data-mark="green"] path{stroke:var(--anatomy-green)}
+.iso-swatch[data-mark="blue"] path{stroke:var(--anatomy-blue)}
+.iso-swatch-crease{stroke:var(--anatomy-lo)!important}
+@media (max-width:560px){.iso-plate{padding:48px 12px 70px}.iso-plate-corner[data-corner="hint"]{bottom:18px}}
+@media (prefers-reduced-motion:reduce){.iso-line[data-flow],.iso-dots circle[data-pulse]{animation:none}}
+
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body[data-theme="light"]{color-scheme:light}
+body{margin:0;background:var(--anatomy-page);color:var(--anatomy-text);font:14px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.iso-page{width:min(1030px,100% - 32px);margin:64px auto 96px}
+</style></head><body class="iso" data-theme="dark"><main class="iso-page"><style>
+.bio-blob-base,.bio-membrane-base{fill:var(--anatomy-shade-2)}
+.bio-blob-shade{fill:var(--anatomy-shade-0);opacity:.58}
+.bio-blob-highlight{fill:var(--anatomy-top);opacity:.62}
+.bio-blob-edge{fill:none}
+.bio-membrane-base{fill-rule:evenodd}
+.bio-bond{fill:none;stroke:var(--anatomy-mid);stroke-linecap:round}
+.bio-atom circle:first-child{fill:var(--anatomy-paper);stroke:var(--anatomy-hi);stroke-width:.6}
+.bio-atom .bio-atom-highlight{fill:var(--anatomy-lit);stroke:none;opacity:.65}
+.bio-helix-rung{stroke-width:.65}
+.bio-ribbon{fill:var(--anatomy-shade-2);stroke:var(--anatomy-hi);stroke-width:.55;stroke-linejoin:round}
+
+.iso-page{width:min(var(--page-w,1000px),100% - 24px);margin:16px auto 64px}
+.iso-figure{margin:0 0 14px}
+.iso-plate{padding:46px 20px 42px;overflow-x:auto;overflow-y:hidden}
+.iso-plate .iso-svg{min-width:var(--fig-min,680px)}
+.an-fig{display:block;width:100%;height:auto}
+.an-halo{fill:var(--anatomy-halo);opacity:var(--anatomy-halo-opacity);filter:blur(12px)}
+.an-cell{fill:var(--anatomy-shade-3);stroke:var(--anatomy-mid);stroke-width:.8}
+.an-memband{fill:var(--anatomy-shade-1)}
+.an-memedge{fill:none;stroke:var(--anatomy-mid);stroke-width:.7}
+.an-head{fill:var(--anatomy-paper);stroke:var(--anatomy-mid);stroke-width:.7}
+.an-tail{fill:none;stroke:var(--anatomy-lo);stroke-width:.7;stroke-linecap:round}
+.an-label{fill:var(--anatomy-text);font:11.5px var(--anatomy-mono);letter-spacing:.01em}
+.an-label.an-name{fill:var(--anatomy-strong);font-size:12px}
+.an-muted{fill:var(--anatomy-muted)}
+.an-title-t{fill:var(--anatomy-strong);font:600 13.5px var(--anatomy-mono)}
+.an-step{fill:var(--anatomy-strong);font:11.5px var(--anatomy-mono)}
+.an-prot{fill:var(--anatomy-strong);font:600 11.5px var(--anatomy-mono);pointer-events:none}
+.an-sub{font-size:8.5px}
+.an-leader{fill:none;stroke:var(--anatomy-mid);stroke-width:.7}
+.an-dot{fill:var(--anatomy-dot)}
+.an-green{fill:var(--anatomy-green)}.an-red{fill:var(--anatomy-red)}.an-blue{fill:var(--anatomy-blue)}
+.an-hx{fill:var(--anatomy-shade-2);stroke:var(--anatomy-hi);stroke-width:.9;transition:stroke .25s}
+.an-hx-hi{fill:none;stroke:var(--anatomy-top);stroke-width:1.2;stroke-linecap:round;opacity:.6}
+.an-bond{fill:none;stroke:var(--anatomy-hi);stroke-width:1.5;stroke-linecap:round}
+.an-atom-bg{fill:var(--anatomy-card)}
+.an-atom{fill:var(--anatomy-strong);font:600 11px var(--anatomy-mono)}
+.an-chip rect{fill:var(--anatomy-paper);stroke:var(--anatomy-mid);stroke-width:.9}
+.an-chip text{fill:var(--anatomy-strong);font:600 11px var(--anatomy-mono)}
+.an-gtp rect{fill:var(--anatomy-lit);stroke:var(--anatomy-lit)}
+.an-gtp text{fill:var(--anatomy-paper)}
+.an-key,.an-particle{pointer-events:none}
+.hot{cursor:help;outline:none}
+.hot.is-hot{filter:drop-shadow(0 0 3px var(--anatomy-lit))}
+.hot:focus-visible{outline:2px solid var(--anatomy-lit);outline-offset:3px}
+.an-controls{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;margin:12px 2px 6px;font:12.5px var(--anatomy-mono);color:var(--anatomy-text)}
+.an-controls button{border:1px solid var(--anatomy-faint);background:transparent;color:var(--anatomy-text);font:inherit;padding:6px 10px;cursor:pointer}
+.an-controls .an-pause{margin-left:auto}
+.an-controls input[type=checkbox]{accent-color:var(--anatomy-lit);margin-right:6px}
+.an-range{display:flex;flex-direction:column;gap:2px}
+.an-range input{accent-color:var(--anatomy-lit);width:200px;max-width:46vw}
+.an-ticks{display:flex;justify-content:space-between;color:var(--anatomy-muted);font-size:11px}
+.an-ticks i{font-style:normal}
+.an-controls :focus-visible{outline:2px solid var(--anatomy-lit);outline-offset:3px}
+.an-status{font:12px/1.5 var(--anatomy-mono);color:var(--anatomy-text);margin:6px 2px}
+.an-info{min-height:4.4em;font:12.5px/1.55 var(--anatomy-mono);color:var(--anatomy-strong);margin:8px 2px;border-left:2px solid var(--anatomy-faint);padding-left:10px}
+.bio-sources{margin:18px 2px;color:var(--anatomy-muted);font-size:12.5px;line-height:1.65}
+.bio-sources h2{font:600 13px var(--anatomy-mono);color:var(--anatomy-text);margin:0 0 8px}
+.bio-sources ul{padding-left:18px}.bio-sources li{margin:6px 0}
+.bio-sources a{color:var(--anatomy-text);text-underline-offset:2px}
+.an-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:640px){
+.iso-plate{padding:68px 12px 88px}
+.iso-plate-corners{inset:14px 14px}
+.iso-plate-corner{white-space:normal;line-height:1.35}
+.iso-plate-corner[data-corner="title"]{top:19px;left:0;right:auto}
+.iso-plate-corner[data-corner="hint"]{bottom:30px}
+.iso-plate-corner[data-corner="readout"]{left:0;right:auto;bottom:0}
+}
+@media (prefers-reduced-motion:reduce){.an-hx{transition:none}}
+.iso-page{--page-w:1030px}.iso-plate .iso-svg{--fig-min:700px}
+.f1-tub{fill:var(--anatomy-shade-2);stroke:var(--anatomy-mid);stroke-width:1}
+.f1-tub-line,.f1-shell-line{fill:none;stroke:var(--anatomy-lo);stroke-width:.8}
+.f1-shell{fill:var(--anatomy-shade-1);stroke:var(--anatomy-mid);stroke-width:1}
+.f1-ground{fill:none;stroke:var(--anatomy-faint);stroke-width:1.2}
+.f1-wheel{fill:var(--anatomy-shade-1);stroke:var(--anatomy-hi);stroke-width:1}
+.f1-rim{fill:none;stroke:var(--anatomy-mid);stroke-width:2.4;stroke-linecap:round}
+.f1-halo{fill:none;stroke:var(--anatomy-hi);stroke-width:4;stroke-linecap:round;opacity:.65}
+.f1-body{fill:var(--anatomy-shade-2);stroke:var(--anatomy-hi);stroke-width:1.6;stroke-linejoin:round}
+.f1-core-spot{fill:var(--anatomy-red);opacity:.45;transform-box:fill-box;transform-origin:center;transform:scale(var(--beat,1))}
+.f1-block{fill:var(--anatomy-shade-3);stroke:var(--anatomy-mid);stroke-width:1}
+.f1-seat{fill:none;stroke:var(--anatomy-mid);stroke-width:7;stroke-linecap:round}
+.f1-wheel-r{fill:var(--anatomy-shade-1);stroke:var(--anatomy-mid);stroke-width:1.4;opacity:.5}
+.f1-limb{fill:none;stroke:var(--anatomy-hi);stroke-width:17;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.f1-arm{stroke-width:13}
+.f1-helmet{fill:var(--anatomy-shade-1);stroke:var(--anatomy-hi);stroke-width:2;transform-box:fill-box;transform-origin:center;transform:scale(var(--beat,1))}
+.f1-visor{fill:var(--anatomy-mid);opacity:.6}
+.f1-helmet-line{fill:none;stroke:var(--anatomy-lit);stroke-width:2.4;opacity:.7}
+#torso{transform-box:fill-box;transform-origin:center;transform:scale(var(--beat,1))}
+.f1-in path{fill:none;stroke:var(--anatomy-red);stroke-width:2.4;stroke-linecap:round}
+.f1-in-head{fill:var(--anatomy-red);stroke:none}
+.f1-vap{fill:none;stroke:var(--anatomy-blue);stroke-width:2;stroke-linecap:round;stroke-dasharray:4 5}
+.f1-drop{fill:var(--anatomy-blue);opacity:.8}
+.f1-layer{fill:var(--anatomy-shade-2);stroke:var(--anatomy-mid);stroke-width:.7}
+.f1-layer-2{fill:var(--anatomy-shade-1)}
+.f1-layer-3{fill:var(--anatomy-shade-3)}
+.f1-skin-line{fill:none;stroke:var(--anatomy-red);stroke-width:2;opacity:.6}
+.f1-panel{fill:var(--anatomy-shade-1);stroke:var(--anatomy-mid);stroke-width:.7}
+.f1-axis{fill:none;stroke:var(--anatomy-mid);stroke-width:.9}
+.f1-tick{fill:none;stroke:var(--anatomy-lo);stroke-width:.8}
+.f1-bar{stroke-width:1}
+.f1-bar-skin{fill:var(--anatomy-shade-3);stroke:var(--anatomy-red)}
+.f1-bar-air{fill:var(--anatomy-shade-3);stroke:var(--anatomy-blue)}
+.f1-gap{fill:none;stroke:var(--anatomy-lit);stroke-width:1.2;opacity:calc(.35 + var(--pull,0) * .65)}
+.f1-track{fill:var(--anatomy-shade-3);stroke:var(--anatomy-mid);stroke-width:.7}
+.f1-seg-evap{fill:var(--anatomy-blue);opacity:.75}
+.f1-seg-store{fill:var(--anatomy-red);opacity:.8}
+.f1-tube{fill:var(--anatomy-shade-3);stroke:var(--anatomy-mid);stroke-width:.8}
+.f1-core{fill:var(--anatomy-red)}
+.f1-mark{fill:none;stroke:var(--anatomy-hi);stroke-width:1}
+.f1-mark-hot{stroke:var(--anatomy-red)}
+.f1-big{fill:var(--anatomy-strong);font:600 17px var(--anatomy-mono)}
+.f1-big.is-hot{fill:var(--anatomy-red)}
+.f1-phase{fill:var(--anatomy-strong);font:600 13.5px var(--anatomy-mono)}
+</style><figure class="iso-figure"><div class="iso-plate"><div class="iso-plate-corners" aria-hidden="true"><span class="iso-plate-corner" data-corner="fig">Fig 1</span><span class="iso-plate-corner" data-corner="title">Heat in · sweat out · what the humidity decides</span><span class="iso-plate-corner" data-corner="hint">move the sliders · hover a part · space: pause</span><span class="iso-plate-corner" data-corner="readout" data-readout>35 °C · 75% humidity · lap 40 · core 38.6 °C · 1.3 L lost · 172 bpm</span></div><div class="an-stage"><svg xmlns="http://www.w3.org/2000/svg" class="iso-svg an-fig" viewBox="0 0 980 630" role="img" aria-label="A driver seated in a generic single-seater cockpit, with red arrows showing heat arriving from the hot cockpit and blue arrows showing sweat vapour leaving through the layers of the suit. Instruments on the right compare the water-vapour pressure of wet skin with that of the air, split the heat that must be shed into the part evaporation carries away and the part that is stored, and show the resulting core temperature, fluid loss and heart rate."><text class="an-label an-muted" x="28" y="34">IN THE COCKPIT · A HOT, HUMID RACE</text><ellipse class="an-halo" cx="300" cy="444" rx="190" ry="10"/><g class="hot" tabindex="0" data-info="A single-seater cockpit, drawn generically. In a hot race the air around the driver sits well above the air outside: engine and gearbox behind, brakes and exhaust around, sun on the bodywork, and almost no through-draught at the driver's body." id="car"><path class="f1-tub" d="M176 416h262v14H176z"/><path class="f1-shell" d="M438 318h26v112h-26z"/><path class="f1-shell-line" d="M438 336h26M438 358h26M438 380h26M438 402h26"/><path class="f1-block" d="M470 330h58v100h-58z"/><path class="f1-shell-line" d="M478 348h42M478 372h42M478 396h42"/><path class="f1-seat" d="M292 408L352 332"/><path class="f1-shell" d="M374 300q30 -4 42 18t2 44l-54 -24z"/><path class="f1-rim" d="M238 410q36 -6 56 -24t40 -26"/><path class="f1-halo" d="M262 352q12 -52 66 -58t64 38"/><rect class="f1-wheel" x="272" y="334" width="11" height="38" rx="5"/></g><g class="hot" tabindex="0" data-info="The driver, strapped in and reclined, in a multi-layer fireproof suit, long underwear, balaclava, gloves and a closed helmet. Every one of those layers is a layer the sweat vapour has to get through before it can take any heat away." id="driver"><path class="f1-body" d="M176 398L242 374L300 376L346 332L354 320L336 310L308 342L286 372L232 390L172 410Z"/><path class="f1-limb f1-arm" d="M332 330L292 348"/><path id="torso" class="f1-core-spot" d="M300 368a18 14 0 1 0 .1 0z"/><circle class="f1-helmet" cx="356" cy="314" r="28"/><path class="f1-visor" d="M329 312a27 27 0 0 1 9 -18l15 7a21 21 0 0 0 -7 16z"/><path class="f1-helmet-line" d="M348 287a28 28 0 0 1 25 12"/></g><g class="hot" tabindex="0" data-info="Heat arriving from outside: the hot cockpit, the engine and gearbox behind the seat, the brakes and the sun on the bodywork. When the air around the driver is hotter than the skin, this is heat moving the wrong way." id="heat-in"><g id="in1" class="f1-in" transform="translate(470 356) rotate(180)"><path d="M0 0h58" /><path d="M58 0l-9 -5v10z" class="f1-in-head"/></g><g id="in2" class="f1-in" transform="translate(352 228) rotate(100)"><path d="M0 0h52" /><path d="M52 0l-9 -5v10z" class="f1-in-head"/></g><g id="in3" class="f1-in" transform="translate(236 486) rotate(-76)"><path d="M0 0h48" /><path d="M48 0l-9 -5v10z" class="f1-in-head"/></g></g><g class="hot" tabindex="0" data-info="Evaporating sweat is the only route out that still works when the air is as warm as the skin. Every gram that evaporates carries away about 2.4 kJ, but only vapour that leaves counts: sweat that drips off has cost the body water for nothing." id="sweat"><g id="vapour"><path class="f1-vap" d="M238 346v-32"/><path class="f1-vap" d="M260 346v-32"/><path class="f1-vap" d="M282 346v-32"/><path class="f1-vap" d="M304 346v-32"/><path class="f1-vap" d="M326 346v-32"/><path class="f1-vap" d="M348 346v-32"/></g><g id="drops"></g></g><g class="hot" tabindex="0" data-info="A cut through the clothing. The vapour has to cross the still air trapped in the underwear and the fireproof suit before it reaches moving air. That trapped layer is what the arrows thin out against." id="layers"><rect class="f1-layer" x="60" y="548" width="196" height="13"/><rect class="f1-layer f1-layer-2" x="60" y="534" width="196" height="12"/><rect class="f1-layer f1-layer-3" x="60" y="521" width="196" height="12"/><path class="f1-skin-line" d="M60 563h196"/><text class="an-label an-muted" x="264" y="560">skin</text><text class="an-label an-muted" x="264" y="545">underwear</text><text class="an-label an-muted" x="264" y="531">fireproof suit</text><g id="vapour-out"><path class="f1-vap" d="M84 558v-44"/><path class="f1-vap" d="M124 558v-44"/><path class="f1-vap" d="M164 558v-44"/><path class="f1-vap" d="M204 558v-44"/><path class="f1-vap" d="M244 558v-44"/></g></g><g class="hot" tabindex="0" data-info="The force that drives evaporation is the difference in water-vapour pressure between wet skin and the air. Warm air can hold more water, so at the same temperature it is the humidity that decides how big this gap is." id="vapour-bars"><rect class="f1-panel" x="560" y="74" width="334" height="226" rx="3"/><text class="an-label an-name" x="562" y="94">water vapour pressure · kPa</text><path class="f1-tick" d="M598 268h6"/><text class="an-label an-muted" x="594" y="272" text-anchor="end">0</text><path class="f1-tick" d="M598 222.3h6"/><text class="an-label an-muted" x="594" y="226.3" text-anchor="end">2</text><path class="f1-tick" d="M598 176.6h6"/><text class="an-label an-muted" x="594" y="180.6" text-anchor="end">4</text><path class="f1-tick" d="M598 130.9h6"/><text class="an-label an-muted" x="594" y="134.9" text-anchor="end">6</text><path class="f1-axis" d="M604 108V268H906"/><rect id="bar-skin" class="f1-bar f1-bar-skin" x="622" width="46" y="268" height="0"/><rect id="bar-air" class="f1-bar f1-bar-air" x="710" width="46" y="268" height="0"/><path id="gap-line" class="f1-gap" d="M0 0"/><text id="gap-text" class="an-label an-name" x="802" y="168"></text><text id="gap-sub" class="an-label an-muted" x="802" y="184">drives the sweat off</text><text class="an-label an-muted" x="645" y="284" text-anchor="middle">wet skin</text><text class="an-label an-muted" x="733" y="284" text-anchor="middle">the air</text></g><g class="hot" tabindex="0" data-info="What the body has to shed, and what it manages to shed. The blue part is carried away by evaporating sweat; anything left over is stored, and stored heat is a rising core temperature." id="balance"><rect class="f1-panel" x="560" y="306" width="334" height="92" rx="3"/><text class="an-label an-name" x="562" y="326">heat to get rid of · watts</text><rect class="f1-track" x="562" y="340" width="330" height="26" rx="3"/><rect id="bar-evap" class="f1-seg f1-seg-evap" x="562" y="340" width="0" height="26"/><rect id="bar-store" class="f1-seg f1-seg-store" x="562" y="340" width="0" height="26"/><text id="bal-text" class="an-label" x="562" y="384"></text></g><g class="hot" tabindex="0" data-info="Core temperature, fluid lost and heart rate. A driver cannot slow down when it gets hard, which is what makes this different from most sport: the heat keeps arriving at the same rate until the chequered flag." id="instruments"><rect class="f1-panel" x="560" y="396" width="334" height="206" rx="3"/><text class="an-label an-name" x="562" y="416">core temperature · °C</text><rect class="f1-tube" x="636" y="424" width="13" height="162" rx="6"/><rect id="core-fill" class="f1-core" x="639" width="7" y="580" height="0" rx="3.5"/><path class="f1-tick" d="M650 580h7"/><text class="an-label an-muted" x="661" y="584">36</text><path class="f1-tick" d="M650 550h7"/><text class="an-label an-muted" x="661" y="554">37</text><path class="f1-tick" d="M650 520h7"/><text class="an-label an-muted" x="661" y="524">38</text><path class="f1-tick" d="M650 490h7"/><text class="an-label an-muted" x="661" y="494">39</text><path class="f1-tick" d="M650 460h7"/><text class="an-label an-muted" x="661" y="464">40</text><path class="f1-tick" d="M650 430h7"/><text class="an-label an-muted" x="661" y="434">41</text><path class="f1-mark" d="M610 550h24"/><text class="an-label an-muted" x="606" y="554" text-anchor="end">at rest</text><path class="f1-mark f1-mark-hot" d="M610 460h24"/><text class="an-label an-red" x="606" y="464" text-anchor="end">heat illness</text><text id="core-text" class="f1-big" x="728" y="464"></text><text class="an-label an-muted" x="728" y="482">core now</text><text id="fluid-text" class="f1-big" x="728" y="528"></text><text class="an-label an-muted" x="728" y="546">sweat so far</text><text id="hr-text" class="f1-big" x="832" y="464"></text><text class="an-label an-muted" x="832" y="482">heart rate</text><text id="cope-text" class="an-label an-name" x="728" y="570"></text><text class="an-label an-muted" x="728" y="588">how it is going</text></g><path class="an-leader" d="M254 202L336 296"/><circle class="an-dot" cx="336" cy="296" r="1.7"/><text class="an-label " x="250" y="206" text-anchor="end">helmet and three-layer suit</text><path class="an-leader" d="M504 186L446 326"/><circle class="an-dot" cx="446" cy="326" r="1.7"/><text class="an-label " x="500" y="190" text-anchor="end">cockpit air, hotter than the skin</text><path class="an-leader" d="M304 458L250 424"/><circle class="an-dot" cx="250" cy="424" r="1.7"/><text class="an-label an-muted" x="300" y="462" text-anchor="end">the survival cell, in section</text><text class="an-label an-muted" x="28" y="600">schematic, not to scale · a generic single-seater, no team or driver</text><text id="phase" class="f1-phase" x="28" y="124"></text></svg></div></div><figcaption class="iso-legend"><span class="iso-caption">Schematic, not to scale, and a generic car: no team, driver or sponsor is depicted. The vapour-pressure part is real physics (Magnus form); the heat balance is a one-box model with three stated assumptions — 250 W of metabolic heat, 6 W per °C of gain from a cockpit 15 °C above ambient, and 170 W per kPa of evaporation through the suit — chosen so that a hot, humid race lands on the core temperatures and fluid losses reported for drivers.</span></figcaption></figure>
+<div class="an-controls">
+  <label class="an-range"><span>Air temperature</span><input id="air" type="range" min="18" max="40" step="1" value="35" aria-valuetext="35 degrees"><span class="an-ticks"><i>18 °C</i><i>40 °C</i></span></label>
+  <label class="an-range"><span>Humidity</span><input id="rh" type="range" min="20" max="95" step="5" value="75" aria-valuetext="75 percent"><span class="an-ticks"><i>20%</i><i>95%</i></span></label>
+  <label class="an-range"><span>Lap</span><input id="lap" type="range" min="0" max="57" step="1" value="40" aria-valuetext="lap 40 of 57"><span class="an-ticks"><i>start</i><i>57</i></span></label>
+  <label><input id="vest" type="checkbox"> Driver cooling vest</label>
+  <button id="pause" class="an-pause" type="button" aria-pressed="false">Pause motion</button>
+</div>
+<p id="status" class="an-status" aria-live="polite"></p>
+<p id="info" class="an-info" aria-live="polite">Hover or focus a labelled part for a one-line explanation.</p><footer class="bio-sources">
+<h2>What the figure shows, and how sure we are</h2>
+<ul>
+<li><strong>The vapour-pressure gap is exact (well established).</strong> Saturation vapour pressure is computed with the Magnus form recommended by <a href="https://doi.org/10.1175/1520-0450(1996)035%3C0601:IMFAOS%3E2.0.CO;2">Alduchov &amp; Eskridge 1996, J Appl Meteorol 35:601–609</a>: <em>e<sub>s</sub></em> = 0.61094 exp(17.625 T / (T + 243.04)) kPa. Wet skin near 35 °C sits at about 5.6 kPa. Air at 35 °C and 75% relative humidity is at about 4.2 kPa, so the gap is about 1.4 kPa; drop the humidity to 30% and the same air gives about 3.9 kPa, nearly three times the pull. That is the whole reason humid heat is worse than dry heat at the same temperature.</li>
+<li><strong>Evaporation is the only route left.</strong> Convection and radiation need the surroundings to be cooler than the skin. In a cockpit that is hotter than the skin they run backwards, and the body's only remaining way out is the latent heat of evaporating sweat, about 2.4 kJ per gram.</li>
+<li><strong>What this does to a driver.</strong> Reviews of driver physiology report heart rates held near 160–180 beats a minute for the length of a race, core temperatures well above resting, and fluid losses of a couple of kilograms in hot events (<a href="https://doi.org/10.1007/s40279-013-0040-2">Potkanowicz &amp; Mendel 2013, Sports Med 43:565–574</a>). Dehydration itself pushes heart rate up and heat loss down (<a href="https://doi.org/10.1249/mss.0b013e31802ca597">Sawka et al. 2007, ACSM position stand on exercise and fluid replacement, Med Sci Sports Exerc 39:377–390</a>), which is the feedback this figure draws as a rising pulse.</li>
+<li><strong>The cooling vest is a real rule, not a prop.</strong> From 2025 the FIA can declare a heat hazard for an event when the forecast air temperature is above 30.5 °C; the cars then have to carry the driver cooling system, and the minimum weight goes up to allow for it (<a href="https://www.formula1.com/en/latest/article.what-is-a-heat-hazard-and-how-does-the-driver-cooling-system-work.7GqJXQ0hpH9Hn6Wd8nfP6Z">Formula 1, explainer on heat hazards and the driver cooling system, 2025</a>).</li>
+</ul>
+<p><strong>What was simplified.</strong> The body is one box at one temperature; real bodies have a core and a shell, and the skin temperature moves. Metabolic heat, the gain from the cockpit and the evaporation allowed by the suit are single constants here, not measurements, and real values differ between circuits, cars and drivers. Sweat that drips is counted as lost water but not as heat removed, which is correct, but the split between dripping and evaporating is a rule of thumb. Above about 41 °C the model is left off the scale on purpose: a race in those conditions would not be run, and no model of this kind describes what happens to a person there.</p>
+<p>For education only. This figure is not medical advice, and nothing here is advice on how to race in heat.</p>
+</footer></main><script type="module">
+const model = function model(airC, rh, lap, vest) {
+  const LAP_S = 95, LAPS = 57;                                       // about a ninety-minute race
+  const t = Math.max(0, lap) * LAP_S;
+  const es = (T) => 0.61094 * Math.exp((17.625 * T) / (T + 243.04)); // saturation vapour pressure, kPa
+  const SKIN = 35;                                                   // wet skin sits near 35 °C
+  const pSkin = es(SKIN);
+  const pAir = es(airC) * (rh / 100);
+  const grad = Math.max(0, pSkin - pAir);                            // the force that drives evaporation
+  const cockpit = airC + 15;                                         // a cockpit runs well above the air outside
+  const MADE = 250;                                                  // W of metabolic heat (assumption)
+  const gain = 6 * (cockpit - SKIN);                                 // W in from the hot cockpit (assumption)
+  const vestW = vest ? 100 : 0;                                      // W a cooling vest carries away (assumption)
+  const need = Math.max(0, MADE + gain - vestW);                     // W that must leave the body
+  const maxEvap = 170 * grad;                                        // W the suit lets evaporate (assumption)
+  const evap = Math.min(need, maxEvap);
+  const stored = need - evap;
+  const core = 37 + (stored * t) / (3470 * 70);                      // 70 kg body, 3.47 kJ/(kg·°C)
+  const drip = Math.max(0, need / Math.max(1, maxEvap) - 1);
+  const sweatGs = 0.08 + (need / 2430) * (1 + Math.min(1.5, drip * 2));
+  const litres = (sweatGs * t) / 1000;
+  const lossPct = (litres / 70) * 100;
+  const hr = Math.round(150 + 4 * lossPct + 9 * Math.max(0, core - 37));
+  const coping = stored < 15 ? "sweat keeps up" : stored < 120 ? "sweat is losing ground" : "sweat cannot keep up";
+  const offScale = core > 41;
+  const coreText = offScale ? "off the scale" : core.toFixed(1) + " °C";
+  const readout = `${airC} °C · ${rh}% humidity · lap ${lap} · core ${coreText} · ${litres.toFixed(1)} L lost · ${hr} bpm`;
+  return { airC, rh, lap, vest, t, LAPS, pSkin, pAir, grad, cockpit, MADE, gain, vestW, need, maxEvap, evap, stored, core, coreText, offScale, sweatGs, litres, lossPct, hr, coping, readout };
+};
+const D = {"BARS":{"x":606,"y0":108,"y1":268,"w":46},"BAL":{"x0":606,"x1":940,"y":348,"h":26},"TH":{"x":636,"y0":430,"y1":580},"PMAX":7,"HEAD":{"x":356,"y":314,"r":28}};
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.querySelector(".an-fig");
+const $ = (id) => svg.querySelector("#" + id);
+const readout = document.querySelector("[data-readout]");
+const airBox = document.getElementById("air");
+const rhBox = document.getElementById("rh");
+const lapBox = document.getElementById("lap");
+const vestBox = document.getElementById("vest");
+const pauseBtn = document.getElementById("pause");
+const info = document.getElementById("info");
+const statusEl = document.getElementById("status");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const mk = (n, a, p) => { const el = document.createElementNS(NS, n); for (const k in a) el.setAttribute(k, a[k]); p.appendChild(el); return el; };
+
+let airC = 35, rh = 75, lap = 40, vest = false;
+let playing = !reduce.matches, visible = true, sim = 0, last = 0, frame = 0;
+let M = model(airC, rh, lap, vest);
+const sm = { grad: 0, pSkin: 0, pAir: 0, evap: 0, stored: 0, core: 37, gain: 0, sweat: 0 };
+
+const barSkin = $("bar-skin"), barAir = $("bar-air"), gapLine = $("gap-line"), gapText = $("gap-text"), gapSub = $("gap-sub");
+const barEvap = $("bar-evap"), barStore = $("bar-store"), balText = $("bal-text");
+const coreFill = $("core-fill"), coreText = $("core-text"), fluidText = $("fluid-text"), hrText = $("hr-text"), copeText = $("cope-text");
+const phase = $("phase"), heatIn = [...$("heat-in").querySelectorAll(".f1-in")];
+const vapour = [...$("vapour").children], vapourOut = [...$("vapour-out").children];
+const torsoEl = svg.querySelector("#torso"), helmet = svg.querySelector(".f1-helmet");
+
+const drops = Array.from({ length: 10 }, (_, i) => {
+  const c = mk("path", { class: "f1-drop", d: "M0 0q4 5 0 9q-4 -4 0 -9z" }, $("drops"));
+  return { c, u: i / 10, x: 246 + ((i * 53) % 96), y0: 336 + (i % 3) * 12 };
+});
+
+const PY = (p) => D.BARS.y1 - (p / D.PMAX) * (D.BARS.y1 - D.BARS.y0);
+const TY = (c) => D.TH.y1 - ((Math.min(41.4, Math.max(36, c)) - 36) / 5) * (D.TH.y1 - D.TH.y0);
+
+function draw(dt) {
+  const k = dt >= 1000 ? 1 : 1 - Math.exp(-dt / 420);
+  for (const key of ["grad", "pSkin", "pAir", "evap", "stored", "core", "gain"]) {
+    const want = key === "core" ? Math.min(41.4, M.core) : M[key];
+    sm[key] += (want - sm[key]) * k;
+  }
+  sm.sweat += (M.sweatGs - sm.sweat) * k;
+
+  // vapour-pressure bars and the gap between them
+  const ys = PY(sm.pSkin), ya = PY(sm.pAir);
+  barSkin.setAttribute("y", ys.toFixed(1)); barSkin.setAttribute("height", (D.BARS.y1 - ys).toFixed(1));
+  barAir.setAttribute("y", ya.toFixed(1)); barAir.setAttribute("height", (D.BARS.y1 - ya).toFixed(1));
+  const gx = D.BARS.x + 178;
+  gapLine.setAttribute("d", "M" + (D.BARS.x + 150) + " " + ys.toFixed(1) + "H" + gx + "V" + ya.toFixed(1) + "H" + (D.BARS.x + 150) +
+    "M" + (gx - 5) + " " + (ys + 5).toFixed(1) + "l5 -6l5 6M" + (gx - 5) + " " + (ya - 5).toFixed(1) + "l5 6l5 -6");
+  gapText.textContent = sm.grad.toFixed(1) + " kPa gap";
+  const gy = Math.max(D.BARS.y0 + 14, Math.min(D.BARS.y1 - 22, (ys + ya) / 2 - 4));
+  gapText.setAttribute("y", gy.toFixed(1));
+  gapSub.setAttribute("y", (gy + 16).toFixed(1));
+  svg.querySelector("#vapour-bars").style.setProperty("--pull", Math.min(1, sm.grad / 4).toFixed(2));
+
+  // heat balance
+  const SCALE = 330 / 500;
+  const we = Math.max(0, sm.evap) * SCALE, ws = Math.max(0, sm.stored) * SCALE;
+  barEvap.setAttribute("width", we.toFixed(1));
+  barStore.setAttribute("x", (D.BAL.x0 - 44 + we).toFixed(1));
+  barStore.setAttribute("width", Math.min(330 - we, ws).toFixed(1));
+  balText.textContent = Math.round(M.need) + " W to shed · " + Math.round(M.evap) + " W evaporated · " +
+    (M.stored < 1 ? "nothing left over" : Math.round(M.stored) + " W stored");
+
+  // thermometer and numbers
+  const ty = TY(sm.core);
+  coreFill.setAttribute("y", ty.toFixed(1)); coreFill.setAttribute("height", (D.TH.y1 - ty).toFixed(1));
+  coreText.textContent = M.coreText;
+  coreText.classList.toggle("is-hot", M.core > 38.5);
+  fluidText.textContent = M.litres.toFixed(1) + " L";
+  hrText.textContent = M.hr + " bpm";
+  copeText.textContent = M.coping;
+
+  // heat in, vapour out
+  heatIn.forEach((g, i) => {
+    const pulse = 0.55 + 0.45 * Math.sin(sim / 520 + i * 1.3);
+    g.style.opacity = (Math.min(1, Math.max(0.12, sm.gain / 130)) * pulse).toFixed(2);
+  });
+  const pull = Math.min(1, sm.evap / 400);
+  [...vapour, ...vapourOut].forEach((p, i) => {
+    const rise = (sim / 18 + i * 37) % 44;
+    p.style.opacity = (pull * (1 - rise / 44) * 0.95).toFixed(2);
+    p.setAttribute("transform", "translate(0 " + (-rise).toFixed(1) + ")");
+  });
+  drops.forEach((o) => {
+    o.u += (dt / 2400) * (0.5 + sm.sweat * 2);
+    if (o.u > 1) o.u -= 1;
+    o.c.setAttribute("transform", "translate(" + o.x + " " + (o.y0 + o.u * 86).toFixed(1) + ")");
+    o.c.style.opacity = (Math.min(1, sm.sweat * 2.4) * (1 - o.u)).toFixed(2);
+  });
+  const beat = 60000 / Math.max(60, M.hr);
+  const b = Math.max(0, Math.sin((sim % beat) / beat * Math.PI)) ** 6;
+  helmet.style.setProperty("--beat", (1 + b * 0.012).toFixed(3));
+  if (torsoEl) torsoEl.style.setProperty("--beat", (1 + b * 0.012).toFixed(3));
+  phase.textContent = M.offScale ? "off the scale · a race in this would not be run" : M.coping;
+}
+
+function publish() {
+  M = model(airC, rh, lap, vest);
+  if (M.readout !== readout.textContent) readout.textContent = M.readout;
+  airBox.setAttribute("aria-valuetext", airC + " degrees");
+  rhBox.setAttribute("aria-valuetext", rh + " percent humidity");
+  lapBox.setAttribute("aria-valuetext", "lap " + lap + " of " + M.LAPS);
+  statusEl.textContent = airC + " °C air at " + rh + "% humidity, lap " + lap + " of " + M.LAPS + (vest ? ", cooling vest on" : "") +
+    " · the vapour-pressure gap is " + M.grad.toFixed(1) + " kPa · " + Math.round(M.need) + " W has to leave and " + Math.round(M.evap) +
+    " W can · core " + M.coreText + " · " + M.litres.toFixed(1) + " litres of sweat lost · about " + M.hr + " beats a minute · " + M.coping + ".";
+}
+
+airBox.addEventListener("input", () => { airC = +airBox.value; publish(); if (!playing) still(); });
+rhBox.addEventListener("input", () => { rh = +rhBox.value; publish(); if (!playing) still(); });
+lapBox.addEventListener("input", () => { lap = +lapBox.value; publish(); if (!playing) still(); });
+vestBox.addEventListener("change", () => { vest = vestBox.checked; publish(); if (!playing) still(); });
+
+function tick(now) {
+  frame = 0;
+  if (!playing || !visible) return;
+  const dt = Math.min(64, now - (last || now));
+  last = now; sim += dt;
+  draw(dt);
+  frame = requestAnimationFrame(tick);
+}
+function still() { draw(1000); }
+function start() { if (playing && visible && !frame) { last = 0; frame = requestAnimationFrame(tick); } }
+function stop() { if (frame) cancelAnimationFrame(frame); frame = 0; }
+function setPlaying(v) {
+  playing = v;
+  pauseBtn.textContent = v ? "Pause motion" : "Play motion";
+  pauseBtn.setAttribute("aria-pressed", String(!v));
+  if (v) start(); else { stop(); still(); }
+}
+pauseBtn.addEventListener("click", () => setPlaying(!playing));
+document.addEventListener("keydown", (e) => {
+  if (e.code !== "Space" || e.target.closest("button, a, input, textarea, select")) return;
+  e.preventDefault(); setPlaying(!playing);
+});
+reduce.addEventListener("change", () => setPlaying(!reduce.matches));
+const idleInfo = info.textContent;
+svg.querySelectorAll(".hot").forEach((el) => {
+  const on = () => { info.textContent = el.dataset.info; el.classList.add("is-hot"); };
+  const off = () => { info.textContent = idleInfo; el.classList.remove("is-hot"); };
+  el.addEventListener("pointerenter", on); el.addEventListener("pointerleave", off);
+  el.addEventListener("focus", on); el.addEventListener("blur", off);
+});
+new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; if (visible) start(); else stop(); }, { rootMargin: "120px 0px" }).observe(svg);
+if (reduce.matches) { playing = false; pauseBtn.textContent = "Play motion"; pauseBtn.setAttribute("aria-pressed", "true"); }
+publish();
+still();
+start();
+
+</script></body></html>

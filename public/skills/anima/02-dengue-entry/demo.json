@@ -1,0 +1,27 @@
+{
+  "skill": "anima",
+  "id": "02-dengue-entry",
+  "title": "How the dengue virus gets into a human cell",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Show how the dengue virus gets into a human cell.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A dark page with a six-step SVG stepper (bite, attach, swallowed, acid, release, hijack), a short facts list and a sources footer."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "A figure drawn at one declared scale (1 um = 2400 units, so the virion is 50 nm and the membranes 4 nm): attachment on the cell surface, a clathrin-coated pit closing, a V-ATPase acidifying the endosome against a pH dial, the E proteins standing up as trimers, the genome released and read on the rough ER. A six-step tour plays itself or is scrubbed by hand."
+  },
+  "difference": "Plain Claude drew six boxes side by side; the skill drew one scene at one honest scale in which the step slider moves the same pieces through the whole entry route, with the pH dial showing where endosomes actually go as they mature rather than a made-up fusion threshold.",
+  "interaction": "Play or stop the tour, drag the step slider through the six steps, hover or tab to any part for a one-line explanation, Space pauses. The readout names the step and the endosome pH.",
+  "credits": [
+    {
+      "what": "anima skill: isometric SVG figure kit (blob, iso-kit), bio-audit and capture/line checks",
+      "source": "https://github.com/Garinmckayl/anima",
+      "license": "MIT"
+    }
+  ]
+}

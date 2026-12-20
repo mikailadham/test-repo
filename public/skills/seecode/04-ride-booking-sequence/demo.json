@@ -1,0 +1,42 @@
+{
+  "skill": "seecode",
+  "id": "04-ride-booking-sequence",
+  "title": "Booking an e-hailing ride",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Make a sequence diagram of booking an e-hailing ride, from tapping Book to the driver arriving.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A white page with a JS-drawn sequence of 8 lifelines and 26 numbered messages, an alt box and a loop box, and Prev/Next buttons that highlight one message at a time."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "A 6-participant, 14-message sequence (generic app) with icons, two loop frames (offering drivers in turn; live GPS updates), the two moments the rider cares about (Accept, Driver is here) in the accent colour, drawing in step by step."
+  },
+  "difference": "The skill held the flow to its budget of essential messages and accented only the two moments that matter, so it reads top to bottom at a glance; plain Claude's version is longer and its labels run into the step numbers.",
+  "interaction": "Without: Prev / Next / Show all. With: Watch it assemble, or step with the arrow buttons; Replay and Live/Still control the motion. Click any element for its passport (Esc closes), search with Find node, zoom with +/- and drag to pan, open the minimap with Map, switch Dark, and use Export (PNG, JPEG, SVG, GIF, MP4), which works offline.",
+  "credits": [
+    {
+      "what": "SeeCode skill v0.6.5 (commit 99252b4): spec schema, isometric/graph/sequence/timeline renderers, viewer (motion, node passport, lens, map, light/dark, in-page export) and its render checks",
+      "source": "https://github.com/Aryanutkarsh/SeeCode",
+      "license": "MIT"
+    },
+    {
+      "what": "Inter (variable) and Instrument Serif fonts, the site's own typefaces picked up by SeeCode's brand step; self-hosted from @fontsource-variable/inter 5.3.1 and @fontsource/instrument-serif 5.3.1",
+      "source": "https://fontsource.org",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "what": "IBM Plex Mono (SeeCode's mono fallback), self-hosted from @fontsource/ibm-plex-mono 5.3.2",
+      "source": "https://github.com/IBM/plex",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "what": "gifenc 1.0.3, mp4-muxer 5.2.2, webm-muxer 5.1.4: encoders for the page's Export menu, copied into lib/ so export works offline",
+      "source": "https://github.com/mattdesl/gifenc, https://github.com/Vanilagy/mp4-muxer, https://github.com/Vanilagy/webm-muxer",
+      "license": "MIT"
+    }
+  ]
+}

@@ -1,7 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import DemoPair from '../../components/skills/DemoPair.astro';
-import { demosFor, skillHref, skills, type SkillInfo } from '../../data/skills';
+import UseSkill from '../../components/skills/UseSkill.astro';
+import { demosFor, repoHref, skillHref, skills, type SkillInfo } from '../../data/skills';
 
 export function getStaticPaths() {
   return skills.map((skill) => ({ params: { skill: skill.slug }, props: { skill } }));
@@ -16,12 +17,19 @@ const demos = demosFor(skill.slug);
 const i = skills.indexOf(skill);
 const prev = skills[i - 1];
 const next = skills[i + 1];
+const meta = [
+  skill.stars && `★ ${skill.stars} stars in the reel`,
+  skill.published && `first published ${skill.published}`,
+  /^[0-9a-f]{7}$/.test(skill.commit) ? `demos made with commit ${skill.commit}` : `demos made with ${skill.commit}`,
+]
+  .filter(Boolean)
+  .join(' · ');
 ---
 
 <Base title={`${skill.name} · Claude skills · Components lab`} description={skill.summary}>
   <header class="skill-head wrap">
     <nav class="crumbs label">
-      <a href="/">Components lab</a> / <a href="/skills">Claude skills</a>
+      <a href="/">Components lab</a> / <a href="/skills">Claude skills</a> / Set {skill.set}
     </nav>
     <div class="title-row">
       <span class="rank serif" aria-hidden="true">
@@ -33,17 +41,22 @@ const next = skills[i + 1];
           {skill.by && <span class="by">by {skill.by}</span>}
         </h1>
         <p class="meta">
-          <a class="repo" href={`https://github.com/${skill.repo}`} target="_blank" rel="noopener">
+          <a class="repo" href={repoHref(skill)} target="_blank" rel="noopener">
             {skill.repo}
           </a>
-          <span class="label">
-            ★ {skill.stars} stars in the reel · first published {skill.published} · demos made with commit{' '}
-            {skill.commit}
-          </span>
+          <span class="label">{meta}</span>
         </p>
       </div>
     </div>
     <p class="summary">{skill.summary}</p>
+    <p class="cta">
+      <a class="use-link" href="#use">
+        Use this skill ↓
+      </a>
+      <span class="label">
+        {skill.install.zips ? 'Download for the Claude app, or install in Claude Code' : 'Where to get it'}
+      </span>
+    </p>
     <p class="how">
       <span class="label">How it works</span>
       {skill.how}
@@ -62,6 +75,7 @@ const next = skills[i + 1];
   </header>
 
   <main class="wrap">
+    <UseSkill skill={skill} />
     {demos.length === 0 && <p class="empty label">The demos for this skill aren't in yet.</p>}
     {demos.map((demo, index) => (
       <DemoPair demo={demo} index={index} />
@@ -70,19 +84,11 @@ const next = skills[i + 1];
 
   <footer class="skill-foot wrap">
     <a class="label" href="/skills">
-      ← All five skills
+      ← All {skills.length} skills
     </a>
     <span class="pager label">
-      {prev && (
-        <a href={skillHref(prev)}>
-          ← {prev.rank} {prev.name}
-        </a>
-      )}
-      {next && (
-        <a href={skillHref(next)}>
-          {next.rank} {next.name} →
-        </a>
-      )}
+      {prev && <a href={skillHref(prev)}>← {prev.name}</a>}
+      {next && <a href={skillHref(next)}>{next.name} →</a>}
     </span>
   </footer>
 </Base>
@@ -158,6 +164,32 @@ const next = skills[i + 1];
     max-width: 44rem;
     font-size: 1.25rem;
     margin: 2rem 0 1rem;
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    margin: 0 0 1.75rem;
+  }
+
+  .use-link {
+    display: inline-block;
+    padding: 0.6em 1.1em;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #140a06;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .use-link:hover {
+    filter: brightness(1.08);
+  }
+
+  .cta .label {
+    text-transform: none;
   }
 
   .how {

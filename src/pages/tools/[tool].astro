@@ -1,0 +1,216 @@
+---
+import Base from '../../layouts/Base.astro';
+import Cmd from '../../components/skills/Cmd.astro';
+import LenisDemo from '../../components/tools/LenisDemo.astro';
+import GsapDemo from '../../components/tools/GsapDemo.astro';
+import VantaDemo from '../../components/tools/VantaDemo.astro';
+import { tools, type ToolInfo } from '../../data/tools';
+
+export function getStaticPaths() {
+  return tools.map((tool) => ({ params: { tool: tool.slug }, props: { tool } }));
+}
+
+interface Props {
+  tool: ToolInfo;
+}
+
+const { tool } = Astro.props;
+const i = tools.indexOf(tool);
+const prev = tools[i - 1];
+const next = tools[i + 1];
+const Demo = { lenis: LenisDemo, gsap: GsapDemo, vanta: VantaDemo }[tool.slug];
+---
+
+<Base title={`${tool.name} · Set 5 libraries · Components lab`} description={tool.summary}>
+  <header class="tool-head wrap">
+    <nav class="crumbs label">
+      <a href="/">Components lab</a> / <a href="/skills">Claude skills</a> / <a href="/tools">Set 5 libraries</a>
+    </nav>
+    <h1 class="serif">
+      {tool.name}
+      <span class="by">by {tool.by}</span>
+    </h1>
+    <p class="meta">
+      <a class="repo" href={`https://github.com/${tool.repo}`} target="_blank" rel="noopener">
+        {tool.repo}
+      </a>
+      <span class="label">
+        Licence: {tool.licence} · this site uses {tool.version}
+      </span>
+    </p>
+    <p class="summary">{tool.summary}</p>
+  </header>
+
+  <main class="wrap">
+    <section id="live" class="block" aria-labelledby="live-title">
+      <h2 id="live-title" class="label">
+        Live
+      </h2>
+      <p class="example">{tool.example}</p>
+      {Demo && <Demo />}
+    </section>
+
+    <section id="add" class="block add" aria-labelledby="add-title">
+      <h2 id="add-title" class="serif">
+        Add it to a project
+      </h2>
+      <p class="how">Install it:</p>
+      <Cmd text={tool.install} label="install command" />
+      <p class="how">Then, in your code:</p>
+      <Cmd text={tool.snippet} label="code" />
+      <ul class="notes">
+        {tool.notes.map((n) => (
+          <li>{n}</li>
+        ))}
+      </ul>
+      <p class="docs">
+        {tool.docs.map((d) => (
+          <a href={d.href} target="_blank" rel="noopener">
+            {d.label} ↗
+          </a>
+        ))}
+      </p>
+    </section>
+  </main>
+
+  <footer class="tool-foot wrap">
+    <a class="label" href="/skills">
+      ← Claude skills
+    </a>
+    <span class="pager label">
+      {prev && <a href={`/tools/${prev.slug}`}>← {prev.name}</a>}
+      {next && <a href={`/tools/${next.slug}`}>{next.name} →</a>}
+    </span>
+  </footer>
+</Base>
+
+<style>
+  .tool-head {
+    padding-top: clamp(1.5rem, 4vw, 3rem);
+    padding-bottom: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .crumbs {
+    margin-bottom: 2.5rem;
+  }
+
+  .crumbs a {
+    text-decoration: none;
+  }
+
+  .crumbs a:hover {
+    color: var(--fg);
+  }
+
+  h1 {
+    font-size: clamp(3.5rem, 10vw, 8rem);
+    line-height: 0.9;
+    margin: 0 0 1rem;
+  }
+
+  .by {
+    font-size: 0.3em;
+    color: var(--muted);
+    margin-left: 0.3em;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    margin: 0;
+  }
+
+  .meta .label {
+    text-transform: none;
+  }
+
+  .repo {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    padding: 0.3em 0.7em;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    text-decoration: none;
+  }
+
+  .repo:hover {
+    border-color: var(--muted);
+  }
+
+  .summary {
+    max-width: 46rem;
+    font-size: 1.25rem;
+    margin: 1.75rem 0 0;
+  }
+
+  .block {
+    padding-block: clamp(2rem, 5vw, 3.5rem);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 1rem;
+  }
+
+  .block > h2.label {
+    margin: 0 0 0.5rem;
+    color: var(--accent);
+  }
+
+  .example {
+    max-width: 46rem;
+    color: var(--muted);
+    margin: 0 0 1.75rem;
+  }
+
+  .add h2 {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    line-height: 1;
+    margin: 0 0 1.25rem;
+  }
+
+  .add {
+    max-width: 52rem;
+  }
+
+  .how {
+    margin: 0 0 0.45rem;
+    color: var(--muted);
+  }
+
+  .notes {
+    margin: 1.25rem 0;
+    padding-left: 1.2rem;
+    color: var(--muted);
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .docs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 0;
+  }
+
+  .tool-foot {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-block: 4rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .tool-foot a {
+    text-decoration: none;
+  }
+
+  .tool-foot a:hover {
+    color: var(--fg);
+  }
+
+  .pager {
+    display: flex;
+    gap: 2rem;
+  }
+</style>

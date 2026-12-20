@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a toilet cistern refills and knows when to stop</title>
+<style>
+  :root { --bg:#eef3f6; --card:#fff; --ink:#18212b; --muted:#5b6977; --water:#59a9e6; --accent:#0f7b8a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height:1.55; }
+  .wrap { max-width:1160px; margin:0 auto; padding:26px 26px 40px; }
+  h1 { font-size:clamp(24px,3vw,34px); margin:0 0 6px; }
+  .lede { color:var(--muted); margin:0 0 18px; max-width:800px; }
+  .grid { display:grid; grid-template-columns:1.15fr 1fr; gap:22px; }
+  .card { background:var(--card); border-radius:14px; padding:18px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  svg { width:100%; height:auto; display:block; }
+  .controls { display:flex; gap:10px; align-items:center; margin-top:10px; flex-wrap:wrap; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:10px 16px; font-weight:600; cursor:pointer; font-size:15px; }
+  button:disabled { opacity:.5; cursor:default; }
+  #state { font-weight:600; }
+  .bar { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+  .pill { background:#eef3f6; border-radius:10px; padding:8px 12px; min-width:120px; }
+  .pill b { display:block; font-size:20px; font-variant-numeric:tabular-nums; }
+  .pill span { color:var(--muted); font-size:12px; }
+  h2 { font-size:19px; margin:0 0 8px; }
+  h3 { font-size:16px; margin:14px 0 4px; }
+  p { margin:6px 0; }
+  .tip { background:#e8f6f0; border-left:4px solid #2c9f6b; padding:10px 12px; border-radius:6px; margin-top:12px; font-size:14px; }
+  @media (max-width:860px){ .grid{grid-template-columns:1fr;} .wrap{padding:16px 14px 30px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>How a toilet cistern refills, and how it knows when to stop</h1>
+  <p class="lede">Inside the tank there are two valves: a <b>flush valve</b> at the bottom that lets water rush into the bowl, and a <b>fill valve</b> that lets fresh water in from the supply pipe. A <b>float</b> rides on the water surface and closes the fill valve once the water reaches the right level.</p>
+  <div class="grid">
+    <div class="card">
+      <svg viewBox="0 0 560 420" aria-label="Cistern cross-section">
+        <!-- tank -->
+        <rect x="60" y="40" width="420" height="300" rx="10" fill="#f7f9fb" stroke="#8796a5" stroke-width="4"/>
+        <clipPath id="tank"><rect x="62" y="42" width="416" height="296" rx="9"/></clipPath>
+        <rect id="water" x="62" y="120" width="416" height="220" fill="var(--water)" opacity="0.75" clip-path="url(#tank)"/>
+        <!-- overflow tube -->
+        <rect x="320" y="90" width="22" height="230" fill="#d9e1e8" stroke="#8796a5" stroke-width="2"/>
+        <text x="300" y="82" font-size="12" fill="#5b6977">overflow</text>
+        <!-- flush valve seat + flapper -->
+        <rect x="300" y="320" width="62" height="20" fill="#b8c3cd"/>
+        <g id="flapper"><rect x="296" y="312" width="70" height="10" rx="4" fill="#c0392b"/></g>
+        <path d="M312 340 L312 400 L350 400 L350 340" fill="#b8c3cd"/>
+        <rect id="outflow" x="314" y="340" width="34" height="60" fill="var(--water)" opacity="0"/>
+        <text x="372" y="390" font-size="12" fill="#5b6977">to bowl</text>
+        <!-- chain & handle -->
+        <line id="chain" x1="331" y1="312" x2="420" y2="60" stroke="#666" stroke-width="2" stroke-dasharray="3 3"/>
+        <rect x="420" y="50" width="70" height="10" rx="4" fill="#444" id="lever"/>
+        <!-- fill valve -->
+        <rect x="120" y="100" width="20" height="240" fill="#d0d8e0" stroke="#8796a5" stroke-width="2"/>
+        <rect x="108" y="86" width="44" height="22" rx="4" fill="#9aa6b2"/>
+        <line x1="130" y1="340" x2="130" y2="410" stroke="#8796a5" stroke-width="14"/>
+        <text x="40" y="406" font-size="12" fill="#5b6977">water supply</text>
+        <!-- refill tube to overflow -->
+        <path d="M152 92 Q240 70 330 92" fill="none" stroke="#7fa0b8" stroke-width="3"/>
+        <!-- inflow jet -->
+        <rect id="inflow" x="126" y="108" width="8" height="230" fill="#fff" opacity="0"/>
+        <!-- float arm -->
+        <g id="arm">
+          <line x1="152" y1="97" x2="250" y2="97" stroke="#555" stroke-width="5"/>
+          <ellipse cx="270" cy="97" rx="26" ry="18" fill="#f1c40f" stroke="#b7950b" stroke-width="2"/>
+        </g>
+        <text x="200" y="30" font-size="12" fill="#5b6977">float on arm</text>
+        <line id="target" x1="62" y1="120" x2="478" y2="120" stroke="#0f7b8a" stroke-dasharray="6 6" stroke-width="1.5"/>
+        <text x="380" y="114" font-size="11" fill="#0f7b8a">fill line</text>
+      </svg>
+      <div class="controls">
+        <button id="flush">Flush</button>
+        <span id="state">Full, valve closed</span>
+      </div>
+      <div class="bar">
+        <div class="pill"><b id="lvl">100</b><span>% full</span></div>
+        <div class="pill"><b id="vol">6.0</b><span>litres in tank</span></div>
+        <div class="pill"><b id="fill">Closed</b><span>fill valve</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>The cycle</h2>
+      <h3>1. Flush</h3>
+      <p>Pressing the handle or button lifts the <b>flapper</b> (or a flush valve / siphon). Several litres of water drop into the bowl in a few seconds, pushing the waste through the trap.</p>
+      <h3>2. Float drops, valve opens</h3>
+      <p>As the level falls, the <b>float</b> falls with it. The float is on a lever arm; when it drops, the arm lifts off the fill valve's seal and water from the supply pipe starts flowing in.</p>
+      <h3>3. Refilling</h3>
+      <p>Most of the incoming water fills the tank. A small <b>refill tube</b> sends some into the overflow pipe so the bowl is topped up too, which restores the water seal in the trap that blocks sewer smells.</p>
+      <h3>4. Float rises, valve closes</h3>
+      <p>As the water rises, the float rises and pushes the arm back. Thanks to the lever, a small upward push from the float presses a rubber washer firmly against the inlet, shutting off the flow at the fill line.</p>
+      <h3>5. Overflow, just in case</h3>
+      <p>If the valve fails, the water rises to the top of the <b>overflow pipe</b> and drains into the bowl instead of onto the floor.</p>
+      <div class="tip"><b>Running toilet?</b> Usually it's a worn flapper letting water leak into the bowl (so the valve keeps topping up), or the float set too high so water keeps going down the overflow. Bending the arm or adjusting the float screw changes the fill level.</div>
+    </div>
+  </div>
+</div>
+<script>
+  const $ = id => document.getElementById(id);
+  const TOP = 120, BOTTOM = 330, FULL_L = 6.0;
+  let level = 1, phase = 'idle', last = null, flapT = 0;
+  $('flush').onclick = () => { if (phase !== 'idle') return; phase = 'draining'; flapT = 0; $('flush').disabled = true; };
+  function loop(ts) {
+    if (last == null) last = ts; const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+    let valveOpen = level < 0.985;
+    if (phase === 'draining') {
+      level -= dt * 0.33; // empties in ~3 s
+      flapT += dt;
+      if (level <= 0.08) { level = 0.08; phase = 'refilling'; }
+    } else if (phase === 'refilling' || valveOpen) {
+      // inflow slows as the float closes the valve
+      const opening = Math.min(1, (1 - level) * 6);
+      level += dt * 0.09 * Math.max(0.08, opening);
+      if (level >= 1) { level = 1; phase = 'idle'; $('flush').disabled = false; }
+    }
+    valveOpen = level < 0.995;
+    const y = BOTTOM - (BOTTOM - TOP) * level;
+    $('water').setAttribute('y', y);
+    $('water').setAttribute('height', 340 - y);
+    const floatY = Math.max(-110, (y - TOP));
+    const ang = Math.atan2(Math.min(floatY, 160), 118) * 180 / Math.PI;
+    $('arm').setAttribute('transform', `rotate(${ang} 152 97)`);
+    $('flapper').setAttribute('transform', phase === 'draining' ? 'rotate(-55 296 317)' : '');
+    $('outflow').setAttribute('opacity', phase === 'draining' ? 0.8 : 0);
+    $('inflow').setAttribute('opacity', valveOpen && phase !== 'draining' ? 0.7 : (phase === 'draining' ? 0.5 : 0));
+    $('lever').setAttribute('transform', phase === 'draining' ? 'rotate(-12 420 55)' : '');
+    $('lvl').textContent = Math.round(level * 100);
+    $('vol').textContent = (FULL_L * level).toFixed(1);
+    $('fill').textContent = valveOpen ? 'Open' : 'Closed';
+    $('state').textContent = phase === 'draining' ? 'Flushing…' : (valveOpen ? 'Refilling, float rising…' : 'Full, valve closed');
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+</script>
+</body>
+</html>

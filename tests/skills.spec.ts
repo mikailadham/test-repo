@@ -3,8 +3,20 @@ import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { watchErrors } from './helpers';
 
-/** Set 4: five Claude skills, five before/after demos each, in public/skills/<skill>/<nn>-<slug>/. */
-const skills = ['antialgorithm', 'ai-studio', 'visualize', 'claude-shorts', 'sprite-stacking'];
+/** Sets 4 and 5: 11 Claude skills, five before/after demos each, in public/skills/<skill>/<nn>-<slug>/. */
+const skills = [
+  'antialgorithm',
+  'ai-studio',
+  'visualize',
+  'claude-shorts',
+  'sprite-stacking',
+  'teardown',
+  'anatomy',
+  'factory',
+  'tinycharts',
+  'seecode',
+  'anima',
+];
 const root = path.join(process.cwd(), 'public', 'skills');
 
 interface Side {
@@ -33,7 +45,7 @@ const demos = skills.flatMap((skill) => {
     }));
 });
 
-test('the skills page lists the five skills and links each one', async ({ page }) => {
+test('the skills page lists all 11 skills and links each one', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/skills');
   for (const skill of skills) await expect(page.locator(`a.skill[href="/skills/${skill}"]`)).toHaveCount(1);

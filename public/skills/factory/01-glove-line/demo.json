@@ -1,0 +1,50 @@
+{
+  "skill": "factory",
+  "id": "01-glove-line",
+  "title": "Nitrile glove line, 100,000 an hour",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "A line that makes 100,000 nitrile gloves an hour.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A dark one-page explainer: an animated canvas loop of formers passing nine labelled stations, a 10-step process list, output tiles (3 lines, 1,000 boxes an hour) and sliders for line speed, glove weight and rejects."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "A tilt-shift 3D model of a glove plant run by a discrete-event simulation: three dipping lines (wash and coagulant, latex dip, leach, curing oven, chlorination) feeding strippers, QC, box packing and palletising, with a live HUD of throughput, utilisation and the bottleneck. One CSS rule was added afterwards to hide the corner labels on narrow screens, where they collided with the prompt."
+  },
+  "difference": "Plain Claude did the arithmetic (about three lines) and drew a schematic. The skill builds the plant and runs it: three 45,000-an-hour lines forecast about 2.97 million gloves a day against the 2.4 million needed, the strippers (line speed plus chain stops) are the constraint, and taking one line away drops the forecast to about 2.0 million.",
+  "interaction": "Drag to orbit and scroll to zoom. The HUD shows throughput over the last 4 production hours against the target, takt, WIP, lead time, the bottleneck and one bar per station (busy, blocked, starved, down). Click a station on the floor or in the list to open the inspector: change the number of machines with minus and plus, drag the cycle-time and buffer sliders, read the sizing formula, and get a 3-day forecast from the same simulation. The speed buttons at the bottom left change how fast production time runs. Try this: click Auto stripper and press minus once (two lines). The forecast falls to about 2.0 million gloves a day, 84 % of target.",
+  "credits": [
+    {
+      "what": "Factory skill: page runtime, discrete-event simulation engine, 3D machine kit, build and check scripts (all inlined into with/index.html by its build script)",
+      "source": "https://github.com/AirsupHQ/factory-skill",
+      "license": "MIT"
+    },
+    {
+      "what": "three.js r185 and the addons the skill uses, bundled into the page by the skill",
+      "source": "https://github.com/mrdoob/three.js",
+      "license": "MIT"
+    }
+  ],
+  "sources": [
+    {
+      "what": "Double-former line speed of 24,000 pieces an hour",
+      "source": "https://theedgemalaysia.com/article/systematization-expects-glovemaking-capacity-reach-26-bil-pieces-year-june-2021"
+    },
+    {
+      "what": "High-speed lines at 45,000 gloves an hour",
+      "source": "https://www.malaymail.com/news/money/2013/09/19/malaysian-kuan-becomes-billionaire-making-45000-gloves-an-hour/527597"
+    },
+    {
+      "what": "Curing at 110-130 C for 20-25 min (US 10,023,718 B2)",
+      "source": "https://patents.google.com/patent/US10023718B2/en"
+    },
+    {
+      "what": "Leaching 3-10 min in warm water (US 6,347,408 B1)",
+      "source": "https://patents.google.com/patent/US6347408B1/en"
+    }
+  ]
+}

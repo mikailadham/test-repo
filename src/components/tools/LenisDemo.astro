@@ -1,0 +1,282 @@
+---
+/**
+ * Lenis, live: readouts from this page's own Lenis (the one src/lib/scroll.ts makes), a strip that leans
+ * with the scroll speed, a lerp slider and scrollTo with three easings.
+ */
+---
+
+<div class="lenis-demo" data-lenis-demo>
+  <div class="strip" aria-hidden="true">
+    {Array.from({ length: 14 }, (_, i) => (
+      <span style={`--i:${i}`}>{i % 2 ? 'smooth' : 'scroll'}</span>
+    ))}
+  </div>
+
+  <dl class="readout">
+    <div>
+      <dt class="label">Scroll</dt>
+      <dd>
+        <output data-k="scroll">0</output> px
+      </dd>
+    </div>
+    <div>
+      <dt class="label">Velocity</dt>
+      <dd>
+        <output data-k="velocity">0</output>
+      </dd>
+    </div>
+    <div>
+      <dt class="label">Direction</dt>
+      <dd>
+        <output data-k="direction">·</output>
+      </dd>
+    </div>
+    <div class="wide">
+      <dt class="label">Progress</dt>
+      <dd>
+        <span class="bar">
+          <span data-k="progress"></span>
+        </span>
+      </dd>
+    </div>
+  </dl>
+
+  <label class="slider">
+    <span class="label">Smoothness · lerp</span>
+    <input type="range" min="0.02" max="1" step="0.01" value="0.1" data-lerp aria-describedby="lerp-hint" />
+    <output data-lerp-out>0.10</output>
+  </label>
+  <p id="lerp-hint" class="hint">
+    Lower is smoother and slower to catch up. 1 is no smoothing: scroll a little to feel it.
+  </p>
+
+  <div class="buttons">
+    <button type="button" data-to="top" data-ease="expo">
+      Fly to the top · expo
+    </button>
+    <button type="button" data-to="#add" data-ease="linear">
+      Fly to “Add it” · linear
+    </button>
+    <button type="button" data-to="#live" data-ease="back">
+      Back here · back-out
+    </button>
+  </div>
+  <p class="off label" data-off hidden>
+    Smooth scrolling is off: your system asks for reduced motion. The numbers come from the page’s own scroll.
+  </p>
+</div>
+
+<script>
+  import { getLenis } from '../../lib/scroll';
+
+  const eases: Record<string, (t: number) => number> = {
+    expo: (t) => (t === 1 ? 1 : 1 - 2 ** (-10 * t)),
+    linear: (t) => t,
+    back: (t) => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2,
+  };
+
+  let cleanup: (() => void) | null = null;
+
+  function setup() {
+    cleanup?.();
+    cleanup = null;
+    const root = document.querySelector<HTMLElement>('[data-lenis-demo]');
+    if (!root) return;
+    const lenis = getLenis();
+    const out = (k: string) => root.querySelector<HTMLElement>(`[data-k="${k}"]`)!;
+    const strip = root.querySelector<HTMLElement>('.strip')!;
+    const slider = root.querySelector<HTMLInputElement>('[data-lerp]')!;
+    const sliderOut = root.querySelector<HTMLOutputElement>('[data-lerp-out]')!;
+    root.querySelector<HTMLElement>('[data-off]')!.hidden = !!lenis;
+    slider.disabled = !lenis;
+
+    let last = window.scrollY;
+    const show = (scroll: number, velocity: number, direction: number, progress: number) => {
+      out('scroll').textContent = String(Math.round(scroll));
+      out('velocity').textContent = velocity.toFixed(1);
+      out('direction').textContent = direction > 0 ? '↓ down' : direction < 0 ? '↑ up' : '·';
+      out('progress').style.transform = `scaleX(${Math.min(1, Math.max(0, progress))})`;
+      strip.style.setProperty('--lean', `${Math.max(-20, Math.min(20, velocity * -0.6))}deg`);
+    };
+
+    let off: () => void;
+    if (lenis) {
+      const unsubscribe = lenis.on('scroll', (l) => show(l.scroll, l.velocity, l.direction, l.progress));
+      off = () => unsubscribe();
+      show(lenis.scroll, 0, 0, lenis.progress);
+    } else {
+      const onScroll = () => {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        const y = window.scrollY;
+        show(y, y - last, Math.sign(y - last), max > 0 ? y / max : 0);
+        last = y;
+      };
+      addEventListener('scroll', onScroll, { passive: true });
+      off = () => removeEventListener('scroll', onScroll);
+      onScroll();
+    }
+
+    const onSlide = () => {
+      const v = Number(slider.value);
+      sliderOut.textContent = v.toFixed(2);
+      if (lenis) lenis.options.lerp = v;
+    };
+    slider.addEventListener('input', onSlide);
+
+    const onClick = (event: Event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('button[data-to]');
+      if (!button) return;
+      const to = button.dataset.to!;
+      const target = to === 'top' ? 0 : to;
+      if (lenis) {
+        lenis.scrollTo(target, { duration: 1.6, easing: eases[button.dataset.ease!] });
+      } else {
+        const y =
+          typeof target === 'number' ? 0 : (document.querySelector(target)?.getBoundingClientRect().top ?? 0) + scrollY;
+        window.scrollTo({ top: y });
+      }
+    };
+    root.addEventListener('click', onClick);
+
+    cleanup = () => {
+      off();
+      slider.removeEventListener('input', onSlide);
+      root.removeEventListener('click', onClick);
+      if (lenis) lenis.options.lerp = 0.1;
+    };
+  }
+
+  document.addEventListener('astro:page-load', setup);
+  document.addEventListener('astro:before-swap', () => {
+    cleanup?.();
+    cleanup = null;
+  });
+</script>
+
+<style>
+  .lenis-demo {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .strip {
+    display: flex;
+    gap: 0.75rem;
+    overflow: hidden;
+    padding: 1.25rem 0;
+    border-block: 1px solid var(--line);
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+
+  .strip span {
+    flex: none;
+    font-family: var(--font-serif);
+    font-size: clamp(2.2rem, 6vw, 4.5rem);
+    line-height: 1;
+    transform: skewX(var(--lean, 0deg));
+    transition: transform 0.25s ease-out;
+    color: var(--fg);
+  }
+
+  .strip span:nth-child(even) {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  .readout {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 1rem;
+    margin: 0;
+  }
+
+  .readout .wide {
+    grid-column: 1 / -1;
+  }
+
+  dd {
+    margin: 0.25rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bar {
+    display: block;
+    height: 6px;
+    margin-top: 0.6rem;
+    background: var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .bar span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+
+  .slider {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .slider input {
+    accent-color: var(--accent);
+  }
+
+  .slider output {
+    font-family: var(--font-mono);
+    min-width: 3ch;
+  }
+
+  .hint {
+    margin: -0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .buttons button {
+    padding: 0.6em 1em;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg);
+    cursor: pointer;
+  }
+
+  .buttons button:hover {
+    border-color: var(--accent);
+  }
+
+  .off {
+    margin: 0;
+    text-transform: none;
+  }
+
+  @media (max-width: 560px) {
+    .slider {
+      grid-template-columns: 1fr auto;
+    }
+
+    .slider .label {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .strip span {
+      transform: none;
+      transition: none;
+    }
+  }
+</style>

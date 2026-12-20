@@ -1,0 +1,461 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Why a mosquito bite itches | anima</title><style>
+.iso{
+  --anatomy-page:#0b0b0b;--anatomy-card:#131313;--anatomy-text:#a3a3a3;--anatomy-strong:#e6e6e6;--anatomy-muted:#6e6e6e;
+  --anatomy-paper:#131313;--anatomy-face:#1b1b1b;--anatomy-top:#1c1c1c;
+  --anatomy-shade-0:#0f0f0f;--anatomy-shade-1:#121212;--anatomy-shade-2:#151515;--anatomy-shade-3:#181818;
+  --anatomy-lit-top:#262626;--anatomy-lit-shade:#1d1d1d;
+  --anatomy-hi:#d4d4d4;--anatomy-mid:#6a6a6a;--anatomy-lo:#3e3e3e;--anatomy-faint:#2a2a2a;--anatomy-lit:#ffffff;
+  --anatomy-halo:#050505;--anatomy-halo-opacity:.9;--anatomy-dot:#e6e6e6;
+  --anatomy-red:#ff6b6b;--anatomy-green:#6be0a0;--anatomy-blue:#6b9bff;
+  --anatomy-weight:.6px;--anatomy-ease:cubic-bezier(.32,.72,0,1);
+  --anatomy-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --anatomy-lift:inset 0 1px 0 0 #ffffff0a,inset 0 0 0 1px #ffffff06,0 0 0 1px #00000026,0 1px 1px -.5px #00000014,0 3px 3px -1.5px #00000014,0 6px 6px -3px #00000014,0 12px 12px -6px #00000014;
+}
+.iso[data-theme="light"]{
+  --anatomy-page:#f2f2ef;--anatomy-card:#fbfbfa;--anatomy-text:#57575a;--anatomy-strong:#18181a;--anatomy-muted:#8c8c90;
+  --anatomy-paper:#fbfbfa;--anatomy-face:#ffffff;--anatomy-top:#ffffff;
+  --anatomy-shade-0:#dcdcd9;--anatomy-shade-1:#e5e5e2;--anatomy-shade-2:#ededea;--anatomy-shade-3:#f4f4f1;
+  --anatomy-lit-top:#ffffff;--anatomy-lit-shade:#eeeeeb;
+  --anatomy-hi:#26262a;--anatomy-mid:#8a8a8f;--anatomy-lo:#b4b4b8;--anatomy-faint:#d4d4d6;--anatomy-lit:#000000;
+  --anatomy-halo:#8a8a80;--anatomy-halo-opacity:.32;--anatomy-dot:#3a3a3e;
+  --anatomy-red:#e5484d;--anatomy-green:#30a46c;--anatomy-blue:#3e63dd;
+  --anatomy-lift:inset 0 1px 0 0 #ffffff,0 0 0 1px #0000000f,0 1px 1px -.5px #0000000a,0 3px 3px -1.5px #0000000a,0 6px 6px -3px #0000000a,0 12px 12px -6px #0000000a;
+}
+.iso-svg{display:block;width:100%;height:auto;overflow:visible}
+.iso-svg path,.iso-svg circle{vector-effect:non-scaling-stroke}
+.iso-fill{fill:var(--anatomy-paper);stroke:none}
+.iso-solid[data-lit]>.iso-fill{fill:var(--anatomy-face)}
+.iso-shade,.iso-top{stroke:none}
+.iso-shade[data-shade="0"]{fill:var(--anatomy-shade-0)}
+.iso-shade[data-shade="1"]{fill:var(--anatomy-shade-1)}
+.iso-shade[data-shade="2"]{fill:var(--anatomy-shade-2)}
+.iso-shade[data-shade="3"]{fill:var(--anatomy-shade-3)}
+.iso-top{fill:var(--anatomy-top)}
+.iso-solid[data-lit]>.iso-top{fill:var(--anatomy-lit-top)}
+.iso-solid[data-lit]>.iso-shade{fill:var(--anatomy-lit-shade)}
+.iso-solid[data-seamless]>.iso-shade,.iso-solid[data-seamless]>.iso-top{stroke-width:.4;stroke-linejoin:round}
+.iso-solid[data-seamless]>.iso-shade[data-shade="0"]{stroke:var(--anatomy-shade-0)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="1"]{stroke:var(--anatomy-shade-1)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="2"]{stroke:var(--anatomy-shade-2)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="3"]{stroke:var(--anatomy-shade-3)}
+.iso-solid[data-seamless]>.iso-top{stroke:var(--anatomy-top)}
+.iso-solid[data-seamless][data-lit]>.iso-top{stroke:var(--anatomy-lit-top)}
+.iso-solid[data-seamless][data-lit]>.iso-shade{stroke:var(--anatomy-lit-shade)}
+.iso-solid[data-lit]>.iso-edge{stroke:var(--anatomy-lit)}
+.iso-halo{fill:var(--anatomy-halo);stroke:none;filter:blur(9px);opacity:var(--anatomy-halo-opacity);transform:translateY(3px)}
+.iso-line{fill:none;stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight);stroke-linecap:round;stroke-linejoin:round}
+.iso-line[data-tone="hi"]{stroke:var(--anatomy-hi)}
+.iso-line[data-tone="mid"]{stroke:var(--anatomy-mid)}
+.iso-line[data-tone="lo"]{stroke:var(--anatomy-lo)}
+.iso-line[data-tone="faint"]{stroke:var(--anatomy-faint)}
+.iso-line[data-tone="lit"]{stroke:var(--anatomy-lit)}
+.iso-line[data-tone="red"]{stroke:var(--anatomy-red)}
+.iso-line[data-tone="green"]{stroke:var(--anatomy-green)}
+.iso-line[data-tone="blue"]{stroke:var(--anatomy-blue)}
+.iso-line[data-dotted]{stroke-dasharray:.01 3.5;stroke-width:1}
+.iso-line[data-dashed]{stroke-dasharray:3 3}
+.iso-line[data-flow]{stroke-dasharray:2 6}
+.iso-wire-end{fill:var(--anatomy-paper);stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight)}
+.iso-wire[data-tone="hi"] .iso-wire-end{stroke:var(--anatomy-hi)}
+.iso-wire[data-tone="mid"] .iso-wire-end{stroke:var(--anatomy-mid)}
+.iso-wire[data-tone="faint"] .iso-wire-end{stroke:var(--anatomy-faint)}
+.iso-wire[data-tone="lit"] .iso-wire-end{stroke:var(--anatomy-lit)}
+.iso-dots circle{fill:var(--anatomy-dot);stroke:none;opacity:.32}
+.iso-dots[data-tone="hi"] circle{opacity:.85}
+.iso-dots[data-tone="mid"] circle{opacity:.45}
+.iso-dots[data-tone="lo"] circle{opacity:.22}
+.iso-dots[data-tone="faint"] circle{opacity:.12}
+.iso-face-text{fill:var(--anatomy-mid);font-family:var(--anatomy-mono);letter-spacing:.04em}
+.iso-face-text[data-tone="hi"]{fill:var(--anatomy-hi)}
+.iso-face-text[data-tone="lo"]{fill:var(--anatomy-lo)}
+.iso-face-text[data-tone="faint"]{fill:var(--anatomy-faint)}
+.tb-body{fill:var(--anatomy-shade-2);stroke:none}
+.tb-shine{fill:var(--anatomy-top);stroke:none}
+.tb-shade{fill:var(--anatomy-shade-0);stroke:none}
+.tb-ring{fill:none;stroke:var(--anatomy-lo);stroke-width:.45;stroke-linecap:butt;stroke-linejoin:round}
+.tb-ring[data-tone="mid"]{stroke:var(--anatomy-mid)}
+.tb-ring[data-tone="faint"]{stroke:var(--anatomy-faint)}
+.tb-ring[data-tone="hi"]{stroke:var(--anatomy-hi)}
+@keyframes iso-flow{to{stroke-dashoffset:-32}}
+@keyframes iso-pulse{0%,100%{opacity:.18}12%{opacity:1}40%{opacity:.18}}
+.iso-line[data-flow]{animation:iso-flow 1600ms linear infinite}
+.iso-dots circle[data-pulse]{animation:iso-pulse 1600ms steps(1,end) infinite;animation-delay:var(--pulse-at,0ms)}
+.iso-figure{margin:32px 0 36px}
+.iso-plate{position:relative;padding:52px 24px;border-radius:0;background:var(--anatomy-card);box-shadow:0 0 0 1px var(--anatomy-mid);--anatomy-paper:var(--anatomy-card)}
+.iso-plate-corners{position:absolute;inset:18px 20px;pointer-events:none}
+.iso-plate-corner{position:absolute;color:var(--anatomy-muted);font-family:var(--anatomy-mono);font-size:10.5px;line-height:1;letter-spacing:.04em;white-space:nowrap}
+.iso-plate-corner[data-corner="fig"]{top:0;left:0;color:var(--anatomy-text)}
+.iso-plate-corner[data-corner="title"]{top:0;right:0;text-transform:uppercase;letter-spacing:.1em}
+.iso-plate-corner[data-corner="hint"]{bottom:0;left:0;text-transform:uppercase;letter-spacing:.1em}
+.iso-plate-corner[data-corner="readout"]{right:0;bottom:0;color:var(--anatomy-text);font-variant-numeric:tabular-nums}
+.iso-plate .iso-svg{margin:0 auto}
+.iso-legend{display:grid;gap:8px;margin-top:12px;color:var(--anatomy-muted);font-size:13px;line-height:1.55}
+.iso-keys{display:flex;flex-wrap:wrap;gap:6px 18px}
+.iso-key{display:inline-flex;align-items:center;gap:7px}
+.iso-swatch{width:16px;height:10px;flex:none;overflow:visible}
+.iso-swatch path{fill:none;stroke:var(--anatomy-hi);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.iso-swatch[data-mark="raised"] path,.iso-swatch[data-mark="flat"] path{stroke:var(--anatomy-mid)}
+.iso-swatch[data-mark="lit"] path{stroke:var(--anatomy-lit)}
+.iso-swatch[data-mark="dim"] path{stroke:var(--anatomy-lo)}
+.iso-swatch[data-mark="dotted"] path{stroke-dasharray:.01 3;stroke-width:1.4}
+.iso-swatch[data-mark="dashed"] path{stroke-dasharray:3 2.5}
+.iso-swatch[data-mark="red"] path{stroke:var(--anatomy-red)}
+.iso-swatch[data-mark="green"] path{stroke:var(--anatomy-green)}
+.iso-swatch[data-mark="blue"] path{stroke:var(--anatomy-blue)}
+.iso-swatch-crease{stroke:var(--anatomy-lo)!important}
+@media (max-width:560px){.iso-plate{padding:48px 12px 70px}.iso-plate-corner[data-corner="hint"]{bottom:18px}}
+@media (prefers-reduced-motion:reduce){.iso-line[data-flow],.iso-dots circle[data-pulse]{animation:none}}
+
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body[data-theme="light"]{color-scheme:light}
+body{margin:0;background:var(--anatomy-page);color:var(--anatomy-text);font:14px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.iso-page{width:min(1030px,100% - 32px);margin:64px auto 96px}
+</style></head><body class="iso" data-theme="dark"><main class="iso-page"><style>
+.bio-blob-base,.bio-membrane-base{fill:var(--anatomy-shade-2)}
+.bio-blob-shade{fill:var(--anatomy-shade-0);opacity:.58}
+.bio-blob-highlight{fill:var(--anatomy-top);opacity:.62}
+.bio-blob-edge{fill:none}
+.bio-membrane-base{fill-rule:evenodd}
+.bio-bond{fill:none;stroke:var(--anatomy-mid);stroke-linecap:round}
+.bio-atom circle:first-child{fill:var(--anatomy-paper);stroke:var(--anatomy-hi);stroke-width:.6}
+.bio-atom .bio-atom-highlight{fill:var(--anatomy-lit);stroke:none;opacity:.65}
+.bio-helix-rung{stroke-width:.65}
+.bio-ribbon{fill:var(--anatomy-shade-2);stroke:var(--anatomy-hi);stroke-width:.55;stroke-linejoin:round}
+
+.iso-page{width:min(var(--page-w,1000px),100% - 24px);margin:16px auto 64px}
+.iso-figure{margin:0 0 14px}
+.iso-plate{padding:46px 20px 42px;overflow-x:auto;overflow-y:hidden}
+.iso-plate .iso-svg{min-width:var(--fig-min,680px)}
+.an-fig{display:block;width:100%;height:auto}
+.an-halo{fill:var(--anatomy-halo);opacity:var(--anatomy-halo-opacity);filter:blur(12px)}
+.an-cell{fill:var(--anatomy-shade-3);stroke:var(--anatomy-mid);stroke-width:.8}
+.an-memband{fill:var(--anatomy-shade-1)}
+.an-memedge{fill:none;stroke:var(--anatomy-mid);stroke-width:.7}
+.an-head{fill:var(--anatomy-paper);stroke:var(--anatomy-mid);stroke-width:.7}
+.an-tail{fill:none;stroke:var(--anatomy-lo);stroke-width:.7;stroke-linecap:round}
+.an-label{fill:var(--anatomy-text);font:11.5px var(--anatomy-mono);letter-spacing:.01em}
+.an-label.an-name{fill:var(--anatomy-strong);font-size:12px}
+.an-muted{fill:var(--anatomy-muted)}
+.an-title-t{fill:var(--anatomy-strong);font:600 13.5px var(--anatomy-mono)}
+.an-step{fill:var(--anatomy-strong);font:11.5px var(--anatomy-mono)}
+.an-prot{fill:var(--anatomy-strong);font:600 11.5px var(--anatomy-mono);pointer-events:none}
+.an-sub{font-size:8.5px}
+.an-leader{fill:none;stroke:var(--anatomy-mid);stroke-width:.7}
+.an-dot{fill:var(--anatomy-dot)}
+.an-green{fill:var(--anatomy-green)}.an-red{fill:var(--anatomy-red)}.an-blue{fill:var(--anatomy-blue)}
+.an-hx{fill:var(--anatomy-shade-2);stroke:var(--anatomy-hi);stroke-width:.9;transition:stroke .25s}
+.an-hx-hi{fill:none;stroke:var(--anatomy-top);stroke-width:1.2;stroke-linecap:round;opacity:.6}
+.an-bond{fill:none;stroke:var(--anatomy-hi);stroke-width:1.5;stroke-linecap:round}
+.an-atom-bg{fill:var(--anatomy-card)}
+.an-atom{fill:var(--anatomy-strong);font:600 11px var(--anatomy-mono)}
+.an-chip rect{fill:var(--anatomy-paper);stroke:var(--anatomy-mid);stroke-width:.9}
+.an-chip text{fill:var(--anatomy-strong);font:600 11px var(--anatomy-mono)}
+.an-gtp rect{fill:var(--anatomy-lit);stroke:var(--anatomy-lit)}
+.an-gtp text{fill:var(--anatomy-paper)}
+.an-key,.an-particle{pointer-events:none}
+.hot{cursor:help;outline:none}
+.hot.is-hot{filter:drop-shadow(0 0 3px var(--anatomy-lit))}
+.hot:focus-visible{outline:2px solid var(--anatomy-lit);outline-offset:3px}
+.an-controls{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;margin:12px 2px 6px;font:12.5px var(--anatomy-mono);color:var(--anatomy-text)}
+.an-controls button{border:1px solid var(--anatomy-faint);background:transparent;color:var(--anatomy-text);font:inherit;padding:6px 10px;cursor:pointer}
+.an-controls .an-pause{margin-left:auto}
+.an-controls input[type=checkbox]{accent-color:var(--anatomy-lit);margin-right:6px}
+.an-range{display:flex;flex-direction:column;gap:2px}
+.an-range input{accent-color:var(--anatomy-lit);width:200px;max-width:46vw}
+.an-ticks{display:flex;justify-content:space-between;color:var(--anatomy-muted);font-size:11px}
+.an-ticks i{font-style:normal}
+.an-controls :focus-visible{outline:2px solid var(--anatomy-lit);outline-offset:3px}
+.an-status{font:12px/1.5 var(--anatomy-mono);color:var(--anatomy-text);margin:6px 2px}
+.an-info{min-height:4.4em;font:12.5px/1.55 var(--anatomy-mono);color:var(--anatomy-strong);margin:8px 2px;border-left:2px solid var(--anatomy-faint);padding-left:10px}
+.bio-sources{margin:18px 2px;color:var(--anatomy-muted);font-size:12.5px;line-height:1.65}
+.bio-sources h2{font:600 13px var(--anatomy-mono);color:var(--anatomy-text);margin:0 0 8px}
+.bio-sources ul{padding-left:18px}.bio-sources li{margin:6px 0}
+.bio-sources a{color:var(--anatomy-text);text-underline-offset:2px}
+.an-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:640px){
+.iso-plate{padding:68px 12px 88px}
+.iso-plate-corners{inset:14px 14px}
+.iso-plate-corner{white-space:normal;line-height:1.35}
+.iso-plate-corner[data-corner="title"]{top:19px;left:0;right:auto}
+.iso-plate-corner[data-corner="hint"]{bottom:30px}
+.iso-plate-corner[data-corner="readout"]{left:0;right:auto;bottom:0}
+}
+@media (prefers-reduced-motion:reduce){.an-hx{transition:none}}
+.iso-page{--page-w:1030px}.iso-plate .iso-svg{--fig-min:700px}
+.sk-corneum{fill:var(--anatomy-shade-1);stroke:var(--anatomy-mid);stroke-width:.8}
+.sk-epidermis{fill:var(--anatomy-shade-2);stroke:var(--anatomy-mid);stroke-width:.7}
+.sk-dermis{fill:var(--anatomy-shade-3);stroke:var(--anatomy-mid);stroke-width:.7}
+.sk-tex{stroke:none;pointer-events:none}
+.sk-fibre{fill:none;stroke:var(--anatomy-lo);stroke-width:.8}
+.sk-cell{fill:none;stroke:var(--anatomy-lo);stroke-width:.7}
+.sk-flake{fill:none;stroke:var(--anatomy-mid);stroke-width:.8}
+.sk-vessel{fill:var(--anatomy-shade-1);stroke:var(--anatomy-mid);stroke-width:1}
+.sk-endo{fill:none;stroke:var(--anatomy-hi);stroke-width:1.4;stroke-linecap:round}
+.sk-gap{fill:none;stroke:var(--anatomy-paper);stroke-width:3;stroke-linecap:round}
+.sk-rbc{fill:var(--anatomy-red);opacity:.55}
+.sk-plasma{fill:var(--anatomy-blue)}
+.sk-gran{fill:var(--anatomy-paper);stroke:var(--anatomy-mid);stroke-width:.8}
+.sk-ige{fill:none;stroke:var(--anatomy-green);stroke-width:1.6;stroke-linecap:round}
+.sk-hist{fill:var(--anatomy-paper);stroke:var(--anatomy-green);stroke-width:1.8}
+.sk-saliva{fill:var(--anatomy-lit);opacity:.6}
+.sk-nerve{fill:none;stroke:var(--anatomy-hi);stroke-width:3.2;stroke-linecap:round}
+.sk-nerve-br{fill:none;stroke:var(--anatomy-hi);stroke-width:2;stroke-linecap:round}
+.sk-end{fill:var(--anatomy-lit);opacity:calc(.35 + var(--itch,0) * .65)}
+.sk-spike{fill:var(--anatomy-lit)}
+.mq-body{fill:var(--anatomy-shade-2);stroke:var(--anatomy-hi);stroke-width:1}
+.mq-eye{fill:var(--anatomy-mid)}
+.mq-wing{fill:var(--anatomy-shade-1);stroke:var(--anatomy-mid);stroke-width:.7;opacity:.75}
+.mq-leg{fill:none;stroke:var(--anatomy-hi);stroke-width:1.3;stroke-linecap:round}
+.mq-labium{fill:none;stroke:var(--anatomy-mid);stroke-width:3;stroke-linecap:round}
+.mq-fascicle{fill:none;stroke:var(--anatomy-lit);stroke-width:1.6;stroke-linecap:round}
+.sk-chart{fill:var(--anatomy-shade-1);stroke:var(--anatomy-mid);stroke-width:.7}
+.sk-grid{fill:none;stroke:var(--anatomy-lo);stroke-width:.6}
+.sk-axis{fill:none;stroke:var(--anatomy-mid);stroke-width:.9}
+.sk-curve{fill:none;stroke-width:1.8;stroke-linecap:round}
+.sk-curve-imm{stroke:var(--anatomy-red)}
+.sk-curve-del{stroke:var(--anatomy-blue)}
+.sk-dot-imm{fill:var(--anatomy-red)}
+.sk-dot-del{fill:var(--anatomy-blue)}
+.sk-now{fill:none;stroke:var(--anatomy-lit);stroke-width:1.1}
+#mast .bio-blob-base{fill:var(--anatomy-shade-2)}
+</style><figure class="iso-figure"><div class="iso-plate"><div class="iso-plate-corners" aria-hidden="true"><span class="iso-plate-corner" data-corner="fig">Fig 1</span><span class="iso-plate-corner" data-corner="title">Saliva · mast cells · histamine · the itch</span><span class="iso-plate-corner" data-corner="hint">move the sliders · hover a part · space: pause</span><span class="iso-plate-corner" data-corner="readout" data-readout>20 min · wheal, then bump · itch hard to ignore</span></div><div class="an-stage"><svg xmlns="http://www.w3.org/2000/svg" class="iso-svg an-fig" viewBox="0 0 980 630" role="img" aria-label="A cross-section of skin with a mosquito feeding. Her fine stylets reach a small vessel in the dermis and inject saliva. A mast cell beside the vessel empties its granules, histamine spreads to the vessel lining and to the bare endings of an itch fibre, plasma leaks out and lifts the skin into a wheal, and a chart below follows the immediate wheal and the delayed bump over three days."><defs>
+<pattern id="derm" width="46" height="28" patternUnits="userSpaceOnUse"><path class="sk-fibre" d="M-6 8q13 9 26 0t26 0"/><path class="sk-fibre" d="M-6 21q13 -9 26 0t26 0"/></pattern>
+<pattern id="epi" width="19" height="15" patternUnits="userSpaceOnUse"><ellipse class="sk-cell" cx="9.5" cy="7.5" rx="7.4" ry="5.4"/></pattern>
+<pattern id="corn" width="17" height="6.5" patternUnits="userSpaceOnUse"><path class="sk-flake" d="M0 3.2H15"/></pattern>
+<radialGradient id="flare-g"><stop offset="0" stop-color="var(--anatomy-red)" stop-opacity=".55"/><stop offset="1" stop-color="var(--anatomy-red)" stop-opacity="0"/></radialGradient>
+<clipPath id="derm-clip"><rect x="190" y="235" width="764" height="235"/></clipPath>
+</defs><text class="an-label an-muted" x="192" y="30">OUTSIDE · ONE SQUARE CENTIMETRE OF SKIN</text><g class="hot" tabindex="0" data-info="Skin in cross-section. The dead, waterproof stratum corneum on top, the living epidermis under it, and the dermis below, where the blood vessels, the mast cells and the free nerve endings are. Only the dermis has a blood supply: that is what the mosquito is after."><path id="dermis" class="sk-dermis"/><path id="dermis-tex" class="sk-tex" fill="url(#derm)"/><path id="epidermis" class="sk-epidermis"/><path id="epidermis-tex" class="sk-tex" fill="url(#epi)"/><path id="corneum" class="sk-corneum"/><path id="corneum-tex" class="sk-tex" fill="url(#corn)"/></g><ellipse id="flare" cx="612" cy="196" rx="190" ry="54" fill="url(#flare-g)" opacity="0"/><g clip-path="url(#derm-clip)"><g class="hot" tabindex="0" data-info="A small vessel in the dermis. Mosquito saliva widens vessels like this one and stops the blood clotting while she drinks. Later, histamine makes the lining leaky, plasma seeps into the tissue, and that fluid is the wheal." id="vessel"><rect class="sk-vessel" x="300" y="310" width="604" height="40" rx="20"/><g id="rbcs"><ellipse class="sk-rbc" cx="330" cy="325" rx="11" ry="7"/><ellipse class="sk-rbc" cx="384" cy="330" rx="11" ry="7"/><ellipse class="sk-rbc" cx="438" cy="335" rx="11" ry="7"/><ellipse class="sk-rbc" cx="492" cy="325" rx="11" ry="7"/><ellipse class="sk-rbc" cx="546" cy="330" rx="11" ry="7"/><ellipse class="sk-rbc" cx="600" cy="335" rx="11" ry="7"/><ellipse class="sk-rbc" cx="654" cy="325" rx="11" ry="7"/><ellipse class="sk-rbc" cx="708" cy="330" rx="11" ry="7"/><ellipse class="sk-rbc" cx="762" cy="335" rx="11" ry="7"/><ellipse class="sk-rbc" cx="816" cy="325" rx="11" ry="7"/><ellipse class="sk-rbc" cx="870" cy="330" rx="11" ry="7"/></g><path class="sk-endo" d="M314 310H890M314 350H890"/><g id="gaps"></g></g><g id="plasma"></g><g class="hot" tabindex="0" data-info="A mast cell, parked beside the vessel. Its surface is studded with IgE antibodies. If those antibodies match proteins in the saliva, the cell empties its granules within minutes: histamine and other mediators straight into the tissue." id="mastcell"><g id="mast" class="bio-blob" data-tone="hi"><path class="bio-blob-base" d="M353.5 402C353.7 403.5 353.8 405.1 353.7 406.6C353.5 408.1 353 409.7 352.4 411.1C351.7 412.5 350.8 413.8 349.8 415C348.8 416.3 347.7 417.4 346.5 418.4C345.4 419.4 344.1 420.3 342.9 421.2C341.7 422.1 340.4 422.9 339.1 423.7C337.9 424.5 336.6 425.2 335.2 425.9C333.9 426.5 332.5 427.1 331 427.6C329.6 428 328.1 428.4 326.6 428.6C325.1 428.8 323.5 428.9 322 428.9C320.5 428.8 319 428.7 317.4 428.5C315.9 428.3 314.4 428 312.9 427.7C311.4 427.3 309.9 427 308.4 426.5C306.9 426.1 305.4 425.6 303.9 424.9C302.5 424.2 301 423.5 299.6 422.6C298.3 421.6 297.1 420.5 296.1 419.3C295.1 418.1 294.2 416.7 293.6 415.3C293.1 413.9 292.7 412.3 292.6 410.8C292.4 409.3 292.5 407.7 292.7 406.3C292.8 404.8 293.2 403.4 293.5 402C293.7 400.6 294.1 399.3 294.4 398C294.7 396.6 295 395.4 295.3 394C295.6 392.7 295.9 391.3 296.4 390C296.8 388.6 297.3 387.2 298 385.9C298.7 384.6 299.5 383.3 300.5 382.2C301.4 381 302.6 380 303.9 379C305.1 378.1 306.5 377.3 308 376.7C309.4 376 310.9 375.5 312.5 375.1C314 374.6 315.6 374.3 317.2 374.1C318.8 373.8 320.4 373.7 322 373.7C323.6 373.6 325.2 373.7 326.8 374C328.4 374.2 330 374.6 331.5 375.2C332.9 375.7 334.4 376.5 335.7 377.3C336.9 378.2 338.1 379.2 339.2 380.2C340.3 381.3 341.2 382.4 342.1 383.5C343 384.6 343.8 385.8 344.6 386.9C345.4 388 346.3 389.1 347.1 390.2C347.9 391.4 348.8 392.5 349.6 393.7C350.5 395 351.3 396.3 352 397.6C352.6 399 353.2 400.5 353.5 402Z"/><path class="bio-blob-shade" d="M351.9 402C352.2 403.4 352.3 404.9 352.1 406.4C351.9 407.8 351.5 409.3 350.8 410.6C350.2 412 349.4 413.2 348.4 414.4C347.5 415.5 346.4 416.6 345.3 417.6C344.2 418.5 343 419.4 341.8 420.3C340.7 421.1 339.5 421.9 338.3 422.6C337.1 423.3 335.8 424.1 334.6 424.7C333.3 425.3 331.9 425.8 330.6 426.3C329.2 426.7 327.8 427 326.3 427.2C324.9 427.5 323.4 427.5 322 427.5C320.6 427.5 319.1 427.3 317.7 427.2C316.2 427 314.8 426.7 313.4 426.4C312 426.1 310.5 425.7 309.1 425.3C307.7 424.8 306.2 424.4 304.8 423.8C303.4 423.1 302 422.4 300.8 421.5C299.5 420.7 298.3 419.6 297.4 418.5C296.4 417.3 295.6 416 295.1 414.6C294.5 413.3 294.2 411.8 294.1 410.4C293.9 408.9 294 407.4 294.2 406.1C294.3 404.7 294.6 403.3 294.9 402C295.2 400.7 295.5 399.4 295.8 398.2C296.1 396.9 296.3 395.7 296.6 394.4C296.9 393.2 297.2 391.9 297.6 390.6C298.1 389.3 298.5 388 299.2 386.7C299.8 385.5 300.6 384.3 301.5 383.2C302.5 382.1 303.6 381.1 304.8 380.2C306 379.3 307.3 378.6 308.7 377.9C310 377.3 311.5 376.8 313 376.4C314.4 376 315.9 375.7 317.4 375.5C318.9 375.2 320.5 375.1 322 375.1C323.5 375.1 325.1 375.1 326.6 375.4C328.1 375.6 329.6 376 331 376.5C332.4 377 333.8 377.8 335 378.6C336.2 379.4 337.3 380.3 338.3 381.3C339.3 382.3 340.2 383.4 341.1 384.5C341.9 385.5 342.7 386.6 343.5 387.6C344.3 388.7 345 389.7 345.8 390.8C346.6 391.9 347.5 393 348.3 394.1C349 395.3 349.9 396.5 350.5 397.9C351.1 399.2 351.6 400.6 351.9 402Z"/><path class="bio-blob-highlight" d="M348.7 402C349 403.3 349.1 404.6 348.9 405.9C348.8 407.2 348.4 408.5 347.8 409.7C347.3 410.9 346.5 412 345.6 413.1C344.8 414.1 343.8 415.1 342.8 415.9C341.9 416.8 340.8 417.6 339.8 418.3C338.7 419.1 337.7 419.8 336.6 420.4C335.5 421.1 334.4 421.7 333.2 422.3C332.1 422.8 330.9 423.3 329.7 423.7C328.4 424.1 327.2 424.4 325.9 424.6C324.6 424.8 323.3 424.8 322 424.8C320.7 424.8 319.4 424.7 318.1 424.5C316.8 424.3 315.6 424.1 314.3 423.8C313 423.5 311.7 423.2 310.5 422.8C309.2 422.4 307.9 422 306.6 421.5C305.4 420.9 304.1 420.3 303 419.5C301.9 418.7 300.8 417.8 300 416.7C299.1 415.7 298.4 414.5 297.9 413.3C297.4 412.1 297.1 410.8 297 409.5C296.9 408.2 297 406.9 297.1 405.6C297.2 404.4 297.5 403.2 297.7 402C298 400.8 298.3 399.7 298.5 398.6C298.8 397.5 299 396.3 299.3 395.2C299.6 394.1 299.8 392.9 300.2 391.8C300.6 390.6 301 389.5 301.6 388.3C302.2 387.2 302.9 386.1 303.7 385.2C304.5 384.2 305.5 383.3 306.6 382.5C307.7 381.7 308.9 381 310.1 380.5C311.3 379.9 312.6 379.5 313.9 379.1C315.2 378.7 316.6 378.4 317.9 378.2C319.3 378.1 320.6 377.9 322 377.9C323.4 377.9 324.8 378 326.1 378.2C327.4 378.4 328.8 378.7 330.1 379.2C331.3 379.7 332.5 380.3 333.6 381C334.7 381.7 335.7 382.6 336.6 383.5C337.5 384.4 338.3 385.4 339.1 386.3C339.8 387.2 340.5 388.2 341.2 389.2C341.9 390.1 342.6 391 343.3 392C344.1 393 344.8 393.9 345.5 395C346.2 396 346.9 397.1 347.5 398.3C348 399.5 348.5 400.7 348.7 402Z"/><path class="iso-line bio-blob-edge" data-tone="hi" d="M353.5 402C353.7 403.5 353.8 405.1 353.7 406.6C353.5 408.1 353 409.7 352.4 411.1C351.7 412.5 350.8 413.8 349.8 415C348.8 416.3 347.7 417.4 346.5 418.4C345.4 419.4 344.1 420.3 342.9 421.2C341.7 422.1 340.4 422.9 339.1 423.7C337.9 424.5 336.6 425.2 335.2 425.9C333.9 426.5 332.5 427.1 331 427.6C329.6 428 328.1 428.4 326.6 428.6C325.1 428.8 323.5 428.9 322 428.9C320.5 428.8 319 428.7 317.4 428.5C315.9 428.3 314.4 428 312.9 427.7C311.4 427.3 309.9 427 308.4 426.5C306.9 426.1 305.4 425.6 303.9 424.9C302.5 424.2 301 423.5 299.6 422.6C298.3 421.6 297.1 420.5 296.1 419.3C295.1 418.1 294.2 416.7 293.6 415.3C293.1 413.9 292.7 412.3 292.6 410.8C292.4 409.3 292.5 407.7 292.7 406.3C292.8 404.8 293.2 403.4 293.5 402C293.7 400.6 294.1 399.3 294.4 398C294.7 396.6 295 395.4 295.3 394C295.6 392.7 295.9 391.3 296.4 390C296.8 388.6 297.3 387.2 298 385.9C298.7 384.6 299.5 383.3 300.5 382.2C301.4 381 302.6 380 303.9 379C305.1 378.1 306.5 377.3 308 376.7C309.4 376 310.9 375.5 312.5 375.1C314 374.6 315.6 374.3 317.2 374.1C318.8 373.8 320.4 373.7 322 373.7C323.6 373.6 325.2 373.7 326.8 374C328.4 374.2 330 374.6 331.5 375.2C332.9 375.7 334.4 376.5 335.7 377.3C336.9 378.2 338.1 379.2 339.2 380.2C340.3 381.3 341.2 382.4 342.1 383.5C343 384.6 343.8 385.8 344.6 386.9C345.4 388 346.3 389.1 347.1 390.2C347.9 391.4 348.8 392.5 349.6 393.7C350.5 395 351.3 396.3 352 397.6C352.6 399 353.2 400.5 353.5 402Z"/></g><g id="granules"><circle class="sk-gran" cx="335.8" cy="407.6" r="5.6"/><circle class="sk-gran" cx="328.8" cy="414.8" r="4.6"/><circle class="sk-gran" cx="318.6" cy="416" r="4.6"/><circle class="sk-gran" cx="310" cy="410.7" r="5.6"/><circle class="sk-gran" cx="307" cy="401.3" r="4.6"/><circle class="sk-gran" cx="311" cy="392.2" r="4.6"/><circle class="sk-gran" cx="320.2" cy="387.7" r="5.6"/><circle class="sk-gran" cx="330.2" cy="389.9" r="4.6"/><circle class="sk-gran" cx="336.3" cy="397.8" r="4.6"/></g><path class="sk-ige" d="M292.9 395.1L284.2 392.9M284.2 392.9l-4.6 -6.3M284.2 392.9l-7.1 3.4"/><path class="sk-ige" d="M301.7 381.7L295.6 375.1M295.6 375.1l-0.4 -7.8M295.6 375.1l-7.7 -1"/><path class="sk-ige" d="M317 374.8L315.5 365.9M315.5 365.9l3.9 -6.7M315.5 365.9l-5.9 -5.1"/><path class="sk-ige" d="M333.9 376.7L337.5 368.4M337.5 368.4l7 -3.5M337.5 368.4l-2.2 -7.5"/><path class="sk-ige" d="M347 386.7L354.5 381.7M354.5 381.7l7.8 0.8M354.5 381.7l2.2 -7.5"/><path class="sk-ige" d="M352 401.7L361 401.6M361 401.6l6.1 4.9M361 401.6l5.9 -5.1"/><path class="sk-ige" d="M347.3 416.8L354.9 421.6M354.9 421.6l2.4 7.4M354.9 421.6l7.7 -1"/></g><g id="hist"></g></g><g class="hot" tabindex="0" data-info="A thin unmyelinated C fibre. Its bare endings sit among the epidermal cells. A subset of these fibres answers histamine and nothing mechanical, and when they fire, what you feel is itch rather than pain (Schmelz et al. 1997)." id="nerve"><path id="fibre" class="sk-nerve" d="M900 462C862 436 826 392 812 330C802 288 798 256 796 238"/><path class="sk-nerve-br" d="M796 238q-18 -14 -24 -34M796 238q4 -22 -2 -40M796 238q20 -12 30 -32"/><circle class="sk-end" cx="772" cy="204" r="3.4"/><circle class="sk-end" cx="794" cy="198" r="3.4"/><circle class="sk-end" cx="826" cy="206" r="3.4"/></g><g id="spikes"></g><g class="hot" tabindex="0" data-info="A female mosquito. Only females take blood, and they need it to make eggs. What goes in is not the whole proboscis: the soft outer labium bends back and stays outside, while a bundle of fine stylets, the fascicle, slides in and probes for a vessel." id="mosquito"><g id="insect"><g transform="rotate(-28 664 62)"><ellipse class="mq-wing" cx="664" cy="62" rx="44" ry="9"/></g><g transform="rotate(-14 672 70)"><ellipse class="mq-wing" cx="672" cy="70" rx="40" ry="8"/></g><path class="mq-leg" d="M648 92l-32 26 44 20M656 92l-6 34 56 10M664 92l26 28 36 -6"/><g transform="rotate(-18 706 70)"><ellipse class="mq-body" cx="706" cy="70" rx="36" ry="11"/></g><ellipse class="mq-body" cx="654" cy="84" rx="16" ry="13"/><circle class="mq-body" cx="632" cy="98" r="9"/><circle class="mq-eye" cx="629" cy="97" r="4"/><path class="mq-leg" d="M626 92q-14 -8 -24 -4M628 90q-10 -12 -20 -14"/></g></g><path id="labium" class="mq-labium" d="M630 106C602 136 594 160 610 170"/><path id="fascicle" class="mq-fascicle" d="M631 106C628 160 620 250 612 310"/><g id="saliva"></g><g class="hot" tabindex="0" data-info="Histamine, 2-(1H-imidazol-4-yl)ethanamine, C5H9N3 (PubChem CID 774). Mast cells store it in their granules. On blood vessels it makes the lining leaky; on H1 receptors on itch fibres it makes them fire."><path class="an-bond" d="M124 69.5L137.8 79.5"/><path class="an-bond" d="M137.8 79.5L132.5 95.7"/><path class="an-bond" d="M132.5 95.7L115.5 95.7"/><path class="an-bond" d="M115.5 95.7L110.2 79.5"/><path class="an-bond" d="M110.2 79.5L124 69.5"/><path class="an-bond" d="M132.9 80.8L129.3 91.8"/><path class="an-bond" d="M118.7 91.8L115.1 80.8"/><path class="an-bond" d="M115.5 95.7L130.2 104.2"/><path class="an-bond" d="M130.2 104.2L144.9 95.7"/><path class="an-bond" d="M144.9 95.7L159.7 104.2"/><circle class="an-atom-bg" cx="124" cy="69.5" r="9.6"/><text class="an-atom" x="124" y="73.5" text-anchor="middle">N<tspan class="an-sub" dy="3">H</tspan></text><circle class="an-atom-bg" cx="132.5" cy="95.7" r="8.4"/><text class="an-atom" x="132.5" y="99.7" text-anchor="middle">N</text><circle class="an-atom-bg" cx="159.7" cy="104.2" r="9.6"/><text class="an-atom" x="159.7" y="108.2" text-anchor="middle">NH<tspan class="an-sub" dy="3">2</tspan></text></g><text class="an-label an-name" x="168" y="140" text-anchor="middle">histamine</text><g class="hot" tabindex="0" data-info="The course of the reaction. The red line is the immediate wheal, up within about twenty minutes and gone in a few hours. The blue line is the delayed papule a day or more later, which is driven by T cells rather than histamine. Which of them you get depends on how often you have been bitten before." id="chart"><rect class="sk-chart" x="110" y="502" width="830" height="110" rx="3"/><path class="sk-grid" d="M181.9 520V600"/><text class="an-label an-muted" x="181.9" y="616" text-anchor="middle">1 min</text><path class="sk-grid" d="M449.6 520V600"/><text class="an-label an-muted" x="449.6" y="616" text-anchor="middle">20 min</text><path class="sk-grid" d="M547.8 520V600"/><text class="an-label an-muted" x="547.8" y="616" text-anchor="middle">1 h</text><path class="sk-grid" d="M707.9 520V600"/><text class="an-label an-muted" x="707.9" y="616" text-anchor="middle">6 h</text><path class="sk-grid" d="M831.8 520V600"/><text class="an-label an-muted" x="831.8" y="616" text-anchor="middle">1 day</text><path class="sk-grid" d="M930 520V600"/><text class="an-label an-muted" x="930" y="616" text-anchor="middle">3 days</text><path class="sk-axis" d="M120 600H930"/><path id="c-imm" class="sk-curve sk-curve-imm" d="M120 592.9L123.1 592.6L126.2 592.4L129.3 592.1L132.5 591.8L135.6 591.6L138.7 591.3L141.8 591L144.9 590.7L148 590.4L151.2 590.1L154.3 589.7L157.4 589.4L160.5 589L163.6 588.7L166.7 588.3L169.8 587.9L173 587.5L176.1 587.1L179.2 586.7L182.3 586.3L185.4 585.9L188.5 585.4L191.7 584.9L194.8 584.5L197.9 584L201 583.5L204.1 583L207.2 582.4L210.3 581.9L213.5 581.3L216.6 580.7L219.7 580.2L222.8 579.6L225.9 578.9L229 578.3L232.2 577.7L235.3 577L238.4 576.3L241.5 575.6L244.6 574.9L247.7 574.2L250.8 573.4L254 572.7L257.1 571.9L260.2 571.1L263.3 570.3L266.4 569.5L269.5 568.7L272.7 567.9L275.8 567L278.9 566.1L282 565.3L285.1 564.4L288.2 563.5L291.3 562.5L294.5 561.6L297.6 560.7L300.7 559.7L303.8 558.8L306.9 557.8L310 556.9L313.2 555.9L316.3 554.9L319.4 553.9L322.5 552.9L325.6 552L328.7 551L331.8 550L335 549L338.1 548.1L341.2 547.1L344.3 546.2L347.4 545.2L350.5 544.3L353.7 543.4L356.8 542.5L359.9 541.6L363 540.7L366.1 539.9L369.2 539L372.3 538.3L375.5 537.5L378.6 536.7L381.7 536L384.8 535.4L387.9 534.7L391 534.1L394.2 533.5L397.3 533L400.4 532.5L403.5 532L406.6 531.6L409.7 531.3L412.8 530.9L416 530.7L419.1 530.4L422.2 530.2L425.3 530.1L428.4 530L431.5 530L434.7 530L437.8 530L440.9 530.1L444 530.2L447.1 530.4L450.2 530.6L453.3 530.9L456.5 531.2L459.6 531.6L462.7 532L465.8 532.4L468.9 532.9L472 533.4L475.2 533.9L478.3 534.5L481.4 535.1L484.5 535.7L487.6 536.4L490.7 537.1L493.8 537.8L497 538.6L500.1 539.4L503.2 540.2L506.3 541L509.4 541.8L512.5 542.7L515.7 543.6L518.8 544.5L521.9 545.4L525 546.4L528.1 547.4L531.2 548.3L534.3 549.3L537.5 550.4L540.6 551.4L543.7 552.4L546.8 553.5L549.9 554.6L553 555.7L556.2 556.8L559.3 557.9L562.4 559L565.5 560.1L568.6 561.2L571.7 562.4L574.8 563.5L578 564.7L581.1 565.8L584.2 567L587.3 568.1L590.4 569.3L593.5 570.4L596.7 571.6L599.8 572.7L602.9 573.8L606 575L609.1 576.1L612.2 577.2L615.3 578.3L618.5 579.3L621.6 580.4L624.7 581.4L627.8 582.4L630.9 583.4L634 584.4L637.2 585.3L640.3 586.2L643.4 587.1L646.5 588L649.6 588.8L652.7 589.6L655.8 590.4L659 591.1L662.1 591.8L665.2 592.5L668.3 593.1L671.4 593.7L674.5 594.3L677.7 594.8L680.8 595.3L683.9 595.8L687 596.2L690.1 596.6L693.2 597L696.3 597.3L699.5 597.6L702.6 597.9L705.7 598.2L708.8 598.4L711.9 598.6L715 598.8L718.2 599L721.3 599.1L724.4 599.3L727.5 599.4L730.6 599.5L733.7 599.6L736.8 599.6L740 599.7L743.1 599.8L746.2 599.8L749.3 599.8L752.4 599.9L755.5 599.9L758.7 599.9L761.8 599.9L764.9 600L768 600L771.1 600L774.2 600L777.3 600L780.5 600L783.6 600L786.7 600L789.8 600L792.9 600L796 600L799.2 600L802.3 600L805.4 600L808.5 600L811.6 600L814.7 600L817.8 600L821 600L824.1 600L827.2 600L830.3 600L833.4 600L836.5 600L839.7 600L842.8 600L845.9 600L849 600L852.1 600L855.2 600L858.3 600L861.5 600L864.6 600L867.7 600L870.8 600L873.9 600L877 600L880.2 600L883.3 600L886.4 600L889.5 600L892.6 600L895.7 600L898.8 600L902 600L905.1 600L908.2 600L911.3 600L914.4 600L917.5 600L920.7 600L923.8 600L926.9 600L930 600"/><path id="c-del" class="sk-curve sk-curve-del" d="M120 600L123.1 600L126.2 600L129.3 600L132.5 600L135.6 600L138.7 600L141.8 600L144.9 600L148 600L151.2 600L154.3 600L157.4 600L160.5 600L163.6 600L166.7 600L169.8 600L173 600L176.1 600L179.2 600L182.3 600L185.4 600L188.5 600L191.7 600L194.8 600L197.9 600L201 600L204.1 600L207.2 600L210.3 600L213.5 600L216.6 600L219.7 600L222.8 600L225.9 600L229 600L232.2 600L235.3 600L238.4 600L241.5 600L244.6 600L247.7 600L250.8 600L254 600L257.1 600L260.2 600L263.3 600L266.4 600L269.5 600L272.7 600L275.8 600L278.9 600L282 600L285.1 600L288.2 600L291.3 600L294.5 600L297.6 600L300.7 600L303.8 600L306.9 600L310 600L313.2 600L316.3 600L319.4 600L322.5 600L325.6 600L328.7 600L331.8 600L335 600L338.1 600L341.2 600L344.3 600L347.4 600L350.5 600L353.7 600L356.8 600L359.9 600L363 600L366.1 600L369.2 600L372.3 600L375.5 600L378.6 600L381.7 600L384.8 600L387.9 600L391 600L394.2 600L397.3 600L400.4 600L403.5 600L406.6 600L409.7 600L412.8 600L416 600L419.1 600L422.2 600L425.3 600L428.4 600L431.5 600L434.7 600L437.8 600L440.9 600L444 600L447.1 600L450.2 600L453.3 600L456.5 600L459.6 600L462.7 600L465.8 600L468.9 600L472 600L475.2 600L478.3 600L481.4 600L484.5 600L487.6 600L490.7 600L493.8 600L497 600L500.1 600L503.2 600L506.3 600L509.4 600L512.5 600L515.7 600L518.8 600L521.9 600L525 600L528.1 600L531.2 600L534.3 600L537.5 600L540.6 600L543.7 600L546.8 600L549.9 600L553 600L556.2 600L559.3 600L562.4 600L565.5 600L568.6 600L571.7 600L574.8 600L578 600L581.1 600L584.2 600L587.3 600L590.4 600L593.5 600L596.7 600L599.8 600L602.9 600L606 600L609.1 600L612.2 600L615.3 600L618.5 600L621.6 600L624.7 600L627.8 600L630.9 600L634 600L637.2 600L640.3 600L643.4 600L646.5 600L649.6 600L652.7 600L655.8 600L659 600L662.1 600L665.2 600L668.3 600L671.4 600L674.5 600L677.7 600L680.8 600L683.9 600L687 600L690.1 600L693.2 600L696.3 600L699.5 600L702.6 600L705.7 600L708.8 600L711.9 600L715 600L718.2 600L721.3 600L724.4 600L727.5 600L730.6 599.9L733.7 599.9L736.8 599.9L740 599.9L743.1 599.9L746.2 599.9L749.3 599.8L752.4 599.8L755.5 599.7L758.7 599.7L761.8 599.6L764.9 599.5L768 599.4L771.1 599.3L774.2 599.1L777.3 598.9L780.5 598.6L783.6 598.3L786.7 597.8L789.8 597.3L792.9 596.6L796 595.7L799.2 594.6L802.3 593.3L805.4 591.6L808.5 589.6L811.6 587.2L814.7 584.3L817.8 580.8L821 576.7L824.1 572.1L827.2 566.9L830.3 561.2L833.4 555.2L836.5 549.1L839.7 543.2L842.8 537.8L845.9 533.6L849 530.8L852.1 530L855.2 531.4L858.3 535.1L861.5 541L864.6 548.6L867.7 557.3L870.8 566.3L873.9 574.9L877 582.5L880.2 588.6L883.3 593.1L886.4 596.2L889.5 598L892.6 599.1L895.7 599.6L898.8 599.9L902 600L905.1 600L908.2 600L911.3 600L914.4 600L917.5 600L920.7 600L923.8 600L926.9 600L930 600"/><path id="now" class="sk-now" d="M120 506V604"/><circle id="dot-imm" class="sk-dot-imm" r="3.6" cx="120" cy="600"/><circle id="dot-del" class="sk-dot-del" r="3.6" cx="120" cy="600"/><text class="an-label an-red" x="930" y="514" text-anchor="end">wheal</text><text class="an-label an-blue" x="868" y="514" text-anchor="end">delayed bump</text></g><path class="an-leader" d="M180 158L212 176"/><circle class="an-dot" cx="212" cy="176" r="1.7"/><text class="an-label " x="176" y="162" text-anchor="end">stratum corneum</text><path class="an-leader" d="M180 172L206 180"/><circle class="an-dot" cx="206" cy="180" r="1.7"/><text class="an-label an-muted" x="176" y="176" text-anchor="end">dead and waterproof</text><path class="an-leader" d="M180 210L212 212"/><circle class="an-dot" cx="212" cy="212" r="1.7"/><text class="an-label " x="176" y="214" text-anchor="end">epidermis</text><path class="an-leader" d="M180 258L216 268"/><circle class="an-dot" cx="216" cy="268" r="1.7"/><text class="an-label " x="176" y="262" text-anchor="end">dermis</text><path class="an-leader" d="M180 272L210 290"/><circle class="an-dot" cx="210" cy="290" r="1.7"/><text class="an-label an-muted" x="176" y="276" text-anchor="end">vessels and nerves</text><path class="an-leader" d="M474 108L622 148"/><circle class="an-dot" cx="622" cy="148" r="1.7"/><text class="an-label " x="470" y="112" text-anchor="end">the fascicle · six fine stylets</text><path class="an-leader" d="M442 192L600 182"/><circle class="an-dot" cx="600" cy="182" r="1.7"/><text class="an-label " x="438" y="196" text-anchor="end">labium, bent back and left outside</text><path class="an-leader" d="M922 146L826 200"/><circle class="an-dot" cx="826" cy="200" r="1.7"/><text class="an-label " x="918" y="150" text-anchor="end">free nerve endings · itch fibres</text><path class="an-leader" d="M292 298L316 314"/><circle class="an-dot" cx="316" cy="314" r="1.7"/><text class="an-label " x="288" y="302" text-anchor="end">small vessel</text><path class="an-leader" d="M180 402L294 400"/><circle class="an-dot" cx="294" cy="400" r="1.7"/><text class="an-label " x="176" y="406" text-anchor="end">mast cell · IgE on it</text><text class="an-label an-muted" x="726" y="438">to the spinal cord</text><text class="an-label an-muted" x="192" y="496">schematic, not to scale · the insect, the cells and the molecules are drawn far larger than life</text><text id="phase" class="an-title-t" x="336" y="58" text-anchor="middle"></text></svg></div></div><figcaption class="iso-legend"><span class="iso-caption">Schematic, not to scale: the mosquito, the cells and the molecules are drawn far larger relative to the skin than they are in life. The two reaction curves are smooth stand-ins with the published timings, not fitted to measured wheal sizes, and the five stages are the classic sequence a person moves through with repeated bites.</span></figcaption></figure>
+<div class="an-controls">
+  <label class="an-range"><span>Time since the bite</span><input id="time" type="range" min="0" max="100" step="1" value="26" aria-valuetext="20 minutes after the bite"><span class="an-ticks"><i>bite</i><i>1 h</i><i>1 day</i><i>3 days</i></span></label>
+  <label class="an-range"><span>How often this person has been bitten before</span><input id="stage" type="range" min="1" max="5" step="1" value="3" aria-valuetext="stage 3: wheal, then bump"><span class="an-ticks"><i>never</i><i>a lifetime</i></span></label>
+  <button id="pause" class="an-pause" type="button" aria-pressed="false">Pause motion</button>
+</div>
+<p id="status" class="an-status" aria-live="polite"></p>
+<p id="info" class="an-info" aria-live="polite">Hover or focus a labelled part for a one-line explanation.</p><footer class="bio-sources">
+<h2>What the figure shows, and how sure we are</h2>
+<ul>
+<li><strong>The itch is an allergic reaction to saliva, not to the puncture (well established).</strong> Mosquito salivary proteins are the allergens; local reactions are mediated by IgE and IgG antibodies and by T cells, and the classic course is a wheal within about twenty minutes and a delayed papule at 24 to 36 hours (<a href="https://doi.org/10.1159/000076787">Peng &amp; Simons 2004, Int Arch Allergy Immunol 133:198–209</a>).</li>
+<li><strong>Why most adults react less than children.</strong> The same review sets out the five-stage sequence this figure's second slider follows: no reaction before the first bites, then delayed papules only, then immediate wheal plus delayed papule, then immediate wheal only, and finally no reaction at all after years of bites by the same species.</li>
+<li><strong>What the saliva is for.</strong> Blood-feeding insects inject saliva carrying anticlotting, antiplatelet and vasodilator activity, which keeps the blood running while she drinks (<a href="https://doi.org/10.1146/annurev.en.32.010187.002335">Ribeiro 1987, Annu Rev Entomol 32:463–478</a>). Only females take blood.</li>
+<li><strong>Histamine and the itch fibre.</strong> Microneurography in human skin found a class of slowly conducting, mechanically insensitive C fibres that respond to histamine and whose activity matches the time course of itch, which is why histamine itches rather than hurts (<a href="https://doi.org/10.1523/jneurosci.17-20-08003.1997">Schmelz, Schmidt, Bickel, Handwerker &amp; Torebjörk 1997, J Neurosci 17:8003–8008</a>).</li>
+<li><strong>The molecule.</strong> Histamine, 2-(1H-imidazol-4-yl)ethanamine, C<sub>5</sub>H<sub>9</sub>N<sub>3</sub> (<a href="https://pubchem.ncbi.nlm.nih.gov/compound/774">PubChem CID 774</a>).</li>
+</ul>
+<p><strong>What was simplified.</strong> Histamine is only one of the mediators a mast cell releases, and the delayed papule is a cell-mediated reaction in which histamine plays little part. The wheal and the papule are drawn as single smooth curves; real bites vary from person to person, from species to species, and from bite to bite. Nothing in the figure is drawn to scale: a mosquito's stylets are about as thick as a hair, the stratum corneum is a few hundredths of a millimetre deep, and a mast cell would be invisible at this magnification. Severe or spreading reactions, and bites that bring fever, are a matter for a doctor.</p>
+<p>For education only. This figure is not medical advice.</p>
+</footer></main><script type="module">
+const model = function model(minutes, stage) {
+  const t = Math.max(0, minutes);
+  const imm = stage === 3 || stage === 4 ? 1 : 0;          // the immediate wheal happens
+  const del = stage === 2 || stage === 3 ? 1 : 0;          // the delayed papule happens
+  const wheal = imm * Math.min(1, ((1 - Math.exp(-t / 6)) * Math.exp(-t / 90)) / 0.7787);
+  const papule = del * Math.exp(-Math.pow((t - 1800) / 500, 2));
+  const histamine = imm * Math.min(1, ((1 - Math.exp(-t / 3)) * Math.exp(-t / 60)) / 0.818);
+  const feeding = t < 2.5 ? 1 : t < 4 ? (4 - t) / 1.5 : 0; // she feeds for a couple of minutes
+  const itch = Math.min(1, 0.95 * wheal + 0.85 * papule);
+  const word = itch < 0.05 ? "none" : itch < 0.25 ? "faint" : itch < 0.6 ? "clear" : "hard to ignore";
+  const timeLabel = t < 1 ? "the moment of the bite"
+    : t < 60 ? Math.round(t) + " min"
+      : t < 2880 ? (t / 60).toFixed(1).replace(/\.0$/, "") + " h"
+        : Math.round(t / 60) + " h";
+  const stageName = ["", "never bitten", "delayed bump only", "wheal, then bump", "wheal only", "no longer reacts"][stage];
+  const phase = feeding > 0.2 ? "she is still feeding"
+    : histamine > 0.35 ? "mast cells firing · histamine out"
+      : wheal > 0.25 ? "the wheal is up"
+        : papule > 0.25 ? "the delayed bump"
+          : itch > 0.05 ? "settling" : imm || del ? "nothing to see yet" : "no reaction at all";
+  const readout = `${timeLabel} · ${stageName} · ${itch < 0.02 ? "no itch" : "itch " + word}`;
+  return { t, stage, imm, del, wheal, papule, histamine, feeding, itch, word, timeLabel, stageName, phase, readout };
+};
+const D = {"SKIN":{"x0":190,"x1":954,"base":170,"corn":13,"epi":52,"bottom":470},"BITE":612,"VES":{"x0":300,"x1":904,"y":330,"h":20},"MAST":{"x":322,"y":402,"r":30},"GR":{"x0":120,"x1":930,"y0":520,"y1":600},"TMAX":4320};
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.querySelector(".an-fig");
+const $ = (id) => svg.querySelector("#" + id);
+const readout = document.querySelector("[data-readout]");
+const timeBox = document.getElementById("time");
+const stageBox = document.getElementById("stage");
+const pauseBtn = document.getElementById("pause");
+const info = document.getElementById("info");
+const statusEl = document.getElementById("status");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const mk = (n, a, p) => { const el = document.createElementNS(NS, n); for (const k in a) el.setAttribute(k, a[k]); p.appendChild(el); return el; };
+const minutesOf = (u) => (u <= 0 ? 0 : 0.5 * Math.pow(D.TMAX / 0.5, u / 100));
+const X = (t) => D.GR.x0 + (t <= 0.5 ? 0 : Math.log10(t / 0.5) / Math.log10(D.TMAX / 0.5)) * (D.GR.x1 - D.GR.x0);
+const Y = (v) => D.GR.y1 - v * (D.GR.y1 - D.GR.y0 - 10);
+
+let minutes = minutesOf(26), stage = 3, playing = !reduce.matches, visible = true, sim = 0, last = 0, frame = 0;
+let M = model(minutes, stage);
+const sm = { wheal: 0, papule: 0, hist: 0, feed: 0, itch: 0 };
+
+const corneum = $("corneum"), epidermis = $("epidermis"), dermis = $("dermis");
+const corneumT = $("corneum-tex"), epidermisT = $("epidermis-tex"), dermisT = $("dermis-tex");
+const flare = $("flare"), phase = $("phase"), insect = $("insect"), labium = $("labium"), fascicle = $("fascicle");
+const granules = [...$("granules").children];
+const fibre = $("fibre"), fibreLen = fibre.getTotalLength();
+const dotImm = $("dot-imm"), dotDel = $("dot-del"), now = $("now"), cImm = $("c-imm"), cDel = $("c-del");
+
+const hist = Array.from({ length: 14 }, (_, i) => {
+  const c = mk("circle", { class: "sk-hist", r: 4.4 }, $("hist"));
+  const toNerve = i % 2 === 0;
+  return { c, u: i / 14, toNerve, jig: i * 1.7 };
+});
+const plasma = Array.from({ length: 16 }, (_, i) => {
+  const c = mk("circle", { class: "sk-plasma", r: 2.6 }, $("plasma"));
+  return { c, u: Math.random(), x: D.VES.x0 + 120 + ((i * 97) % 520), side: i % 2 ? 1 : -1 };
+});
+const salivaD = Array.from({ length: 9 }, (_, i) => {
+  const c = mk("circle", { class: "sk-saliva", r: 3 }, $("saliva"));
+  return { c, a: (i / 9) * Math.PI * 2, u: Math.random() };
+});
+const spikes = Array.from({ length: 5 }, (_, i) => {
+  const c = mk("circle", { class: "sk-spike", r: 3.2 }, $("spikes"));
+  return { c, u: i / 5 };
+});
+const gaps = Array.from({ length: 5 }, (_, i) => {
+  const g = mk("path", { class: "sk-gap", d: "M0 0" }, $("gaps"));
+  return { g, x: D.VES.x0 + 170 + i * 110 };
+});
+
+function topAt(x) {
+  const b = Math.exp(-Math.pow((x - D.BITE) / 150, 2)) * sm.wheal * 17;
+  const q = Math.exp(-Math.pow((x - D.BITE) / 58, 2)) * sm.papule * 11;
+  return D.SKIN.base - b - q;
+}
+function band(off, h) {
+  let d = "M" + D.SKIN.x0 + " " + (topAt(D.SKIN.x0) + off).toFixed(1);
+  for (let x = D.SKIN.x0 + 12; x <= D.SKIN.x1; x += 12) d += "L" + x + " " + (topAt(x) + off).toFixed(1);
+  d += "L" + D.SKIN.x1 + " " + (topAt(D.SKIN.x1) + off + h).toFixed(1);
+  for (let x = D.SKIN.x1 - 12; x >= D.SKIN.x0; x -= 12) d += "L" + x + " " + (topAt(x) + off + h).toFixed(1);
+  return d + "Z";
+}
+function slab(off, bottom) {
+  let d = "M" + D.SKIN.x0 + " " + (topAt(D.SKIN.x0) + off).toFixed(1);
+  for (let x = D.SKIN.x0 + 12; x <= D.SKIN.x1; x += 12) d += "L" + x + " " + (topAt(x) + off).toFixed(1);
+  return d + "L" + D.SKIN.x1 + " " + bottom + "L" + D.SKIN.x0 + " " + bottom + "Z";
+}
+
+function draw(dt) {
+  const k = dt >= 1000 ? 1 : 1 - Math.exp(-dt / 420);
+  sm.wheal += (M.wheal - sm.wheal) * k;
+  sm.papule += (M.papule - sm.papule) * k;
+  sm.hist += (M.histamine - sm.hist) * k;
+  sm.feed += (M.feeding - sm.feed) * k;
+  sm.itch += (M.itch - sm.itch) * k;
+
+  const dC = band(0, D.SKIN.corn), dE = band(D.SKIN.corn, D.SKIN.epi), dD = slab(D.SKIN.corn + D.SKIN.epi, D.SKIN.bottom);
+  corneum.setAttribute("d", dC); corneumT.setAttribute("d", dC);
+  epidermis.setAttribute("d", dE); epidermisT.setAttribute("d", dE);
+  dermis.setAttribute("d", dD); dermisT.setAttribute("d", dD);
+  flare.setAttribute("opacity", (0.18 + 0.82 * Math.max(sm.wheal, sm.papule * 0.7)).toFixed(2) * (sm.wheal + sm.papule > 0.03 ? 1 : 0));
+  flare.setAttribute("cy", (topAt(D.BITE) + 30).toFixed(1));
+
+  // she feeds, then she is gone
+  insect.style.opacity = (0.16 + 0.84 * sm.feed).toFixed(2);
+  labium.style.opacity = (0.16 + 0.84 * sm.feed).toFixed(2);
+  fascicle.style.opacity = (0.16 + 0.84 * sm.feed).toFixed(2);
+  salivaD.forEach((o, i) => {
+    o.u += dt / 2600;
+    if (o.u > 1) o.u -= 1;
+    const r = 6 + o.u * 34;
+    o.c.setAttribute("cx", (D.BITE + Math.cos(o.a) * r * 1.5).toFixed(1));
+    o.c.setAttribute("cy", (312 + Math.sin(o.a) * r * 0.7).toFixed(1));
+    o.c.style.opacity = (sm.feed * (1 - o.u) * 0.9).toFixed(2);
+  });
+
+  // granules empty while histamine is being released
+  granules.forEach((g, i) => { g.style.opacity = (1 - sm.hist * (i % 3 ? 0.9 : 0.6)).toFixed(2); });
+  hist.forEach((o, i) => {
+    o.u += (dt / 3400) * (0.6 + (i % 3) * 0.25);
+    if (o.u > 1) o.u -= 1;
+    const tx = o.toNerve ? 790 : D.VES.x0 + 220 + (i * 61) % 420;
+    const ty = o.toNerve ? 300 : D.VES.y + 26;
+    const x = D.MAST.x + (tx - D.MAST.x) * o.u + Math.sin(o.u * 7 + o.jig) * 9;
+    const y = D.MAST.y + (ty - D.MAST.y) * o.u + Math.cos(o.u * 6 + o.jig) * 7;
+    o.c.setAttribute("cx", x.toFixed(1)); o.c.setAttribute("cy", y.toFixed(1));
+    o.c.style.opacity = (sm.hist * (o.u < 0.1 ? o.u / 0.1 : o.u > 0.85 ? (1 - o.u) / 0.15 : 1)).toFixed(2);
+  });
+
+  // the vessel lining opens and plasma seeps out
+  gaps.forEach((o) => {
+    const w = 3 + sm.wheal * 13;
+    o.g.setAttribute("d", "M" + (o.x - w / 2).toFixed(1) + " " + (D.VES.y - D.VES.h) + "h" + w.toFixed(1));
+    o.g.style.opacity = sm.wheal.toFixed(2);
+  });
+  plasma.forEach((o) => {
+    o.u += dt / 4200;
+    if (o.u > 1) o.u -= 1;
+    o.c.setAttribute("cx", (o.x + o.side * o.u * 26).toFixed(1));
+    o.c.setAttribute("cy", (D.VES.y - D.VES.h - o.u * 54).toFixed(1));
+    o.c.style.opacity = (sm.wheal * (1 - o.u) * 0.8).toFixed(2);
+  });
+
+  // impulses running down the fibre toward the cord
+  spikes.forEach((o, i) => {
+    o.u -= (dt / 2200) * (0.7 + sm.itch);
+    if (o.u < 0) o.u += 1;
+    const p = fibre.getPointAtLength(o.u * fibreLen);
+    o.c.setAttribute("cx", p.x.toFixed(1)); o.c.setAttribute("cy", p.y.toFixed(1));
+    o.c.style.opacity = (sm.itch > 0.04 ? Math.min(1, sm.itch * 1.4) : 0).toFixed(2);
+  });
+  svg.style.setProperty("--itch", sm.itch.toFixed(2));
+
+  // the chart marker
+  const x = X(M.t);
+  now.setAttribute("d", "M" + x.toFixed(1) + " " + (D.GR.y0 - 14) + "V" + (D.GR.y1 + 4));
+  dotImm.setAttribute("cx", x.toFixed(1)); dotImm.setAttribute("cy", Y(M.wheal).toFixed(1));
+  dotDel.setAttribute("cx", x.toFixed(1)); dotDel.setAttribute("cy", Y(M.papule).toFixed(1));
+  dotImm.style.opacity = cImm.style.opacity = M.imm ? "1" : "0.18";
+  dotDel.style.opacity = cDel.style.opacity = M.del ? "1" : "0.18";
+  phase.textContent = M.phase;
+}
+
+function publish() {
+  M = model(minutes, stage);
+  if (M.readout !== readout.textContent) readout.textContent = M.readout;
+  timeBox.setAttribute("aria-valuetext", M.timeLabel + " after the bite");
+  stageBox.setAttribute("aria-valuetext", "stage " + stage + ": " + M.stageName);
+  statusEl.textContent = M.timeLabel + " after the bite · this person is at stage " + stage + " of five, " + M.stageName +
+    " · wheal " + Math.round(M.wheal * 100) + "% of its peak · delayed bump " + Math.round(M.papule * 100) + "%" +
+    " · itch " + M.word + ". Illustrative model with published timings.";
+}
+
+timeBox.addEventListener("input", () => { minutes = minutesOf(+timeBox.value); publish(); if (!playing) still(); });
+stageBox.addEventListener("input", () => { stage = +stageBox.value; publish(); if (!playing) still(); });
+
+function tick(now) {
+  frame = 0;
+  if (!playing || !visible) return;
+  const dt = Math.min(64, now - (last || now));
+  last = now; sim += dt;
+  draw(dt);
+  frame = requestAnimationFrame(tick);
+}
+function still() { draw(1000); }
+function start() { if (playing && visible && !frame) { last = 0; frame = requestAnimationFrame(tick); } }
+function stop() { if (frame) cancelAnimationFrame(frame); frame = 0; }
+function setPlaying(v) {
+  playing = v;
+  pauseBtn.textContent = v ? "Pause motion" : "Play motion";
+  pauseBtn.setAttribute("aria-pressed", String(!v));
+  if (v) start(); else { stop(); still(); }
+}
+pauseBtn.addEventListener("click", () => setPlaying(!playing));
+document.addEventListener("keydown", (e) => {
+  if (e.code !== "Space" || e.target.closest("button, a, input, textarea, select")) return;
+  e.preventDefault(); setPlaying(!playing);
+});
+reduce.addEventListener("change", () => setPlaying(!reduce.matches));
+const idleInfo = info.textContent;
+svg.querySelectorAll(".hot").forEach((el) => {
+  const on = () => { info.textContent = el.dataset.info; el.classList.add("is-hot"); };
+  const off = () => { info.textContent = idleInfo; el.classList.remove("is-hot"); };
+  el.addEventListener("pointerenter", on); el.addEventListener("pointerleave", off);
+  el.addEventListener("focus", on); el.addEventListener("blur", off);
+});
+new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; if (visible) start(); else stop(); }, { rootMargin: "120px 0px" }).observe(svg);
+if (reduce.matches) { playing = false; pauseBtn.textContent = "Play motion"; pauseBtn.setAttribute("aria-pressed", "true"); }
+publish();
+still();
+start();
+
+</script></body></html>

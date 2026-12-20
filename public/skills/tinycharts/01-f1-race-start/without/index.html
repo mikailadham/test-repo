@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How an F1 race start works</title>
+<style>
+  :root {
+    --bg: #101317;
+    --panel: #181c22;
+    --line: #2a3039;
+    --fg: #e9edf2;
+    --muted: #9aa4b1;
+    --red: #ff3b30;
+    --green: #34c759;
+    --amber: #ffb020;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1200px; margin: 0 auto; padding: 28px 32px 40px; }
+  h1 { font-size: 30px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 22px; }
+  .layout { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  svg { width: 100%; height: auto; display: block; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .steps li { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; transition: background .2s, border-color .2s; }
+  .steps li .t { font-weight: 600; display: flex; gap: 8px; align-items: baseline; }
+  .steps li .n { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13px; }
+  .steps li p { margin: 4px 0 0; color: var(--muted); font-size: 14px; display: none; }
+  .steps li.on { background: #1f252d; border-color: var(--amber); }
+  .steps li.on p { display: block; color: #c9d1db; }
+  .controls { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  button { font: inherit; background: #232a33; color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--red); border-color: var(--red); color: #fff; font-weight: 600; }
+  .game { margin-top: 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .result { font-variant-numeric: tabular-nums; color: var(--muted); }
+  .result b { color: var(--fg); }
+  .lamp { transition: fill .08s; }
+  .caption { fill: var(--muted); font-size: 13px; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 18px; }
+  @media (max-width: 760px) {
+    main { padding: 18px 16px 28px; }
+    h1 { font-size: 24px; }
+    .layout { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>How an F1 race start works</h1>
+  <p class="sub">From the grid countdown, through the formation lap, to five red lights going out.</p>
+
+  <div class="layout">
+    <div class="card">
+      <svg viewBox="0 0 560 360" aria-label="Start procedure diagram">
+        <!-- track loop -->
+        <path id="track" d="M90 250 L430 250 C500 250 520 200 500 160 C480 120 420 130 380 110 C330 85 300 40 230 50 C150 60 60 90 50 160 C45 210 60 250 90 250 Z" fill="none" stroke="#3a424d" stroke-width="22" stroke-linejoin="round"/>
+        <path d="M90 250 L430 250 C500 250 520 200 500 160 C480 120 420 130 380 110 C330 85 300 40 230 50 C150 60 60 90 50 160 C45 210 60 250 90 250 Z" fill="none" stroke="#56606d" stroke-width="1" stroke-dasharray="6 8"/>
+        <!-- grid slots -->
+        <g id="grid" stroke="#e9edf2" stroke-width="2">
+          <line x1="300" y1="241" x2="300" y2="247"/><line x1="282" y1="253" x2="282" y2="259"/>
+          <line x1="262" y1="241" x2="262" y2="247"/><line x1="244" y1="253" x2="244" y2="259"/>
+          <line x1="224" y1="241" x2="224" y2="247"/><line x1="206" y1="253" x2="206" y2="259"/>
+        </g>
+        <!-- start line -->
+        <line x1="318" y1="238" x2="318" y2="262" stroke="#fff" stroke-width="3"/>
+        <text x="318" y="282" text-anchor="middle" class="caption">start line</text>
+        <!-- cars -->
+        <g id="cars"></g>
+        <!-- gantry -->
+        <g transform="translate(120 290)">
+          <rect x="0" y="0" width="320" height="56" rx="8" fill="#0b0d10" stroke="#2a3039"/>
+          <g id="lights"></g>
+        </g>
+        <text id="stageLabel" x="280" y="28" text-anchor="middle" font-size="16" font-weight="600" fill="#e9edf2">Grid countdown</text>
+      </svg>
+      <div class="game">
+        <button class="primary" id="startBtn">Try a start</button>
+        <span class="result" id="result">Lights come on one by one. Click (or press space) the moment they go out.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <ol class="steps" id="steps">
+        <li data-i="0"><div class="t"><span class="n">1</span> Grid countdown</div>
+          <p>Cars leave the pit lane for a reconnaissance lap and line up on the grid in qualifying order. Boards count down the last minutes: at 10 minutes the grid is cleared of guests, tyres must be fitted by 5 minutes, engines are started at 1 minute and the mechanics leave the grid by 15 seconds.</p></li>
+        <li data-i="1"><div class="t"><span class="n">2</span> Green light: formation lap</div>
+          <p>A green light sends the field off on one slow lap behind the pole-sitter. Drivers weave and brake hard to warm their tyres and brakes. No overtaking, unless a car ahead has a problem. A car that stalls on the grid has to start from the back.</p></li>
+        <li data-i="2"><div class="t"><span class="n">3</span> Back on the grid</div>
+          <p>Cars stop in their own grid box with engines running. When the last car is in place, a marshal at the back of the grid waves a flag to tell race control everyone is ready.</p></li>
+        <li data-i="3"><div class="t"><span class="n">4</span> Five red lights</div>
+          <p>The start lights come on one column at a time, one second apart, until all five columns are red. Drivers hold the car on the clutch, ready to go.</p></li>
+        <li data-i="4"><div class="t"><span class="n">5</span> Lights out and away</div>
+          <p>After a short pause that changes every time, all the lights go out together. That is the start. Moving before the lights go out is a jump start, and the stewards hand out a penalty.</p></li>
+        <li data-i="5"><div class="t"><span class="n">!</span> If something goes wrong</div>
+          <p>If a driver can't get away, the start is aborted: the red lights stay on and the amber lights flash. The field does an extra formation lap and the race is one lap shorter.</p></li>
+      </ol>
+      <div class="controls">
+        <button id="prev">&larr; Back</button>
+        <button id="next">Next &rarr;</button>
+      </div>
+    </div>
+  </div>
+  <footer>Simplified. Times and rules follow the FIA Formula 1 Sporting Regulations; some details change from season to season.</footer>
+</main>
+
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+  const lightsG = document.getElementById('lights');
+  const lamps = [];
+  for (let c = 0; c < 5; c++) {
+    const col = [];
+    for (let r = 0; r < 2; r++) {
+      const el = document.createElementNS(NS, 'circle');
+      el.setAttribute('cx', 40 + c * 60);
+      el.setAttribute('cy', 18 + r * 20);
+      el.setAttribute('r', 8);
+      el.setAttribute('class', 'lamp');
+      el.setAttribute('fill', '#2b2f36');
+      lightsG.appendChild(el);
+      col.push(el);
+    }
+    lamps.push(col);
+  }
+  function setLights(n, color) {
+    lamps.forEach((col, i) => col.forEach(l => l.setAttribute('fill', i < n ? color : '#2b2f36')));
+  }
+
+  const carsG = document.getElementById('cars');
+  const track = document.getElementById('track');
+  const total = track.getTotalLength();
+  const colors = ['#f2f2f2', '#5ac8fa', '#ffcc00', '#ff6b6b', '#a78bfa', '#4ade80'];
+  const cars = colors.map((col, i) => {
+    const g = document.createElementNS(NS, 'g');
+    const body = document.createElementNS(NS, 'rect');
+    body.setAttribute('x', -9); body.setAttribute('y', -4);
+    body.setAttribute('width', 18); body.setAttribute('height', 8); body.setAttribute('rx', 3);
+    body.setAttribute('fill', col);
+    g.appendChild(body);
+    carsG.appendChild(g);
+    return g;
+  });
+  // grid positions (x along straight)
+  const gridX = [300, 282, 262, 244, 224, 206];
+  const gridY = [244, 256, 244, 256, 244, 256];
+  function placeOnGrid() {
+    cars.forEach((g, i) => g.setAttribute('transform', `translate(${gridX[i] - 10} ${gridY[i]})`));
+  }
+  placeOnGrid();
+
+  let raf = null;
+  function animateLap() {
+    cancelAnimationFrame(raf);
+    // Find path length offset of start line approx: path starts at x=90 going right; start line at x=318
+    const startOffset = 318 - 90 - 12;
+    const t0 = performance.now();
+    const dur = 5200;
+    function frame(now) {
+      const p = Math.min(1, (now - t0) / dur);
+      cars.forEach((g, i) => {
+        const gap = i * 22;
+        let d = (startOffset - gap + p * total) % total;
+        if (d < 0) d += total;
+        const pt = track.getPointAtLength(d);
+        const pt2 = track.getPointAtLength((d + 1) % total);
+        const ang = Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * 180 / Math.PI;
+        const weave = Math.sin(now / 160 + i) * (p < 0.85 ? 3 : 0);
+        g.setAttribute('transform', `translate(${pt.x} ${pt.y + weave}) rotate(${ang})`);
+      });
+      if (p < 1) raf = requestAnimationFrame(frame); else placeOnGrid();
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  const steps = [...document.querySelectorAll('#steps li')];
+  const label = document.getElementById('stageLabel');
+  const names = ['Grid countdown', 'Formation lap', 'Back on the grid', 'Five red lights', 'Lights out!', 'Aborted start'];
+  let cur = 0;
+  let seqTimers = [];
+  function clearSeq() { seqTimers.forEach(clearTimeout); seqTimers = []; }
+  function show(i) {
+    cur = Math.max(0, Math.min(steps.length - 1, i));
+    steps.forEach((s, k) => s.classList.toggle('on', k === cur));
+    label.textContent = names[cur];
+    clearSeq();
+    cancelAnimationFrame(raf);
+    placeOnGrid();
+    if (cur === 0) setLights(0);
+    if (cur === 1) { setLights(0); animateLap(); }
+    if (cur === 2) setLights(0);
+    if (cur === 3) { setLights(0); for (let k = 1; k <= 5; k++) seqTimers.push(setTimeout(() => setLights(k, 'var(--red)'), k * 700)); }
+    if (cur === 4) { setLights(5, 'var(--red)'); seqTimers.push(setTimeout(() => { setLights(0); dash(); }, 900)); }
+    if (cur === 5) { setLights(5, 'var(--red)'); let on = false; const blink = () => { on = !on; lamps.forEach(col => col[1].setAttribute('fill', on ? 'var(--amber)' : 'var(--red)')); seqTimers.push(setTimeout(blink, 400)); }; blink(); }
+  }
+  function dash() {
+    const t0 = performance.now();
+    function frame(now) {
+      const p = Math.min(1, (now - t0) / 1400);
+      cars.forEach((g, i) => {
+        const x = gridX[i] - 10 + p * p * (130 - i * 6);
+        g.setAttribute('transform', `translate(${x} ${gridY[i]})`);
+      });
+      if (p < 1) raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  steps.forEach((s, i) => s.addEventListener('click', () => show(i)));
+  document.getElementById('prev').onclick = () => show(cur - 1);
+  document.getElementById('next').onclick = () => show(cur + 1);
+  show(0);
+
+  // reaction game
+  const btn = document.getElementById('startBtn');
+  const result = document.getElementById('result');
+  let state = 'idle', outAt = 0, best = null;
+  function go() {
+    show(3); clearSeq(); setLights(0);
+    state = 'lights';
+    result.innerHTML = 'Wait for it&hellip;';
+    for (let k = 1; k <= 5; k++) seqTimers.push(setTimeout(() => setLights(k, 'var(--red)'), k * 1000));
+    const hold = 5000 + 400 + Math.random() * 2600;
+    seqTimers.push(setTimeout(() => { setLights(0); outAt = performance.now(); state = 'out'; label.textContent = 'Lights out!'; }, hold));
+  }
+  function react() {
+    if (state === 'lights') {
+      clearSeq(); setLights(5, 'var(--red)'); state = 'idle';
+      result.innerHTML = '<b>Jump start!</b> You moved before the lights went out.';
+      btn.textContent = 'Try again';
+    } else if (state === 'out') {
+      const ms = Math.round(performance.now() - outAt);
+      best = best === null ? ms : Math.min(best, ms);
+      state = 'idle';
+      result.innerHTML = `Reaction: <b>${ms} ms</b> &nbsp;·&nbsp; best ${best} ms <span style="color:var(--muted)">(F1 drivers are around 200 ms)</span>`;
+      btn.textContent = 'Try again';
+      dash();
+    }
+  }
+  btn.addEventListener('click', (e) => { if (state === 'idle') { go(); } else { react(); } });
+  document.addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); if (state === 'idle') go(); else react(); } });
+</script>
+</body>
+</html>

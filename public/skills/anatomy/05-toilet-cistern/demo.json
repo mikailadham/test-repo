@@ -1,0 +1,32 @@
+{
+  "skill": "anatomy",
+  "id": "05-toilet-cistern",
+  "title": "Toilet cistern refill and shut-off",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Explain how a toilet cistern refills and knows when to stop.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "Made cold in one pass: a light page with a cistern cross-section, a 'Flush' button, a float on an arm that drops and rises, the fill valve opening and closing, and text steps."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "Built with the anatomy skill: a dual-flush cistern on a stand with glass front walls, a float-cup fill valve (shank, cup, rod with clip, lever on the head, nozzle), a canister flush valve with its float and overflow, a two-button bridge, refill hose, supply pipe with stop valve and the flush pipe. One model runs the level: about 6.4 L out on a full flush, 3.2 L on a half, then a refill that slows over the last 15 mm as the cup lifts the lever shut."
+  },
+  "difference": "Without the skill the float is a schematic arm on a cross-section; with it the real modern parts move together, and you can see the cup meet the rod clip and the lever close the valve just as the water reaches the full line.",
+  "interaction": "Plays an idle tour alternating full and half flushes. Tap the figure (or Space, Enter, F) for a full flush, H or the 'Half flush' button for a half flush. The refill runs at 6x time.",
+  "credits": [
+    {
+      "what": "Isometric drawing kit (iso-kit, lathe helpers) and its line/capture checks, inlined into the WITH page with its MIT notice",
+      "source": "anatomy skill, https://github.com/wheresryan22/anatomy (commit 1482e84)",
+      "license": "MIT"
+    },
+    {
+      "what": "Cistern model values (6 L and 3 L dual flush, fill rate, 25 mm overflow margin)",
+      "source": "Typical published values for modern dual-flush cisterns; no single source, chosen as a model",
+      "license": "Facts only"
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Components lab: architecture</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #f6f7f9;
+    color: #1d2330;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 24px 24px 32px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .sub { color: #5b6475; margin: 0 0 16px; font-size: 14.5px; }
+  .diagram { background: #fff; border: 1px solid #e1e4ea; border-radius: 10px; padding: 8px; overflow-x: auto; }
+  svg { display: block; width: 100%; min-width: 900px; height: auto; }
+  .box rect { fill: #fff; stroke: #c5cbd6; stroke-width: 1.5; rx: 8; }
+  .box .t { font-size: 14px; font-weight: 700; fill: #1d2330; }
+  .box .d { font-size: 11.5px; fill: #5b6475; }
+  .zone { fill: none; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .zt { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .arrow { stroke: #7a8396; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+  .alabel { font-size: 11px; fill: #5b6475; }
+  .legend { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 14px; font-size: 13px; color: #5b6475; }
+  .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 2px dashed currentColor; }
+  .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+  .notes div { background: #fff; border: 1px solid #e1e4ea; border-radius: 8px; padding: 12px 14px; font-size: 13.5px; line-height: 1.5; }
+  .notes b { display: block; margin-bottom: 4px; }
+  @media (max-width: 760px) { .notes { grid-template-columns: 1fr; } .wrap { padding: 16px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Components lab: how the site is built and served</h1>
+  <p class="sub">An Astro static site with React islands. Demos are plain folders that are read at build time; Playwright tests the built output; Railway hosts it.</p>
+  <div class="diagram">
+    <svg viewBox="0 0 1180 600" role="img" aria-label="Architecture diagram">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#7a8396"/>
+        </marker>
+      </defs>
+
+      <!-- zones -->
+      <rect class="zone" x="20" y="30" width="520" height="400" rx="12" stroke="#6b8afd"/>
+      <text class="zt" x="36" y="52" fill="#6b8afd">Source (repo)</text>
+      <rect class="zone" x="570" y="30" width="270" height="400" rx="12" stroke="#f59e0b"/>
+      <text class="zt" x="586" y="52" fill="#d68406">Build</text>
+      <rect class="zone" x="870" y="30" width="290" height="400" rx="12" stroke="#10b981"/>
+      <text class="zt" x="886" y="52" fill="#0e9f6e">Hosting + browser</text>
+      <rect class="zone" x="570" y="460" width="590" height="120" rx="12" stroke="#ec4899"/>
+      <text class="zt" x="586" y="482" fill="#db2777">Testing</text>
+
+      <!-- source boxes -->
+      <g class="box" transform="translate(44,72)">
+        <rect width="220" height="78"/>
+        <text class="t" x="14" y="26">Pages &amp; layouts</text>
+        <text class="d" x="14" y="46">src/pages/*.astro</text>
+        <text class="d" x="14" y="62">index, /c/&lt;component&gt;, /skills</text>
+      </g>
+      <g class="box" transform="translate(296,72)">
+        <rect width="220" height="78"/>
+        <text class="t" x="14" y="26">React components</text>
+        <text class="d" x="14" y="46">src/components/*</text>
+        <text class="d" x="14" y="62">used as islands (client:visible)</text>
+      </g>
+      <g class="box" transform="translate(44,184)">
+        <rect width="220" height="78"/>
+        <text class="t" x="14" y="26">Data loaders</text>
+        <text class="d" x="14" y="46">src/data/skills.ts etc.</text>
+        <text class="d" x="14" y="62">node:fs reads demo.json files</text>
+      </g>
+      <g class="box" transform="translate(296,184)">
+        <rect width="220" height="78"/>
+        <text class="t" x="14" y="26">Motion libraries</text>
+        <text class="d" x="14" y="46">GSAP (tweens, ScrollTrigger)</text>
+        <text class="d" x="14" y="62">Lenis (smooth scrolling)</text>
+      </g>
+      <g class="box" transform="translate(44,296)">
+        <rect width="472" height="110"/>
+        <text class="t" x="14" y="26">Demo folders (static)</text>
+        <text class="d" x="14" y="46">public/skills/&lt;skill&gt;/&lt;nn&gt;-&lt;slug&gt;/</text>
+        <text class="d" x="14" y="64">demo.json · without/ · with/ (index.html, mp4, thumb.jpg)</text>
+        <text class="d" x="14" y="82">Copied to the output as-is; their demo.json is read at build time</text>
+        <text class="d" x="14" y="98">to generate the skills pages.</text>
+      </g>
+
+      <!-- build -->
+      <g class="box" transform="translate(594,120)">
+        <rect width="222" height="96"/>
+        <text class="t" x="14" y="26">astro build</text>
+        <text class="d" x="14" y="46">Renders every page to HTML</text>
+        <text class="d" x="14" y="62">Bundles island JS (Vite)</text>
+        <text class="d" x="14" y="78">No server code: output: static</text>
+      </g>
+      <g class="box" transform="translate(594,270)">
+        <rect width="222" height="96"/>
+        <text class="t" x="14" y="26">dist/</text>
+        <text class="d" x="14" y="46">HTML, CSS, JS chunks</text>
+        <text class="d" x="14" y="62">+ everything from public/</text>
+        <text class="d" x="14" y="78">404.html for unknown paths</text>
+      </g>
+
+      <!-- hosting -->
+      <g class="box" transform="translate(894,120)">
+        <rect width="242" height="96"/>
+        <text class="t" x="14" y="26">Railway</text>
+        <text class="d" x="14" y="46">Builds from the repo (Node 22)</text>
+        <text class="d" x="14" y="62">runs npm run build</text>
+        <text class="d" x="14" y="78">serves dist/ as static files</text>
+      </g>
+      <g class="box" transform="translate(894,270)">
+        <rect width="242" height="120"/>
+        <text class="t" x="14" y="26">Browser</text>
+        <text class="d" x="14" y="46">Gets plain HTML first</text>
+        <text class="d" x="14" y="62">Islands hydrate when visible</text>
+        <text class="d" x="14" y="78">GSAP + Lenis run the motion</text>
+        <text class="d" x="14" y="94">Demos open in iframes</text>
+      </g>
+
+      <!-- testing -->
+      <g class="box" transform="translate(594,500)">
+        <rect width="250" height="64"/>
+        <text class="t" x="14" y="26">Playwright</text>
+        <text class="d" x="14" y="46">tests/*.spec.ts · desktop + mobile</text>
+      </g>
+      <g class="box" transform="translate(890,500)">
+        <rect width="246" height="64"/>
+        <text class="t" x="14" y="26">astro preview</text>
+        <text class="d" x="14" y="46">serves the built dist/ locally</text>
+      </g>
+
+      <!-- arrows -->
+      <path class="arrow" d="M264 111 H 296" />
+      <path class="arrow" d="M516 111 C 560 111, 560 150, 594 150" />
+      <path class="arrow" d="M264 223 C 400 223, 520 200, 594 185" />
+      <path class="arrow" d="M406 184 V 150" />
+      <path class="arrow" d="M516 350 C 560 350, 560 318, 594 318" />
+      <text class="alabel" x="522" y="372">copied</text>
+      <path class="arrow" d="M154 296 V 262" />
+      <text class="alabel" x="160" y="284">read at build</text>
+      <path class="arrow" d="M705 216 V 270" />
+      <text class="alabel" x="712" y="248">writes</text>
+      <path class="arrow" d="M816 318 C 856 318, 856 168, 894 168" />
+      <text class="alabel" x="842" y="244" transform="rotate(-90 842 244)">deploy</text>
+      <path class="arrow" d="M1015 216 V 270" />
+      <text class="alabel" x="1022" y="248">HTTPS</text>
+      <path class="arrow" d="M705 366 V 410 H 1013 V 500" />
+      <path class="arrow" d="M890 532 H 844" />
+      <text class="alabel" x="850" y="524">drives</text>
+    </svg>
+  </div>
+  <div class="legend">
+    <span style="color:#6b8afd">Source code</span>
+    <span style="color:#d68406">Build step</span>
+    <span style="color:#0e9f6e">Production</span>
+    <span style="color:#db2777">Tests</span>
+  </div>
+  <div class="notes">
+    <div><b>Islands</b>Astro sends static HTML and only hydrates the React components marked with a <code>client:*</code> directive, so most of the page ships no JavaScript.</div>
+    <div><b>Demos as data</b>Adding a demo means dropping a folder into <code>public/skills/</code>. The next build picks up its <code>demo.json</code>; no code changes.</div>
+    <div><b>Tests</b><code>npm test</code> builds the site, starts <code>astro preview</code> and runs Playwright against it in a desktop and a phone profile.</div>
+  </div>
+</div>
+</body>
+</html>

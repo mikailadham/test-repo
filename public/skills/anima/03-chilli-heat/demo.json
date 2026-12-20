@@ -1,0 +1,32 @@
+{
+  "skill": "anima",
+  "id": "03-chilli-heat",
+  "title": "Why sambal feels hot",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Show why sambal feels hot: what the chilli does to your nerves.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A red-hero page with a TRPV1 membrane drawing, a sambal slider, animated ions, a spike line and a list of tips."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "A cross-section of a pain-sensing nerve ending in the mouth: two of TRPV1's four subunits with their six helices around the pore, a temperature rule marking body heat and the channel's own 43 °C threshold, capsaicin dissolving into the membrane and docking by the gate, calcium and sodium pouring through, and an instrument counting the impulses leaving the fibre. Capsaicin is drawn as a correct skeletal formula."
+  },
+  "difference": "Plain Claude animated a generic channel; the skill built a figure where one gating curve drives the gate, the ion flow, the firing rate and the words in the readout at once, and says in the caption that the curve is illustrative rather than fitted.",
+  "interaction": "Move the tissue temperature slider (20–50 °C) and the sambal slider (0-5) and watch the gate, the ions and the spike train answer. Hover or tab to a part for a one-line explanation; Space pauses.",
+  "credits": [
+    {
+      "what": "anima skill: isometric SVG figure kit (blob, iso-kit), bio-audit and capture/line checks",
+      "source": "https://github.com/Garinmckayl/anima",
+      "license": "MIT"
+    },
+    {
+      "what": "Capsaicin skeletal formula, drawn by hand from the PubChem record (CID 1548943)",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/1548943",
+      "license": "PubChem data: public domain (US National Library of Medicine)"
+    }
+  ]
+}

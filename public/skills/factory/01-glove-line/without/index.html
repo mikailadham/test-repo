@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nitrile Glove Dipping Line - 100,000 gloves/hour</title>
+<style>
+  :root { --bg:#0f1720; --panel:#16212d; --line:#24364a; --text:#e6edf3; --muted:#8ea3b8; --accent:#3fb6a8; --warm:#f2a541; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding:22px 28px 8px; }
+  h1 { margin:0; font-size:26px; letter-spacing:.2px; }
+  header p { margin:6px 0 0; color:var(--muted); max-width:820px; }
+  .wrap { display:grid; grid-template-columns: 1fr 300px; gap:18px; padding:14px 28px 28px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  canvas { width:100%; height:auto; display:block; border-radius:8px; background:#0b121a; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .stat { background:#0f1924; border:1px solid var(--line); border-radius:10px; padding:10px; }
+  .stat b { display:block; font-size:22px; color:var(--accent); }
+  .stat span { color:var(--muted); font-size:12px; }
+  label { display:block; margin-top:14px; color:var(--muted); font-size:13px; }
+  input[type=range] { width:100%; }
+  h2 { font-size:16px; margin:0 0 10px; }
+  ol { margin:0; padding-left:20px; }
+  ol li { margin:6px 0; }
+  ol li small { color:var(--muted); display:block; }
+  .steps { margin-top:18px; }
+  .note { color:var(--muted); font-size:12.5px; margin-top:10px; }
+  @media (max-width: 820px) { .wrap { grid-template-columns:1fr; padding:10px 14px 20px; } header { padding:16px 14px 4px; } h1 { font-size:21px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Nitrile Glove Dipping Line &middot; 100,000 gloves / hour</h1>
+  <p>Nitrile examination gloves are made by dipping hand-shaped ceramic formers, carried on a chain, through a series of tanks and ovens. A modern double-former line runs at roughly 30,000&ndash;45,000 pieces an hour, so a 100,000/hour target means about three lines running side by side.</p>
+</header>
+
+<div class="wrap">
+  <div>
+    <div class="card">
+      <canvas id="c" width="1200" height="520"></canvas>
+      <div class="note">Animated schematic of one line. Each dot is a pair of formers moving around the loop. Colours show the state of the glove film.</div>
+    </div>
+
+    <div class="card steps">
+      <h2>Process steps</h2>
+      <ol>
+        <li>Former cleaning <small>Acid and alkali wash with brushes, then hot-water rinse to remove residue from the ceramic formers.</small></li>
+        <li>Coagulant dip <small>Calcium nitrate solution (with a release agent) coats the former so the latex gels evenly.</small></li>
+        <li>Drying oven <small>Dries the coagulant layer before the latex dip.</small></li>
+        <li>Nitrile latex dip <small>Compounded carboxylated NBR latex (with sulphur, zinc oxide, accelerators and pigment) forms the glove film.</small></li>
+        <li>Gelling &amp; pre-leaching <small>The wet film gels, then passes through hot-water tanks to leach out calcium nitrate and other water-soluble residues.</small></li>
+        <li>Beading <small>Brushes roll the cuff edge into a bead.</small></li>
+        <li>Curing oven <small>Vulcanisation at roughly 100&ndash;130&nbsp;&deg;C cross-links the nitrile for strength.</small></li>
+        <li>Post-leach &amp; surface treatment <small>Chlorination or polymer coating so the glove is easy to put on, then drying.</small></li>
+        <li>Stripping <small>Air jets and stripper rollers peel the finished gloves off the formers.</small></li>
+        <li>QC &amp; packing <small>AQL water-leak sampling (e.g. ASTM D6319 / EN 455), 100 gloves per box, 10 boxes per carton.</small></li>
+      </ol>
+    </div>
+  </div>
+
+  <aside>
+    <div class="card">
+      <h2>Plant output</h2>
+      <div class="stats">
+        <div class="stat"><b id="sPerHour">100,000</b><span>gloves / hour</span></div>
+        <div class="stat"><b id="sLines">3</b><span>lines needed</span></div>
+        <div class="stat"><b id="sBoxes">1,000</b><span>boxes / hour</span></div>
+        <div class="stat"><b id="sCartons">100</b><span>cartons / hour</span></div>
+        <div class="stat"><b id="sDay">2.4 M</b><span>gloves / day (24 h)</span></div>
+        <div class="stat"><b id="sTonnes">8.4 t</b><span>glove weight / day</span></div>
+      </div>
+      <label>Speed per line: <b id="lineSpeedLbl">36,000</b> pcs/h
+        <input id="lineSpeed" type="range" min="25000" max="50000" step="1000" value="36000">
+      </label>
+      <label>Glove weight: <b id="weightLbl">3.5</b> g
+        <input id="weight" type="range" min="2.5" max="6" step="0.1" value="3.5">
+      </label>
+      <label>Rejects: <b id="rejLbl">2</b> %
+        <input id="rej" type="range" min="0" max="8" step="0.5" value="2">
+      </label>
+      <div class="note">Lines needed = 100,000 &divide; (line speed &times; (1 &minus; reject rate)), rounded up.</div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h2>Counter (this session)</h2>
+      <div class="stats">
+        <div class="stat"><b id="cGloves">0</b><span>gloves made</span></div>
+        <div class="stat"><b id="cBoxes">0</b><span>boxes packed</span></div>
+      </div>
+      <div class="note">Counts at the real plant rate of 100,000 per hour (about 28 per second).</div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+const W = c.width, H = c.height;
+
+// Stations laid out along the top run of a loop
+const stations = [
+  { name:'Clean', color:'#4a7fb5' },
+  { name:'Coagulant', color:'#6f8fb0' },
+  { name:'Dry', color:'#c87a3a' },
+  { name:'Latex dip', color:'#3a7fd0' },
+  { name:'Leach', color:'#3fa0b6' },
+  { name:'Bead', color:'#7a7aa8' },
+  { name:'Cure oven', color:'#d0543a' },
+  { name:'Chlorinate', color:'#5fae6a' },
+  { name:'Strip', color:'#b59b3a' },
+];
+
+// loop geometry: rounded rectangle path
+const L = { x:70, y:140, w:W-140, h:240, r:110 };
+function pathPoint(t) {
+  // t in [0,1): position along loop perimeter (top straight left->right, right arc, bottom right->left, left arc)
+  const straight = L.w - 2*L.r;
+  const arc = Math.PI * L.r;
+  const total = 2*straight + 2*arc;
+  let d = t * total;
+  const cy = L.y + L.h/2;
+  if (d < straight) return { x: L.x + L.r + d, y: L.y + L.h/2 - L.r, seg:0, f:d/straight };
+  d -= straight;
+  if (d < arc) { const a = -Math.PI/2 + d/L.r; return { x: L.x + L.w - L.r + Math.cos(a)*L.r, y: cy + Math.sin(a)*L.r, seg:1 }; }
+  d -= arc;
+  if (d < straight) return { x: L.x + L.w - L.r - d, y: cy + L.r, seg:2, f:d/straight };
+  d -= straight;
+  const a = Math.PI/2 + d/L.r; return { x: L.x + L.r + Math.cos(a)*L.r, y: cy + Math.sin(a)*L.r, seg:3 };
+}
+
+const N = 90;
+let offset = 0;
+let gloves = 0, last = performance.now();
+
+function stationIndexAt(f) { return Math.min(stations.length-1, Math.floor(f * stations.length)); }
+
+function draw(now) {
+  const dt = (now - last) / 1000; last = now;
+  offset = (offset + dt * 0.035) % 1;
+  gloves += dt * 100000 / 3600;
+  document.getElementById('cGloves').textContent = Math.floor(gloves).toLocaleString();
+  document.getElementById('cBoxes').textContent = Math.floor(gloves/100).toLocaleString();
+
+  ctx.clearRect(0,0,W,H);
+  // title
+  ctx.fillStyle = '#8ea3b8'; ctx.font = '600 18px system-ui, sans-serif';
+  ctx.fillText('One double-former line (schematic)', 24, 36);
+
+  // station blocks on top run
+  const straight = L.w - 2*L.r;
+  const sw = straight / stations.length;
+  stations.forEach((s, i) => {
+    const x = L.x + L.r + i*sw;
+    ctx.fillStyle = s.color + '33';
+    ctx.strokeStyle = s.color;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(x+3, L.y + L.h/2 - L.r - 42, sw-6, 84, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e6edf3'; ctx.font = '600 15px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(s.name, x + sw/2, L.y + L.h/2 - L.r - 52);
+  });
+  ctx.textAlign = 'left';
+
+  // chain loop
+  ctx.strokeStyle = '#2c4258'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.roundRect(L.x, L.y + L.h/2 - L.r, L.w, 2*L.r, L.r); ctx.stroke();
+
+  // return run label
+  ctx.fillStyle = '#5d738a'; ctx.font = '14px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Return run: clean formers go back to the start', W/2, L.y + L.h/2 + L.r + 36);
+  ctx.textAlign = 'left';
+
+  // formers
+  for (let i = 0; i < N; i++) {
+    const t = (i / N + offset) % 1;
+    const p = pathPoint(t);
+    let col = '#9fb3c8';
+    if (p.seg === 0) {
+      const si = stationIndexAt(p.f);
+      col = si < 3 ? '#c9d6e3' : si < 6 ? '#4f8ee0' : '#2f6fcf';
+    } else if (p.seg === 1) col = '#2f6fcf';
+    else col = '#c9d6e3';
+    // draw a little hand shape (two ovals for a pair of formers)
+    for (const dx of [-5, 5]) {
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.ellipse(p.x + dx, p.y, 4, 9, 0, 0, Math.PI*2); ctx.fill();
+    }
+  }
+
+  // legend
+  const lg = [['#c9d6e3','Bare / coagulant-coated former'],['#4f8ee0','Wet nitrile film'],['#2f6fcf','Cured glove']];
+  lg.forEach((l, i) => {
+    ctx.fillStyle = l[0]; ctx.beginPath(); ctx.arc(34 + i*300, H-28, 7, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#8ea3b8'; ctx.font = '14px system-ui, sans-serif'; ctx.fillText(l[1], 48 + i*300, H-23);
+  });
+
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+// calculator
+const fmt = n => Math.round(n).toLocaleString();
+function calc() {
+  const sp = +lineSpeed.value, w = +weight.value, rej = +rej_.value/100;
+  lineSpeedLbl.textContent = fmt(sp); weightLbl.textContent = w.toFixed(1); rejLbl.textContent = (rej*100).toFixed(1).replace('.0','');
+  const good = sp * (1 - rej);
+  sLines.textContent = Math.ceil(100000 / good);
+  sDay.textContent = (2.4).toFixed(1) + ' M';
+  sTonnes.textContent = (100000*24*w/1e6).toFixed(1) + ' t';
+}
+const lineSpeed = document.getElementById('lineSpeed');
+const weight = document.getElementById('weight');
+const rej_ = document.getElementById('rej');
+const lineSpeedLbl = document.getElementById('lineSpeedLbl'), weightLbl = document.getElementById('weightLbl'), rejLbl = document.getElementById('rejLbl');
+const sLines = document.getElementById('sLines'), sDay = document.getElementById('sDay'), sTonnes = document.getElementById('sTonnes');
+[lineSpeed, weight, rej_].forEach(el => el.addEventListener('input', calc));
+calc();
+</script>
+</body>
+</html>

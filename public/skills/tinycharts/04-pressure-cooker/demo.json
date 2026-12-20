@@ -1,0 +1,57 @@
+{
+  "skill": "tinycharts",
+  "id": "04-pressure-cooker",
+  "title": "A pressure cooker: build pressure, cook, let it out safely",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Draw how a pressure cooker builds pressure, cooks and lets it out safely.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A labelled SVG cooker (gasket, weight, float lock, safety plug) with live pressure and temperature read-outs, buttons for heat, lower heat, quick release, open lid and reset, and a numbered list of the steps that lights up as it goes. The lid refuses to open while there is pressure."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "A hand-drawn flowchart around a cooker on the hob, with a statechart behind it: lid on, heating, the float popping up, the weight lifting at full pressure, cooking on low heat, then natural release or a quick release under the cold tap, and the lid coming off only once the float has dropped. A gauge tracks the pressure. 'Heat on' is refused with no water inside and 'lift the lid' is refused while the float is up, each with a one-line reason."
+  },
+  "difference": "Without is a working dial with a list of steps beside it. With draws the whole route as a flowchart you walk through, with both ways to let the pressure out, and explains each 'no' in one line.",
+  "interaction": "Without: the five buttons. With: press the event buttons (or ▶ Play all); open 'The logic' for the checked rules and flow chart.",
+  "credits": [
+    {
+      "what": "Drawing kit, page shell, 'The logic' panel and the statechart check script (with): Tinycharts, free version, downloaded 20 Dec 2026 (tinycharts.zip, last modified 17 Dec 2026; the files carry no version number)",
+      "source": "Tinycharts by April Zhu (https://april-zhu.com/tinycharts)",
+      "license": "© 2026 April Zhu. Free skill, for personal, non-commercial use"
+    },
+    {
+      "what": "Pen line, pencil texture and figure code inside the Tinycharts kit (with)",
+      "source": "statechart-art by Kevin T. Ngo (github.com/kevintngo/statechart-art), via Tinycharts",
+      "license": "MIT (notice kept in the page source)"
+    },
+    {
+      "what": "Credited by Tinycharts: its example models were checked with this statechart skill",
+      "source": "statechart skill in pstack by Lauren Tan (github.com/cursor/plugins/tree/main/pstack)",
+      "license": "MIT (notice kept in the page source)"
+    },
+    {
+      "what": "Flow chart in 'The logic' panel (with), drawn at build time",
+      "source": "pele 1.13.0 (npm, pele.run)",
+      "license": "MIT"
+    },
+    {
+      "what": "Fonts (with): Gaegu, DM Sans, Young Serif, subset to the letters used",
+      "source": "Google Fonts, served locally",
+      "license": "SIL Open Font License 1.1 (texts in with/fonts/)"
+    },
+    {
+      "what": "How pressure cooking works (higher boiling point, float valve and weight, natural, cold-water and quick release)",
+      "source": "Wikipedia, 'Pressure cooking'",
+      "license": "Facts, cited (article text CC BY-SA 4.0)"
+    },
+    {
+      "what": "Without: page, drawing and code",
+      "source": "Written for this demo in one pass, system fonts",
+      "license": "Own work"
+    }
+  ]
+}
