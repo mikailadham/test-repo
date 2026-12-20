@@ -1,0 +1,46 @@
+{
+  "skill": "factory",
+  "id": "03-frozen-roti-canai",
+  "title": "Frozen roti canai, 20,000 an hour",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "A factory that makes 20,000 frozen roti canai an hour.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A warm cream page with an animated canvas conveyor (mixer to spiral freezer and packing), eight numbered step cards, line numbers (1.7 t of dough an hour, 4,000 packs) and sliders for piece weight and pack size."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "A 3D frozen-food plant: three dough mixers, three make-up lines (sheet and stretch, relaxing spiral, cut and coil, press and film), baggers, one large spiral freezer, a metal detector and carton robots, run by a discrete-event simulation with a live HUD. One CSS rule was added afterwards to hide the corner labels on narrow screens, where they collided with the prompt."
+  },
+  "difference": "Plain Claude explained the steps and multiplied 20,000 by 85 g. The skill sizes and runs the line: at 10,000 an hour per make-up line it needs three of them, and the simulation shows the spiral freezer and the carton robots both topping out at 24,000 an hour, so a second freezer on its own gains nothing.",
+  "interaction": "Drag to orbit and scroll to zoom. The HUD shows throughput over the last 4 production hours against the target, takt, WIP, lead time, the bottleneck and one bar per station (busy, blocked, starved, down). Click a station on the floor or in the list to open the inspector: change the number of machines with minus and plus, drag the cycle-time and buffer sliders, read the sizing formula, and get a 3-day forecast from the same simulation. The speed buttons at the bottom left change how fast production time runs. Try this: add a second Spiral freezer. The forecast stays at about 384,000 a day because Carton + palletise takes over; add a third carton robot as well and it rises to about 421,000, with Press + film as the new limit.",
+  "credits": [
+    {
+      "what": "Factory skill: page runtime, discrete-event simulation engine, 3D machine kit, build and check scripts (all inlined into with/index.html by its build script)",
+      "source": "https://github.com/AirsupHQ/factory-skill",
+      "license": "MIT"
+    },
+    {
+      "what": "three.js r185 and the addons the skill uses, bundled into the page by the skill",
+      "source": "https://github.com/mrdoob/three.js",
+      "license": "MIT"
+    }
+  ],
+  "sources": [
+    {
+      "what": "Automatic paratha line flow and a 150 kg-flour mixer; up to 10,800 pieces an hour",
+      "source": "https://www.anko.com.tw/en/integrated-production-line/integrated-production-line-plain-paratha.html"
+    },
+    {
+      "what": "Complete paratha line rated 6,000-7,500 pieces an hour",
+      "source": "https://lianhuat.com/equipment-categories/make-up/products/complete-paratha-line-type-l"
+    },
+    {
+      "what": "A 35 m resting unit giving about 10 min of dough relaxation",
+      "source": "https://www.chenpinmachine.com/news/process-deep-dive-how-the-lacha-paratha-making-machine-fully-automatic-company-achieves-perfect-layering"
+    }
+  ]
+}

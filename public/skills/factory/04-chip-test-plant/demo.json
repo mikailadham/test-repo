@@ -1,0 +1,32 @@
+{
+  "skill": "factory",
+  "id": "04-chip-test-plant",
+  "title": "Chip assembly and test plant in Penang",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "A chip assembly and test plant in Penang that packages a million chips a day.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A dark dashboard: ten process-step tiles with machine counts and utilisation bars, a capacity table worked back through step yields, and sliders for output, OEE, wires per chip and test time."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "A 3D back-end plant laid out as a three-row hall: wafer saws, die attach, cure ovens, a floor of 23 wire bonders, mould presses, post-mould cure, laser marking, package saws, test cells and tape and reel, run by a discrete-event simulation with a live HUD. One CSS rule was added afterwards to hide the corner labels on narrow screens, where they collided with the prompt."
+  },
+  "difference": "Plain Claude computed a static machine table from assumed rates. The skill turns the same kind of numbers into a running plant that forecasts about 1.12 to 1.14 million chips a day, with the 23 wire bonders and the 7 package saws neck and neck as the constraint, so adding three bonders barely helps and taking three away drops output to about 1.02 million.",
+  "interaction": "Drag to orbit and scroll to zoom. The HUD shows throughput over the last 4 production hours against the target, takt, WIP, lead time, the bottleneck and one bar per station (busy, blocked, starved, down). Click a station on the floor or in the list to open the inspector: change the number of machines with minus and plus, drag the cycle-time and buffer sliders, read the sizing formula, and get a 3-day forecast from the same simulation. The speed buttons at the bottom left change how fast production time runs. Try this: click Wire bonders and press minus three times (20 bonders). The forecast drops to about 1.02 million a day, just above target.",
+  "credits": [
+    {
+      "what": "Factory skill: page runtime, discrete-event simulation engine, 3D machine kit, build and check scripts (all inlined into with/index.html by its build script)",
+      "source": "https://github.com/AirsupHQ/factory-skill",
+      "license": "MIT"
+    },
+    {
+      "what": "three.js r185 and the addons the skill uses, bundled into the page by the skill",
+      "source": "https://github.com/mrdoob/three.js",
+      "license": "MIT"
+    }
+  ]
+}

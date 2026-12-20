@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1 Composites Shop - 40 front-wing elements a week</title>
+<style>
+  :root { --bg:#111214; --card:#1a1c20; --line:#2c2f36; --ink:#eceef2; --muted:#9aa0ab; --a:#e8463a; --b:#f0b429; --c:#4cc3d9; --d:#8fd16a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14.5px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding:22px 28px 6px; }
+  h1 { margin:0; font-size:26px; }
+  h1 span { color:var(--a); }
+  header p { color:var(--muted); margin:6px 0 0; max-width:880px; }
+  main { display:grid; grid-template-columns:1fr 300px; gap:18px; padding:16px 28px 28px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  h2 { margin:0 0 12px; font-size:15px; }
+  .pipe { display:grid; grid-template-columns:repeat(7, 1fr); gap:8px; }
+  .p { background:#141518; border:1px solid var(--line); border-top:3px solid var(--c); border-radius:8px; padding:10px; }
+  .p b { font-size:13px; display:block; }
+  .p small { color:var(--muted); font-size:11.5px; display:block; margin-top:3px; }
+  .p .t { color:var(--b); font-weight:700; margin-top:6px; font-size:13px; }
+  .gantt { position:relative; margin-top:6px; }
+  .row { display:grid; grid-template-columns:110px 1fr; align-items:center; gap:8px; margin:6px 0; }
+  .row span { color:var(--muted); font-size:12.5px; }
+  .lane { position:relative; height:24px; background:#141518; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  .blk { position:absolute; top:3px; height:16px; border-radius:4px; font-size:10px; line-height:16px; color:#111; padding-left:4px; white-space:nowrap; overflow:hidden; }
+  .days { display:grid; grid-template-columns:110px repeat(5, 1fr); gap:0; color:var(--muted); font-size:11px; margin-left:0; }
+  .days div { text-align:left; padding-left:8px; }
+  .now { position:absolute; top:0; bottom:0; width:2px; background:var(--a); }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  td { padding:6px 4px; border-bottom:1px solid var(--line); }
+  td:last-child { text-align:right; font-weight:600; }
+  label { display:block; margin-top:12px; color:var(--muted); font-size:12.5px; }
+  input[type=range] { width:100%; }
+  .muted { color:var(--muted); font-size:12.5px; }
+  @media (max-width:880px) { main { grid-template-columns:1fr; padding:12px 14px 20px; } .pipe { grid-template-columns:repeat(2, 1fr); } header { padding:16px 14px 4px; } h1 { font-size:21px; } .row { grid-template-columns:80px 1fr; } .days { grid-template-columns:80px repeat(5, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>F1 composites shop &middot; <span>40</span> carbon front-wing elements a week</h1>
+  <p>Front wings are made from carbon-fibre prepreg laid by hand into moulds and cured in an autoclave. Teams make many versions over a season, for new upgrades, track-specific levels of downforce and to replace crash damage. This page sizes a shop for 40 wing elements a week on two shifts.</p>
+</header>
+<main>
+  <div>
+    <div class="card">
+      <h2>Process for one element</h2>
+      <div class="pipe">
+        <div class="p"><b>Ply cutting</b><small>CNC cutter nests plies from frozen prepreg roll</small><div class="t" id="tCut">0.5 h</div></div>
+        <div class="p"><b>Kitting</b><small>Plies bagged in order, out-life logged</small><div class="t">0.3 h</div></div>
+        <div class="p"><b>Lay-up</b><small>Hand laminating in a clean room, debulked under vacuum</small><div class="t" id="tLay">8 h</div></div>
+        <div class="p"><b>Bagging</b><small>Release film, breather, vacuum bag, leak check</small><div class="t">1 h</div></div>
+        <div class="p"><b>Autoclave</b><small>~120&ndash;180&nbsp;&deg;C at ~6&ndash;7 bar</small><div class="t" id="tAc">6 h</div></div>
+        <div class="p"><b>Trim &amp; NDT</b><small>5-axis CNC trim, ultrasonic scan</small><div class="t">2 h</div></div>
+        <div class="p"><b>Finish</b><small>Bond inserts, paint, inspect, weigh</small><div class="t">3 h</div></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h2>One week, simplified schedule</h2>
+      <div class="days"><div></div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div></div>
+      <div class="gantt" id="gantt"></div>
+      <p class="muted">Each block is one autoclave load. Lay-up runs ahead of the autoclave so a full load of bagged parts is ready for every cycle.</p>
+    </div>
+  </div>
+  <aside>
+    <div class="card">
+      <h2>Shop sizing</h2>
+      <table>
+        <tr><td>Elements / week</td><td id="oEl">40</td></tr>
+        <tr><td>Lay-up hours / week</td><td id="oLay"></td></tr>
+        <tr><td>Laminators per shift</td><td id="oLam"></td></tr>
+        <tr><td>Autoclave cycles / week</td><td id="oCyc"></td></tr>
+        <tr><td>Autoclaves</td><td id="oAc"></td></tr>
+        <tr><td>Autoclave utilisation</td><td id="oUtil"></td></tr>
+      </table>
+      <label>Elements per week: <b id="lEl">40</b><input id="el" type="range" min="10" max="80" value="40"></label>
+      <label>Lay-up hours per element: <b id="lLay">8</b><input id="lay" type="range" min="3" max="16" value="8"></label>
+      <label>Elements per autoclave load: <b id="lLoad">4</b><input id="load" type="range" min="1" max="10" value="4"></label>
+      <label>Autoclave cycle (incl. load/unload): <b id="lCyc">6</b> h<input id="cyc" type="range" min="3" max="12" value="6"></label>
+      <p class="muted">Two 8-hour shifts, 5 days. Laminators assumed 85% productive.</p>
+    </div>
+  </aside>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const colors = ['#4cc3d9','#8fd16a','#f0b429','#e8463a'];
+function update() {
+  const el = +$('el').value, lay = +$('lay').value, load = +$('load').value, cyc = +$('cyc').value;
+  $('lEl').textContent = el; $('lLay').textContent = lay; $('lLoad').textContent = load; $('lCyc').textContent = cyc;
+  $('tLay').textContent = lay + ' h'; $('tAc').textContent = cyc + ' h';
+  $('oEl').textContent = el;
+  const layH = el * lay;
+  $('oLay').textContent = layH + ' h';
+  const shiftHours = 2 * 8 * 5;
+  const lam = Math.ceil(layH / (shiftHours * 0.85) );
+  $('oLam').textContent = Math.ceil(lam / 2) + ' (' + lam + ' total)';
+  const cycles = Math.ceil(el / load);
+  $('oCyc').textContent = cycles;
+  const avail = 24 * 5; // autoclave can run overnight
+  const acs = Math.max(1, Math.ceil(cycles * cyc / (avail * 0.75)));
+  $('oAc').textContent = acs;
+  $('oUtil').textContent = Math.round(cycles * cyc / (acs * avail) * 100) + '%';
+  // gantt
+  const g = $('gantt'); g.innerHTML = '';
+  for (let a = 0; a < acs; a++) {
+    const row = document.createElement('div'); row.className = 'row';
+    row.innerHTML = `<span>Autoclave ${a+1}</span><div class="lane"></div>`;
+    const lane = row.querySelector('.lane');
+    let t = 6; // first cycle starts Monday 06:00 after the first layups
+    for (let k = a; k < cycles; k += acs) {
+      const b = document.createElement('div'); b.className = 'blk';
+      b.style.left = (t / avail * 100) + '%';
+      b.style.width = (cyc / avail * 100 - 0.4) + '%';
+      b.style.background = colors[k % colors.length];
+      b.textContent = 'L' + (k+1);
+      lane.appendChild(b);
+      t += cyc;
+      if (t + cyc > avail) break;
+    }
+    g.appendChild(row);
+  }
+  const lamRow = document.createElement('div'); lamRow.className = 'row';
+  lamRow.innerHTML = `<span>Lay-up room</span><div class="lane"></div>`;
+  const lane = lamRow.querySelector('.lane');
+  for (let d = 0; d < 5; d++) {
+    const b = document.createElement('div'); b.className = 'blk';
+    b.style.left = ((d*24 + 6) / avail * 100) + '%';
+    b.style.width = (16 / avail * 100) + '%';
+    b.style.background = '#6b7280'; b.style.color = '#eee';
+    b.textContent = '2 shifts';
+    lane.appendChild(b);
+  }
+  g.appendChild(lamRow);
+  const now = document.createElement('div'); now.className = 'now'; now.id = 'now'; g.appendChild(now);
+}
+['el','lay','load','cyc'].forEach(id => $(id).addEventListener('input', update));
+update();
+let t0 = performance.now();
+function tick(now) {
+  const f = ((now - t0) / 20000) % 1;
+  const n = $('now'); if (n) n.style.left = `calc(118px + (100% - 118px) * ${f})`;
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
