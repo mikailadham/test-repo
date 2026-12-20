@@ -23,5 +23,18 @@
       "source": "https://github.com/danielwh2/ply2d (danielwh2/sprite-stacking)",
       "license": "MIT, (c) 2026 Daniel White"
     }
-  ]
+  ],
+  "sound": {
+    "note": "A late-night stall: people talking, the ceiling fan, a sizzling griddle, roti dough slapped and folded every few seconds, glasses set down, and a road beyond.",
+    "files": [
+      "sprite-stacking/glass-1",
+      "sprite-stacking/glass-2",
+      "sprite-stacking/murmur",
+      "sprite-stacking/slap-1",
+      "sprite-stacking/slap-2",
+      "sprite-stacking/traffic",
+      "visualize/fan",
+      "visualize/rain-heavy"
+    ]
+  }
 }

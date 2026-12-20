@@ -273,5 +273,44 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 </script>
+<!-- lab-sound -->
+<script src="/sound/kit.js"></script>
+<script>
+// Sound (off until the speaker button is tapped): birds and wind in the palms by day, crickets at night.
+(function () {
+  // After a mouse or touch tap on the speaker button, give the keys back to the demo (keyboard users keep focus).
+  document.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('.lab-sound-btn'); if (b && e.detail > 0) b.blur(); }, true);
+  var L = window.LabSound;
+  if (!L || typeof night === 'undefined') return;
+  L.button({ corner: 'tr', y: 56 });
+  var s = L.scope(), last = performance.now();
+  // A loop whose level eases toward a target (0..1) times its own maximum.
+  function bed(name, max, filter) { var h = s.loop(name, { gain: 0, filter: filter }); h.cur = 0; h.max = max; return h; }
+  function ease(h, target, dt, tau, extra) {
+    h.cur += (target - h.cur) * Math.min(1, dt / (tau || 0.6));
+    var o = extra || {}; o.gain = h.cur * h.max; h.set(o, 0.08);
+  }
+  var birds = bed('sprite-stacking/birds', 0.32), crk = bed('visualize/crickets', 0.34);
+  var palms = bed('visualize/wind-loop', 0.22, { type: 'lowpass', freq: 1400, q: 0.5 });
+  var T = 0;
+  function ambience(dt, night) {
+    T += dt;
+    var day = night ? 0 : 1;
+    ease(birds, day, dt, 1.5);
+    ease(crk, 1 - day, dt, 1.5);
+    // the palm fronds sway with this same slow wave
+    var sway = 0.55 + 0.45 * Math.abs(Math.sin(T * 1.1));
+    ease(palms, (0.5 + 0.5 * day) * sway, dt, 0.4, { filter: { freq: 900 + 700 * sway } });
+  }
+  function frame(now) {
+    var dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+    last = now;
+    ambience(dt, !!night);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<!-- /lab-sound -->
 </body>
 </html>

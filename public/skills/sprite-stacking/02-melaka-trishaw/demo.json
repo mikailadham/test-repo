@@ -28,5 +28,16 @@
       "source": "https://github.com/danielwh2/sprite-stacking (skills/sprite-stacking/scripts)",
       "license": "MIT, (c) 2026 Daniel White"
     }
-  ]
+  ],
+  "sound": {
+    "note": "An evening breeze that rises and falls with the pinwheels, birds and a distant street (crickets at night); tap the trishaw to ring its bell, and turning it clicks like a freewheel.",
+    "files": [
+      "sprite-stacking/bell",
+      "sprite-stacking/birds",
+      "sprite-stacking/tick",
+      "sprite-stacking/traffic",
+      "visualize/crickets",
+      "visualize/wind-loop"
+    ]
+  }
 }

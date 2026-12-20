@@ -221,5 +221,52 @@ $('reset').onclick = reset;
 $('fast').onchange = () => { if (timer) { clearInterval(timer); timer = setInterval(tick, $('fast').checked ? 25 : 120); } };
 reset();
 </script>
+<!-- lab-sound -->
+<script src="/sound/kit.js" data-button="br"></script>
+<script>
+// Sound (off until the speaker button is tapped): heater hum, simmer and boil, steam, the cook switch and the thermostat snap.
+(function () {
+  var L = window.LabSound;
+  if (!L || typeof phase === 'undefined') return;
+  var s = L.scope(), last = performance.now(), prev = phase, prevWarm = false;
+  // A loop whose level eases toward a target (0..1) times its own maximum.
+  function bed(name, max, filter) { var h = s.loop(name, { gain: 0, filter: filter }); h.cur = 0; h.max = max; return h; }
+  function ease(h, target, dt, tau, extra) {
+    h.cur += (target - h.cur) * Math.min(1, dt / (tau || 0.6));
+    var o = extra || {}; o.gain = h.cur * h.max; h.set(o, 0.08);
+  }
+  var hum = s.tone({ freq: 100, type: 'triangle', gain: 0, filter: { type: 'lowpass', freq: 420, q: 0.7 } });
+  var humCur = 0;
+  var steam = bed('visualize/hiss', 0.3, { type: 'highpass', freq: 900, q: 0.5 });
+  var boil = bed('visualize/boil', 0.5);
+  // heaterOn, tempC, boiling (0..1), steaming (0..1)
+  function cook(dt, heater, tempC, boiling, steaming) {
+    humCur += ((heater ? 0.05 : 0) - humCur) * Math.min(1, dt / 0.15);
+    hum.set({ gain: humCur }, 0.05);
+    var simmer = Math.max(0, Math.min(1, (tempC - 88) / 12));
+    ease(boil, Math.max(boiling, heater ? simmer * 0.35 : 0), dt, 0.8);
+    ease(steam, Math.max(steaming, heater ? simmer * 0.4 : 0), dt, 0.8, { rate: 0.85 + 0.3 * steaming });
+  }
+  function frame(now) {
+    var dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+    last = now;
+    var p = phase, running = !!timer;
+    if (p !== prev) {
+      if (prev === 'idle' && p === 'heating') s.play('visualize/switch-press', { gain: 0.6 });
+      if (p === 'tripped') s.play('visualize/switch-clack', { gain: 0.65 });
+    }
+    prev = p;
+    var w = !!warmHeaterOn;
+    if (running && p === 'warm' && w !== prevWarm) s.play('sprite-stacking/tick', { gain: 0.3, rate: w ? 1 : 0.8 });
+    prevWarm = w;
+    var heater = running && (p === 'heating' || p === 'boiling' || p === 'drying' || (p === 'warm' && w));
+    cook(dt, heater, +temp || 0, running && p === 'boiling' ? 1 : 0,
+      !running ? 0 : p === 'boiling' ? 1 : p === 'drying' ? 0.4 : p === 'tripped' ? 0.15 : 0);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<!-- /lab-sound -->
 </body>
 </html>

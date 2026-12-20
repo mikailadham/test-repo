@@ -48,5 +48,16 @@
       "source": "https://patents.google.com/patent/US4241288A/en",
       "license": "Public domain (US patent text)"
     }
-  ]
+  ],
+  "sound": {
+    "note": "The heater hums while it is on, the water simmers then boils with steam, the cook switch clicks down and snaps back up when the thermostat trips, and the keep-warm heater ticks on and off.",
+    "files": [
+      "sprite-stacking/tick",
+      "visualize/boil",
+      "visualize/confirm",
+      "visualize/hiss",
+      "visualize/switch-clack",
+      "visualize/switch-press"
+    ]
+  }
 }

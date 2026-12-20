@@ -38,5 +38,13 @@
       "source": "https://en.wikipedia.org",
       "license": "CC BY-SA 4.0"
     }
-  ]
+  ],
+  "sound": {
+    "note": "Each train's electric motor whines higher as it speeds up and the wheels rumble with speed; brakes hiss as a train slows, and on the article the doors chime when the leading train stops at a station.",
+    "files": [
+      "visualize/confirm",
+      "visualize/door-chime",
+      "visualize/hiss"
+    ]
+  }
 }

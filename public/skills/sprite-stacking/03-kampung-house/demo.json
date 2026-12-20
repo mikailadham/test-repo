@@ -23,5 +23,15 @@
       "source": "https://github.com/danielwh2/ply2d (danielwh2/sprite-stacking)",
       "license": "MIT, (c) 2026 Daniel White"
     }
-  ]
+  ],
+  "sound": {
+    "note": "Birds and wind in the palms by day, crickets at night; the hens cluck now and then as they peck.",
+    "files": [
+      "sprite-stacking/birds",
+      "sprite-stacking/cluck-1",
+      "sprite-stacking/cluck-2",
+      "visualize/crickets",
+      "visualize/wind-loop"
+    ]
+  }
 }

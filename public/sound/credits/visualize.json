@@ -1,0 +1,326 @@
+[
+  {
+    "file": "visualize/boil.mp3",
+    "what": "water boiling in a pot, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/30-cc0-sfx-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "looped with a 0.4s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/visualize/03-rice-cooker/with/",
+      "/skills/visualize/03-rice-cooker/without/"
+    ],
+    "bytes": 49886
+  },
+  {
+    "file": "visualize/cicadas.mp3",
+    "what": "chorus of cicadas in tropical heat, loop",
+    "author": "Components lab",
+    "source": "",
+    "license": "Own work (made in code)",
+    "licenseUrl": "",
+    "changes": "generated in code (numpy): pulsed narrow-band noise near 5-6 kHz; MP3",
+    "usedIn": [
+      "/skills/visualize/02-kl-afternoon-storm/with/",
+      "/skills/visualize/02-kl-afternoon-storm/without/"
+    ],
+    "bytes": 72769
+  },
+  {
+    "file": "visualize/compressor.mp3",
+    "what": "electric motor hum, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/30-cc0-sfx-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "looped with a 0.5s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/sprite-stacking/05-night-city-block/with/",
+      "/skills/sprite-stacking/05-night-city-block/without/",
+      "/skills/visualize/04-split-aircon/with/",
+      "/skills/visualize/04-split-aircon/without/"
+    ],
+    "bytes": 63052
+  },
+  {
+    "file": "visualize/confirm.mp3",
+    "what": "soft two-note confirmation",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/visualize/01-f1-drs-downforce/with/",
+      "/skills/visualize/02-kl-afternoon-storm/with/",
+      "/skills/visualize/03-rice-cooker/with/",
+      "/skills/visualize/04-split-aircon/with/",
+      "/skills/visualize/05-driverless-lrt/with/"
+    ],
+    "bytes": 4433
+  },
+  {
+    "file": "visualize/crickets.mp3",
+    "what": "crickets at night, loop",
+    "author": "Wolfgang_",
+    "source": "https://opengameart.org/content/crickets-ambient-noise-loopable",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 2s to 8s, looped with a 0.8s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/sprite-stacking/02-melaka-trishaw/with/",
+      "/skills/sprite-stacking/02-melaka-trishaw/without/",
+      "/skills/sprite-stacking/03-kampung-house/with/",
+      "/skills/sprite-stacking/03-kampung-house/without/",
+      "/skills/visualize/02-kl-afternoon-storm/with/",
+      "/skills/visualize/02-kl-afternoon-storm/without/"
+    ],
+    "bytes": 72769
+  },
+  {
+    "file": "visualize/door-chime.mp3",
+    "what": "two-tone train door chime",
+    "author": "Components lab",
+    "source": "",
+    "license": "Own work (made in code)",
+    "licenseUrl": "",
+    "changes": "generated in code (numpy): two decaying bell tones; MP3",
+    "usedIn": [
+      "/skills/visualize/05-driverless-lrt/without/"
+    ],
+    "bytes": 26063
+  },
+  {
+    "file": "visualize/drip.mp3",
+    "what": "small water drop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, speed x1.4, levelled, MP3",
+    "usedIn": [
+      "/skills/visualize/04-split-aircon/with/",
+      "/skills/visualize/04-split-aircon/without/"
+    ],
+    "bytes": 6941
+  },
+  {
+    "file": "visualize/fan.mp3",
+    "what": "large electric fan running, loop",
+    "author": "Kresiek The Furry",
+    "source": "https://opengameart.org/content/sound-effect-large-fan-loop",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 4s to 10s, looped with a 0.5s crossfade, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/sprite-stacking/04-mamak-stall/with/",
+      "/skills/sprite-stacking/04-mamak-stall/without/",
+      "/skills/visualize/04-split-aircon/with/",
+      "/skills/visualize/04-split-aircon/without/"
+    ],
+    "bytes": 72769
+  },
+  {
+    "file": "visualize/hiss.mp3",
+    "what": "steady hiss of steam or gas, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/30-cc0-sfx-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "looped with a 0.3s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/visualize/03-rice-cooker/with/",
+      "/skills/visualize/03-rice-cooker/without/",
+      "/skills/visualize/04-split-aircon/with/",
+      "/skills/visualize/04-split-aircon/without/",
+      "/skills/visualize/05-driverless-lrt/with/",
+      "/skills/visualize/05-driverless-lrt/without/"
+    ],
+    "bytes": 19793
+  },
+  {
+    "file": "visualize/latch.mp3",
+    "what": "metal latch clacking",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/visualize/01-f1-drs-downforce/with/",
+      "/skills/visualize/01-f1-drs-downforce/without/"
+    ],
+    "bytes": 4120
+  },
+  {
+    "file": "visualize/rain-heavy.mp3",
+    "what": "heavy rain, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "looped with a 0.6s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/sprite-stacking/04-mamak-stall/with/",
+      "/skills/sprite-stacking/04-mamak-stall/without/",
+      "/skills/sprite-stacking/05-night-city-block/with/",
+      "/skills/visualize/02-kl-afternoon-storm/with/",
+      "/skills/visualize/02-kl-afternoon-storm/without/"
+    ],
+    "bytes": 75591
+  },
+  {
+    "file": "visualize/rain-light.mp3",
+    "what": "light rain, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/30-cc0-sfx-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "looped with a 0.4s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/visualize/02-kl-afternoon-storm/with/",
+      "/skills/visualize/02-kl-afternoon-storm/without/"
+    ],
+    "bytes": 43930
+  },
+  {
+    "file": "visualize/remote-beep.mp3",
+    "what": "short electronic beep",
+    "author": "Components lab",
+    "source": "",
+    "license": "Own work (made in code)",
+    "licenseUrl": "",
+    "changes": "generated in code (numpy): a 2.9 kHz tone, 90 ms; MP3",
+    "usedIn": [
+      "/skills/sprite-stacking/01-f1-car-track/with/",
+      "/skills/visualize/04-split-aircon/with/",
+      "/skills/visualize/04-split-aircon/without/"
+    ],
+    "bytes": 1925
+  },
+  {
+    "file": "visualize/switch-clack.mp3",
+    "what": "spring switch snapping open",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/visualize/03-rice-cooker/with/",
+      "/skills/visualize/03-rice-cooker/without/"
+    ],
+    "bytes": 6314
+  },
+  {
+    "file": "visualize/switch-press.mp3",
+    "what": "switch pressed down",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/visualize/03-rice-cooker/with/",
+      "/skills/visualize/03-rice-cooker/without/"
+    ],
+    "bytes": 3493
+  },
+  {
+    "file": "visualize/thunder-1.mp3",
+    "what": "close thunder crack and rumble",
+    "author": "InspectorJ",
+    "source": "https://opengameart.org/content/thunder-very-close-rain-01",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 0.8s to 5.4s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/visualize/02-kl-afternoon-storm/with/",
+      "/skills/visualize/02-kl-afternoon-storm/without/"
+    ],
+    "bytes": 56156
+  },
+  {
+    "file": "visualize/thunder-2.mp3",
+    "what": "rolling thunder rumble",
+    "author": "InspectorJ",
+    "source": "https://opengameart.org/content/thunder-very-close-rain-01",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 3.2s to 7.6s, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/visualize/02-kl-afternoon-storm/with/",
+      "/skills/visualize/02-kl-afternoon-storm/without/"
+    ],
+    "bytes": 53648
+  },
+  {
+    "file": "visualize/v6-engine-high.mp3",
+    "what": "six-cylinder racing engine at a steady 11500 rpm, loop",
+    "author": "Components lab",
+    "source": "",
+    "license": "Own work (made in code)",
+    "licenseUrl": "",
+    "changes": "generated in code (numpy): firing pulses at rpm/20 Hz through exhaust resonances, with exhaust noise and gear whine; MP3",
+    "usedIn": [
+      "/skills/sprite-stacking/01-f1-car-track/with/",
+      "/skills/sprite-stacking/01-f1-car-track/without/",
+      "/skills/visualize/01-f1-drs-downforce/with/",
+      "/skills/visualize/01-f1-drs-downforce/without/"
+    ],
+    "bytes": 20107
+  },
+  {
+    "file": "visualize/v6-engine-low.mp3",
+    "what": "six-cylinder racing engine at a steady 4500 rpm, loop",
+    "author": "Components lab",
+    "source": "",
+    "license": "Own work (made in code)",
+    "licenseUrl": "",
+    "changes": "generated in code (numpy): firing pulses at rpm/20 Hz through exhaust resonances, with exhaust noise and gear whine; MP3",
+    "usedIn": [
+      "/skills/sprite-stacking/01-f1-car-track/with/",
+      "/skills/sprite-stacking/01-f1-car-track/without/",
+      "/skills/visualize/01-f1-drs-downforce/with/",
+      "/skills/visualize/01-f1-drs-downforce/without/"
+    ],
+    "bytes": 20107
+  },
+  {
+    "file": "visualize/v6-engine-mid.mp3",
+    "what": "six-cylinder racing engine at a steady 8000 rpm, loop",
+    "author": "Components lab",
+    "source": "",
+    "license": "Own work (made in code)",
+    "licenseUrl": "",
+    "changes": "generated in code (numpy): firing pulses at rpm/20 Hz through exhaust resonances, with exhaust noise and gear whine; MP3",
+    "usedIn": [
+      "/skills/sprite-stacking/01-f1-car-track/with/",
+      "/skills/sprite-stacking/01-f1-car-track/without/",
+      "/skills/visualize/01-f1-drs-downforce/with/",
+      "/skills/visualize/01-f1-drs-downforce/without/"
+    ],
+    "bytes": 20107
+  },
+  {
+    "file": "visualize/wind-loop.mp3",
+    "what": "steady wind, loop",
+    "author": "Luke.RUSTLTD",
+    "source": "https://opengameart.org/content/wind1",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 30s to 36s, looped with a 1s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/sprite-stacking/02-melaka-trishaw/with/",
+      "/skills/sprite-stacking/02-melaka-trishaw/without/",
+      "/skills/sprite-stacking/03-kampung-house/with/",
+      "/skills/sprite-stacking/03-kampung-house/without/",
+      "/skills/visualize/01-f1-drs-downforce/with/",
+      "/skills/visualize/01-f1-drs-downforce/without/",
+      "/skills/visualize/02-kl-afternoon-storm/with/",
+      "/skills/visualize/02-kl-afternoon-storm/without/"
+    ],
+    "bytes": 72769
+  }
+]

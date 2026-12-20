@@ -2504,5 +2504,69 @@ const STUDIO_CONFIG = {"title":"How Driverless Trains Keep Apart","about":"Movin
   });
 })(STUDIO_CONFIG, window.__studio);
 </script>
+<!-- lab-sound -->
+<script src="/sound/kit.js"></script>
+<script>
+// Sound (off until the speaker button is tapped). Reads the studio's own state each frame.
+(function () {
+  var L = window.LabSound;
+  if (!L) return;
+  var css = document.createElement('style');
+  css.textContent = '@media (max-width: 700px){.lab-sound-btn{top:calc(var(--sd-top-height, 110px) + 10px)!important;bottom:auto!important}}';
+  document.head.appendChild(css);
+  L.button({ corner: 'bl' });
+  var s = L.scope();
+  var verified = false, last = performance.now();
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function focusOf(st) { var S = window.__studio, step = S && S.steps && S.steps[st.step]; return (step && step.focus) || []; }
+  // One electric train: motor whine whose pitch follows speed, louder while it pulls; wheels rumble with speed; brakes hiss while it slows.
+  function train(gainMax) {
+    var t = {
+      whine: s.tone({ freq: 120, type: 'sawtooth', gain: 0, filter: { type: 'bandpass', freq: 800, q: 2 } }),
+      whine2: s.tone({ freq: 180, type: 'triangle', gain: 0 }),
+      roll: s.noise({ color: 'brown', gain: 0, filter: { type: 'lowpass', freq: 300, q: 0.6 } }),
+      hiss: s.loop('visualize/hiss', { gain: 0, filter: { type: 'highpass', freq: 1800, q: 0.5 } }),
+      kmh: 0, pull: 0, brake: 0, max: gainMax
+    };
+    t.update = function (dt, kmh, on) {
+      var prev = t.kmh;
+      t.kmh += (kmh - t.kmh) * Math.min(1, dt / 0.25);
+      var a = dt > 0 ? (t.kmh - prev) / dt : 0; // km/h per second
+      t.pull += ((on ? Math.max(0, Math.min(1, a / 3)) : 0) - t.pull) * Math.min(1, dt / 0.3);
+      t.brake += ((on ? Math.max(0, Math.min(1, -a / 4)) : 0) - t.brake) * Math.min(1, dt / 0.3);
+      var v = on ? Math.max(0, t.kmh) : 0, q = Math.min(1, v / 80), g = t.max;
+      var f = 90 + 10.5 * v;
+      var w = v > 1 ? (0.25 + 0.75 * t.pull + 0.3 * t.brake) : 0;
+      t.whine.set({ freq: f, gain: 0.05 * w * g, filter: { freq: f * 1.6 } }, 0.06);
+      t.whine2.set({ freq: f * 1.5, gain: 0.03 * w * g }, 0.06);
+      t.roll.set({ gain: 0.5 * q * g, filter: { freq: 220 + 5 * v } }, 0.1);
+      t.hiss.set({ gain: 0.3 * t.brake * Math.min(1, v / 10 + 0.2) * g }, 0.1);
+    };
+    return t;
+  }
+  var B = train(1);
+  function tick(dt, st, duck) {
+    B.update(dt, +st.sim.runKmh || 0, true);
+    B.max = duck;
+  }
+  function frame(now) {
+    var dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+    last = now;
+    var S = window.__studio, st = null;
+    try { st = S && S.state ? S.state() : null; } catch (e) { st = null; }
+    if (st && st.sim) {
+      // narration plays through the studio's own Sound button: keep the scene quieter under it
+      var duck = st.playing && st.soundOn ? 0.55 : 1;
+      var ok = !!(st.challenge && st.challenge.verified);
+      if (ok && !verified) s.play('visualize/confirm', { gain: 0.45 });
+      verified = ok;
+      tick(dt, st, duck);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<!-- /lab-sound -->
 </body>
 </html>
