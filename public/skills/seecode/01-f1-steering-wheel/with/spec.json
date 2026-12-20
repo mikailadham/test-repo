@@ -1,0 +1,245 @@
+{
+ "type": "exploded",
+ "title": "Inside a Formula One steering wheel",
+ "subtitle": "Five layers, from the column it clicks onto up to the face the driver sees",
+ "caption": "Bottom is the car side, top the driver side. The board passes every button, rotary and paddle to the car's control unit and drives the screen: gear, lap-time delta, warnings. A wheel weighs about 1.3 kg and is shaped for one driver. Generic design.",
+ "parts": [
+  {
+   "id": "hub",
+   "label": "Quick-release hub",
+   "sub": "pulls off so the driver can get out",
+   "w": 52,
+   "d": 52,
+   "t": 18,
+   "r": "round",
+   "items": [
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "size": [
+      0.55,
+      0.55
+     ],
+     "r": "round",
+     "h": 5,
+     "tone": "dark",
+     "items": [
+      {
+       "at": [
+        0.5,
+        0.5
+       ],
+       "size": [
+        0.4,
+        0.4
+       ],
+       "r": "round",
+       "tone": "light"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "down",
+   "label": "Downshift paddle",
+   "sub": "left hand; clutch paddle below it",
+   "level": 1,
+   "x": -95,
+   "y": -6,
+   "w": 48,
+   "d": 80,
+   "t": 4,
+   "r": 10,
+   "items": [
+    {
+     "box": [
+      0.12,
+      0.55,
+      0.88,
+      0.94
+     ],
+     "h": 4,
+     "r": 6,
+     "tone": "mid"
+    }
+   ]
+  },
+  {
+   "id": "up",
+   "label": "Upshift paddle",
+   "sub": "right hand; clutch paddle below it",
+   "level": 1,
+   "x": 95,
+   "y": -6,
+   "w": 48,
+   "d": 80,
+   "t": 4,
+   "r": 10,
+   "items": [
+    {
+     "box": [
+      0.12,
+      0.55,
+      0.88,
+      0.94
+     ],
+     "h": 4,
+     "r": 6,
+     "tone": "mid"
+    }
+   ]
+  },
+  {
+   "id": "body",
+   "label": "Carbon body + grips",
+   "sub": "grips moulded to the driver's hands",
+   "level": 2,
+   "w": 220,
+   "d": 118,
+   "t": 15,
+   "r": 26,
+   "kind": "housing",
+   "items": [
+    {
+     "box": [
+      0,
+      0.12,
+      0.14,
+      0.96
+     ],
+     "h": 9,
+     "r": 12,
+     "tone": "dark"
+    },
+    {
+     "box": [
+      0.86,
+      0.12,
+      1,
+      0.96
+     ],
+     "h": 9,
+     "r": 12,
+     "tone": "dark"
+    }
+   ]
+  },
+  {
+   "id": "board",
+   "label": "Electronics + screen",
+   "sub": "reads switches, shows gear and delta",
+   "level": 3,
+   "w": 160,
+   "d": 82,
+   "t": 4,
+   "r": 6,
+   "kind": "pcb",
+   "items": [
+    {
+     "box": [
+      0.3,
+      0.06,
+      0.7,
+      0.6
+     ],
+     "h": 6,
+     "r": 4,
+     "tone": "light",
+     "items": [
+      {
+       "box": [
+        0.07,
+        0.1,
+        0.93,
+        0.9
+       ],
+       "tone": "dark",
+       "r": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "face",
+   "label": "Faceplate + controls",
+   "sub": "~20 buttons, rotaries, shift lights",
+   "level": 4,
+   "w": 220,
+   "d": 118,
+   "t": 5,
+   "r": 26,
+   "focal": true,
+   "items": [
+    {
+     "box": [
+      0.31,
+      0.13,
+      0.69,
+      0.55
+     ],
+     "shape": "hole",
+     "r": 5
+    },
+    {
+     "box": [
+      0.3,
+      0.03,
+      0.7,
+      0.09
+     ],
+     "shape": "dots",
+     "tone": "accent"
+    },
+    {
+     "box": [
+      0.06,
+      0.12,
+      0.26,
+      0.62
+     ],
+     "repeat": [
+      2,
+      3
+     ],
+     "h": 4,
+     "r": "round",
+     "tone": "light"
+    },
+    {
+     "box": [
+      0.74,
+      0.12,
+      0.94,
+      0.62
+     ],
+     "repeat": [
+      2,
+      3
+     ],
+     "h": 4,
+     "r": "round",
+     "tone": "light"
+    },
+    {
+     "box": [
+      0.3,
+      0.62,
+      0.7,
+      0.92
+     ],
+     "repeat": [
+      3,
+      1
+     ],
+     "h": 7,
+     "r": "round",
+     "tone": "dark"
+    }
+   ]
+  }
+ ]
+}

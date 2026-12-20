@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floor plan: 24-hour mamak restaurant</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #fbfaf6;
+    color: #222;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 20px 24px; }
+  h1 { margin: 0; font-size: 24px; }
+  .sub { margin: 4px 0 14px; color: #666; font-size: 14px; }
+  .plan { background: #fff; border: 1px solid #ddd; border-radius: 8px; overflow-x: auto; }
+  svg { display: block; width: 100%; min-width: 860px; height: auto; font-family: inherit; }
+  .wall { fill: none; stroke: #222; stroke-width: 6; }
+  .part { fill: none; stroke: #444; stroke-width: 3; }
+  .room { stroke: none; }
+  .lbl { font-size: 13px; font-weight: 700; fill: #222; }
+  .sm { font-size: 10.5px; fill: #555; }
+  .table { fill: #fff; stroke: #8a7a5a; stroke-width: 1.2; }
+  .chair { fill: #e05a3a; }
+  .chairb { fill: #3a7be0; }
+  .counter { fill: #e9dcc0; stroke: #8a7a5a; stroke-width: 1.2; }
+  .equip { fill: #cfd6dd; stroke: #69737d; stroke-width: 1.2; }
+  .legend { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 18px; margin-top: 14px; font-size: 13px; }
+  .legend div { display: flex; gap: 8px; align-items: flex-start; }
+  .legend i { flex: 0 0 22px; height: 22px; border-radius: 4px; background: #eee; border: 1px solid #ccc; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-weight: 700; font-size: 12px; }
+  @media (max-width: 760px) { .legend { grid-template-columns: 1fr 1fr; } .wrap { padding: 14px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>24-hour mamak restaurant: floor plan</h1>
+  <p class="sub">Double shop-lot, ground floor, about 13 m frontage x 24 m deep, plus the five-foot way and roadside seating. Street on the left, back lane on the right.</p>
+  <div class="plan">
+    <svg id="plan" viewBox="0 0 1240 640"></svg>
+  </div>
+  <div class="legend">
+    <div><i>1</i>Roti canai station: griddle (tawa) facing the street so people see it made</div>
+    <div><i>2</i>Drinks counter: teh tarik pulled here, plus kopi, chocolate malt and juices</div>
+    <div><i>3</i>Cashier by the entrance; you pay on the way out</div>
+    <div><i>4</i>Lauk counter: nasi kandar curries and fried chicken in trays</div>
+    <div><i>5</i>Handwash sinks along the wall (people eat with their hands)</div>
+    <div><i>6</i>Big screen for football matches</div>
+    <div><i>7</i>Main kitchen: wok burners, tandoor, prep tables</div>
+    <div><i>8</i>Dish washing</div>
+    <div><i>9</i>Store and chillers</div>
+    <div><i>10</i>Toilets</div>
+    <div><i>11</i>Stairs to staff rooms upstairs</div>
+    <div><i>12</i>Roller shutters, open 24 hours, never pulled down</div>
+  </div>
+</div>
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("plan");
+const M = 36;            // pixels per metre
+const OX = 320, OY = 60; // shopfront at x = OX
+const X = m => OX + m * M, Y = m => OY + m * M;
+function add(tag, a, txt) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; }
+function rect(x, y, w, h, cls, extra = {}) { return add("rect", Object.assign({ x: X(x), y: Y(y), width: w * M, height: h * M, class: cls }, extra)); }
+function label(x, y, t, cls = "lbl", anchor = "middle") { return add("text", { x: X(x), y: Y(y), class: cls, "text-anchor": anchor }, t); }
+function badge(x, y, n) { add("circle", { cx: X(x), cy: Y(y), r: 11, fill: "#222" }); add("text", { x: X(x), y: Y(y) + 4, "text-anchor": "middle", fill: "#fff", "font-size": 11, "font-weight": 700 }, n); }
+
+// zones
+rect(-5, 0, 3, 13, "room", { fill: "#efe9dc" });
+label(-3.5, -0.4, "Roadside tables (night)", "sm");
+rect(-2, 0, 2, 13, "room", { fill: "#e6e0d2" });
+label(-1, -0.4, "Five-foot way", "sm");
+rect(0, 0, 16, 13, "room", { fill: "#fffdf7" });
+rect(16, 0, 8, 13, "room", { fill: "#eef2f5" });
+
+// awning
+add("rect", { x: X(-5), y: Y(0), width: 5 * M, height: 13 * M, fill: "none", stroke: "#b39b6a", "stroke-dasharray": "8 6", "stroke-width": 1.5 });
+label(-3.5, 13.5, "awning over", "sm");
+
+// walls
+add("path", { class: "wall", d: `M${X(0)} ${Y(0)} H${X(24)} V${Y(13)} H${X(0)}` });
+// shopfront: shutters (dashed)
+add("line", { x1: X(0), y1: Y(0), x2: X(0), y2: Y(13), stroke: "#222", "stroke-width": 2, "stroke-dasharray": "4 6" });
+badge(0.35, 6.5, 12);
+// kitchen partition with pass
+add("path", { class: "part", d: `M${X(16)} ${Y(0)} V${Y(5)} M${X(16)} ${Y(7)} V${Y(13)}` });
+add("path", { class: "part", d: `M${X(16)} ${Y(9)} H${X(24)} M${X(20)} ${Y(9)} V${Y(13)} M${X(22)} ${Y(0)} V${Y(5)} H${X(24)}` });
+// back door
+add("line", { x1: X(24), y1: Y(6), x2: X(24), y2: Y(8), stroke: "#fffdf7", "stroke-width": 8 });
+add("path", { d: `M${X(24)} ${Y(6)} A ${2 * M} ${2 * M} 0 0 0 ${X(22)} ${Y(8)}`, fill: "none", stroke: "#999", "stroke-width": 1 });
+label(24.3, 7.2, "Back lane", "sm", "start");
+
+// 1 roti station (front left corner)
+rect(0.3, 0.3, 3.4, 1.6, "counter");
+add("circle", { cx: X(1.2), cy: Y(1.1), r: 0.55 * M, class: "equip" });
+add("circle", { cx: X(2.6), cy: Y(1.1), r: 0.55 * M, class: "equip" });
+label(2, 2.6, "Roti canai", "lbl");
+badge(3.9, 0.6, 1);
+// 2 drinks counter (front right)
+rect(0.3, 10.8, 4.2, 1.9, "counter");
+label(2.4, 10.4, "Drinks / teh tarik", "lbl");
+badge(4.8, 11.6, 2);
+// 3 cashier
+rect(0.4, 8.6, 1.6, 1.4, "counter");
+label(1.2, 8.3, "Cashier", "sm");
+badge(2.3, 9.4, 3);
+// 4 lauk counter along top wall
+rect(4.5, 0.3, 7, 1.5, "counter");
+for (let i = 0; i < 9; i++) rect(4.8 + i * 0.74, 0.5, 0.6, 1.1, "equip");
+label(8, 2.4, "Nasi kandar / lauk counter", "lbl");
+badge(11.9, 1, 4);
+// 5 sinks along bottom wall
+for (let i = 0; i < 4; i++) rect(10.6 + i * 1.1, 12.2, 0.9, 0.6, "equip");
+label(12.8, 11.9, "Sinks", "sm");
+badge(15.3, 12.4, 5);
+// 6 TV on kitchen partition
+add("rect", { x: X(15.7), y: Y(8.4), width: 8, height: 2.6 * M, fill: "#222" });
+label(15.2, 9.8, "TV", "lbl");
+badge(15.2, 10.6, 6);
+
+// dining tables
+function table4(x, y, outdoor) {
+  rect(x, y, 1.0, 1.0, "table");
+  const c = outdoor ? "chairb" : "chair";
+  rect(x + 0.25, y - 0.45, 0.5, 0.35, c);
+  rect(x + 0.25, y + 1.1, 0.5, 0.35, c);
+  rect(x - 0.45, y + 0.25, 0.35, 0.5, c);
+  rect(x + 1.1, y + 0.25, 0.35, 0.5, c);
+}
+for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) table4(4.6 + c * 2.6, 3.4 + r * 2.1);
+for (let r = 0; r < 3; r++) table4(1.0, 3.6 + r * 1.6);
+for (let r = 0; r < 5; r++) table4(-1.5, 0.8 + r * 2.4, true);
+for (let r = 0; r < 5; r++) table4(-4.2, 0.8 + r * 2.4, true);
+label(9.6, 12.0, "Dining hall: 19 tables, ~76 seats", "sm");
+
+// kitchen
+rect(16.4, 0.3, 5.2, 1.2, "equip");
+for (let i = 0; i < 4; i++) add("circle", { cx: X(17.1 + i * 1.25), cy: Y(0.9), r: 0.4 * M, fill: "#69737d" });
+label(19, 2.1, "Wok burners", "sm");
+add("circle", { cx: X(17.3), cy: Y(4.1), r: 0.7 * M, class: "equip" });
+label(17.3, 5.3, "Tandoor", "sm");
+rect(19, 3, 2.6, 1.0, "counter");
+label(20.3, 4.6, "Prep", "sm");
+label(19, 7.6, "Main kitchen", "lbl");
+badge(21.5, 7.4, 7);
+// pass window
+label(16, 6.25, "pass", "sm");
+// dish
+rect(16.4, 11.6, 3.2, 1.1, "equip");
+label(18, 10.6, "Dish wash", "lbl");
+badge(19.3, 10.1, 8);
+// store
+label(23, 2.5, "Store", "lbl");
+label(23, 3.2, "+ chillers", "sm");
+badge(23, 4.2, 9);
+// toilets
+rect(20.3, 9.3, 1.6, 1.6, "room", { fill: "#dfe8ef" });
+rect(22.2, 9.3, 1.6, 1.6, "room", { fill: "#dfe8ef" });
+label(22, 12, "Toilets", "lbl");
+badge(22, 12.6, 10);
+// stairs
+for (let i = 0; i < 8; i++) add("line", { x1: X(22.2 + i * 0.22), y1: Y(5.3), x2: X(22.2 + i * 0.22), y2: Y(6.3), stroke: "#666" });
+label(23, 5.0, "Stairs", "sm");
+badge(23.2, 6.8, 11);
+
+// street
+add("rect", { x: 20, y: Y(0), width: X(-5) - 30, height: 13 * M, fill: "#d9d9d9" });
+add("text", { x: 75, y: Y(6.5), "text-anchor": "middle", class: "lbl", transform: `rotate(-90 75 ${Y(6.5)})` }, "MAIN ROAD");
+
+// scale bar + north
+add("line", { x1: X(0), y1: Y(14.2), x2: X(5), y2: Y(14.2), stroke: "#222", "stroke-width": 3 });
+for (let i = 0; i <= 5; i++) add("line", { x1: X(i), y1: Y(14.0), x2: X(i), y2: Y(14.4), stroke: "#222", "stroke-width": 1.5 });
+label(5.3, 14.35, "5 m", "sm", "start");
+add("path", { d: `M${X(23)} ${Y(13.8)} l 8 22 l -8 -6 l -8 6 z`, fill: "#222" });
+label(23.6, 14.4, "N", "lbl", "start");
+</script>
+</body>
+</html>

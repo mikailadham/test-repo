@@ -1,0 +1,144 @@
+{
+ "type": "sequence",
+ "title": "Booking a ride, from Book to \"your driver is here\"",
+ "subtitle": "A generic e-hailing app: who talks to whom while you wait",
+ "caption": "Matching offers the trip to the nearest free driver and moves on if they don't answer in time. Once a driver accepts, their app sends its position every few seconds, so the map and ETA stay live until they tap Arrived. Generic app, no real service.",
+ "numbered": true,
+ "participants": [
+  {
+   "id": "rider",
+   "label": "Rider",
+   "kind": "external",
+   "icon": "person"
+  },
+  {
+   "id": "rapp",
+   "label": "Rider app",
+   "icon": "phone"
+  },
+  {
+   "id": "api",
+   "label": "Ride platform",
+   "sub": "trips, ETA"
+  },
+  {
+   "id": "match",
+   "label": "Matching",
+   "sub": "free drivers nearby",
+   "focal": true
+  },
+  {
+   "id": "dapp",
+   "label": "Driver app",
+   "icon": "phone"
+  },
+  {
+   "id": "driver",
+   "label": "Driver",
+   "kind": "external",
+   "icon": "car"
+  }
+ ],
+ "messages": [
+  [
+   "rider",
+   "rapp",
+   "Tap Book"
+  ],
+  [
+   "rapp",
+   "api",
+   "Request trip"
+  ],
+  [
+   "api",
+   "match",
+   "Find a driver"
+  ],
+  [
+   "match",
+   "dapp",
+   "Offer trip"
+  ],
+  [
+   "dapp",
+   "match",
+   "No answer",
+   "reply"
+  ],
+  [
+   "driver",
+   "dapp",
+   "Accept",
+   "primary"
+  ],
+  [
+   "dapp",
+   "match",
+   "Accepted",
+   "reply"
+  ],
+  [
+   "match",
+   "api",
+   "Driver assigned",
+   "reply"
+  ],
+  [
+   "api",
+   "rapp",
+   "Car, plate, ETA"
+  ],
+  [
+   "dapp",
+   "api",
+   "GPS position",
+   "async"
+  ],
+  [
+   "api",
+   "rapp",
+   "Car moves on map",
+   "async"
+  ],
+  [
+   "driver",
+   "dapp",
+   "Tap Arrived"
+  ],
+  [
+   "dapp",
+   "api",
+   "Arrived"
+  ],
+  [
+   "api",
+   "rapp",
+   "Driver is here",
+   "primary"
+  ]
+ ],
+ "fragments": [
+  {
+   "kind": "loop",
+   "label": "until a driver accepts",
+   "from": 3,
+   "to": 4
+  },
+  {
+   "kind": "loop",
+   "label": "every few seconds on the way",
+   "from": 9,
+   "to": 10
+  }
+ ],
+ "notes": [
+  {
+   "at": 2,
+   "over": [
+    "api"
+   ],
+   "text": "Trip saved: searching"
+  }
+ ]
+}

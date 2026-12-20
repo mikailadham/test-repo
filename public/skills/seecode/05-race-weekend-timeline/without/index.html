@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timeline: an F1 race weekend</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #111318; color: #eceef2; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 22px 24px 30px; }
+  h1 { margin: 0; font-size: 24px; }
+  .sub { color: #9aa1ae; font-size: 14px; margin: 4px 0 18px; }
+  .days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .day { background: #191c23; border: 1px solid #2a2e38; border-radius: 10px; padding: 14px 14px 10px; }
+  .day h2 { margin: 0 0 2px; font-size: 16px; letter-spacing: .02em; }
+  .day .tagline { color: #9aa1ae; font-size: 12.5px; margin-bottom: 12px; }
+  .track { position: relative; height: 56px; background: repeating-linear-gradient(90deg, #232733 0 1px, transparent 1px 12.5%); border-radius: 6px; margin-bottom: 4px; }
+  .hours { display: flex; justify-content: space-between; color: #6f7686; font-size: 10.5px; margin-bottom: 12px; }
+  .sess { position: absolute; top: 8px; height: 40px; border-radius: 5px; cursor: pointer; font-size: 11.5px; font-weight: 700; padding: 4px 6px; overflow: hidden; white-space: nowrap; color: #111; }
+  .sess:hover, .sess.on { outline: 2px solid #fff; }
+  .p { background: #6fa8ff; }
+  .q { background: #ffcf4a; }
+  .r { background: #ff5a4a; color: #fff; }
+  .o { background: #9aa1ae; }
+  ul.list { list-style: none; padding: 0; margin: 0; }
+  ul.list li { display: grid; grid-template-columns: 52px 1fr; gap: 8px; padding: 7px 0; border-top: 1px solid #262a34; font-size: 13px; cursor: pointer; }
+  ul.list li:hover, ul.list li.on { color: #fff; }
+  ul.list li b { color: #9aa1ae; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .detail { margin-top: 16px; background: #191c23; border: 1px solid #2a2e38; border-radius: 10px; padding: 16px 18px; min-height: 96px; }
+  .detail h3 { margin: 0 0 6px; font-size: 17px; }
+  .detail p { margin: 0; color: #c5cad4; line-height: 1.55; font-size: 14px; }
+  .key { display: flex; gap: 16px; margin-top: 12px; font-size: 12.5px; color: #9aa1ae; flex-wrap: wrap; }
+  .key span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; background: var(--c); }
+  @media (max-width: 820px) { .days { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>An F1 race weekend, Friday practice to Sunday's podium</h1>
+  <p class="sub">A standard (non-sprint) weekend with typical European local times. Click any session for details.</p>
+  <div class="days" id="days"></div>
+  <div class="detail" id="detail"></div>
+  <div class="key">
+    <span style="--c:#6fa8ff">Practice</span>
+    <span style="--c:#ffcf4a">Qualifying</span>
+    <span style="--c:#ff5a4a">Race</span>
+    <span style="--c:#9aa1ae">Ceremony / other</span>
+  </div>
+</div>
+<script>
+// times in local hours; track shows 10:00 to 18:00
+const T0 = 10, T1 = 18;
+const days = [
+  { name: "Friday", tag: "Practice: learn the track, test set-ups", items: [
+    { t: 13.5, d: 1, k: "p", n: "Practice 1", info: "60 minutes. Teams run set-up experiments and new parts, and drivers get used to the track and tyres. Teams must give the car to a rookie driver in FP1 a few times per season." },
+    { t: 17, d: 1, k: "p", n: "Practice 2", info: "60 minutes. Teams do long runs on heavier fuel to learn how the tyres wear over a race stint. At night races it runs at the same time as the race, which makes it the most representative session." },
+  ]},
+  { name: "Saturday", tag: "Final practice, then qualifying sets the grid", items: [
+    { t: 12.5, d: 1, k: "p", n: "Practice 3", info: "60 minutes. Last chance to tune the car before qualifying. Mostly low-fuel qualifying practice runs." },
+    { t: 16, d: 0.3, k: "q", n: "Q1", info: "18 minutes. All 22 cars. The slowest six are knocked out and start from the back of the grid." },
+    { t: 16.42, d: 0.25, k: "q", n: "Q2", info: "15 minutes. 16 cars. Another six are knocked out (P11 to P16)." },
+    { t: 16.8, d: 0.2, k: "q", n: "Q3", info: "12 minutes. Top ten fight for pole position. From qualifying on, cars are in parc fermé: the set-up is locked until the race." },
+  ]},
+  { name: "Sunday", tag: "Race day", items: [
+    { t: 13, d: 0.5, k: "o", n: "Drivers' parade", info: "Drivers do a lap of the circuit for the fans before the race." },
+    { t: 14.75, d: 0.2, k: "o", n: "Anthem", info: "The national anthem of the host country is played on the grid." },
+    { t: 15, d: 1.6, k: "r", n: "Race", info: "Formation lap, then lights out. The race is the fewest laps that pass 305 km (Monaco is shorter), with a two-hour limit. Points go to the top ten: 25, 18, 15, 12, 10, 8, 6, 4, 2, 1." },
+    { t: 16.7, d: 0.4, k: "o", n: "Podium", info: "The top three go on the podium. The anthems of the winning driver and the winning team are played, then the drivers spray sparkling wine." },
+  ]},
+];
+
+const fmt = h => `${String(Math.floor(h)).padStart(2, "0")}:${String(Math.round((h % 1) * 60)).padStart(2, "0")}`;
+const root = document.getElementById("days");
+const detail = document.getElementById("detail");
+const all = [];
+days.forEach(day => {
+  const el = document.createElement("div");
+  el.className = "day";
+  el.innerHTML = `<h2>${day.name}</h2><div class="tagline">${day.tag}</div><div class="track"></div><div class="hours"><span>10:00</span><span>12:00</span><span>14:00</span><span>16:00</span><span>18:00</span></div><ul class="list"></ul>`;
+  const track = el.querySelector(".track"), list = el.querySelector(".list");
+  day.items.forEach(it => {
+    const s = document.createElement("div");
+    s.className = "sess " + it.k;
+    s.style.left = ((it.t - T0) / (T1 - T0) * 100) + "%";
+    s.style.width = Math.max(2.5, it.d / (T1 - T0) * 100) + "%";
+    s.textContent = it.n;
+    s.title = it.n;
+    track.appendChild(s);
+    const li = document.createElement("li");
+    li.innerHTML = `<b>${fmt(it.t)}</b><span>${it.n}</span>`;
+    list.appendChild(li);
+    const rec = { it, s, li, day: day.name };
+    all.push(rec);
+    s.onclick = li.onclick = () => pick(rec);
+  });
+  root.appendChild(el);
+});
+function pick(rec) {
+  all.forEach(r => { r.s.classList.toggle("on", r === rec); r.li.classList.toggle("on", r === rec); });
+  detail.innerHTML = `<h3>${rec.day} ${fmt(rec.it.t)} · ${rec.it.n}</h3><p>${rec.it.info}</p>`;
+}
+pick(all[0]);
+</script>
+</body>
+</html>

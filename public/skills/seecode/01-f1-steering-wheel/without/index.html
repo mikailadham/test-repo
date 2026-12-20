@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exploded view: F1 steering wheel</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --line: #2a2f3a;
+    --text: #e8eaef;
+    --muted: #9aa3b2;
+    --accent: #ff4d3d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    padding: 18px 28px 6px;
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  h1 { font-size: 22px; margin: 0; font-weight: 700; }
+  header p { margin: 0; color: var(--muted); font-size: 14px; }
+  button {
+    margin-left: auto;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--line);
+    padding: 8px 14px;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 0;
+    min-height: 0;
+  }
+  .stage { position: relative; min-height: 0; }
+  svg { width: 100%; height: 100%; display: block; }
+  .layer { transition: transform 0.8s cubic-bezier(.2,.8,.2,1), opacity .3s; cursor: pointer; }
+  .layer:hover .plate, .layer.active .plate { stroke: var(--accent); stroke-width: 2.5; }
+  .label { font-size: 15px; fill: var(--text); cursor: pointer; }
+  .label.active { fill: var(--accent); font-weight: 700; }
+  .num { font-size: 12px; fill: var(--muted); }
+  .leader { stroke: #4a5160; stroke-width: 1; stroke-dasharray: 3 3; transition: opacity .4s; }
+  .collapsed .leader, .collapsed .label, .collapsed .num { opacity: 0; }
+  aside {
+    background: var(--panel);
+    border-left: 1px solid var(--line);
+    padding: 22px;
+    overflow: auto;
+  }
+  aside h2 { margin: 0 0 6px; font-size: 18px; }
+  aside .tag { color: var(--accent); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  aside p { color: #c9ceda; line-height: 1.55; font-size: 14.5px; }
+  aside ul { padding-left: 18px; color: #c9ceda; font-size: 14px; line-height: 1.55; }
+  .facts { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 12px; font-size: 13px; color: var(--muted); }
+  @media (max-width: 760px) {
+    main { grid-template-columns: 1fr; grid-template-rows: 58vh auto; }
+    aside { border-left: 0; border-top: 1px solid var(--line); }
+    header { padding: 14px 16px 4px; }
+    button { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>F1 steering wheel, exploded</h1>
+  <p>Seven layers, front (driver side) to back (steering column). Click a layer to read what it does.</p>
+  <button id="toggle">Collapse</button>
+</header>
+<main>
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <pattern id="carbon" width="8" height="8" patternUnits="userSpaceOnUse">
+          <rect width="8" height="8" fill="#1d2027"/>
+          <path d="M0 0h4v4H0zM4 4h4v4H4z" fill="#262a33"/>
+        </pattern>
+        <linearGradient id="screen" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="#1c3b5a"/>
+          <stop offset="1" stop-color="#0d1b2a"/>
+        </linearGradient>
+      </defs>
+      <g id="layers"></g>
+      <g id="labels"></g>
+    </svg>
+  </div>
+  <aside id="info"></aside>
+</main>
+
+<script>
+const WHEEL = "M -150 -62 L 150 -62 Q 176 -62 179 -36 L 186 58 Q 187 92 160 94 L 132 94 Q 112 94 108 72 L 100 42 L -100 42 L -108 72 Q -112 94 -132 94 L -160 94 Q -187 92 -186 58 L -179 -36 Q -176 -62 -150 -62 Z";
+
+const layers = [
+  {
+    name: "Buttons and rotary switches",
+    tag: "Layer 1 · front",
+    text: "The driver's controls. A modern wheel carries around twenty buttons and several rotary switches, all reachable with the thumbs without letting go of the grips.",
+    list: ["Radio: talk to the pit wall", "Pit-lane speed limiter", "Neutral and drink buttons", "Rotaries for brake balance, differential and engine / energy modes", "Overtake button for extra battery deployment"],
+    draw: g => {
+      const caps = [[-120,-30],[-120,0],[-120,28],[120,-30],[120,0],[120,28],[-78,22],[78,22]];
+      caps.forEach(([x,y]) => g.append(circ(x,y,10,"#e8eaef","#888")));
+      [[-55,26],[0,30],[55,26]].forEach(([x,y]) => {
+        g.append(circ(x,y,13,"#ffb020","#7a5a10"));
+        g.append(line(x,y,x,y-11,"#3a2a00",3));
+      });
+      g.append(circ(-150,60,9,"#3bd16f","#1f6b39"));
+      g.append(circ(150,60,9,"#3d8bff","#1c4a8a"));
+    }
+  },
+  {
+    name: "Front faceplate",
+    tag: "Layer 2",
+    text: "A carbon-fibre cover with cut-outs for the screen and every control. The function of each button is printed next to it so the driver can find it at 300 km/h.",
+    list: ["Carbon fibre, very light and stiff", "Labels printed beside each control", "Window for the display"],
+    draw: g => {
+      g.append(path(WHEEL, "url(#carbon)", "#4b5263", "plate"));
+      g.append(rect(-62,-50,124,58,"#0b0d10","#4b5263"));
+    }
+  },
+  {
+    name: "Display and shift lights",
+    tag: "Layer 3",
+    text: "A colour screen in the middle shows gear, lap-time delta, warnings and the mode the car is in. A strip of LEDs across the top lights up as the revs rise, telling the driver when to change up.",
+    list: ["Pages the driver flips through with a button", "LEDs go green, red, blue toward the shift point", "Flashes warnings and flags from race control"],
+    draw: g => {
+      g.append(rect(-60,-48,120,54,"url(#screen)","#5a7fa8","plate"));
+      g.append(text(0,-12,"7","#ffffff",26));
+      g.append(text(0,2,"-0.214","#3bd16f",10));
+      const cols = ["#3bd16f","#3bd16f","#3bd16f","#3bd16f","#ff4d3d","#ff4d3d","#ff4d3d","#3d8bff","#3d8bff","#3d8bff"];
+      cols.forEach((c,i) => g.append(circ(-72+i*16,-58,5,c,"#000")));
+    }
+  },
+  {
+    name: "Electronics board",
+    tag: "Layer 4",
+    text: "Behind the faceplate a circuit board reads every switch and drives the screen. It sends the driver's inputs over a data link to the car's control unit, which does the actual work.",
+    list: ["Reads buttons, rotaries and paddles", "Drives the display and LEDs", "Talks to the car through the quick-release connector"],
+    draw: g => {
+      g.append(path("M -140 -50 L 140 -50 L 140 36 L -140 36 Z","#0f3d2a","#2e8a5c","plate"));
+      for (let i = 0; i < 6; i++) g.append(line(-130, -40 + i*14, 130, -40 + i*14, "#2e8a5c", 1));
+      g.append(rect(-20,-22,40,26,"#111","#555"));
+      g.append(rect(60,-30,26,18,"#111","#555"));
+      g.append(rect(-90,-30,26,18,"#111","#555"));
+    }
+  },
+  {
+    name: "Carbon body and grips",
+    tag: "Layer 5",
+    text: "The main structure: a carbon-fibre shell that everything bolts to. The grips are moulded to each driver's own hands, so no two drivers' wheels feel the same.",
+    list: ["Whole wheel weighs about 1.3 kg", "Grips are custom-moulded for each driver", "Shape leaves room for the driver's knees and the cockpit opening"],
+    draw: g => {
+      g.append(path(WHEEL, "#2a2e37", "#596173", "plate"));
+      g.append(path("M -186 58 L -179 -36 Q -176 -62 -150 -62 L -140 -62 L -146 94 L -160 94 Q -187 92 -186 58 Z", "#3b3f47", "none"));
+      g.append(path("M 186 58 L 179 -36 Q 176 -62 150 -62 L 140 -62 L 146 94 L 160 94 Q 187 92 186 58 Z", "#3b3f47", "none"));
+    }
+  },
+  {
+    name: "Gear and clutch paddles",
+    tag: "Layer 6",
+    text: "Paddles on the back, reached with the fingers. Right pulls a gear up, left a gear down (the gearbox has eight forward gears). The clutch paddles below are used mainly at the start and when leaving the pit box.",
+    list: ["Right paddle: upshift", "Left paddle: downshift", "Clutch paddles: race starts and pit stops"],
+    draw: g => {
+      g.append(path("M -175 -40 L -110 -40 L -110 -5 L -175 10 Z","#c9ced8","#8a909c","plate"));
+      g.append(path("M 175 -40 L 110 -40 L 110 -5 L 175 10 Z","#c9ced8","#8a909c"));
+      g.append(path("M -150 20 L -95 15 L -95 40 L -150 50 Z","#7b828f","#555"));
+      g.append(path("M 150 20 L 95 15 L 95 40 L 150 50 Z","#7b828f","#555"));
+      g.append(text(-142,-18,"−","#1a1a1a",18));
+      g.append(text(142,-18,"+","#1a1a1a",18));
+    }
+  },
+  {
+    name: "Quick-release hub",
+    tag: "Layer 7 · back",
+    text: "Connects the wheel to the steering column. It pulls off in a moment so the driver can climb out fast, and carries the electrical connector for all the controls.",
+    list: ["Driver must be able to get out quickly with the wheel removed", "Mechanical spline plus electrical connector", "Wheel goes back on the same way"],
+    draw: g => {
+      g.append(circ(0,0,46,"#3a3f4a","#7b828f","plate"));
+      g.append(circ(0,0,30,"#22262e","#7b828f"));
+      for (let i = 0; i < 12; i++) {
+        const a = i/12*Math.PI*2;
+        g.append(line(Math.cos(a)*18, Math.sin(a)*18, Math.cos(a)*28, Math.sin(a)*28, "#9aa3b2", 2));
+      }
+      g.append(rect(-10,-10,20,20,"#d4a63a","#7a5a10"));
+    }
+  }
+];
+
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+function path(d, fill, stroke, cls) { return el("path", {d, fill, stroke, "stroke-width": 1.5, class: cls || ""}); }
+function rect(x,y,w,h,fill,stroke,cls) { return el("rect", {x,y,width:w,height:h,rx:4,fill,stroke,"stroke-width":1.5,class:cls||""}); }
+function circ(cx,cy,r,fill,stroke,cls) { return el("circle", {cx,cy,r,fill,stroke,"stroke-width":1.5,class:cls||""}); }
+function line(x1,y1,x2,y2,stroke,w) { return el("line", {x1,y1,x2,y2,stroke,"stroke-width":w}); }
+function text(x,y,t,fill,size) { const e = el("text",{x,y,fill,"font-size":size,"text-anchor":"middle","font-weight":700,"font-family":"monospace"}); e.textContent = t; return e; }
+
+const svg = document.getElementById("svg");
+const layerRoot = document.getElementById("layers");
+const labelRoot = document.getElementById("labels");
+const info = document.getElementById("info");
+let exploded = true;
+let active = 0;
+
+// Oblique projection so the wheel looks tilted in 3D.
+const SKEW = "matrix(0.82 0.30 0 0.78 0 0)";
+function pos(i, ex) {
+  const step = ex ? 1 : 0.06;
+  return { x: 230 + i * 62 * step + (ex ? 0 : 150), y: 520 - i * 64 * step - (ex ? 0 : 200) };
+}
+
+const groups = [];
+for (let i = layers.length - 1; i >= 0; i--) {
+  const L = layers[i];
+  const outer = el("g", {class: "layer"});
+  const inner = el("g", {transform: SKEW});
+  L.draw(inner);
+  outer.append(inner);
+  outer.addEventListener("click", () => select(i));
+  layerRoot.append(outer);
+  groups[i] = outer;
+}
+
+const labelEls = [];
+layers.forEach((L, i) => {
+  const ly = 90 + (layers.length - 1 - i) * 78;
+  const lx = 760;
+  const ln = el("line", {class: "leader"});
+  const num = el("text", {x: lx, y: ly - 18, class: "num"}); num.textContent = L.tag;
+  const lb = el("text", {x: lx, y: ly, class: "label"}); lb.textContent = L.name;
+  lb.addEventListener("click", () => select(i));
+  labelRoot.append(ln, num, lb);
+  labelEls[i] = {ln, lb, ly, lx};
+});
+
+function layout() {
+  layers.forEach((L, i) => {
+    const p = pos(i, exploded);
+    groups[i].style.transform = `translate(${p.x}px, ${p.y}px)`;
+    const {ln, ly, lx} = labelEls[i];
+    // anchor at right side of the tilted plate
+    const ax = p.x + 150, ay = p.y + 50;
+    ln.setAttribute("x1", ax); ln.setAttribute("y1", ay);
+    ln.setAttribute("x2", lx - 10); ln.setAttribute("y2", ly - 5);
+  });
+  svg.classList.toggle("collapsed", !exploded);
+  document.getElementById("toggle").textContent = exploded ? "Collapse" : "Explode";
+}
+
+function select(i) {
+  active = i;
+  groups.forEach((g, j) => g.classList.toggle("active", j === i));
+  labelEls.forEach((l, j) => l.lb.classList.toggle("active", j === i));
+  const L = layers[i];
+  info.innerHTML = `<div class="tag">${L.tag}</div><h2>${L.name}</h2><p>${L.text}</p><ul>${L.list.map(x => `<li>${x}</li>`).join("")}</ul>
+  <div class="facts">A modern F1 wheel is a small computer: it is built by hand for each driver and costs tens of thousands of dollars to make.</div>`;
+}
+
+document.getElementById("toggle").addEventListener("click", () => { exploded = !exploded; layout(); });
+layout();
+select(0);
+</script>
+</body>
+</html>
