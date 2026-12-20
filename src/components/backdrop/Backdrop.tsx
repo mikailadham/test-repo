@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import type { BackdropInstance } from './mount';
+import type { BackdropSound } from './sounds';
 import { bakedUrl, getKind, needsScript, withDefaults } from './kinds';
 import type { Options } from './types';
 import './backdrop.css';
@@ -24,6 +25,13 @@ export interface BackdropProps {
    */
   fallback?: string | false;
   as?: 'div' | 'section' | 'header' | 'footer' | 'aside';
+  /**
+   * Its sound (off until the visitor taps the site's speaker button, see `sounds.ts`): `on` plays while it's
+   * on screen; `preview` plays quieter and only while `soundActive` (a hovered card); `off` for none.
+   */
+  sound?: 'on' | 'preview' | 'off';
+  /** With `sound="preview"`: this one is being looked at. */
+  soundActive?: boolean;
   label?: string;
   className?: string;
   style?: CSSProperties;
@@ -46,6 +54,8 @@ export default function Backdrop({
   pictures,
   fallback,
   as: Tag = 'div',
+  sound = 'on',
+  soundActive = false,
   label,
   className = '',
   style,
@@ -91,6 +101,35 @@ export default function Backdrop({
   useEffect(() => {
     instance.current?.update(o, seed);
   }, [optionsKey, seed]);
+
+  // Sound runs for every kind, CSS ones too: it needs the element, not the drawing.
+  const sounding = useRef<BackdropSound | null>(null);
+  const latestActive = useRef(soundActive);
+  latestActive.current = soundActive;
+  useEffect(() => {
+    if (sound === 'off' || !ref.current) return;
+    let cancelled = false;
+    import('./sounds')
+      .then(({ backdropSound }) => {
+        if (cancelled || !ref.current) return;
+        sounding.current = backdropSound(ref.current, { kind: id, options: latest.current.o, mode: sound });
+        sounding.current.setActive(latestActive.current);
+      })
+      .catch((err) => console.warn('Backdrop: no sound', err));
+    return () => {
+      cancelled = true;
+      sounding.current?.destroy();
+      sounding.current = null;
+    };
+  }, [id, sound]);
+
+  useEffect(() => {
+    sounding.current?.update(o);
+  }, [optionsKey]);
+
+  useEffect(() => {
+    sounding.current?.setActive(soundActive);
+  }, [soundActive]);
 
   const isDefault = seed === 1 && Object.entries(o).every(([k, v]) => kind.defaults[k] === v);
   const fallbackUrl =

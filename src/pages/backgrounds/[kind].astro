@@ -16,6 +16,13 @@ const num = String(kind.number).padStart(2, '0');
 
 <Base title={`${num} ${kind.name} · Backgrounds · Components lab`} description={kind.summary}>
   <Playground client:load kind={kind.id} pictures={pictures} total={components.length} />
+  <script is:inline>
+    // The backgrounds have sound: show the speaker from the start, not only once their script has loaded.
+    (() => {
+      const s = window.LabSound && window.LabSound.scope();
+      if (s) document.addEventListener('astro:before-swap', () => s.dispose(), { once: true });
+    })();
+  </script>
 </Base>
 
 <style>

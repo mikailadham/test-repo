@@ -1,7 +1,8 @@
 ---
 /**
  * Vanta, live: pick an effect. It starts when the stage scrolls into view and is destroyed when it leaves.
- * Without WebGL, or with reduced motion, the stage keeps its plain gradient.
+ * Without WebGL, or with reduced motion, the stage keeps its plain gradient. Sound, once the speaker is
+ * tapped: each effect has its own bed while it runs (hum, wind, shimmer, bubbles, pulses, low bowls).
  */
 const effects = [
   { id: 'net', name: 'Net' },
@@ -33,6 +34,8 @@ const effects = [
 
 <script>
   import { prefersReducedMotion } from '../../lib/reduced-motion';
+  import { onFrame } from '../../lib/loop';
+  import { soundScope, type SoundHandle, type SoundScope } from '../../lib/sound';
 
   type Effect = { destroy: () => void };
   type Make = (options: Record<string, unknown>) => Effect;
@@ -61,6 +64,69 @@ const effects = [
     globe: { color: accent, color2: 0xf1ede6, backgroundColor: bg, size: 1.1 },
     clouds: { speed: 0.8 },
   };
+
+  /**
+   * Each effect's sound, made while it runs: a bed of loops and, for some, a note now and then.
+   * The pointer stirs the effects (mouseControls), so moving over the stage lifts the bed a little.
+   */
+  type Bed = {
+    loops: { name: string; gain: number; rate?: number; filter?: { type: BiquadFilterType; freq: number; q?: number } }[];
+    notes?: { names: string[]; every: number; gain: number; rates: number[] };
+  };
+  const beds: Record<string, Bed> = {
+    net: { loops: [{ name: 'tools/electric-hum', gain: 0.24, filter: { type: 'lowpass', freq: 2400 } }] },
+    fog: { loops: [{ name: 'backgrounds/wind', gain: 0.34, rate: 0.85, filter: { type: 'lowpass', freq: 900 } }] },
+    halo: { loops: [{ name: 'backgrounds/shimmer', gain: 0.3 }] },
+    cells: { loops: [{ name: 'tools/bubbles', gain: 0.3, filter: { type: 'lowpass', freq: 2600 } }] },
+    dots: {
+      loops: [{ name: 'backgrounds/wind', gain: 0.18, rate: 0.8, filter: { type: 'lowpass', freq: 320 } }],
+      notes: { names: ['tools/pulse'], every: 0.9, gain: 0.26, rates: [1, 1.12, 1.26, 1.5] },
+    },
+    rings: {
+      loops: [{ name: 'tools/drone', gain: 0.12, rate: 1.2, filter: { type: 'lowpass', freq: 600 } }],
+      notes: { names: ['tools/bowl'], every: 3.2, gain: 0.32, rates: [0.5, 0.56, 0.67, 0.75] },
+    },
+    globe: { loops: [{ name: 'tools/drone', gain: 0.34, filter: { type: 'lowpass', freq: 500 } }] },
+    clouds: { loops: [{ name: 'backgrounds/wind', gain: 0.36, rate: 1.05, filter: { type: 'lowpass', freq: 2200 } }] },
+  };
+
+  /** Starts the effect's sound; returns a function that fades it out. */
+  function playBed(sound: SoundScope, stage: HTMLElement, id: string) {
+    const bed = beds[id];
+    if (!bed) return () => {};
+    const handles: SoundHandle[] = bed.loops.map((l) => sound.loop(l.name, { gain: 0, rate: l.rate, filter: l.filter }));
+    if (bed.notes) sound.preload(bed.notes.names);
+    let stir = 0;
+    let travel = 0;
+    let last: { x: number; y: number } | null = null;
+    let wait = 0.3;
+    let n = 0;
+    const move = (e: PointerEvent) => {
+      if (last) travel += Math.min(300, Math.hypot(e.clientX - last.x, e.clientY - last.y));
+      last = { x: e.clientX, y: e.clientY };
+    };
+    const leave = () => (last = null);
+    stage.addEventListener('pointermove', move);
+    stage.addEventListener('pointerleave', leave);
+    const stop = onFrame((_t, delta) => {
+      const dt = Math.min(delta, 100) / 1000;
+      const target = Math.min(1, travel / Math.max(dt, 0.001) / 1200);
+      travel = 0;
+      stir += (target - stir) * (1 - Math.exp(-dt * (target > stir ? 8 : 2)));
+      bed.loops.forEach((l, i) => handles[i].set({ gain: l.gain * (1 + 0.5 * stir) }, 0.12));
+      if (bed.notes && (wait -= dt) <= 0) {
+        wait = bed.notes.every * (0.8 + Math.random() * 0.4);
+        const rates = bed.notes.rates;
+        sound.play(bed.notes.names, { gain: bed.notes.gain, rate: rates[n++ % rates.length], varyGain: 0.2 });
+      }
+    });
+    return () => {
+      stop();
+      stage.removeEventListener('pointermove', move);
+      stage.removeEventListener('pointerleave', leave);
+      handles.forEach((h) => h.stop(0.6));
+    };
+  }
 
   const hasWebGL = () => {
     try {
@@ -94,18 +160,32 @@ const effects = [
     let effect: Effect | null = null;
     let visible = false;
     let ticket = 0;
+    // Sound (off until the speaker is tapped): a bed for the running effect, gone when it's destroyed.
+    const sound = soundScope();
+    let quietBed: (() => void) | null = null;
 
     const stop = () => {
       ticket++;
-      effect?.destroy();
+      // Sound first, so a failing destroy can't leave the bed playing.
+      quietBed?.();
+      quietBed = null;
+      const old = effect;
       effect = null;
       stage.dataset.running = 'false';
+      try {
+        old?.destroy();
+      } catch (error) {
+        console.warn('[vanta] destroy failed', error);
+      }
     };
 
     const start = async () => {
       if (reason || effect) return;
       const mine = ++ticket;
-      const [mod, THREE] = await Promise.all([loaders[current](), import('three')]);
+      const THREE = await import('three');
+      // Dots reads window.THREE when its file loads (the others take the THREE option), so set it first.
+      (window as unknown as { THREE?: unknown }).THREE ??= { ...THREE };
+      const mod = await loaders[current]();
       if (mine !== ticket || !visible) return;
       const m = mod as { default?: Make | { default?: Make } };
       const make = (typeof m.default === 'function' ? m.default : m.default?.default) as Make;
@@ -121,6 +201,7 @@ const effects = [
       });
       stage.dataset.running = 'true';
       stage.dataset.effect = current;
+      quietBed = playBed(sound, stage, current);
     };
 
     const seen = new IntersectionObserver(([entry]) => {
@@ -134,6 +215,7 @@ const effects = [
       const button = (event.target as Element).closest<HTMLButtonElement>('[data-effect]');
       if (!button || button.dataset.effect === current) return;
       current = button.dataset.effect!;
+      sound.play(['backgrounds/tick-1', 'backgrounds/tick-2'], { gain: 0.22 });
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
       nameEl.textContent = button.textContent!.trim();
       stop();
@@ -145,6 +227,7 @@ const effects = [
       seen.disconnect();
       root.removeEventListener('click', onPick);
       stop();
+      sound.dispose();
     };
   }
 
