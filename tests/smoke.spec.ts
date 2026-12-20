@@ -19,6 +19,16 @@ test('gallery lists all 42 components in three sets, then the five skills, and l
   expect(errors).toEqual([]);
 });
 
+test('an unknown address gets the 404 page, with a 404 status', async ({ page }) => {
+  const errors = watchErrors(page);
+  const res = await page.goto('/no-such-page');
+  expect(res?.status()).toBe(404);
+  await expect(page.locator('h1')).toHaveText('Nothing here');
+  await expect(page.locator('a[href="/"]')).toBeVisible();
+  // Chrome logs the page's own 404 as a console error; anything else is a real error.
+  expect(errors.filter((e) => !e.includes('status of 404'))).toEqual([]);
+});
+
 for (const { slug, serverText } of builtPages) {
   test(`${slug}: real content is in the server HTML`, async ({ request }) => {
     const res = await request.get(`/c/${slug}`);

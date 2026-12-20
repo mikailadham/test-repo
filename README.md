@@ -19,6 +19,10 @@ npm run images     # regenerate the demo artwork in src/assets/demo/
 npm run bake       # regenerate the backgrounds' baked images in public/backgrounds/
 ```
 
+### Hosting it
+
+The site is fully static: `npm run build` writes everything to `dist/`, so any static host works. On Railway, create a **Website** from this repo. Railway's builder (Railpack) runs `npm run build` and serves `dist/` with no server. `package.json` pins Node 22, the version the tests run on. Unknown addresses get `404.html` with a 404 status.
+
 ## Components
 
 | #   | Component               | Demo                         | WebGL | Status |
