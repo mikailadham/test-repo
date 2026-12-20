@@ -78,6 +78,7 @@ Each demo is a folder `public/skills/<skill>/<nn>-<slug>/` with `without/` (plai
 - AI Studio's pages start from free Scrolltide builds (© Scrolltide, fine for your own sites, not to be passed on as templates); all their media is made in code. Credits are in each `demo.json`.
 - Claude Shorts: 30-second cuts instead of 55–70 s, a free offline voice, and the Minecraft parts of the pack left out (no Minecraft art); its story formulas are told with original cartoon characters. They were rendered at 720×1280, not 1080×1920, because this machine renders 3D in software.
 - TinyCharts isn't open source: its demos use the free version, which is for personal, non-commercial use. Credit to April Zhu.
+- Teardown and Factory build full 3D scenes with three.js. They were checked on a machine without a GPU, where they run at about one frame a second; on a normal laptop or phone they should be smooth. Factory's pages had one CSS rule added so their corner labels hide on narrow screens; each `demo.json` says so.
 
 ### Use this skill: the downloads
 
