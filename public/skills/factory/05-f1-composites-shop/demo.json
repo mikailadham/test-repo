@@ -17,6 +17,26 @@
   },
   "difference": "Plain Claude divided hours by shifts and drew a schedule. The skill simulates the flow and shows hand lay-up, not the autoclave, as the constraint: 5 lay-up bays give about 12 elements a day where 40 a week needs 8, 4 bays still make it (about 9), and 3 fall short at about 6.8 a day.",
   "interaction": "Drag to orbit and scroll to zoom. The HUD shows throughput over the last 4 production hours against the target, takt, WIP, lead time, the bottleneck and one bar per station (busy, blocked, starved, down). Click a station on the floor or in the list to open the inspector: change the number of machines with minus and plus, drag the cycle-time and buffer sliders, read the sizing formula, and get a 3-day forecast from the same simulation. The speed buttons at the bottom left change how fast production time runs. Try this: click Lay-up clean room and press minus twice (three bays). The forecast drops to about 6.8 elements a day, 85 % of target. With a 3-hour takt the headline number moves in steps, because it counts only the last 4 production hours.",
+  "sound": {
+    "note": "The ply cutter and the trim router whirr, vacuum pumps run in the lay-up room, and each autoclave load closes its door, pressurises, runs with its fans and then vents and opens; the paint booth's burner lights and the load-test rig thumps. In 3D these follow the simulation (with an alarm and a stop clunk for breakdowns); on the schedule the same autoclave sounds play as the red line enters and leaves each load, and the shop gets busier during lay-up shifts.",
+    "files": [
+      "factory/hall",
+      "factory/whine",
+      "factory/compressor",
+      "factory/fan",
+      "factory/door",
+      "factory/steam-burst",
+      "factory/electric",
+      "factory/oven",
+      "factory/burner",
+      "factory/press",
+      "factory/clunk",
+      "factory/clank",
+      "factory/alarm",
+      "factory/click",
+      "factory/tick"
+    ]
+  },
   "credits": [
     {
       "what": "Factory skill: page runtime, discrete-event simulation engine, 3D machine kit, build and check scripts (all inlined into with/index.html by its build script)",

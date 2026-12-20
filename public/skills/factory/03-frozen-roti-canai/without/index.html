@@ -161,5 +161,38 @@ function calc() {
 ['w','p'].forEach(id => document.getElementById(id).addEventListener('input', calc));
 calc();
 </script>
+<!-- lab-sound -->
+<script src="/sound/kit.js" data-button="bl"></script>
+<script>
+/* Lab sound (added for the components lab): off until the speaker button is tapped. Same recordings as the 3D version. */
+(function () {
+  'use strict'
+  var L = window.LabSound
+  if (!L) return
+  var s = L.scope()
+  var $ = function (id) { return document.getElementById(id) }
+  document.addEventListener('input', function (e) { if (e.target && e.target.type === 'range') s.play('factory/tick', { gain: 0.45, vary: 0.05, throttle: 70 }) }, true)
+  var watch = function (id, fn) { var last = $(id) ? $(id).textContent : ''; return function () { var e = $(id); if (e && e.textContent !== last) { last = e.textContent; fn() } } }
+  var machines = function () { s.play('factory/clunk', { gain: 0.5, vary: 0.05 }); s.play('factory/clank', { gain: 0.35, delay: 0.12, vary: 0.1 }) }
+  // the belt, the mixer, the sheeter and the spiral freezer run all the time
+  s.loop('factory/hall', { gain: 0.22 })
+  s.loop('factory/conveyor', { gain: 0.2, rate: 1.1 })
+  s.loop('factory/drum', { gain: 0.16, rate: 0.8, pan: -0.75 })
+  s.loop('factory/motor', { gain: 0.1, rate: 1.1, pan: 0.05 })
+  s.loop('factory/fan', { gain: 0.2, rate: 0.8, pan: 0.7 })
+  // a press stroke as each piece reaches Coil & press, a sealer as each pack is counted
+  var prev = []
+  var packs = watch('cPacks', function () { s.play('factory/seal', { gain: 0.25, vary: 0.06, varyGain: 0.2, pan: 0.8, throttle: 300 }) })
+  setInterval(function () {
+    packs()
+    if (typeof items === 'undefined' || !items.forEach) return
+    items.forEach(function (it, i) {
+      if (prev[i] != null && prev[i] < 830 && it.x >= 830) s.play('factory/press', { gain: 0.2, vary: 0.05, varyGain: 0.2, pan: 0.35, throttle: 250 })
+      prev[i] = it.x
+    })
+  }, 50)
+})()
+</script>
+<!-- /lab-sound -->
 </body>
 </html>

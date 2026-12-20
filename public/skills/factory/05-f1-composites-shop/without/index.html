@@ -144,5 +144,51 @@ function tick(now) {
 }
 requestAnimationFrame(tick);
 </script>
+<!-- lab-sound -->
+<script src="/sound/kit.js" data-button="bl"></script>
+<script>
+/* Lab sound (added for the components lab): off until the speaker button is tapped. Same recordings as the 3D version. */
+(function () {
+  'use strict'
+  var L = window.LabSound
+  if (!L) return
+  var s = L.scope()
+  var $ = function (id) { return document.getElementById(id) }
+  document.addEventListener('input', function (e) { if (e.target && e.target.type === 'range') s.play('factory/tick', { gain: 0.45, vary: 0.05, throttle: 70 }) }, true)
+  var watch = function (id, fn) { var last = $(id) ? $(id).textContent : ''; return function () { var e = $(id); if (e && e.textContent !== last) { last = e.textContent; fn() } } }
+  var machines = function () { s.play('factory/clunk', { gain: 0.5, vary: 0.05 }); s.play('factory/clank', { gain: 0.35, delay: 0.12, vary: 0.1 }) }
+  // the schedule's red line sweeps a week in 20 s: lay-up shifts bring the vacuum pumps and the shop up;
+  // each autoclave load closes the door and pressurises, runs, then vents and opens
+  var hall = s.loop('factory/hall', { gain: 0.18 })
+  var vac = s.loop('factory/compressor', { gain: 0 })
+  var fan = s.loop('factory/fan', { gain: 0, rate: 0.7 })
+  var press = s.loop('factory/compressor', { gain: 0, rate: 0.8 })
+  var inside = {}
+  setInterval(function () {
+    if (typeof t0 === 'undefined') return
+    var f = (((performance.now() - t0) / 20000) % 1) * 100
+    var shift = false, running = 0
+    document.querySelectorAll('#gantt .row').forEach(function (row, ri) {
+      var label = row.querySelector('span') ? row.querySelector('span').textContent : ''
+      row.querySelectorAll('.blk').forEach(function (b, bi) {
+        var l = parseFloat(b.style.left), w = parseFloat(b.style.width), on = f >= l && f < l + w
+        if (/Lay-up/.test(label)) { if (on) shift = true; return }
+        var key = ri + ':' + bi + ':' + l.toFixed(2), pan = ri % 2 ? 0.25 : -0.25
+        if (on) running++
+        if (on && !inside[key]) { s.play('factory/door', { gain: 0.5, pan: pan }); s.play('factory/steam-burst', { gain: 0.25, rate: 0.7, delay: 0.6, pan: pan }) }
+        if (!on && inside[key]) { s.play('factory/steam-burst', { gain: 0.5, pan: pan }); s.play('factory/door', { gain: 0.45, delay: 0.9, pan: pan }) }
+        inside[key] = on
+      })
+    })
+    hall.set({ gain: shift ? 0.3 : 0.18 }, 0.6)
+    vac.set({ gain: shift ? 0.07 : 0 }, 0.6)
+    fan.set({ gain: running ? Math.min(0.3, 0.2 * Math.sqrt(running)) : 0 }, 0.6)
+    press.set({ gain: running ? 0.06 : 0 }, 0.6)
+    ac()
+  }, 100)
+  var ac = watch('oAc', machines)
+})()
+</script>
+<!-- /lab-sound -->
 </body>
 </html>
