@@ -72,6 +72,12 @@ for (const slug of skillSlugs) {
     if (slug in linkedOut) {
       await expect(box.locator(`a.download[href*="${linkedOut[slug as keyof typeof linkedOut]}"]`)).toHaveCount(1);
       await expect(box.locator('a.download[href$=".zip"][download]')).toHaveCount(0);
+      if (slug === 'tinycharts') {
+        // Her zip is laid out like ours, so the unzip lines still apply.
+        await expect(
+          box.locator('code', { hasText: 'unzip -o ~/Downloads/tinycharts.zip -d ~/.claude/skills' }),
+        ).toHaveCount(1);
+      }
     } else {
       // Unzip lines for macOS/Linux and Windows name every zip.
       for (const z of zips) {

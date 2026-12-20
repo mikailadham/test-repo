@@ -1,0 +1,57 @@
+{
+  "skill": "tinycharts",
+  "id": "03-washing-machine-cycle",
+  "title": "A washing machine cycle, from fill to spin",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Draw how a washing machine's cycle works, from fill to spin.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A front-loader drawn in SVG with Start, Pause and Reset: it steps through fill, heat, wash, drain, rinses and spin, lighting up the valve, heater, motor and pump, with a 'What controls it' panel on the pressure switch, thermistor, door lock and motor."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "A hand-drawn front-loader with a statechart behind it: tap, inlet hose and drawer, a drum with clothes, one red sock, water and suds, a heater coil, the pump and drain hose, and a side panel showing where in the cycle it is (with the rinse loop, a lopsided-load loop and pause) beside gauges for water, temperature, drum speed and rinses done. The door is refused while there is water inside, a lopsided load makes it stop, spread the clothes and try the spin again, and it never spins before the rinses are done."
+  },
+  "difference": "Without plays the cycle as a fixed sequence. With is a machine you can poke: pause it, unbalance it, try the door mid-wash, and see why it says no.",
+  "interaction": "Without: Start, Pause, Reset. With: start, pause or carry on, a lopsided load, open the door, or ▶ Play all; open 'The logic' for the checked rules and flow chart.",
+  "credits": [
+    {
+      "what": "Drawing kit, page shell, 'The logic' panel and the statechart check script (with): Tinycharts, free version, downloaded 20 Dec 2026 (tinycharts.zip, last modified 17 Dec 2026; the files carry no version number)",
+      "source": "Tinycharts by April Zhu (https://april-zhu.com/tinycharts)",
+      "license": "© 2026 April Zhu. Free skill, for personal, non-commercial use"
+    },
+    {
+      "what": "Pen line, pencil texture and figure code inside the Tinycharts kit (with)",
+      "source": "statechart-art by Kevin T. Ngo (github.com/kevintngo/statechart-art), via Tinycharts",
+      "license": "MIT (notice kept in the page source)"
+    },
+    {
+      "what": "Credited by Tinycharts: its example models were checked with this statechart skill",
+      "source": "statechart skill in pstack by Lauren Tan (github.com/cursor/plugins/tree/main/pstack)",
+      "license": "MIT (notice kept in the page source)"
+    },
+    {
+      "what": "Flow chart in 'The logic' panel (with), drawn at build time",
+      "source": "pele 1.13.0 (npm, pele.run)",
+      "license": "MIT"
+    },
+    {
+      "what": "Fonts (with): Gaegu, DM Sans, Young Serif, subset to the letters used",
+      "source": "Google Fonts, served locally",
+      "license": "SIL Open Font License 1.1 (texts in with/fonts/)"
+    },
+    {
+      "what": "How a front-loader runs (fill level, back-and-forth tumbling, internal heater, several rinses, spin speeds, door interlock)",
+      "source": "Wikipedia, 'Washing machine'",
+      "license": "Facts, cited (article text CC BY-SA 4.0)"
+    },
+    {
+      "what": "Without: page, drawing and code",
+      "source": "Written for this demo in one pass, system fonts",
+      "license": "Own work"
+    }
+  ]
+}

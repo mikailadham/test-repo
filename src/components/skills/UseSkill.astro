@@ -22,11 +22,14 @@ const skillMd = skill.home
 const size = (bytes: number) =>
   bytes >= 1024 * 1024 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
-const unzipMac = zips.map((z) => `unzip -o ~/Downloads/${z.name}.zip -d ~/.claude/skills`).join('\n');
-const unzipWin = zips
-  .map((z) => `Expand-Archive -Force "$HOME\\Downloads\\${z.name}.zip" "$HOME\\.claude\\skills"`)
+// Zips to unzip: ours, or the author's own when it is laid out the same way.
+const unzipNames = zips.length ? zips.map((z) => z.name) : install.external?.zipName ? [install.external.zipName] : [];
+const unzipMac = unzipNames.map((n) => `unzip -o ~/Downloads/${n}.zip -d ~/.claude/skills`).join('\n');
+const unzipWin = unzipNames
+  .map((n) => `Expand-Archive -Force "$HOME\\Downloads\\${n}.zip" "$HOME\\.claude\\skills"`)
   .join('\n');
-const skillDir = zips[0]?.name ?? skill.slug;
+const skillDir = unzipNames[0] ?? skill.slug;
+const uploadSteps = zips.length > 0 || !!install.external?.zipName || !!install.external?.href.endsWith('.zip');
 const setup =
   install.setup &&
   (install.setup.in === 'skill'
@@ -69,7 +72,7 @@ const setup =
           </a>
         )}
       </div>
-      {(zips.length > 0 || install.external?.href.endsWith('.zip')) && (
+      {uploadSteps && (
         <ol class="steps">
           <li>
             In <b>Settings → Capabilities</b>, turn on <b>Code execution and file creation</b>.
@@ -98,10 +101,15 @@ const setup =
           <Cmd text={install.code.lines.join('\n')} />
         </>
       )}
-      {zips.length > 0 && (
+      {unzipNames.length > 0 && (
         <>
           <p class="how">
-            {install.code ? 'Or unzip the download' : 'Unzip the download'} into your skills folder. macOS or Linux:
+            {zips.length > 0
+              ? install.code
+                ? 'Or unzip the download'
+                : 'Unzip the download'
+              : `Download ${unzipNames[0]}.zip from the author’s page, then unzip it`}{' '}
+            into your skills folder. macOS or Linux:
           </p>
           <Cmd text={unzipMac} />
           <p class="how">Windows (PowerShell):</p>
@@ -117,7 +125,7 @@ const setup =
           <Cmd text={setup} />
         </>
       )}
-      {install.external && !install.code && (
+      {install.external && !install.code && !install.external.zipName && (
         <p class="how">
           Follow the install steps on <a href={install.external.href}>the author’s page</a>.
         </p>

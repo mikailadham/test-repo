@@ -1,0 +1,57 @@
+{
+  "skill": "tinycharts",
+  "id": "01-f1-race-start",
+  "title": "An F1 race start, from the formation lap to lights out",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Draw how an F1 race start works, from the formation lap to lights out.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A neat step-through explainer: an SVG grid with a start-light gantry, five numbered steps (grid countdown, formation lap, back on the grid, five red lights, lights out) plus a 'what if' card, Back and Next buttons, and a reaction game where you click the moment the lights go out. Some details are simplified or dated (it says an aborted start flashes amber lights)."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "A six-panel hand-drawn comic strip with a statechart behind it. Signal boards count down 10, 5, 3 and 1 minutes and 15 seconds while guests, tyre blankets and crews leave the grid, then green lights, the formation lap, the cars back in their boxes, five red lights one by one and lights out. Each button is an event the rules allow from where you are: green lights are refused until the crews are off, overtaking on the formation lap is refused, a car that stalls raises its hands, a marshal waves a yellow flag and the reds are refused until an extra formation lap (one lap off the race), and a car that creeps gets a penalty. Facts from the FIA 2026 Sporting Regulations, cited on the sheet."
+  },
+  "difference": "Without tells the start as five cards and a reflex game. With lets you run the start yourself, and it won't let you break the rules: no green lights with crews on the grid, no red lights over a stalled car.",
+  "interaction": "Without: Back and Next, then the reaction game. With: press the event buttons (or ▶ Play all); open 'The logic' for the checked rules and flow chart.",
+  "credits": [
+    {
+      "what": "Drawing kit, page shell, 'The logic' panel and the statechart check script (with): Tinycharts, free version, downloaded 20 Dec 2026 (tinycharts.zip, last modified 17 Dec 2026; the files carry no version number)",
+      "source": "Tinycharts by April Zhu (https://april-zhu.com/tinycharts)",
+      "license": "© 2026 April Zhu. Free skill, for personal, non-commercial use"
+    },
+    {
+      "what": "Pen line, pencil texture and figure code inside the Tinycharts kit (with)",
+      "source": "statechart-art by Kevin T. Ngo (github.com/kevintngo/statechart-art), via Tinycharts",
+      "license": "MIT (notice kept in the page source)"
+    },
+    {
+      "what": "Credited by Tinycharts: its example models were checked with this statechart skill",
+      "source": "statechart skill in pstack by Lauren Tan (github.com/cursor/plugins/tree/main/pstack)",
+      "license": "MIT (notice kept in the page source)"
+    },
+    {
+      "what": "Flow chart in 'The logic' panel (with), drawn at build time",
+      "source": "pele 1.13.0 (npm, pele.run)",
+      "license": "MIT"
+    },
+    {
+      "what": "Fonts (with): Gaegu, DM Sans, Young Serif, subset to the letters used",
+      "source": "Google Fonts, served locally",
+      "license": "SIL Open Font License 1.1 (texts in with/fonts/)"
+    },
+    {
+      "what": "Start procedure facts (signals, formation lap, stalled car, extra formation lap, start lights, false start)",
+      "source": "FIA 2026 Formula 1 Regulations, Section B Sporting, Issue 09 (1 Oct 2026), Articles B5.5 to B5.11, fia.com",
+      "license": "Facts, cited"
+    },
+    {
+      "what": "Without: page, drawing and code",
+      "source": "Written for this demo in one pass, system fonts",
+      "license": "Own work"
+    }
+  ]
+}

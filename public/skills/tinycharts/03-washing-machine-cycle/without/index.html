@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a washing machine cycle works</title>
+<style>
+  :root { --bg: #eef3f8; --ink: #14213d; --muted: #5b6b82; --card: #fff; --line: #d6dfea; --water: #3b82f6; --accent: #2563eb; --done: #16a34a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1200px; margin: 0 auto; padding: 26px 32px 36px; }
+  h1 { margin: 0 0 4px; font-size: 30px; letter-spacing: -0.01em; }
+  .sub { margin: 0 0 18px; color: var(--muted); }
+  .top { display: grid; grid-template-columns: 320px 1fr; gap: 22px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  svg { display: block; width: 100%; height: auto; }
+  .phase-name { font-size: 22px; font-weight: 700; margin: 0; }
+  .phase-desc { color: var(--muted); margin: 6px 0 12px; min-height: 66px; }
+  .bar { height: 8px; background: #e5ebf2; border-radius: 99px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s linear; }
+  .controls { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+  .flow { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; margin-top: 16px; }
+  .flow div { border: 1px solid var(--line); border-radius: 10px; padding: 8px 6px; text-align: center; font-size: 13px; background: #fff; color: var(--muted); position: relative; cursor: pointer; }
+  .flow div b { display: block; font-size: 12px; color: var(--muted); font-weight: 500; }
+  .flow div.on { border-color: var(--accent); color: var(--ink); box-shadow: 0 0 0 2px #bfdbfe; }
+  .flow div.past { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+  .side h2 { margin: 0 0 8px; font-size: 16px; }
+  .side ul { margin: 0; padding-left: 18px; color: var(--muted); }
+  .side li { margin-bottom: 6px; }
+  .side li b { color: var(--ink); }
+  .status { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; }
+  .status span { padding: 3px 8px; border-radius: 99px; background: #eef2f7; color: var(--muted); }
+  .status span.on { background: #dbeafe; color: #1e40af; }
+  @media (max-width: 760px) {
+    main { padding: 18px 16px 28px; }
+    h1 { font-size: 24px; }
+    .top { grid-template-columns: 1fr; }
+    .flow { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>How a washing machine cycle works</h1>
+  <p class="sub">A front-loader running a normal programme: fill, wash, drain, rinse and spin.</p>
+  <div class="top">
+    <div class="card">
+      <svg viewBox="0 0 280 320" aria-label="Washing machine">
+        <rect x="10" y="10" width="260" height="300" rx="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="10" y="10" width="260" height="46" rx="16" fill="#e2e8f0"/>
+        <circle cx="230" cy="33" r="11" fill="#fff" stroke="#94a3b8"/>
+        <rect x="26" y="24" width="90" height="18" rx="4" fill="#0f172a"/>
+        <text id="lcd" x="71" y="37" text-anchor="middle" fill="#7dd3fc" font-size="11" font-family="ui-monospace, monospace">READY</text>
+        <circle id="lockLed" cx="138" cy="33" r="5" fill="#cbd5e1"/>
+        <text x="148" y="37" font-size="10" fill="#475569">lock</text>
+        <defs><clipPath id="drumClip"><circle cx="140" cy="180" r="92"/></clipPath></defs>
+        <circle cx="140" cy="180" r="108" fill="#cbd5e1"/>
+        <circle cx="140" cy="180" r="92" fill="#e0f2fe" stroke="#64748b" stroke-width="3"/>
+        <g clip-path="url(#drumClip)">
+          <rect id="water" x="40" y="272" width="200" height="0" fill="var(--water)" opacity="0.55"/>
+          <g id="drum">
+            <circle cx="140" cy="180" r="80" fill="none" stroke="#94a3b8" stroke-dasharray="3 9" stroke-width="3"/>
+            <rect x="134" y="92" width="12" height="20" rx="3" fill="#94a3b8"/>
+            <rect x="134" y="92" width="12" height="20" rx="3" fill="#94a3b8" transform="rotate(120 140 180)"/>
+            <rect x="134" y="92" width="12" height="20" rx="3" fill="#94a3b8" transform="rotate(240 140 180)"/>
+            <g id="clothes">
+              <rect x="105" y="200" width="40" height="26" rx="10" fill="#f97316"/>
+              <rect x="140" y="210" width="38" height="22" rx="10" fill="#a855f7"/>
+              <rect x="118" y="186" width="34" height="20" rx="9" fill="#22c55e"/>
+            </g>
+          </g>
+        </g>
+        <circle cx="140" cy="180" r="92" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="6"/>
+      </svg>
+      <div class="status">
+        <span id="sValve">water valve</span>
+        <span id="sHeat">heater</span>
+        <span id="sMotor">motor</span>
+        <span id="sPump">drain pump</span>
+      </div>
+    </div>
+    <div class="card">
+      <p class="phase-name" id="pname">Ready</p>
+      <p class="phase-desc" id="pdesc">Load the clothes, add detergent and press Start.</p>
+      <div class="bar"><i id="pbar"></i></div>
+      <div class="controls">
+        <button class="primary" id="start">&#9654; Start</button>
+        <button id="pause">Pause</button>
+        <button id="reset">Reset</button>
+        <label style="display:flex;align-items:center;gap:6px;color:var(--muted)"><input type="checkbox" id="hot" checked> Warm wash (40&deg;C)</label>
+      </div>
+      <div class="flow" id="flow"></div>
+      <div class="side" style="margin-top:16px">
+        <h2>What controls it</h2>
+        <ul>
+          <li><b>Pressure switch</b>: a small air tube senses the water level and tells the controller when to close the inlet valve.</li>
+          <li><b>Thermistor</b>: measures water temperature so the heater switches off at the target.</li>
+          <li><b>Door lock</b>: stays locked from the start until the drum has stopped and the water is out.</li>
+          <li><b>Motor</b>: turns the drum slowly one way then the other to tumble clothes, and fast (up to 1,000-1,400 rpm) to spin water out.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+  const phases = [
+    { n: 'Lock', d: 'The door locks so it can\'t be opened while there is water inside or the drum is turning.', t: 2, water: 0, rot: 0, on: [] },
+    { n: 'Fill', d: 'The inlet valve opens and water flows in through the detergent drawer, washing the powder in with it, until the pressure switch says the level is right.', t: 5, water: 0.38, rot: 0.2, on: ['sValve'] },
+    { n: 'Heat', d: 'For a warm wash the heater under the drum warms the water. The thermistor switches it off at the set temperature.', t: 4, water: 0.38, rot: 0.25, on: ['sHeat', 'sMotor'], hotOnly: true },
+    { n: 'Wash', d: 'The drum tumbles back and forth. Paddles lift the clothes and drop them through the soapy water, which does the cleaning.', t: 8, water: 0.38, rot: 1, on: ['sMotor'] },
+    { n: 'Drain', d: 'The drain pump pushes the dirty water out through the hose.', t: 3, water: 0, rot: 0.25, on: ['sPump'] },
+    { n: 'Rinse', d: 'Clean water comes in again and the drum tumbles to rinse out the soap. Most programmes rinse two or three times.', t: 6, water: 0.32, rot: 1, on: ['sValve', 'sMotor'] },
+    { n: 'Drain', d: 'Rinse water is pumped out.', t: 3, water: 0, rot: 0.25, on: ['sPump'] },
+    { n: 'Spin', d: 'The drum spins fast. The clothes are pushed against the drum wall and water is flung out through the holes and pumped away.', t: 6, water: 0, rot: 4, on: ['sMotor', 'sPump'] },
+    { n: 'Unlock', d: 'The drum slows to a stop, and after a short delay the door unlocks. Done!', t: 3, water: 0, rot: 0, on: [] },
+  ];
+  const flow = document.getElementById('flow');
+  phases.forEach((p, i) => { const d = document.createElement('div'); d.innerHTML = `<b>${i + 1}</b>${p.n}`; d.onclick = () => jump(i); flow.appendChild(d); });
+  let idx = -1, tIn = 0, running = false, waterLevel = 0, angle = 0, dir = 1, dirT = 0, last = performance.now();
+  const $ = id => document.getElementById(id);
+  function active() { return phases.filter(p => !(p.hotOnly && !$('hot').checked)); }
+  function show() {
+    const list = active();
+    const p = idx >= 0 ? list[idx] : null;
+    $('pname').textContent = p ? p.n : (idx === -2 ? 'Finished' : 'Ready');
+    $('pdesc').textContent = p ? p.d : (idx === -2 ? 'The clothes are clean and spun. Take them out and hang them up.' : 'Load the clothes, add detergent and press Start.');
+    $('lcd').textContent = p ? p.n.toUpperCase() : (idx === -2 ? 'END' : 'READY');
+    $('lockLed').setAttribute('fill', p && p.n !== 'Unlock' ? '#ef4444' : '#cbd5e1');
+    ['sValve', 'sHeat', 'sMotor', 'sPump'].forEach(s => $(s).classList.toggle('on', !!p && p.on.includes(s)));
+    [...flow.children].forEach((el, k) => {
+      const ph = phases[k];
+      const pos = list.indexOf(ph);
+      el.style.opacity = pos === -1 ? 0.35 : 1;
+      el.classList.toggle('on', p === ph);
+      el.classList.toggle('past', idx === -2 || (pos > -1 && idx > pos));
+    });
+  }
+  function jump(k) {
+    const list = active();
+    const pos = list.indexOf(phases[k]);
+    if (pos === -1) return;
+    idx = pos; tIn = 0; running = true; show();
+  }
+  $('start').onclick = () => { if (idx < 0) { idx = 0; tIn = 0; } running = true; show(); };
+  $('pause').onclick = () => { running = !running; $('pause').textContent = running ? 'Pause' : 'Resume'; };
+  $('reset').onclick = () => { idx = -1; tIn = 0; running = false; waterLevel = 0; show(); $('pbar').style.width = '0%'; };
+  $('hot').onchange = show;
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const list = active();
+    const p = idx >= 0 ? list[idx] : null;
+    if (running && p) {
+      tIn += dt;
+      $('pbar').style.width = Math.min(100, (tIn / p.t) * 100) + '%';
+      if (tIn >= p.t) { idx++; tIn = 0; if (idx >= list.length) { idx = -2; running = false; } show(); }
+    }
+    const targetW = p ? p.water : 0;
+    waterLevel += (targetW - waterLevel) * dt * 1.2;
+    const h = waterLevel * 184;
+    $('water').setAttribute('y', 272 - h); $('water').setAttribute('height', h);
+    const rot = p && running ? p.rot : 0;
+    if (rot > 0 && rot < 2) { dirT += dt; if (dirT > 1.6) { dirT = 0; dir = -dir; } } else dir = 1;
+    angle += dir * rot * 120 * dt;
+    $('drum').setAttribute('transform', `rotate(${angle} 140 180)`);
+    requestAnimationFrame(loop);
+  }
+  show();
+  requestAnimationFrame(loop);
+</script>
+</body>
+</html>

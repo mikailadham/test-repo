@@ -19,7 +19,7 @@ export interface InstallInfo {
   /** Zips packed here (names in skill-downloads.json), for the Claude app or to unzip for Claude Code. */
   zips?: string[];
   /** When it can't be hosted here: where the author offers it, and why. */
-  external?: { href: string; label: string; why: string };
+  external?: { href: string; label: string; why: string; zipName?: string };
   /** The author's own way to install it in Claude Code: typed in Claude Code, or run in a terminal. */
   code?: { in: 'claude' | 'terminal'; lines: string[] };
   /** Commands to run once after installing: in the skill's folder, or in your project. */
@@ -235,17 +235,19 @@ export const skills: SkillInfo[] = [
     by: 'April Zhu',
     repo: 'april-zhu.com/tinycharts',
     home: 'https://april-zhu.com/tinycharts',
-    commit: 'the free version',
+    commit: 'the free version, downloaded 20 Dec 2026',
     licence: 'Free for personal, non-commercial use',
     summary:
       'Hand-drawn charts you can play. Each one has a real statechart behind it, so every button follows the rules of the thing it shows.',
-    how: 'A drawing style and a statechart for how the thing behaves, returned as one page you can click through.',
+    how: 'Nine kinds of sheet (comic strip, annotated scene, flowchart, timeline, game board and more) drawn in marker and pencil, each with a statechart behind it. Its checker walks every state the sheet can reach and breaks each rule on purpose to prove the page enforces it.',
     install: {
       external: {
         href: 'https://april-zhu.com/tinycharts',
-        label: 'TinyCharts on april-zhu.com',
-        why: 'TinyCharts isn’t open source: the free version is for personal, non-commercial use, and there’s a paid Pro version. So this page links to April Zhu’s site instead of hosting a copy.',
+        label: 'TinyCharts from April Zhu',
+        why: 'TinyCharts isn’t open source: the free version is for personal, non-commercial use, and there’s a paid Pro version for commercial work. So this page links to April Zhu’s site instead of hosting a copy. Her tinycharts.zip is laid out ready to upload or unzip.',
+        zipName: 'tinycharts',
       },
+      needs: 'Python 3 to build a sheet; its flow-chart view also uses the pele package from npm.',
     },
   },
   {

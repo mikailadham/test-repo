@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a live demo loads, plays and stops</title>
+<style>
+  :root { --bg: #0f0f0e; --raised: #1a1a18; --line: #2e2d2a; --fg: #ecebe6; --muted: #9b998f; --accent: #e8b44c; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1200px; margin: 0 auto; padding: 26px 32px 36px; }
+  h1 { margin: 0 0 4px; font-size: 30px; letter-spacing: -0.01em; }
+  .sub { margin: 0 0 20px; color: var(--muted); }
+  .layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 22px; }
+  .card { background: var(--raised); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  svg { width: 100%; height: auto; display: block; }
+  .node rect { fill: #22221f; stroke: #44423c; stroke-width: 1.5; transition: fill .2s, stroke .2s; }
+  .node text { fill: var(--fg); font-size: 13px; }
+  .node text.s { fill: var(--muted); font-size: 11px; }
+  .node.on rect { fill: #3a2f17; stroke: var(--accent); }
+  .arrow { stroke: #6b6960; stroke-width: 1.5; fill: none; marker-end: url(#ah); }
+  .arrow-lbl { fill: var(--muted); font-size: 11px; }
+  /* mock */
+  .mock-frame { position: relative; width: 100%; aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #111; }
+  .mock-thumb { position: absolute; inset: 0; display: grid; place-items: center; cursor: pointer; background: linear-gradient(135deg, #2a3a4a, #1a2430); border: 0; color: inherit; font: inherit; width: 100%; }
+  .mock-thumb .art { position: absolute; inset: 0; background:
+      radial-gradient(circle at 30% 40%, #e8b44c55 0 14%, transparent 15%),
+      radial-gradient(circle at 70% 60%, #5ac8fa44 0 18%, transparent 19%); }
+  .mock-thumb:hover .art { filter: brightness(.6); }
+  .play { position: relative; padding: .5em 1em; border-radius: 999px; background: rgba(15,15,14,.85); border: 1px solid var(--line); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+  .mock-page { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; transform-origin: 0 0; background: #fff; color: #111; }
+  .mock-page h3 { margin: 0; padding: 40px 60px 0; font-size: 56px; }
+  .mock-page .ball { position: absolute; width: 140px; height: 140px; border-radius: 50%; background: #e8b44c; top: 320px; left: 100px; animation: roll 3s ease-in-out infinite alternate; }
+  .mock-page .scale-note { position: absolute; bottom: 30px; left: 60px; font-size: 32px; color: #666; font-family: ui-monospace, monospace; }
+  @keyframes roll { to { left: 1040px; } }
+  .row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 10px; flex-wrap: wrap; }
+  .lnk { color: var(--muted); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+  .lnk:hover { color: var(--fg); }
+  button.ghost { font: inherit; font-size: 13px; background: none; border: 1px solid var(--line); color: var(--fg); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  label.w { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+  .log { margin-top: 12px; font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); background: #121211; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; height: 116px; overflow: auto; }
+  .log div:last-child { color: var(--accent); }
+  .resizer { width: 100%; }
+  .toast { position: absolute; right: 10px; bottom: 10px; background: #000c; border: 1px solid var(--line); padding: 6px 10px; border-radius: 8px; font-size: 12px; opacity: 0; transition: opacity .3s; }
+  .toast.on { opacity: 1; }
+  @media (max-width: 760px) {
+    main { padding: 18px 16px 28px; }
+    h1 { font-size: 24px; }
+    .layout { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>How a live demo on this site loads, plays and stops</h1>
+  <p class="sub">Each demo starts as a still picture. The real page only loads when you ask for it, so the skills page stays light.</p>
+  <div class="layout">
+    <div class="card">
+      <svg viewBox="0 0 600 470" aria-label="Lifecycle flowchart">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6b6960"/></marker></defs>
+        <g class="node" id="n0"><rect x="200" y="10" width="200" height="50" rx="10"/><text x="300" y="32" text-anchor="middle">Skills page opens</text><text class="s" x="300" y="49" text-anchor="middle">buttons get their click handler</text></g>
+        <g class="node" id="n1"><rect x="200" y="100" width="200" height="50" rx="10"/><text x="300" y="122" text-anchor="middle">Thumbnail</text><text class="s" x="300" y="139" text-anchor="middle">thumb.jpg + "Load live here"</text></g>
+        <g class="node" id="n2"><rect x="200" y="190" width="200" height="50" rx="10"/><text x="300" y="212" text-anchor="middle">Loading</text><text class="s" x="300" y="229" text-anchor="middle">iframe replaces the button</text></g>
+        <g class="node" id="n3"><rect x="200" y="280" width="200" height="50" rx="10"/><text x="300" y="302" text-anchor="middle">Playing live</text><text class="s" x="300" y="319" text-anchor="middle">drawn at 1280 wide, scaled to fit</text></g>
+        <g class="node" id="n4"><rect x="200" y="380" width="200" height="50" rx="10"/><text x="300" y="402" text-anchor="middle">Stopped</text><text class="s" x="300" y="419" text-anchor="middle">you leave the page</text></g>
+        <g class="node" id="n5"><rect x="440" y="190" width="150" height="50" rx="10"/><text x="515" y="212" text-anchor="middle">New tab</text><text class="s" x="515" y="229" text-anchor="middle">full-size page</text></g>
+        <g class="node" id="n6"><rect x="10" y="280" width="150" height="50" rx="10"/><text x="85" y="302" text-anchor="middle">Re-fit</text><text class="s" x="85" y="319" text-anchor="middle">new scale</text></g>
+        <path class="arrow" d="M300 60 V98"/>
+        <path class="arrow" d="M300 150 V188"/><text class="arrow-lbl" x="308" y="174">click</text>
+        <path class="arrow" d="M300 240 V278"/><text class="arrow-lbl" x="308" y="264">page loads</text>
+        <path class="arrow" d="M300 330 V378"/><text class="arrow-lbl" x="308" y="358">navigate away</text>
+        <path class="arrow" d="M400 125 C470 125 515 150 515 188"/><text class="arrow-lbl" x="440" y="118">Open full size &#8599;</text>
+        <path class="arrow" d="M200 295 C175 295 170 300 162 300"/>
+        <path class="arrow" d="M160 315 C180 318 190 318 198 318"/>
+        <text class="arrow-lbl" x="20" y="268">frame resized</text>
+      </svg>
+    </div>
+    <div class="card">
+      <div class="mock-frame" id="frame">
+        <button class="mock-thumb" id="thumb"><span class="art"></span><span class="play">&#9654; Load live here</span></button>
+        <div class="toast" id="toast">Opened in a new tab</div>
+      </div>
+      <div class="row">
+        <a class="lnk" id="open">Open full size &#8599;</a>
+        <button class="ghost" id="leave">Leave the page</button>
+      </div>
+      <div class="row">
+        <label class="w">Frame width <input type="range" class="resizer" id="w" min="40" max="100" value="100"></label>
+      </div>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const VW = 1280, VH = 800;
+  const log = (t) => { const d = document.createElement('div'); d.textContent = t; $('log').appendChild(d); $('log').scrollTop = 1e6; };
+  const on = (i) => { for (let k = 0; k < 7; k++) $('n' + k).classList.toggle('on', k === i); };
+  let page = null, ro = null;
+  function fit() {
+    if (!page) return;
+    const s = $('frame').clientWidth / VW;
+    page.style.transform = `scale(${s})`;
+    page.querySelector('.scale-note').textContent = `scale(${s.toFixed(3)})  ${VW}\u00d7${VH} \u2192 ${$('frame').clientWidth}px wide`;
+  }
+  function load() {
+    on(2); log('click: iframe created, src set, button replaced');
+    page = document.createElement('div');
+    page.className = 'mock-page';
+    page.innerHTML = '<h3>The demo page</h3><div class="scale-note"></div>';
+    $('thumb').replaceWith(page);
+    fit();
+    ro = new ResizeObserver(() => { fit(); if (page) { on(6); clearTimeout(ro.t); ro.t = setTimeout(() => on(3), 500); } });
+    ro.observe($('frame'));
+    setTimeout(() => { const b = document.createElement('div'); b.className = 'ball'; page.appendChild(b); on(3); log('loaded: page runs inside the frame'); }, 700);
+  }
+  $('thumb').addEventListener('click', load, { once: true });
+  $('open').onclick = () => { const prev = [...document.querySelectorAll('.node.on')].map(n => n.id); on(5); log('open full size: new tab, this frame unchanged'); $('toast').classList.add('on'); setTimeout(() => { $('toast').classList.remove('on'); const id = prev[0]; on(id ? +id.slice(1) : 1); }, 1400); };
+  $('leave').onclick = () => {
+    if (ro) ro.disconnect();
+    on(4); log('navigate away: iframe and its page are thrown away');
+    if (page) { page.remove(); page = null; }
+    $('leave').disabled = true;
+    setTimeout(() => {
+      // simulate coming back: fresh thumbnail
+      const b = document.createElement('button'); b.className = 'mock-thumb'; b.id = 'thumb';
+      b.innerHTML = '<span class="art"></span><span class="play">&#9654; Load live here</span>';
+      $('frame').prepend(b); b.addEventListener('click', load, { once: true });
+      on(1); log('come back: thumbnail again'); $('leave').disabled = false;
+    }, 1600);
+  };
+  $('w').oninput = (e) => { $('frame').style.width = e.target.value + '%'; };
+  on(0); log('page-load: setup() binds each Load button');
+  setTimeout(() => on(1), 600);
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{
+  "skill": "tinycharts",
+  "id": "02-ceiling-fan-regulator",
+  "title": "A ceiling fan regulator, from off through speeds 1 to 5",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Draw how a ceiling fan's regulator steps from off through speeds 1 to 5.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A clean diagram: a knob you can click or step with buttons and arrow keys, read-outs for voltage, speed and rpm, a small mains-to-motor wiring sketch and a 'What's inside' note on capacitor step regulators. The voltage and rpm figures are typical values, not sourced."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "A hand-drawn living room with a statechart behind it: a ceiling fan over a sofa and coffee table, a regulator plate on the wall and a close-up of the knob (OFF, 1 to 5) beside meters for what the knob says and what the blades do. The knob moves one click at a time (a jump is refused), the blades take time to spin up and coast down, the curtains sway harder and at 5 the papers fly off the table, and 'wipe the blades' is refused until the fan is off and the blades are still."
+  },
+  "difference": "Without shows a knob and numbers. With shows the room: the blades lag the knob, the curtains and papers answer each speed, and it won't let you skip a click or wipe a turning fan.",
+  "interaction": "Without: click the knob or the buttons (or press the arrow keys). With: turn it up or down, tap the knob or the person, or ▶ Play all; open 'The logic' for the checked rules and flow chart.",
+  "credits": [
+    {
+      "what": "Drawing kit, page shell, 'The logic' panel and the statechart check script (with): Tinycharts, free version, downloaded 20 Dec 2026 (tinycharts.zip, last modified 17 Dec 2026; the files carry no version number)",
+      "source": "Tinycharts by April Zhu (https://april-zhu.com/tinycharts)",
+      "license": "© 2026 April Zhu. Free skill, for personal, non-commercial use"
+    },
+    {
+      "what": "Pen line, pencil texture and figure code inside the Tinycharts kit (with)",
+      "source": "statechart-art by Kevin T. Ngo (github.com/kevintngo/statechart-art), via Tinycharts",
+      "license": "MIT (notice kept in the page source)"
+    },
+    {
+      "what": "Credited by Tinycharts: its example models were checked with this statechart skill",
+      "source": "statechart skill in pstack by Lauren Tan (github.com/cursor/plugins/tree/main/pstack)",
+      "license": "MIT (notice kept in the page source)"
+    },
+    {
+      "what": "Flow chart in 'The logic' panel (with), drawn at build time",
+      "source": "pele 1.13.0 (npm, pele.run)",
+      "license": "MIT"
+    },
+    {
+      "what": "Fonts (with): Gaegu, DM Sans, Young Serif, subset to the letters used",
+      "source": "Google Fonts, served locally",
+      "license": "SIL Open Font License 1.1 (texts in with/fonts/)"
+    },
+    {
+      "what": "How fan regulators work (wall control decides the power; older resistive or choke steps, newer capacitor and solid-state regulators)",
+      "source": "Wikipedia, 'Ceiling fan'",
+      "license": "Facts, cited (article text CC BY-SA 4.0)"
+    },
+    {
+      "what": "Without: page, drawing and code",
+      "source": "Written for this demo in one pass, system fonts",
+      "license": "Own work"
+    }
+  ]
+}
