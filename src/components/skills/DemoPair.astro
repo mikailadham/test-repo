@@ -85,6 +85,12 @@ const url = (file?: string | null) => (file ? demo.base + file.replace(/^\.?\//,
     </p>
   )}
   {demo.interaction && <p class="interaction label">How to use it: {demo.interaction}</p>}
+  {demo.sound && (
+    <p class="sound label">
+      Sound, added afterwards and the same on both sides (tap the speaker in a live page): {demo.sound.note}{' '}
+      <a href="/sounds">Sound credits</a>
+    </p>
+  )}
   {demo.credits && demo.credits.length > 0 && (
     <details class="credits">
       <summary class="label">Credits</summary>
@@ -339,6 +345,11 @@ const url = (file?: string | null) => (file ? demo.base + file.replace(/^\.?\//,
 
   .interaction {
     margin-top: 1rem;
+    text-transform: none;
+  }
+
+  .sound {
+    margin-top: 0.6rem;
     text-transform: none;
   }
 

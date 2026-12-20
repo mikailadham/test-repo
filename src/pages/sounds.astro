@@ -1,0 +1,147 @@
+---
+import Base from '../layouts/Base.astro';
+import { groupName, soundGroups } from '../data/sounds';
+
+const groups = soundGroups();
+const total = groups.reduce((n, g) => n + g.credits.length, 0);
+const size = (bytes: number) =>
+  bytes >= 1024 * 1024 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+---
+
+<Base
+  title="Sound credits · Components lab"
+  description="Every recording used on this site, where it came from and its licence."
+>
+  <header class="hero wrap">
+    <nav class="crumbs label">
+      <a href="/">Components lab</a>
+    </nav>
+    <p class="label">{total} sounds</p>
+    <h1 class="serif">Sound credits</h1>
+    <p class="intro">
+      Sound is off until you tap the speaker button on a page or in a live demo. The recordings below come from free
+      libraries under open licences, cut and levelled for this site; a few are made in code. Thanks to everyone who
+      shared them.
+    </p>
+  </header>
+  <main class="wrap">
+    {groups.map((g) => (
+      <section class="group" id={g.group}>
+        <h2 class="label">{groupName(g.group)}</h2>
+        <ul class="list">
+          {g.credits.map((c) => (
+            <li>
+              <p class="what">
+                {c.what} <span class="file label">{c.file}</span>
+              </p>
+              <p class="meta">
+                {c.source ? (
+                  <>
+                    By {c.author || 'unknown'}, <a href={c.source}>source</a>
+                  </>
+                ) : (
+                  <>Made in code for this site</>
+                )}
+                {' · '}
+                {c.licenseUrl ? <a href={c.licenseUrl}>{c.license}</a> : c.license}
+                {' · '}
+                {c.changes}
+                {' · '}
+                {size(c.bytes)}
+              </p>
+              {c.usedIn.length > 0 && (
+                <p class="used label">
+                  Used in{' '}
+                  {c.usedIn.map((u, i) => (
+                    <>
+                      {i > 0 && ', '}
+                      <a href={u}>{u}</a>
+                    </>
+                  ))}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    {groups.length === 0 && <p class="intro">No sounds yet.</p>}
+  </main>
+</Base>
+
+<style>
+  .hero {
+    padding-top: clamp(1.5rem, 4vw, 3rem);
+    padding-bottom: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .crumbs {
+    margin-bottom: 2.5rem;
+  }
+
+  .crumbs a {
+    text-decoration: none;
+  }
+
+  h1 {
+    font-size: clamp(3rem, 9vw, 7rem);
+    line-height: 0.95;
+    margin: 0.25em 0 0.35em;
+  }
+
+  .intro {
+    max-width: 40rem;
+    font-size: 1.125rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  main {
+    padding-bottom: 5rem;
+  }
+
+  .group {
+    margin-top: 3rem;
+  }
+
+  .group h2 {
+    color: var(--accent);
+    margin: 0 0 1rem;
+  }
+
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  }
+
+  .list li {
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  }
+
+  .what {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  .file {
+    margin-left: 0.5rem;
+    text-transform: none;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .meta,
+  .used {
+    margin: 0.3rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .used {
+    text-transform: none;
+    overflow-wrap: anywhere;
+  }
+</style>

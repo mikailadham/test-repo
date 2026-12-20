@@ -18,6 +18,8 @@ const { title, description = 'Portfolio components, built and tested one at a ti
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
+    <!-- Sound kit: off until the speaker button is tapped; the button shows only on pages with sound. -->
+    <script is:inline src="/sound/kit.js" data-site data-button="auto-bl"></script>
     <ClientRouter />
     <noscript>
       <style>
