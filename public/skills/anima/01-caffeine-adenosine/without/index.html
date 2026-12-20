@@ -236,5 +236,36 @@
   hours.oninput = update;
   update();
 </script>
+<script src="/sound/kit.js" data-button="br"></script>
+<script>
+/* Sound (the components lab kit, /sound/kit.js): silent until the speaker button is tapped, and nothing loads before that.
+   The skill's version of this demo uses the same recordings for the same events. */
+(() => {
+  if (!window.LabSound) return;
+  const snd = LabSound.scope();
+  const slider = document.getElementById("hours");
+  // The slider counts hours after a 17:00 teh tarik, so it is a clock: crickets come in after dusk.
+  const night = snd.loop("anima/crickets", { gain: 0 });
+  const clock = () => night.set({ gain: 0.16 * Math.max(0, Math.min(1, (17 + +slider.value - 18.5) / 1.5)) }, 0.6);
+  clock();
+  slider.addEventListener("input", () => {
+    clock();
+    snd.play("anima/tick", { gain: 0.3, rate: 0.85 + +slider.value * 0.03, throttle: 30 });
+  });
+  // Molecules land in the receptors at the end of their 0.9 s move: a soft blip for adenosine, a duller one for caffeine.
+  let teaNow = false;
+  const land = (tea) => {
+    if (tea === teaNow) return;
+    teaNow = tea;
+    const hits = tea ? [[0, true], [1, true], [2, true], [3, false]] : [[0, false], [1, false], [2, false], [3, false]];
+    hits.forEach(([r, caffeine], k) => snd.play("anima/bind", caffeine
+      ? { gain: 0.3, rate: 0.78, vary: 0.03, delay: 0.72 + k * 0.07, pan: (r - 2) * 0.3, filter: { type: "lowpass", freq: 900 } }
+      : { gain: 0.34, rate: 1.04, vary: 0.03, delay: 0.72 + k * 0.07, pan: (r - 2) * 0.3 }));
+    if (tea) snd.play("anima/pour", { gain: 0.5 });
+  };
+  document.getElementById("btnTired").addEventListener("click", () => land(false));
+  document.getElementById("btnTea").addEventListener("click", () => land(true));
+})();
+</script>
 </body>
 </html>

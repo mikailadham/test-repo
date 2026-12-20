@@ -1,0 +1,514 @@
+[
+  {
+    "file": "seecode/blip.mp3",
+    "what": "short data blip",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/04-ride-booking-sequence/"
+    ],
+    "bytes": 1612
+  },
+  {
+    "file": "seecode/button-click.mp3",
+    "what": "short button click",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/01-f1-steering-wheel/"
+    ],
+    "bytes": 985
+  },
+  {
+    "file": "seecode/car-brake.mp3",
+    "what": "car handbrake pulled up",
+    "author": "GGBotNet",
+    "source": "https://opengameart.org/content/car-sound-effects-pack-low-quality",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/04-ride-booking-sequence/"
+    ],
+    "bytes": 6000
+  },
+  {
+    "file": "seecode/car-door.mp3",
+    "what": "car door closing",
+    "author": "GGBotNet",
+    "source": "https://opengameart.org/content/car-sound-effects-pack-low-quality",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/04-ride-booking-sequence/"
+    ],
+    "bytes": 8508
+  },
+  {
+    "file": "seecode/car-idle.mp3",
+    "what": "small car engine idling, loop",
+    "author": "GGBotNet",
+    "source": "https://opengameart.org/content/car-sound-effects-pack-low-quality",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 2.9s, looped with a 0.3s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/03-mamak-floor-plan/",
+      "/skills/seecode/04-ride-booking-sequence/"
+    ],
+    "bytes": 32959
+  },
+  {
+    "file": "seecode/carbon-tap.mp3",
+    "what": "light tap on a hard shell",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/01-f1-steering-wheel/"
+    ],
+    "bytes": 4120
+  },
+  {
+    "file": "seecode/coins.mp3",
+    "what": "handful of coins",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/03-mamak-floor-plan/"
+    ],
+    "bytes": 11016
+  },
+  {
+    "file": "seecode/confirm.mp3",
+    "what": "short confirmation chime",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/04-ride-booking-sequence/"
+    ],
+    "bytes": 4433
+  },
+  {
+    "file": "seecode/crowd-bed.mp3",
+    "what": "large crowd ambience, loop",
+    "author": "Gregor Quendel",
+    "source": "https://opengameart.org/content/free-crowd-cheering-sounds",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "cut 21s to 28s, looped with a 1s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/05-race-weekend-timeline/"
+    ],
+    "bytes": 84681
+  },
+  {
+    "file": "seecode/crowd-cheer.mp3",
+    "what": "large crowd cheering",
+    "author": "Gregor Quendel",
+    "source": "https://opengameart.org/content/free-crowd-cheering-sounds",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "cut 5s to 13s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/03-mamak-floor-plan/",
+      "/skills/seecode/05-race-weekend-timeline/"
+    ],
+    "bytes": 96907
+  },
+  {
+    "file": "seecode/dishes-1.mp3",
+    "what": "plates and cutlery clinking",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/03-mamak-floor-plan/"
+    ],
+    "bytes": 10389
+  },
+  {
+    "file": "seecode/dishes-2.mp3",
+    "what": "plates and cutlery clinking",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/03-mamak-floor-plan/"
+    ],
+    "bytes": 8195
+  },
+  {
+    "file": "seecode/door.mp3",
+    "what": "door closing",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/03-mamak-floor-plan/"
+    ],
+    "bytes": 8195
+  },
+  {
+    "file": "seecode/dough-slap.mp3",
+    "what": "soft slap",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/03-mamak-floor-plan/"
+    ],
+    "bytes": 5687
+  },
+  {
+    "file": "seecode/glass-clink.mp3",
+    "what": "glass set down on a table",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/03-mamak-floor-plan/"
+    ],
+    "bytes": 5374
+  },
+  {
+    "file": "seecode/hub-latch.mp3",
+    "what": "metal latch snapping shut",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/01-f1-steering-wheel/"
+    ],
+    "bytes": 4120
+  },
+  {
+    "file": "seecode/key-1.mp3",
+    "what": "single key press on a computer keyboard",
+    "author": "unicaegames",
+    "source": "https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.2s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/02-lab-architecture/"
+    ],
+    "bytes": 3179
+  },
+  {
+    "file": "seecode/key-2.mp3",
+    "what": "single key press on a computer keyboard",
+    "author": "unicaegames",
+    "source": "https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.2s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/02-lab-architecture/"
+    ],
+    "bytes": 3179
+  },
+  {
+    "file": "seecode/key-3.mp3",
+    "what": "single key press on a computer keyboard",
+    "author": "unicaegames",
+    "source": "https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.2s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/02-lab-architecture/"
+    ],
+    "bytes": 3179
+  },
+  {
+    "file": "seecode/key-4.mp3",
+    "what": "single key press on a computer keyboard",
+    "author": "unicaegames",
+    "source": "https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.2s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/02-lab-architecture/"
+    ],
+    "bytes": 3179
+  },
+  {
+    "file": "seecode/ladle.mp3",
+    "what": "metal pot and ladle clang",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/03-mamak-floor-plan/"
+    ],
+    "bytes": 11956
+  },
+  {
+    "file": "seecode/mamak-room.mp3",
+    "what": "crowd murmur in a busy room, loop",
+    "author": "Gregor Quendel",
+    "source": "https://opengameart.org/content/free-crowd-cheering-sounds",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "cut 9s to 16s, looped with a 1s crossfade, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/03-mamak-floor-plan/"
+    ],
+    "bytes": 84681
+  },
+  {
+    "file": "seecode/paddle-clack.mp3",
+    "what": "hard plastic clack",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/01-f1-steering-wheel/"
+    ],
+    "bytes": 2866
+  },
+  {
+    "file": "seecode/part-land.mp3",
+    "what": "light clack of parts settling",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/01-f1-steering-wheel/",
+      "/skills/seecode/03-mamak-floor-plan/"
+    ],
+    "bytes": 3493
+  },
+  {
+    "file": "seecode/phone-tap.mp3",
+    "what": "tap on a phone screen",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/04-ride-booking-sequence/"
+    ],
+    "bytes": 985
+  },
+  {
+    "file": "seecode/ping.mp3",
+    "what": "bright two-note notification",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/04-ride-booking-sequence/"
+    ],
+    "bytes": 4747
+  },
+  {
+    "file": "seecode/pot-clank.mp3",
+    "what": "metal pot knocked on a stove",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/03-mamak-floor-plan/"
+    ],
+    "bytes": 5687
+  },
+  {
+    "file": "seecode/rotary-detent.mp3",
+    "what": "small detent tick",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/01-f1-steering-wheel/"
+    ],
+    "bytes": 985
+  },
+  {
+    "file": "seecode/screen-beep.mp3",
+    "what": "short electronic blip",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/01-f1-steering-wheel/"
+    ],
+    "bytes": 1298
+  },
+  {
+    "file": "seecode/server-hum.mp3",
+    "what": "low machine-room hum, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/30-cc0-sfx-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 6.5s, looped with a 0.8s crossfade, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/02-lab-architecture/"
+    ],
+    "bytes": 78725
+  },
+  {
+    "file": "seecode/tea-pour.mp3",
+    "what": "thin stream of flowing water, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/30-cc0-sfx-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 1.5s, looped with a 0.3s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/03-mamak-floor-plan/"
+    ],
+    "bytes": 18853
+  },
+  {
+    "file": "seecode/timeout.mp3",
+    "what": "soft low error tone",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/04-ride-booking-sequence/"
+    ],
+    "bytes": 1925
+  },
+  {
+    "file": "seecode/toilet-flush.mp3",
+    "what": "short toilet flush",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 3.5s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/03-mamak-floor-plan/"
+    ],
+    "bytes": 42676
+  },
+  {
+    "file": "seecode/ui-click.mp3",
+    "what": "soft interface click",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/01-f1-steering-wheel/",
+      "/skills/seecode/02-lab-architecture/",
+      "/skills/seecode/03-mamak-floor-plan/",
+      "/skills/seecode/04-ride-booking-sequence/",
+      "/skills/seecode/05-race-weekend-timeline/"
+    ],
+    "bytes": 985
+  },
+  {
+    "file": "seecode/ui-close.mp3",
+    "what": "soft interface swoosh, closing",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/01-f1-steering-wheel/",
+      "/skills/seecode/02-lab-architecture/",
+      "/skills/seecode/03-mamak-floor-plan/",
+      "/skills/seecode/04-ride-booking-sequence/",
+      "/skills/seecode/05-race-weekend-timeline/"
+    ],
+    "bytes": 4747
+  },
+  {
+    "file": "seecode/ui-open.mp3",
+    "what": "soft interface swoosh, opening",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/01-f1-steering-wheel/",
+      "/skills/seecode/02-lab-architecture/",
+      "/skills/seecode/03-mamak-floor-plan/",
+      "/skills/seecode/04-ride-booking-sequence/",
+      "/skills/seecode/05-race-weekend-timeline/"
+    ],
+    "bytes": 4747
+  },
+  {
+    "file": "seecode/ui-tick.mp3",
+    "what": "soft interface tick",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/02-lab-architecture/",
+      "/skills/seecode/03-mamak-floor-plan/",
+      "/skills/seecode/04-ride-booking-sequence/",
+      "/skills/seecode/05-race-weekend-timeline/"
+    ],
+    "bytes": 1298
+  },
+  {
+    "file": "seecode/wok-sizzle.mp3",
+    "what": "dense crackle of rain on a hard surface, used as oil sizzling, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 4s, looped with a 0.5s crossfade, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/seecode/03-mamak-floor-plan/"
+    ],
+    "bytes": 48946
+  }
+]

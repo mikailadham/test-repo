@@ -15,5 +15,97 @@
   </head>
   <body>
     <div id="root"></div>
+<!-- lab-sound -->
+<script src="/sound/kit.js"></script>
+<script>
+/* Sound for this demo. Nothing loads or plays until the speaker button is tapped (see /sound/kit.js). */
+(function () {
+  var L = window.LabSound;
+  if (!L) return;
+  L.button({ corner: 'tr', y: 56 });
+  // Shared bits: hover ticks, clicks, form sounds and a soft whoosh as each section reaches the middle of the screen.
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function ramp(a, b, v) { return clamp((v - a) / (b - a), 0, 1); }
+  function prog(el) {
+    var r = el.getBoundingClientRect(), vh = innerHeight;
+    return { p: clamp(-r.top / Math.max(1, r.height - vh), 0, 1), on: r.bottom > 0 && r.top < vh, r: r };
+  }
+  function ui(s, o) {
+    var hover = o.hover || 'a[href],button,summary,select,[role="button"],input[type="submit"]';
+    var press = o.press || 'a[href],button,summary,[role="button"],input[type="submit"]';
+    var over = null;
+    document.addEventListener('pointerover', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      var t = e.target && e.target.closest ? e.target.closest(hover) : null;
+      if (t === over) return;
+      over = t;
+      if (t && !t.hasAttribute('data-lab-sound')) s.play(o.tick, { gain: o.tickGain || 0.1, vary: 0.08, throttle: 45 });
+    }, true);
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest(press) : null;
+      if (!t || t.hasAttribute('data-lab-sound')) return;
+      if (o.onPress && o.onPress(t) === false) return;
+      s.play(o.click, { gain: o.clickGain || 0.3, vary: 0.05, throttle: 40 });
+    }, true);
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t && t.matches && t.matches('select,input[type="date"],input[type="checkbox"],input[type="radio"]')) s.play(o.click, { gain: 0.22, vary: 0.05 });
+    }, true);
+    if (o.confirm) document.addEventListener('submit', function () { s.play(o.confirm, { gain: o.confirmGain || 0.32, delay: 0.05 }); }, true);
+    if (o.whoosh && o.sections && 'IntersectionObserver' in window) {
+      var last = null, lastT = 0, seen = [];
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (en) {
+          if (!en.isIntersecting || en.target === last) return;
+          var t = performance.now();
+          last = en.target;
+          if (t - lastT < 700) return;
+          lastT = t;
+          s.play(o.whoosh, { gain: o.whooshGain || 0.12, vary: 0.06 });
+        });
+      }, { rootMargin: '-48% 0px -48% 0px', threshold: 0 });
+      // React pages render after this script runs, so look for the sections until they are all there.
+      var tries = 0;
+      (function find() {
+        document.querySelectorAll(o.sections).forEach(function (el) {
+          if (seen.indexOf(el) < 0) { seen.push(el); io.observe(el); }
+        });
+        if (++tries < 40) setTimeout(find, 250);
+      })();
+    }
+  }
+  var s = L.scope();
+  ui(s, { tick: 'ai-studio/ui-tick', click: 'ai-studio/ui-click', confirm: 'ai-studio/confirm',
+    onPress: function (t) { if (t.getAttribute('aria-label') === 'Dark mode') { s.play('ai-studio/ui-toggle', { gain: 0.2 }); return false; } } });
+  // The face: rubber creaks as you stretch it, it springs back with a boing as big as the pull,
+  // a quick tap is a poke, and each new expression lands with a small pop.
+  var creak = s.loop('ai-studio/stretch', { gain: 0 });
+  var held = false, peak = 0, face = null, last = performance.now(), prev = 0, move = 0;
+  var GLANCE = { base: 1, l_left: 1, l_right: 1 };
+  function frame(now) {
+    requestAnimationFrame(frame);
+    var dt = clamp((now - last) / 1000, 0.001, 0.1); last = now;
+    var q = window.__labFace;
+    if (!q) return;
+    var h = q.held, st = clamp(q.stretch, 0, 1.2);
+    // the rubber only creaks while the pull changes; tighter means higher
+    var v = h ? clamp(Math.abs(st - prev) / dt / 1.5, 0, 1) : 0;
+    prev = st;
+    move += (v - move) * clamp(dt * (v > move ? 25 : 8), 0, 1);
+    if (h) peak = Math.max(peak, st);
+    creak.set({ gain: clamp(0.08 * (h ? Math.min(1, st * 4) : 0) + 0.5 * move, 0, 0.55), rate: 0.8 + 0.7 * clamp(st, 0, 1) }, 0.04);
+    if (held && !h) {
+      if (peak > 0.06) s.play('ai-studio/boing', { gain: clamp(0.15 + peak * 0.7, 0, 0.6), rate: clamp(1.15 - peak * 0.5, 0.7, 1.15), vary: 0.03 });
+      peak = 0;
+    }
+    held = h;
+    var f = q.texB;
+    if (face !== null && f !== face && !(GLANCE[f] && GLANCE[face])) s.play('ai-studio/pop', { gain: f === 'x_shock' ? 0.4 : 0.22, vary: 0.06, throttle: 120 });
+    face = f;
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<!-- /lab-sound -->
   </body>
 </html>

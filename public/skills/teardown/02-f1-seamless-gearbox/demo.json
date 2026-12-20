@@ -43,5 +43,15 @@
       "source": "formula1-dictionary.net, 'Seamless gearbox'; FIA Formula One technical regulations (8 forward ratios)",
       "license": "Facts, restated"
     }
-  ]
+  ],
+  "sound": {
+    "note": "A six-cylinder racing engine (made in code) that climbs to the rev limit and drops on each upshift, a paddle click, and the dog rings clicking and clunking as they engage. The seamless shift keeps the drive going; the conventional one has an audible cut.",
+    "files": [
+      "teardown/dog-click",
+      "teardown/dog-clunk",
+      "teardown/paddle",
+      "teardown/race-high",
+      "teardown/race-mid"
+    ]
+  }
 }

@@ -12,6 +12,8 @@ import {
 import { usePointer } from '../../lib/pointer';
 import { prefersReducedMotion } from '../../lib/reduced-motion';
 import { createGLView, webglSupported, type GLView } from '../../lib/gl/view';
+import { onFrame } from '../../lib/loop';
+import { soundScope } from '../../lib/sound';
 import { BOX_H, BOX_W, sampleShape, shapeLabel, type SampledShape, type ShapeSpec } from './shapes';
 import './particle-morph.css';
 
@@ -160,6 +162,18 @@ export function mount(el: HTMLElement, options: Partial<ParticleMorphOptions> = 
   let redraw2d: (() => void) | null = null;
   let stop2d: (() => void) | null = null;
 
+  // Sound: a shimmer each time the particles leave one shape for the next, with a fine hiss
+  // of dust that swells while they're furthest apart. Reduced motion swaps shapes: a short sparkle.
+  const sound = soundScope();
+  const dust = sound.noise({ color: 'white', gain: 0, filter: { type: 'highpass', freq: 5200, q: 0.4 } });
+  let pushHiss = 0; // the cursor shoving particles, set by the view
+  let pushAt = -1;
+  const stopDust = onFrame((time) => {
+    const spread = morphing ? Math.sin(Math.PI * state.progress) * opts.swirl : 0;
+    const push = time - pushAt < 0.2 ? pushHiss : 0;
+    dust.set({ gain: Math.min(0.05, spread * 0.05 + push * 0.025) });
+  });
+
   function setButtons(i: number) {
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.index) === i)));
     if (currentLabel) currentLabel.textContent = shapeLabel(opts.shapes[i]);
@@ -186,6 +200,12 @@ export function mount(el: HTMLElement, options: Partial<ParticleMorphOptions> = 
     index = i;
     to.set(shape.positions);
     toColor.set(shape.colors);
+    if (!first && reduced) sound.play('components/shimmer', { gain: 0.14, rate: 1.1, vary: 0.04 });
+    else if (!first) {
+      // One shimmer as the particles lift off, a lighter one as they land.
+      sound.play('components/shimmer', { gain: 0.26, rate: 0.85, vary: 0.04 });
+      sound.play('components/shimmer', { gain: 0.14, rate: 1.15, vary: 0.04, delay: opts.duration * 0.8 });
+    }
     if (first || reduced) {
       // Appear in place (reduced motion: switch without the morph).
       from.set(to);
@@ -307,6 +327,8 @@ export function mount(el: HTMLElement, options: Partial<ParticleMorphOptions> = 
           const repelTarget = inside && live ? opts.repel : 0;
           const repelBefore = repel;
           repel += (repelTarget - repel) * k;
+          pushHiss = inside ? repel * Math.min(1, p.speed / 1500) : 0;
+          pushAt = time;
           if (Math.abs(repel - repelTarget) < 0.002) repel = repelTarget;
           if (inside) {
             const tan = Math.tan((FOV * Math.PI) / 360);
@@ -431,6 +453,8 @@ export function mount(el: HTMLElement, options: Partial<ParticleMorphOptions> = 
     destroy() {
       destroyed = true;
       tween?.kill();
+      stopDust();
+      sound.dispose();
       el.removeEventListener('click', onClick);
       view?.destroy();
       stop2d?.();

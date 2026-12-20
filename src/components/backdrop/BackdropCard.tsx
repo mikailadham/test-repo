@@ -6,7 +6,8 @@ const TIER = { css: 'CSS only', once: 'Drawn once', live: 'Live' } as const;
 
 /**
  * A preview tile for the overview: the background drawn once, small, going live while
- * hovered or focused. Kinds that need Three.js show their baked image until then.
+ * hovered or focused. Kinds that need Three.js show their baked image until then. Its sound plays quietly
+ * while it's hovered or focused, so only one card on the page is heard.
  */
 export default function BackdropCard({ kind: id, pictures }: { kind: string; pictures: Record<string, string> }) {
   const kind = getKind(id);
@@ -28,6 +29,8 @@ export default function BackdropCard({ kind: id, pictures }: { kind: string; pic
         pictures={pictures}
         fallback={kind.tier === 'css' ? false : bakedUrl(id, true)}
         className="bg-card-art"
+        sound="preview"
+        soundActive={active}
       />
       <span className="bg-card-text">
         <span className="bg-card-num label">{kind.number}</span>

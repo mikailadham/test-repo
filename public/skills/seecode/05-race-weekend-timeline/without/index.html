@@ -101,5 +101,85 @@ function pick(rec) {
 }
 pick(all[0]);
 </script>
+<script src="/sound/kit.js" data-button="br"></script>
+<script>
+// Sound (components lab kit, /sound/kit.js): silent until the speaker button is tapped. A distant crowd; pick a
+// session to hear it: practice and qualifying cars passing, the race start, the podium cheer.
+(function () {
+  if (!window.LabSound || typeof all === 'undefined') return;
+  const snd = LabSound.scope();
+  (function () {
+      // A race weekend: a distant crowd under everything. Practice is one car passing, qualifying is faster and
+      // closer, the race is five start-light beeps, a held breath, then the grid launching through its gears and
+      // the crowd cheering. The engines are the made-in-code V6 loops from the Anatomy brake demo, pitched live.
+      const ENG = [{ name: 'anatomy/f1-engine-5500', rpm: 5520 }, { name: 'anatomy/f1-engine-8500', rpm: 8520 }, { name: 'anatomy/f1-engine-11500', rpm: 11520 }];
+      const crowd = snd.loop('seecode/crowd-bed', { gain: 0.1 });
+      const cars = [0, 1].map(() => ({ e: snd.engine({ samples: ENG, rpm: 0, load: 1, gain: 0 }), run: null }));
+      const beep = snd.tone({ freq: 880, type: 'sine', gain: 0 });
+      let timers = [], raf = 0;
+      const later = (s, fn) => timers.push(setTimeout(fn, s * 1000));
+      const tick = (now) => {
+        raf = 0;
+        let busy = false;
+        cars.forEach((c) => {
+          if (!c.run) return;
+          busy = true;
+          const t = (now - c.run.t0) / 1000;
+          if (t < 0) return;
+          const s = c.run.at(t);
+          if (!s) { c.e.set({ rpm: 0, gain: 0 }); c.run = null; return; }
+          c.e.set({ rpm: s.rpm, gain: s.gain, load: s.load == null ? 1 : s.load }, 0.03);
+          (c.e.voices || []).forEach((x) => x.v.set({ pan: s.pan || 0 }));
+        });
+        if (busy) raf = requestAnimationFrame(tick);
+      };
+      const drive = (i, delay, at) => { cars[i].run = { t0: performance.now() + delay * 1000, at }; if (!raf) raf = requestAnimationFrame(tick); };
+      // One car going past: louder and higher as it comes, lower as it goes (Doppler), left to right.
+      const passBy = (rpm, dur, peak, dir) => (t) => {
+        if (t > dur) return null;
+        const x = (t / dur) * 2 - 1;
+        return { rpm: rpm * (1 - 0.07 * Math.tanh(4 * x)) * (1 + 0.01 * Math.sin(t * 37)), gain: (peak / (1 + 14 * x * x)) * Math.min(1, t * 4, (dur - t) * 4), pan: dir * 0.85 * Math.tanh(2.2 * x) };
+      };
+      // Grid: held revs while the lights come on, then lights out and up through the gears, fading away.
+      const grid = (lightsOut, peak, side) => (t) => {
+        if (t < lightsOut) return { rpm: 9600 + 500 * Math.sin(t * 9 + side), load: 0.35, gain: peak * 0.45 * Math.min(1, t * 2), pan: side * 0.3 };
+        const u0 = t - lightsOut;
+        if (u0 > 5) return null;
+        const G = [0.55, 0.7, 0.85, 1.0, 1.15];
+        let u = u0, g = 0;
+        while (g < G.length - 1 && u > G[g]) { u -= G[g]; g++; }
+        const p = Math.min(1, u / G[g]);
+        return { rpm: g === 0 ? 7200 + 4600 * Math.sqrt(p) : 9200 + 2600 * p, load: g > 0 && u < 0.05 ? 0.15 : 1, gain: peak * Math.max(0, Math.min(1, (5 - u0) / 2.4)), pan: side * 0.3 - Math.min(0.6, u0 * 0.15) };
+      };
+      const cheer = (gain, delay, dur) => snd.play('seecode/crowd-cheer', { gain, delay, duration: dur, fadeOut: dur * 0.4, vary: 0.02 });
+      const stop = () => {
+        timers.forEach(clearTimeout); timers = [];
+        cars.forEach((c) => { c.run = null; c.e.set({ rpm: 0, gain: 0 }); });
+        beep.set({ gain: 0 }, 0.02);
+        crowd.set({ gain: 0.1 }, 0.3);
+      };
+      document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+      const session = (kind) => {
+        stop();
+        if (kind === 'practice') drive(0, 0, passBy(10800, 2.6, 0.5, 1));
+        else if (kind === 'quali') drive(0, 0, passBy(11600, 1.9, 0.6, 1));
+        else if (kind === 'quali3') { drive(0, 0, passBy(11600, 1.9, 0.6, 1)); drive(1, 0.45, passBy(11300, 1.9, 0.45, 1)); }
+        else if (kind === 'flag') { drive(0, 0, passBy(11700, 2, 0.6, -1)); cheer(0.45, 0.9, 5); }
+        else if (kind === 'podium') cheer(0.5, 0, 6);
+        else if (kind === 'parade') cheer(0.28, 0, 4);
+        else if (kind === 'anthem') { crowd.set({ gain: 0.02 }, 0.6); later(6, () => crowd.set({ gain: 0.1 }, 1.5)); }
+        else if (kind === 'race') {
+          const out = 3.6 + 0.8 + Math.random() * 1.0;
+          for (let i = 0; i < 5; i++) { later(i * 0.9, () => beep.set({ gain: 0.09 }, 0.01)); later(i * 0.9 + 0.2, () => beep.set({ gain: 0 }, 0.02)); }
+          drive(0, 0, grid(out, 0.55, -1));
+          drive(1, 0, grid(out + 0.12, 0.42, 1));
+          cheer(0.4, out + 0.4, 6);
+        }
+      };
+      const kindOf = (n) => /^Practice/.test(n) ? 'practice' : n === 'Q3' ? 'quali3' : /^Q\d/.test(n) ? 'quali' : n === 'Race' ? 'race' : n === 'Podium' ? 'podium' : /parade/i.test(n) ? 'parade' : /anthem/i.test(n) ? 'anthem' : null;
+      all.forEach((r) => [r.s, r.li].forEach((el) => el.addEventListener('click', () => session(kindOf(r.it.n)))));
+    })();
+})();
+</script>
 </body>
 </html>

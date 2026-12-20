@@ -957,4 +957,23 @@ draw(update(0));
 if (still.matches) { paused = true; t = 0.122; beats = 0; draw(update(0)); }
 setSpeed(0);
 if (still.matches) { paused = true; }
-</script></body></html>
+// Sound (components lab kit, /sound/kit.js): silent until the speaker button is tapped. One tick per beat from the
+// model above; slowed down, the pallet unlocking is heard as a faint click just before the tooth drops onto it.
+if (window.LabSound) {
+  const snd = LabSound.scope();
+  let heard = beats, unlocked = false;
+  const listen = () => {
+    const sp = SPEEDS[speedIx];
+    if (beats > heard && !paused) snd.play(beats % 2 ? "anatomy/watch-tick" : "anatomy/watch-tock", { gain: sp === 1 ? 0.6 : 0.9, vary: 0.015, varyGain: 0.08 });
+    if (beats !== heard) unlocked = false;
+    heard = beats;
+    if (!paused && sp < 1 && frame) {
+      const f = forkOf(AMP * Math.sin(2 * Math.PI * HZ * t));
+      const p = (f - (-BANK * side)) / (2 * BANK * side);
+      if (p > 0.15 && !unlocked) { unlocked = true; snd.play("anatomy/watch-tick", { gain: 0.18, rate: 1.4 }); }
+    }
+    requestAnimationFrame(listen);
+  };
+  requestAnimationFrame(listen);
+}
+</script><script src="/sound/kit.js" data-button="bl"></script></body></html>

@@ -133,5 +133,39 @@
   on(0); log('page-load: setup() binds each Load button');
   setTimeout(() => on(1), 600);
 </script>
+<script src="/sound/kit.js" data-button="br"></script>
+<script>
+/* Sound (the components lab kit, /sound/kit.js): silent until the speaker button is tapped, and nothing loads before that.
+   Short interface sounds mark each change of state: a tap to load, a chime when the page goes live, a close when it is stopped,
+   a soft open when the picture comes back, a new-tab sound, and a shrink or grow sound while the width slider moves.
+   The skill's version of this demo uses the same sounds. */
+(() => {
+  if (!window.LabSound) return;
+  const snd = LabSound.scope();
+  let prev = null, loading = false, dir = 0, at = 0, width = +document.getElementById("w").value, frame = 0;
+  const tick = () => {
+    frame = 0;
+    if (!LabSound.on) return;
+    const lit = new Set([...document.querySelectorAll(".node.on")].map((n) => n.id));
+    if (prev) {
+      const now = (id) => lit.has(id) && !prev.has(id);
+      if (now("n2")) { snd.play("tinycharts/ui-tap", { gain: 0.6 }); loading = true; }
+      if (now("n3") && loading) { snd.play("tinycharts/ui-live", { gain: 0.5 }); loading = false; }
+      if (now("n4")) { snd.play("tinycharts/ui-stop", { gain: 0.6 }); loading = false; }
+      if (now("n1") && prev.has("n4")) snd.play("tinycharts/ui-back", { gain: 0.6 });
+      if (now("n5")) snd.play("tinycharts/ui-tab", { gain: 0.6 });
+    }
+    prev = lit;
+    frame = requestAnimationFrame(tick);
+  };
+  document.getElementById("w").addEventListener("input", (e) => {
+    const v = +e.target.value, d = Math.sign(v - width), t = performance.now();
+    if (d && (d !== dir || t - at > 450)) { snd.play(d < 0 ? "tinycharts/ui-narrow" : "tinycharts/ui-widen", { gain: 0.45 }); at = t; }
+    if (d) dir = d;
+    width = v;
+  });
+  LabSound.onChange((on) => { if (on && !frame) { prev = null; frame = requestAnimationFrame(tick); } });
+})();
+</script>
 </body>
 </html>

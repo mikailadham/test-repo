@@ -43,5 +43,16 @@
       "source": "https://en.wikipedia.org",
       "license": "CC BY-SA 4.0"
     }
-  ]
+  ],
+  "sound": {
+    "note": "The compressor hums faster with more load, both fans run and the refrigerant hisses; the part being looked at comes forward, the drain drips, and the remote beeps when the setting changes.",
+    "files": [
+      "visualize/compressor",
+      "visualize/confirm",
+      "visualize/drip",
+      "visualize/fan",
+      "visualize/hiss",
+      "visualize/remote-beep"
+    ]
+  }
 }

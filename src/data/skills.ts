@@ -350,6 +350,8 @@ export interface Demo {
   difference?: string;
   interaction?: string;
   credits?: { what: string; source: string; license: string }[];
+  /** Sound added afterwards by the lab, the same on both sides: what you hear, and the files from /sound/lib. */
+  sound?: { note: string; files?: string[] };
   /** Filled in here: the public URL of the demo folder, and the text for text demos. */
   base: string;
   text?: { without?: string; with?: string };

@@ -2,6 +2,8 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { prefersReducedMotion } from '../../lib/reduced-motion';
 import { getLenis } from '../../lib/scroll';
+import { onFrame } from '../../lib/loop';
+import { soundScope } from '../../lib/sound';
 import { sceneLook, windowOffset, windowScale, zoomDefaults, zoomFrame, type Point } from './zoom-math';
 import './walkthrough-zoom.css';
 
@@ -86,6 +88,21 @@ export function mount(el: HTMLElement, options: Partial<WalkthroughZoomOptions> 
   let snapTimer = 0;
   let touching = false;
 
+  // Sound: air rushing past while you zoom through, faster scroll, louder and brighter,
+  // and a whoosh as you pass through a window into the next scene.
+  const sound = soundScope();
+  const air = sound.loop('components/air-loop', { gain: 0, filter: { type: 'lowpass', freq: 400, q: 0.5 } });
+  let heardProgress = -1;
+  let rush = 0; // scenes per second, smoothed
+  const stopAir = onFrame((_time, deltaMs) => {
+    const dt = Math.min(Math.max(deltaMs, 1), 64) / 1000;
+    const moved = heardProgress < 0 ? 0 : Math.abs(progress - heardProgress) / dt;
+    heardProgress = progress;
+    rush += (Math.min(moved, 3) - rush) * (1 - Math.exp(-dt * (moved > rush ? 10 : 4)));
+    const level = Math.min(1, rush / 1.6);
+    air.set({ gain: level < 0.02 ? 0 : level * 0.42, rate: 0.85 + level * 0.4, filter: { freq: 380 + level * 2400 } });
+  });
+
   function render() {
     const frame = zoomFrame(progress, at, size);
     for (let j = 0; j < n; j++) {
@@ -120,6 +137,15 @@ export function mount(el: HTMLElement, options: Partial<WalkthroughZoomOptions> 
 
     const nearest = Math.round(progress);
     if (nearest !== current) {
+      if (current >= 0) {
+        const level = Math.min(1, rush / 1.6);
+        sound.play(['components/whoosh-1', 'components/whoosh-2'], {
+          gain: 0.12 + 0.25 * level,
+          rate: 0.9 + 0.2 * level,
+          vary: 0.05,
+          throttle: 120,
+        });
+      }
       scenes[current]?.removeAttribute('data-current');
       current = nearest;
       scenes[current].setAttribute('data-current', '');
@@ -219,6 +245,8 @@ export function mount(el: HTMLElement, options: Partial<WalkthroughZoomOptions> 
     },
     destroy() {
       trigger.kill();
+      stopAir();
+      sound.dispose();
       window.clearTimeout(snapTimer);
       window.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('touchend', onTouchEnd);

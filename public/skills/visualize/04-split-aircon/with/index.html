@@ -7251,5 +7251,78 @@ const STUDIO_CONFIG = {"title":"How a Split Aircon Cools a Room","about":"Indoor
   });
 })(STUDIO_CONFIG, window.__studio);
 </script>
+<!-- lab-sound -->
+<script src="/sound/kit.js"></script>
+<script>
+// Sound (off until the speaker button is tapped). Reads the studio's own state each frame.
+(function () {
+  var L = window.LabSound;
+  if (!L) return;
+  var css = document.createElement('style');
+  css.textContent = '@media (max-width: 700px){.lab-sound-btn{top:calc(var(--sd-top-height, 110px) + 10px)!important;bottom:auto!important}}';
+  document.head.appendChild(css);
+  L.button({ corner: 'bl' });
+  var s = L.scope();
+  var verified = false, last = performance.now();
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function focusOf(st) { var S = window.__studio, step = S && S.steps && S.steps[st.step]; return (step && step.focus) || []; }
+  // A loop whose level eases toward a target (0..1) times its own maximum.
+  function bed(name, max, filter) { var h = s.loop(name, { gain: 0, filter: filter }); h.cur = 0; h.max = max; return h; }
+  function ease(h, target, dt, tau, extra) {
+    h.cur += (target - h.cur) * Math.min(1, dt / (tau || 0.6));
+    var o = extra || {}; o.gain = h.cur * h.max; h.set(o, 0.08);
+  }
+  var comp = s.engine({ samples: [{ name: 'visualize/compressor', rpm: 3000 }], rpm: 2800, load: 0.4, gain: 0, loadFilter: 0.5 });
+  var ofan = bed('visualize/fan', 0.3, { type: 'lowpass', freq: 2500, q: 0.5 });
+  var ifan = bed('visualize/fan', 0.22, { type: 'lowpass', freq: 1100, q: 0.5 });
+  var gas = bed('visualize/hiss', 0.22, { type: 'bandpass', freq: 2400, q: 0.8 });
+  var compCur = 0, dripT = 2;
+  // on, load 0..1, weights {comp, out, in, valve, drain} 0..1 for what is being looked at
+  function unit(dt, on, load, f, duck) {
+    var c = on ? (0.35 + 0.65 * f.comp) * duck : 0;
+    compCur += (c - compCur) * Math.min(1, dt / 0.8);
+    comp.set({ rpm: 2200 + 1800 * load, load: 0.3 + 0.7 * load, gain: 0.32 * compCur }, 0.1);
+    ease(ofan, on ? (0.3 + 0.7 * f.out) * duck : 0, dt, 0.8, { rate: 0.8 + 0.3 * load });
+    ease(ifan, on ? (0.3 + 0.7 * f["in"]) * duck : 0, dt, 0.8, { rate: 1.15 });
+    ease(gas, on ? (0.2 + 0.8 * f.valve) * (0.6 + 0.4 * load) * duck : 0, dt, 0.8);
+    dripT -= dt;
+    if (on && f.drain > 0.5 && dripT <= 0) {
+      s.play('visualize/drip', { gain: 0.35, vary: 0.12, varyGain: 0.3 });
+      dripT = 0.9 + Math.random() * 1.6;
+    }
+  }
+  var prevSet = null, prevVar = null, beepT = 0;
+  function tick(dt, st, duck) {
+    var sim = st.sim, fo = focusOf(st);
+    function has(k) { return fo.indexOf(k) >= 0 ? 1 : 0; }
+    var setC = +sim.setC, vr = sim.variant || st.variant;
+    beepT -= dt;
+    if (prevSet !== null && setC !== prevSet && beepT <= 0) { s.play('visualize/remote-beep', { gain: 0.35 }); beepT = 0.12; }
+    if (prevVar !== null && vr !== prevVar) { s.play('visualize/remote-beep', { gain: 0.35 }); s.play('visualize/remote-beep', { gain: 0.35, delay: 0.14 }); }
+    prevSet = setC; prevVar = vr;
+    var f = fo.length ? { comp: has('compressor'), out: Math.max(has('outdoor_fan'), has('condenser')), "in": Math.max(has('indoor_fan'), has('indoor_coil')), valve: has('valve'), drain: has('drain') }
+      : { comp: 0.3, out: 0.3, "in": 0.3, valve: 0, drain: 0 };
+    var load = Math.max(0, Math.min(1, +sim.loadNorm || 0));
+    unit(dt, (+sim.powerKw || 0) > 0.01, load, f, duck);
+  }
+  function frame(now) {
+    var dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+    last = now;
+    var S = window.__studio, st = null;
+    try { st = S && S.state ? S.state() : null; } catch (e) { st = null; }
+    if (st && st.sim) {
+      // narration plays through the studio's own Sound button: keep the scene quieter under it
+      var duck = st.playing && st.soundOn ? 0.55 : 1;
+      var ok = !!(st.challenge && st.challenge.verified);
+      if (ok && !verified) s.play('visualize/confirm', { gain: 0.45 });
+      verified = ok;
+      tick(dt, st, duck);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<!-- /lab-sound -->
 </body>
 </html>

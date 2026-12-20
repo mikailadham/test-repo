@@ -17,6 +17,24 @@
   },
   "difference": "Plain Claude did the arithmetic (about three lines) and drew a schematic. The skill builds the plant and runs it: three 45,000-an-hour lines forecast about 2.97 million gloves a day against the 2.4 million needed, the strippers (line speed plus chain stops) are the constraint, and taking one line away drops the forecast to about 2.0 million.",
   "interaction": "Drag to orbit and scroll to zoom. The HUD shows throughput over the last 4 production hours against the target, takt, WIP, lead time, the bottleneck and one bar per station (busy, blocked, starved, down). Click a station on the floor or in the list to open the inspector: change the number of machines with minus and plus, drag the cycle-time and buffer sliders, read the sizing formula, and get a 3-day forecast from the same simulation. The speed buttons at the bottom left change how fast production time runs. Try this: click Auto stripper and press minus once (two lines). The forecast falls to about 2.0 million gloves a day, 84 % of target.",
+  "sound": {
+    "note": "A hall hum, the dipping chain, the washing and leaching tanks, the curing ovens and the strippers' air jets play while their machines work, a box thuds as each one is packed and the palletiser whirrs; a breakdown sounds an alarm and a stop clunk. In 3D every loop follows the simulation (more machines busy is louder, 300x and 1200x make the loops busier instead of piling up one-shots); the schematic plays the same loops all the time and a box thud with its box counter.",
+    "files": [
+      "factory/hall",
+      "factory/conveyor",
+      "factory/water",
+      "factory/oven",
+      "factory/puffs",
+      "factory/motor",
+      "factory/box",
+      "factory/servo",
+      "factory/clunk",
+      "factory/clank",
+      "factory/alarm",
+      "factory/click",
+      "factory/tick"
+    ]
+  },
   "credits": [
     {
       "what": "Factory skill: page runtime, discrete-event simulation engine, 3D machine kit, build and check scripts (all inlined into with/index.html by its build script)",

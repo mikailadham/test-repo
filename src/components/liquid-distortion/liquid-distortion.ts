@@ -18,6 +18,7 @@ import { onFrame } from '../../lib/loop';
 import { usePointer } from '../../lib/pointer';
 import { prefersReducedMotion } from '../../lib/reduced-motion';
 import { createGLView, webglSupported, type GLView } from '../../lib/gl/view';
+import { soundScope, type SoundScope } from '../../lib/sound';
 import { coverUv, fullScreenTriangle, simplexNoise2D } from '../../lib/gl/utils';
 import './liquid-distortion.css';
 
@@ -171,6 +172,32 @@ export function mount(el: HTMLElement, options: Partial<LiquidDistortionOptions>
   let tier: LiquidTier = 'static';
   let stopTier: (() => void) | null = null;
 
+  // Sound: water swirling as the cursor stirs it (faster stir, louder and brighter), a drip for
+  // each tap's ripple, a slosh while the page scrolls in `scroll` mode. Nothing with reduced motion.
+  let sound: SoundScope | null = null;
+  let stir = 0; // 0–1, set by the tier each frame it draws
+  let stirAt = -1;
+  let stopSound = () => {};
+  function startSound() {
+    const s = (sound = soundScope());
+    const water = s.loop('components/water-loop', { gain: 0, filter: { type: 'lowpass', freq: 800, q: 0.5 } });
+    stopSound = onFrame((time) => {
+      const level = time - stirAt < 0.2 ? stir : 0;
+      water.set({
+        gain: level < 0.01 ? 0 : level * 0.38,
+        rate: 0.9 + level * 0.25,
+        filter: { freq: 500 + level * 3800 },
+      });
+    });
+  }
+  const drip = () =>
+    sound?.play(['components/water-drop-1', 'components/water-drop-2', 'components/water-drop-3'], {
+      gain: 0.3,
+      vary: 0.12,
+      varyGain: 0.2,
+      throttle: 60,
+    });
+
   const setTier = (next: LiquidTier) => {
     tier = next;
     el.dataset.tier = next;
@@ -179,8 +206,10 @@ export function mount(el: HTMLElement, options: Partial<LiquidDistortionOptions>
   if (prefersReducedMotion()) {
     setTier('static'); // the plain image, nothing moves
   } else if (opts.webgl && webglSupported()) {
+    startSound();
     startWebGL();
   } else {
+    startSound();
     startSvg();
   }
   el.dataset.mounted = '';
@@ -256,6 +285,7 @@ export function mount(el: HTMLElement, options: Partial<LiquidDistortionOptions>
 
     const onDown = (e: PointerEvent) => {
       if (!opts.ripple || !view.canvas) return;
+      drip();
       const rect = el.getBoundingClientRect();
       ripples.push({
         x: (e.clientX - rect.left) / rect.width,
@@ -391,6 +421,12 @@ export function mount(el: HTMLElement, options: Partial<LiquidDistortionOptions>
           while (ripples.length && time - ripples[0].start > RIPPLE_LIFE) ripples.shift();
 
           const stirring = inside && Math.hypot(brush.vx, brush.vy) > 0.02;
+          stir = Math.max(
+            inside ? Math.min(1, Math.hypot(brush.vx, brush.vy) * 0.9) : 0,
+            wave,
+            !inside && opts.trigger === 'always' ? 0.12 : 0,
+          );
+          stirAt = time;
           if (stirring || ripples.length || wave > 0 || opts.trigger === 'always') {
             hotUntil = time + opts.settle * 1.6;
           }
@@ -477,8 +513,21 @@ export function mount(el: HTMLElement, options: Partial<LiquidDistortionOptions>
     const onLeave = () => gsap.to(s, { hover: 0, duration: opts.settle, ease: 'power2.out', overwrite: true });
     const onDown = (e: PointerEvent) => {
       if (!opts.ripple || e.pointerType === 'mouse') return;
+      drip();
       gsap.fromTo(s, { pulse: 1 }, { pulse: 0, duration: opts.settle, ease: 'power2.out', overwrite: true });
     };
+    // How fast the cursor moves over the image, for the sound (image widths per second).
+    let moveSpeed = 0;
+    let lastMove: { x: number; y: number; t: number } | null = null;
+    const onMove = (e: PointerEvent) => {
+      if (lastMove && e.timeStamp - lastMove.t < 100) {
+        const dt = Math.max(8, e.timeStamp - lastMove.t) / 1000;
+        const d = Math.hypot(e.clientX - lastMove.x, e.clientY - lastMove.y) / Math.max(1, el.clientWidth);
+        moveSpeed = Math.max(moveSpeed, d / dt);
+      }
+      lastMove = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+    };
+    el.addEventListener('pointermove', onMove);
     el.addEventListener('pointerenter', onEnter);
     el.addEventListener('pointerleave', onLeave);
     el.addEventListener('pointerdown', onDown);
@@ -491,6 +540,9 @@ export function mount(el: HTMLElement, options: Partial<LiquidDistortionOptions>
         s.wave += (Math.min(speed / 1800, 1) - s.wave) * 0.1;
       }
       const amount = Math.min(1, base + s.hover + s.pulse + s.wave);
+      moveSpeed *= Math.exp(-deltaMs / 120);
+      stir = Math.min(1, Math.max(s.hover * Math.min(1, moveSpeed * 0.9), s.pulse * 0.6, s.wave, base * 0.35));
+      stirAt = time;
       if (amount < 0.002) {
         if (applied) {
           img!.style.filter = '';
@@ -516,6 +568,7 @@ export function mount(el: HTMLElement, options: Partial<LiquidDistortionOptions>
       el.removeEventListener('pointerenter', onEnter);
       el.removeEventListener('pointerleave', onLeave);
       el.removeEventListener('pointerdown', onDown);
+      el.removeEventListener('pointermove', onMove);
       img!.style.filter = '';
       svg.remove();
     };
@@ -528,6 +581,8 @@ export function mount(el: HTMLElement, options: Partial<LiquidDistortionOptions>
     destroy() {
       stopTier?.();
       stopTier = null;
+      stopSound();
+      sound?.dispose();
       delete el.dataset.mounted;
       delete el.dataset.tier;
     },

@@ -1,7 +1,8 @@
 ---
 /**
  * Lenis, live: readouts from this page's own Lenis (the one src/lib/scroll.ts makes), a strip that leans
- * with the scroll speed, a lerp slider and scrollTo with three easings.
+ * with the scroll speed, a lerp slider and scrollTo with three easings. Sound, once the speaker is tapped:
+ * air that follows the scroll velocity, soft detents as the page passes, a whoosh for each flight.
  */
 ---
 
@@ -68,6 +69,8 @@
 
 <script>
   import { getLenis } from '../../lib/scroll';
+  import { onFrame } from '../../lib/loop';
+  import { soundScope } from '../../lib/sound';
 
   const eases: Record<string, (t: number) => number> = {
     expo: (t) => (t === 1 ? 1 : 1 - 2 ** (-10 * t)),
@@ -90,8 +93,27 @@
     root.querySelector<HTMLElement>('[data-off]')!.hidden = !!lenis;
     slider.disabled = !lenis;
 
+    // Sound (off until the speaker is tapped): air that follows the scroll speed, a soft detent every so often,
+    // a whoosh when a button flies the page, a tick as it lands.
+    const sound = soundScope();
+    const air = sound.loop('backgrounds/wind', { gain: 0, filter: { type: 'bandpass', freq: 500, q: 0.7 } });
+    const ticks = ['backgrounds/tick-1', 'backgrounds/tick-2', 'backgrounds/tick-3'];
+    let speed = 0;
+    let heard = { at: 0, velocity: 0 };
+    let detent = window.scrollY;
+    const stopAir = onFrame((_t, delta) => {
+      const target = performance.now() - heard.at < 120 ? Math.min(1, Math.abs(heard.velocity) / 45) : 0;
+      speed += (target - speed) * (1 - Math.exp((-Math.min(delta, 100) / 1000) * (target > speed ? 10 : 4)));
+      air.set({ gain: 0.5 * speed ** 1.2, rate: 0.85 + 0.35 * speed, filter: { freq: 400 + 2600 * speed } }, 0.08);
+    });
+
     let last = window.scrollY;
     const show = (scroll: number, velocity: number, direction: number, progress: number) => {
+      heard = { at: performance.now(), velocity };
+      if (Math.abs(scroll - detent) >= 160) {
+        detent = scroll;
+        sound.play(ticks, { gain: 0.1 + 0.12 * Math.min(1, Math.abs(velocity) / 40), vary: 0.08, throttle: 50 });
+      }
       out('scroll').textContent = String(Math.round(scroll));
       out('velocity').textContent = velocity.toFixed(1);
       out('direction').textContent = direction > 0 ? '↓ down' : direction < 0 ? '↑ up' : '·';
@@ -120,6 +142,7 @@
       const v = Number(slider.value);
       sliderOut.textContent = v.toFixed(2);
       if (lenis) lenis.options.lerp = v;
+      sound.play(ticks, { gain: 0.14, rate: 0.8 + v * 0.5, throttle: 45 });
     };
     slider.addEventListener('input', onSlide);
 
@@ -128,8 +151,13 @@
       if (!button) return;
       const to = button.dataset.to!;
       const target = to === 'top' ? 0 : to;
+      sound.play(['tools/whoosh-1', 'tools/whoosh-2'], { gain: 0.45, vary: 0.06 });
       if (lenis) {
-        lenis.scrollTo(target, { duration: 1.6, easing: eases[button.dataset.ease!] });
+        lenis.scrollTo(target, {
+          duration: 1.6,
+          easing: eases[button.dataset.ease!],
+          onComplete: () => sound.play(ticks, { gain: 0.22, rate: 0.85 }),
+        });
       } else {
         const y =
           typeof target === 'number' ? 0 : (document.querySelector(target)?.getBoundingClientRect().top ?? 0) + scrollY;
@@ -140,6 +168,8 @@
 
     cleanup = () => {
       off();
+      stopAir();
+      sound.dispose();
       slider.removeEventListener('input', onSlide);
       root.removeEventListener('click', onClick);
       if (lenis) lenis.options.lerp = 0.1;

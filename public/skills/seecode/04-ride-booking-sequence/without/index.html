@@ -136,5 +136,29 @@ document.getElementById("prev").onclick = () => { cur = Math.max(0, cur - 1); sh
 document.getElementById("all").onclick = () => { cur = -1; show(); };
 show();
 </script>
+<style>.lab-sound-btn svg { min-width: 0; } /* this page sizes every svg; keep the speaker icon small */</style>
+<script src="/sound/kit.js" data-button="br"></script>
+<script>
+// Sound (components lab kit, /sound/kit.js): silent until the speaker button is tapped. Each message makes the
+// sound of what it is: taps, server blips, pings for pushes, a buzz for the timeout, the car rolling up.
+(function () {
+  if (!window.LabSound || typeof steps === 'undefined') return;
+  const snd = LabSound.scope();
+  const say = (text, ret) => {
+    const p = (name, o) => snd.play(name, Object.assign({ vary: 0.03 }, o));
+    if (/timeout/i.test(text)) p('seecode/timeout', { gain: 0.45 });
+    else if (/^Accepts/.test(text)) { p('seecode/phone-tap', { gain: 0.7 }); p('seecode/confirm', { gain: 0.45, delay: 0.15 }); }
+    else if (/^Taps/.test(text)) p('seecode/phone-tap', { gain: 0.7 });
+    else if (/within 100 m/.test(text)) { p('seecode/car-idle', { gain: 0.4, duration: 2.4, fadeOut: 1.2 }); p('seecode/car-brake', { gain: 0.6, delay: 1.6 }); }
+    else if (/walks to the car/.test(text)) p('seecode/car-door', { gain: 0.6, delay: 0.3 });
+    else if (/GPS|location/i.test(text)) { p('seecode/ui-tick', { gain: 0.35 }); p('seecode/ui-tick', { gain: 0.3, delay: 0.18 }); }
+    else if (/push|notification|arrived|on the way|offer/i.test(text)) p('seecode/ping', { gain: 0.55 });
+    else p('seecode/blip', { gain: 0.4, rate: ret ? 1.1 : 1 });
+  };
+  document.getElementById('next').addEventListener('click', () => { if (cur >= 0) say(steps[cur][2], steps[cur][3]); });
+  document.getElementById('prev').addEventListener('click', () => { if (cur >= 0) say(steps[cur][2], steps[cur][3]); });
+  document.getElementById('all').addEventListener('click', () => snd.play('seecode/ui-tick', { gain: 0.35 }));
+})();
+</script>
 </body>
 </html>

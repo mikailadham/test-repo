@@ -175,5 +175,63 @@ function ui(){
 function loop(t){const dt=Math.max(0,Math.min(0.05,(t-last)/1000));last=t;if(playing)phi=(phi+dt*speed*360)%720;draw();ui();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script>
+<!-- lab-sound -->
+<script src="/sound/kit.js" data-button="tr"></script>
+<script>
+/* Sound (components lab). Off until the speaker button is tapped. Reads the diagram's crank angle (phi, 0 = start of
+   intake) and plays what happens at each point of the cycle: the firing, the valves, the cam chain. */
+(function () {
+  var L = window.LabSound;
+  if (!L) return;
+  var s = L.scope();
+  var prev = null;
+  var last = performance.now();
+  var lastAt = {};
+  function hits(a0, a1, P, at, max) {
+    var out = [];
+    var lo = Math.min(a0, a1);
+    var hi = Math.max(a0, a1);
+    for (var x = at + (Math.floor((lo - at) / P) + 1) * P; x <= hi && out.length < max; x += P) out.push((x - a0) / (a1 - a0));
+    return out;
+  }
+  function at(a0, a1, P, deg, dt, name, o, gap) {
+    hits(a0, a1, P, deg, 3).forEach(function (f) {
+      var t = performance.now() + f * dt * 1000;
+      if (gap && t - (lastAt[name] || 0) < gap) return;
+      lastAt[name] = t;
+      o.delay = f * dt;
+      s.play(name, o);
+    });
+  }
+  function frame(now) {
+    var dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    try {
+      // the same cycle as the 3D page, counted from firing TDC (phi 360 here)
+      var th = typeof phi === 'number' ? phi - 360 : null;
+      if (th !== null && prev !== null) {
+        var d = ((((th - prev) % 720) + 1080) % 720) - 360;
+        if (d !== 0 && Math.abs(d) < 100) {
+          var a0 = prev;
+          var a1 = prev + d;
+          at(a0, a1, 720, 6, dt, 'teardown/single-thump', { gain: 0.7, vary: 0.05, varyGain: 0.1 }, 60);
+          at(a0, a1, 720, 705, dt, 'teardown/spark-tick', { gain: 0.16, vary: 0.08 }, 60);
+          at(a0, a1, 720, 145, dt, 'teardown/valve-tick', { gain: 0.16, vary: 0.06, rate: 1.1 }, 30);
+          at(a0, a1, 720, 370, dt, 'teardown/valve-tick', { gain: 0.3, vary: 0.06 }, 30);
+          at(a0, a1, 720, 340, dt, 'teardown/valve-tick', { gain: 0.14, vary: 0.06, rate: 1.25 }, 30);
+          at(a0, a1, 720, 575, dt, 'teardown/valve-tick', { gain: 0.28, vary: 0.06, rate: 0.9 }, 30);
+          at(a0, a1, 360 / 17, 0, dt, 'teardown/chain-tick', { gain: 0.07, vary: 0.15, varyGain: 0.3 }, 45);
+        }
+      }
+      prev = th;
+    } catch (e) {
+      /* sound must never stop the page */
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<!-- /lab-sound -->
 </body>
 </html>

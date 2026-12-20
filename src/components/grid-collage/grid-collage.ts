@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Flip } from 'gsap/Flip';
 import { prefersReducedMotion } from '../../lib/reduced-motion';
 import { getLenis } from '../../lib/scroll';
+import { soundScope } from '../../lib/sound';
 import './grid-collage.css';
 
 gsap.registerPlugin(ScrollTrigger, Flip);
@@ -67,6 +68,18 @@ export function mount(el: HTMLElement, options: Partial<GridCollageOptions> = {}
   const isStatic = reduced && opts.mode === 'scroll';
   let isGrid = isStatic || (opts.mode === 'toggle' && opts.start === 'grid');
 
+  // Sound: a soft card tap as each picture lands, in the grid or back on the pile.
+  const sound = soundScope();
+  const TAPS = ['components/card-place-1', 'components/card-place-2', 'components/card-place-3'];
+  let quiet = false; // no taps while the timeline jumps (rebuilds, reduced motion)
+  let lastTap = 0;
+  function tap(gain: number) {
+    const now = performance.now();
+    if (quiet || now - lastTap < 32) return;
+    lastTap = now;
+    sound.play(TAPS, { gain, vary: 0.1, varyGain: 0.25, pan: (Math.random() - 0.5) * 0.5 });
+  }
+
   /** Collage positions in % of an item's own size, so they survive any resize with the same column count. */
   function collageLayout() {
     const rand = rng(opts.seed);
@@ -87,6 +100,7 @@ export function mount(el: HTMLElement, options: Partial<GridCollageOptions> = {}
   }
 
   function build() {
+    quiet = true;
     const progress = tl ? tl.progress() : isGrid ? 1 : 0;
     trigger?.kill();
     tl?.kill();
@@ -110,7 +124,12 @@ export function mount(el: HTMLElement, options: Partial<GridCollageOptions> = {}
         scale: 1,
         duration: 1,
         ease: 'power2.inOut',
-        stagger: { each: 0.035, from: 'random' },
+        stagger: {
+          each: 0.035,
+          from: 'random',
+          onComplete: () => tap(0.22),
+          onReverseComplete: () => tap(0.16),
+        },
       },
     );
 
@@ -127,6 +146,7 @@ export function mount(el: HTMLElement, options: Partial<GridCollageOptions> = {}
     } else {
       tl.progress(progress);
     }
+    quiet = false;
   }
 
   function setGrid(value: boolean) {
@@ -139,8 +159,13 @@ export function mount(el: HTMLElement, options: Partial<GridCollageOptions> = {}
   function toggle() {
     if (opts.mode !== 'toggle' || !tl) return;
     setGrid(!isGrid);
-    if (reduced) tl.progress(isGrid ? 1 : 0);
-    else if (isGrid) tl.timeScale(1).play();
+    if (reduced) {
+      // Instant switch: one soft tap instead of one per picture.
+      quiet = true;
+      tl.progress(isGrid ? 1 : 0);
+      quiet = false;
+      sound.play(TAPS, { gain: 0.25, vary: 0.05 });
+    } else if (isGrid) tl.timeScale(1).play();
     else tl.timeScale(1.3).reverse();
   }
 
@@ -189,6 +214,8 @@ export function mount(el: HTMLElement, options: Partial<GridCollageOptions> = {}
     document.documentElement.classList.add('gc-locked');
 
     const duration = reduced ? 0 : 0.75;
+    if (reduced) sound.play(TAPS, { gain: 0.2, vary: 0.05 });
+    else sound.play(['components/card-slide-1', 'components/card-slide-2'], { gain: 0.32, rate: 0.9, vary: 0.05 });
     Flip.from(state, { targets: clone, duration, ease: 'power3.inOut', scale: true });
     gsap.fromTo(bg, { opacity: 0 }, { opacity: 1, duration: duration * 0.8 });
     gsap.fromTo(closeBtn, { opacity: 0 }, { opacity: 1, delay: duration * 0.6, duration: 0.3 });
@@ -216,6 +243,10 @@ export function mount(el: HTMLElement, options: Partial<GridCollageOptions> = {}
         document.documentElement.classList.remove('gc-locked');
         if (!instant) button.focus({ preventScroll: true });
       };
+      if (!instant) {
+        if (reduced) sound.play(TAPS, { gain: 0.16, vary: 0.05 });
+        else sound.play(['components/card-slide-1', 'components/card-slide-2'], { gain: 0.26, rate: 1.05, vary: 0.05 });
+      }
       if (instant || reduced) return finish();
       gsap.to(bg, { opacity: 0, duration: 0.5 });
       gsap.to(closeBtn, { opacity: 0, duration: 0.2 });
@@ -241,6 +272,7 @@ export function mount(el: HTMLElement, options: Partial<GridCollageOptions> = {}
       trigger?.kill();
       tl?.kill();
       gsap.set(items, { clearProps: 'transform,zIndex' });
+      sound.dispose();
       delete el.dataset.mounted;
     },
   };

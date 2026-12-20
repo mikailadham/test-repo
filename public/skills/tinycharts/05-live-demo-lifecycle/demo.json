@@ -17,6 +17,18 @@
   },
   "difference": "Without explains one frame with a diagram and a mock. With shows a whole row of frames living by the same rules, so you can see that nothing plays until asked, each frame holds one page, and leaving stops them all.",
   "interaction": "Without: Load live here, the width slider, Open full size, Leave the page. With: tap a frame, then use the shared buttons (or ▶ Play all); open 'The logic' for the checked rules and flow chart.",
+  "sound": {
+    "note": "Short interface sounds mark each change: a tap to load, a chime when the frame goes live, a close when it stops, a new tab opening, and the frames shrinking or growing. Same sounds on both versions.",
+    "files": [
+      "tinycharts/ui-back",
+      "tinycharts/ui-live",
+      "tinycharts/ui-narrow",
+      "tinycharts/ui-stop",
+      "tinycharts/ui-tab",
+      "tinycharts/ui-tap",
+      "tinycharts/ui-widen"
+    ]
+  },
   "credits": [
     {
       "what": "Drawing kit, page shell, 'The logic' panel and the statechart check script (with): Tinycharts, free version, downloaded 20 Dec 2026 (tinycharts.zip, last modified 17 Dec 2026; the files carry no version number)",

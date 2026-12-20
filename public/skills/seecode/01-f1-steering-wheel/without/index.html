@@ -275,5 +275,32 @@ document.getElementById("toggle").addEventListener("click", () => { exploded = !
 layout();
 select(0);
 </script>
+<script src="/sound/kit.js" data-button="br"></script>
+<script>
+// Sound (components lab kit, /sound/kit.js): silent until the speaker button is tapped. Each layer you pick
+// makes its own noise; collapsing or exploding the wheel clacks the parts together or apart.
+(function () {
+  if (!window.LabSound || typeof groups === 'undefined') return;
+  const snd = LabSound.scope();
+  // Layers top to bottom: buttons and rotaries, faceplate, display, board, carbon body, paddles, hub.
+  const LAYER = [
+    [['seecode/button-click', 0], ['seecode/button-click', 0.16], ['seecode/rotary-detent', 0.42], ['seecode/rotary-detent', 0.5], ['seecode/rotary-detent', 0.58]],
+    [['seecode/carbon-tap', 0, 0, 1.2]],
+    [['seecode/screen-beep', 0], ['seecode/screen-beep', 0.12, 0, 1.26]],
+    [['seecode/screen-beep', 0, 0, 0.8]],
+    [['seecode/carbon-tap', 0]],
+    [['seecode/paddle-clack', 0, 0.4], ['seecode/paddle-clack', 0.2, -0.4, 0.94]],
+    [['seecode/hub-latch', 0]],
+  ];
+  const play = (i, gain) => (LAYER[i] || []).forEach(([name, delay, pan, rate]) => snd.play(name, { gain, delay, pan: pan || 0, rate: rate || 1, vary: 0.04 }));
+  const hover = (i, e) => { if (e.pointerType !== 'touch' && LAYER[i]) snd.play(LAYER[i][0][0], { gain: 0.22, vary: 0.05, throttle: 150 }); };
+  groups.forEach((g, i) => { g.addEventListener('click', () => play(i, 0.85)); g.addEventListener('pointerenter', (e) => hover(i, e)); });
+  labelEls.forEach((l, i) => l.lb.addEventListener('click', () => play(i, 0.85)));
+  document.getElementById('toggle').addEventListener('click', () => {
+    snd.play('seecode/ui-click', { gain: 0.35 });
+    (exploded ? [0.3, 0.42] : [0.22, 0.3, 0.36]).forEach((d) => snd.play('seecode/part-land', { gain: 0.5, delay: d, vary: 0.06 }));
+  });
+})();
+</script>
 </body>
 </html>

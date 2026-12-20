@@ -48,5 +48,17 @@
       "source": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/",
       "license": "NASA public information (US government work)"
     }
-  ]
+  ],
+  "sound": {
+    "note": "An engine that follows the car's speed through eight gears, clunking on each shift, with air rushing past louder as it goes faster; the DRS flap clacks open and shut.",
+    "files": [
+      "sprite-stacking/shift",
+      "visualize/confirm",
+      "visualize/latch",
+      "visualize/v6-engine-high",
+      "visualize/v6-engine-low",
+      "visualize/v6-engine-mid",
+      "visualize/wind-loop"
+    ]
+  }
 }

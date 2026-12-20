@@ -17,6 +17,14 @@
   },
   "difference": "Without shows a knob and numbers. With shows the room: the blades lag the knob, the curtains and papers answer each speed, and it won't let you skip a click or wipe a turning fan.",
   "interaction": "Without: click the knob or the buttons (or press the arrow keys). With: turn it up or down, tap the knob or the person, or ▶ Play all; open 'The logic' for the checked rules and flow chart.",
+  "sound": {
+    "note": "A recorded fan speeds up and slows down with the blades, each blade passes with a soft whoosh, and the knob clicks at each step; on the Tinycharts version the papers flutter when they blow away. Same sounds on both versions.",
+    "files": [
+      "tinycharts/detent",
+      "tinycharts/fan",
+      "tinycharts/papers"
+    ]
+  },
   "credits": [
     {
       "what": "Drawing kit, page shell, 'The logic' panel and the statechart check script (with): Tinycharts, free version, downloaded 20 Dec 2026 (tinycharts.zip, last modified 17 Dec 2026; the files carry no version number)",

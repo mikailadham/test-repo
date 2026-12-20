@@ -48,5 +48,19 @@
       "source": "California Code of Regulations, Title 8, Elevator Safety Orders",
       "license": "Facts, restated"
     }
-  ]
+  ],
+  "sound": {
+    "note": "The motor hum following the car's speed, the brake lifting and dropping, and when the rope breaks: the snap, the governor tripping, the safety wedges screeching on the rails, and a thud on the buffer.",
+    "files": [
+      "teardown/brake-drop",
+      "teardown/brake-lift",
+      "teardown/buffer-thud",
+      "teardown/governor-trip",
+      "teardown/governor-whirr",
+      "teardown/lift-motor",
+      "teardown/rail-screech",
+      "teardown/rope-snap",
+      "teardown/switch"
+    ]
+  }
 }

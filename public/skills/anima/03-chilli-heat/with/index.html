@@ -224,7 +224,7 @@ body{margin:0;background:var(--anatomy-page);color:var(--anatomy-text);font:14px
 </ul>
 <p><strong>What was simplified.</strong> The opening curve is one smooth logistic. Real TRPV1 gating is more complicated: heat, capsaicin, acid, voltage and membrane lipids all act together, the channel desensitises in calcium (which is why regular chilli eaters feel less burn), and single channels flicker rather than switching cleanly. No concentration, dose or Scoville figure is claimed anywhere in the figure: "sambal 3/5" is a position on a slider. Ion numbers, speeds and the firing rate are illustrative; the spike trace is generated from the model, not recorded.</p>
 <p>For education only. This figure is not medical advice.</p>
-</footer></main><script type="module">
+</footer></main><script src="/sound/kit.js" data-button="tr"></script><script type="module">
 const model = function model(tempC, sambal) {
   const caps = sambal / 5;                        // 0 to 1, "how much sambal", not a concentration
   const mid = 43 - 11 * caps;                     // capsaicin shifts activation down
@@ -376,4 +376,30 @@ publish();
 still();
 start();
 
+
+/* Sound (the components lab kit, /sound/kit.js): silent until the speaker button is tapped, and nothing loads before that.
+   The plain version of this demo uses the same recordings for the same events. */
+if (window.LabSound) {
+  const snd = LabSound.scope();
+  // The sambal sizzles louder the more of it there is.
+  const sizzle = snd.loop("anima/sizzle", { gain: 0 });
+  // The impulses leaving the fibre are soft ticks at the rate the instrument shows, spaced irregularly as real ones are.
+  let nextSpike = 0, sndFrame = 0;
+  const sndTick = (now) => {
+    sndFrame = 0;
+    if (!LabSound.on) return;
+    const live = playing && visible, rate = live ? Math.round(sm.open * 42) : 0;
+    sizzle.set({ gain: live ? 0.07 * sambal : 0 }, 0.3);
+    if (!rate) nextSpike = 0;
+    else {
+      if (!nextSpike || nextSpike < now - 250) nextSpike = now + (-Math.log(1 - Math.random()) * 1000) / rate;
+      while (nextSpike < now + 20) {
+        snd.play("anima/tick", { gain: 0.3, rate: 0.7, vary: 0.06, delay: Math.max(0, nextSpike - now) / 1000, filter: { type: "lowpass", freq: 2600 } });
+        nextSpike += (-Math.log(1 - Math.random()) * 1000) / rate;
+      }
+    }
+    sndFrame = requestAnimationFrame(sndTick);
+  };
+  LabSound.onChange((on) => { if (on && !sndFrame) sndFrame = requestAnimationFrame(sndTick); });
+}
 </script></body></html>

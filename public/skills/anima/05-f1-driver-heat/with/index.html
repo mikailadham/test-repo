@@ -245,7 +245,7 @@ body{margin:0;background:var(--anatomy-page);color:var(--anatomy-text);font:14px
 </ul>
 <p><strong>What was simplified.</strong> The body is one box at one temperature; real bodies have a core and a shell, and the skin temperature moves. Metabolic heat, the gain from the cockpit and the evaporation allowed by the suit are single constants here, not measurements, and real values differ between circuits, cars and drivers. Sweat that drips is counted as lost water but not as heat removed, which is correct, but the split between dripping and evaporating is a rule of thumb. Above about 41 °C the model is left off the scale on purpose: a race in those conditions would not be run, and no model of this kind describes what happens to a person there.</p>
 <p>For education only. This figure is not medical advice, and nothing here is advice on how to race in heat.</p>
-</footer></main><script type="module">
+</footer></main><script src="/sound/kit.js" data-button="tr"></script><script type="module">
 const model = function model(airC, rh, lap, vest) {
   const LAP_S = 95, LAPS = 57;                                       // about a ninety-minute race
   const t = Math.max(0, lap) * LAP_S;
@@ -424,4 +424,30 @@ publish();
 still();
 start();
 
+
+/* Sound (the components lab kit, /sound/kit.js): silent until the speaker button is tapped, and nothing loads before that.
+   The plain version of this demo uses the same recordings for the same events. */
+if (window.LabSound) {
+  const snd = LabSound.scope();
+  // The engine behind the seat and the wind over the cockpit, muffled as if through a helmet: a car at racing revs.
+  const engine = snd.engine({ samples: [{ name: "tinycharts/f1-engine", rpm: 2400 }, { name: "tinycharts/f1-engine-hi", rpm: 6000 }], rpm: 10500, load: 0.3, gain: 0.16 });
+  const wind = snd.noise({ color: "pink", gain: 0.05, filter: { type: "bandpass", freq: 650, q: 0.5 } });
+  // The heartbeat follows the readout's beats per minute, in time with the pulse drawn on the helmet and chest.
+  let beatN = null, lastBeat = 0, sndFrame = 0;
+  const sndTick = (now) => {
+    sndFrame = 0;
+    if (!LabSound.on) return;
+    const live = playing && visible;
+    engine.set({ rpm: 10500 + 450 * Math.sin(now / 2300) + 200 * Math.sin(now / 610), load: 0.3, gain: live ? 0.16 : 0 });
+    wind.set({ gain: live ? 0.05 : 0 }, 0.3);
+    const beat = 60000 / Math.max(60, M.hr), k = Math.floor(sim / beat - 0.5);
+    if (live && beatN !== null && k !== beatN && now - lastBeat > beat * 0.6) {
+      snd.play("anima/heartbeat", { gain: 0.55, rate: 1 + (M.hr - 150) / 200, vary: 0.02 });
+      lastBeat = now;
+    }
+    beatN = k;
+    sndFrame = requestAnimationFrame(sndTick);
+  };
+  LabSound.onChange((on) => { if (on && !sndFrame) { beatN = null; sndFrame = requestAnimationFrame(sndTick); } });
+}
 </script></body></html>

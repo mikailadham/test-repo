@@ -28,5 +28,12 @@
       "source": "Standard published values for modern Swiss lever movements; no single source",
       "license": "Facts only"
     }
-  ]
+  ],
+  "sound": {
+    "note": "A tick and tock for every beat of the escapement, in time with the balance wheel; in the slowed-down views you also hear the softer click of the pallet fork unlocking.",
+    "files": [
+      "anatomy/watch-tick",
+      "anatomy/watch-tock"
+    ]
+  }
 }

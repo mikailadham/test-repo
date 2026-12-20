@@ -16,6 +16,8 @@ import {
 import { prefersReducedMotion } from '../../lib/reduced-motion';
 import { createGLView, webglSupported, type GLView } from '../../lib/gl/view';
 import { createImageAtlas, type ImageAtlas } from '../../lib/gl/atlas';
+import { onFrame } from '../../lib/loop';
+import { soundScope } from '../../lib/sound';
 import './cylinder-carousel.css';
 
 gsap.registerPlugin(Draggable, InertiaPlugin);
@@ -146,6 +148,17 @@ export function mount(el: HTMLElement, options: Partial<CylinderOptions> = {}): 
     };
   }
   el.dataset.tier = 'webgl';
+
+  // Sound: a detent click each time a card passes the front, harder the faster it spins,
+  // and a faint rush of air while it spins fast.
+  const sound = soundScope();
+  const air = sound.loop('components/air-loop', { gain: 0, filter: { type: 'lowpass', freq: 500, q: 0.5 } });
+  let airLevel = 0;
+  let airAt = -1; // when the view last drew a frame; off screen it stops, and so does the air
+  const stopAir = onFrame((time) => {
+    const level = time - airAt < 0.2 ? airLevel : 0;
+    air.set({ gain: level, filter: { freq: 500 + level * 5000 } });
+  });
 
   const sources = links.map((a) => {
     const img = a.querySelector('img')!;
@@ -380,7 +393,7 @@ export function mount(el: HTMLElement, options: Partial<CylinderOptions> = {}): 
         if (slots !== builtSlots) buildMesh();
         dirty = true;
       },
-      frame(_time, deltaMs, force) {
+      frame(time, deltaMs, force) {
         if (!renderer || !material || !mesh) return;
         const dt = Math.min(Math.max(deltaMs, 1), 64) / 1000;
         const keyboard = focusSlot >= 0;
@@ -400,12 +413,24 @@ export function mount(el: HTMLElement, options: Partial<CylinderOptions> = {}): 
         const moving = Math.abs(v) > 1e-5 || Math.abs(velocity) > 1e-3;
 
         const f = itemOf(frontSlot(rot));
+        const spinSpeed = Math.min(1, Math.abs(velocity) / 2.2);
         if (f !== front) {
+          if (front >= 0) {
+            sound.play(['components/tick-1', 'components/tick-2'], {
+              gain: 0.06 + 0.34 * spinSpeed,
+              rate: 0.75 + 0.35 * spinSpeed,
+              vary: 0.06,
+              throttle: 28,
+            });
+          }
           front = f;
           if (now)
             now.textContent = `${String(f + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')} · ${links[f].dataset.title ?? ''}`;
           opts.onFront?.(f);
         }
+
+        airLevel = spinSpeed > 0.12 ? (spinSpeed - 0.12) * 0.3 : 0;
+        airAt = time;
 
         if (!moving && !dirty && !force) return;
         dirty = false;
@@ -452,6 +477,8 @@ export function mount(el: HTMLElement, options: Partial<CylinderOptions> = {}): 
       drag.kill();
       view.destroy();
       atlas.dispose();
+      stopAir();
+      sound.dispose();
       el.removeEventListener('pointermove', onPointerMove);
       el.removeEventListener('pointerleave', onPointerLeave);
       el.removeEventListener('focusin', onFocusIn);

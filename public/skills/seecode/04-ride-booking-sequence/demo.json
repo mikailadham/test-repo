@@ -38,5 +38,22 @@
       "source": "https://github.com/mattdesl/gifenc, https://github.com/Vanilagy/mp4-muxer, https://github.com/Vanilagy/webm-muxer",
       "license": "MIT"
     }
-  ]
+  ],
+  "sound": {
+    "note": "Every message sounds like what it is as it plays or you step to it: the rider's and driver's taps, server blips, pings for pushes, a buzz for the timeout, the car rolling up and its handbrake.",
+    "files": [
+      "seecode/blip",
+      "seecode/car-brake",
+      "seecode/car-door",
+      "seecode/car-idle",
+      "seecode/confirm",
+      "seecode/phone-tap",
+      "seecode/ping",
+      "seecode/timeout",
+      "seecode/ui-click",
+      "seecode/ui-close",
+      "seecode/ui-open",
+      "seecode/ui-tick"
+    ]
+  }
 }

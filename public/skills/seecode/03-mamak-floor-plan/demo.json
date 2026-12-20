@@ -38,5 +38,29 @@
       "source": "https://github.com/mattdesl/gifenc, https://github.com/Vanilagy/mp4-muxer, https://github.com/Vanilagy/webm-muxer",
       "license": "MIT"
     }
-  ]
+  ],
+  "sound": {
+    "note": "Mamak room tone with plates and glasses now and then; each area sounds like itself when you pick it: wok sizzle, sinks, teh tarik pour, cashier coins, the big screen's crowd, road traffic.",
+    "files": [
+      "seecode/car-idle",
+      "seecode/coins",
+      "seecode/crowd-cheer",
+      "seecode/dishes-1",
+      "seecode/dishes-2",
+      "seecode/door",
+      "seecode/dough-slap",
+      "seecode/glass-clink",
+      "seecode/ladle",
+      "seecode/mamak-room",
+      "seecode/part-land",
+      "seecode/pot-clank",
+      "seecode/tea-pour",
+      "seecode/toilet-flush",
+      "seecode/ui-click",
+      "seecode/ui-close",
+      "seecode/ui-open",
+      "seecode/ui-tick",
+      "seecode/wok-sizzle"
+    ]
+  }
 }

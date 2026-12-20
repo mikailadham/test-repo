@@ -216,5 +216,31 @@ const sLines = document.getElementById('sLines'), sDay = document.getElementById
 [lineSpeed, weight, rej_].forEach(el => el.addEventListener('input', calc));
 calc();
 </script>
+<!-- lab-sound -->
+<script src="/sound/kit.js" data-button="bl"></script>
+<script>
+/* Lab sound (added for the components lab): off until the speaker button is tapped. Same recordings as the 3D version. */
+(function () {
+  'use strict'
+  var L = window.LabSound
+  if (!L) return
+  var s = L.scope()
+  var $ = function (id) { return document.getElementById(id) }
+  document.addEventListener('input', function (e) { if (e.target && e.target.type === 'range') s.play('factory/tick', { gain: 0.45, vary: 0.05, throttle: 70 }) }, true)
+  var watch = function (id, fn) { var last = $(id) ? $(id).textContent : ''; return function () { var e = $(id); if (e && e.textContent !== last) { last = e.textContent; fn() } } }
+  var machines = function () { s.play('factory/clunk', { gain: 0.5, vary: 0.05 }); s.play('factory/clank', { gain: 0.35, delay: 0.12, vary: 0.1 }) }
+  // one line of the schematic runs all the time: the chain, the tanks, the curing oven and the strippers' air jets
+  s.loop('factory/hall', { gain: 0.25 })
+  s.loop('factory/conveyor', { gain: 0.22 })
+  s.loop('factory/water', { gain: 0.08, rate: 0.9, pan: -0.15 })
+  s.loop('factory/oven', { gain: 0.1, pan: 0.3 })
+  s.loop('factory/puffs', { gain: 0.22, pan: 0.6 })
+  // a box packed (the counter), and lines added or removed by the calculator
+  var box = watch('cBoxes', function () { s.play('factory/box', { gain: 0.35, vary: 0.05, varyGain: 0.2, pan: 0.5 }) })
+  var lines = watch('sLines', machines)
+  setInterval(function () { box(); lines() }, 200)
+})()
+</script>
+<!-- /lab-sound -->
 </body>
 </html>

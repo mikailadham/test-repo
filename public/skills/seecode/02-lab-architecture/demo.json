@@ -38,5 +38,19 @@
       "source": "https://github.com/mattdesl/gifenc, https://github.com/Vanilagy/mp4-muxer, https://github.com/Vanilagy/webm-muxer",
       "license": "MIT"
     }
-  ]
+  ],
+  "sound": {
+    "note": "A soft server-room hum; each arrow types itself in on a keyboard as it draws, and stepping or opening a node ticks.",
+    "files": [
+      "seecode/key-1",
+      "seecode/key-2",
+      "seecode/key-3",
+      "seecode/key-4",
+      "seecode/server-hum",
+      "seecode/ui-click",
+      "seecode/ui-close",
+      "seecode/ui-open",
+      "seecode/ui-tick"
+    ]
+  }
 }

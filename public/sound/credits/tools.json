@@ -1,0 +1,158 @@
+[
+  {
+    "file": "tools/bowl.mp3",
+    "what": "small gong struck once",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/tools/vanta"
+    ],
+    "bytes": 15091
+  },
+  {
+    "file": "tools/bubbles.mp3",
+    "what": "water bubbling, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.3s to 5.3s, looped with a 0.8s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/tools/vanta"
+    ],
+    "bytes": 60858
+  },
+  {
+    "file": "tools/drone.mp3",
+    "what": "low deep drone, loop",
+    "author": "jdagenet",
+    "source": "https://opengameart.org/content/sci-fi-drone-loop",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 0s to 7s, looped with a 1s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/tools/vanta"
+    ],
+    "bytes": 84681
+  },
+  {
+    "file": "tools/electric-hum.mp3",
+    "what": "electrical mains hum, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/30-cc0-sfx-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.2s to 4.7s, looped with a 0.8s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/tools/vanta"
+    ],
+    "bytes": 54902
+  },
+  {
+    "file": "tools/pulse.mp3",
+    "what": "soft low electronic pulse",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/tools/vanta"
+    ],
+    "bytes": 2239
+  },
+  {
+    "file": "tools/swell.mp3",
+    "what": "soft rising shimmer",
+    "author": "qubodup",
+    "source": "https://opengameart.org/content/shimmer-glitter-magic",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "reversed, slowed to 0.6x, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/tools/gsap"
+    ],
+    "bytes": 15091
+  },
+  {
+    "file": "tools/type-1.mp3",
+    "what": "single key press",
+    "author": "unicaegames",
+    "source": "https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.12s, mono, levelled, MP3",
+    "usedIn": [
+      "/tools/gsap"
+    ],
+    "bytes": 2239
+  },
+  {
+    "file": "tools/type-2.mp3",
+    "what": "single key press",
+    "author": "unicaegames",
+    "source": "https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.12s, mono, levelled, MP3",
+    "usedIn": [
+      "/tools/gsap"
+    ],
+    "bytes": 2239
+  },
+  {
+    "file": "tools/type-3.mp3",
+    "what": "single key press",
+    "author": "unicaegames",
+    "source": "https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.12s, mono, levelled, MP3",
+    "usedIn": [
+      "/tools/gsap"
+    ],
+    "bytes": 2239
+  },
+  {
+    "file": "tools/type-4.mp3",
+    "what": "single key press",
+    "author": "unicaegames",
+    "source": "https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.12s, mono, levelled, MP3",
+    "usedIn": [
+      "/tools/gsap"
+    ],
+    "bytes": 2239
+  },
+  {
+    "file": "tools/whoosh-1.mp3",
+    "what": "soft rush of air",
+    "author": "remaxim",
+    "source": "https://opengameart.org/content/short-wind-sound",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 1.9s, mono, levelled, MP3",
+    "usedIn": [
+      "/tools/lenis"
+    ],
+    "bytes": 23555
+  },
+  {
+    "file": "tools/whoosh-2.mp3",
+    "what": "soft rush of air, lower",
+    "author": "remaxim",
+    "source": "https://opengameart.org/content/short-wind-sound",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 1.9s, mono, speed x0.85, levelled, MP3",
+    "usedIn": [
+      "/tools/lenis"
+    ],
+    "bytes": 27630
+  }
+]

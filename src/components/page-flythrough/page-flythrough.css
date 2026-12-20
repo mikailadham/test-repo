@@ -61,6 +61,12 @@ html.pf-locked {
     visibility 0s 0.3s;
 }
 
+/* The site's sound button sits in the same corner while it shows: start the bar just past it. */
+body:has(> .lab-sound-btn:not([hidden])) .pf-bar {
+  left: calc(12px + 38px + 0.5rem);
+  max-width: calc(100vw - 2rem - 50px);
+}
+
 .pf-bar[data-show] {
   opacity: 1;
   visibility: visible;

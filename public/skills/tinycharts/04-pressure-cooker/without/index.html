@@ -186,5 +186,44 @@
   }
   requestAnimationFrame(loop);
 </script>
+<script src="/sound/kit.js" data-button="br"></script>
+<script>
+/* Sound (the components lab kit, /sound/kit.js): silent until the speaker button is tapped, and nothing loads before that.
+   A soft gas flame, recorded boiling that goes muffled once the lid seals, steam hissing past the float and the rocking weight,
+   a whistle at full pressure, a rush of steam on quick release, the float clicking, the lid rattling when it is locked and lifting
+   off when it is safe. Recorded sounds except the flame and steady hiss, which are filtered noise. The skill's version uses the same sounds. */
+(() => {
+  if (!window.LabSound) return;
+  const snd = LabSound.scope();
+  const flame = snd.noise({ color: "pink", gain: 0, filter: { type: "lowpass", freq: 500 } });
+  const boil = snd.loop("tinycharts/boil", { gain: 0, filter: { type: "lowpass", freq: 6000 } });
+  const hiss = snd.noise({ color: "white", gain: 0, filter: { type: "bandpass", freq: 3500, q: 0.8 } });
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  let was = null, frame = 0;
+  const tick = (now) => {
+    frame = 0;
+    if (!LabSound.on) return;
+    const msg = document.getElementById("msg");
+    const s = { sealed, venting, opened, release: quick && P > 0.02, locked: !!msg.dataset.lock };
+    flame.set({ gain: 0.06 * heat }, 0.3);
+    boil.set({ gain: opened ? 0 : 0.3 * clamp((T - 92) / 8), filter: { freq: sealed ? 700 : 6000 } }, 0.3);
+    let h = 0;
+    if (!sealed && T > 96 && heat > 0) h = 0.025;                                             // early steam past the float
+    if (venting) h = (heat > 0.6 ? 0.07 : 0.035) * (0.4 + 0.6 * Math.abs(Math.sin(now / 50)));  // the weight rocking
+    if (s.release) h = 0.09;
+    hiss.set({ gain: h }, 0.05);
+    if (was) {
+      if (s.venting && !was.venting) { snd.play("tinycharts/hiss-1", { gain: 0.5 }); if (heat > 0.6) snd.play("tinycharts/whistle", { gain: 0.45 }); }
+      if (s.release && !was.release) snd.play("tinycharts/hiss-2", { gain: 0.6 });
+      if (s.sealed !== was.sealed) snd.play("tinycharts/float", { gain: 0.6, rate: s.sealed ? 1 : 0.8 });
+      if (s.opened && !was.opened) snd.play("tinycharts/lid", { gain: 0.7 });
+      if (s.locked && !was.locked) snd.play("tinycharts/rattle", { gain: 0.6 });
+    }
+    was = s;
+    frame = requestAnimationFrame(tick);
+  };
+  LabSound.onChange((on) => { if (on && !frame) { was = null; frame = requestAnimationFrame(tick); } });
+})();
+</script>
 </body>
 </html>

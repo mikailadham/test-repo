@@ -1290,3 +1290,39 @@ const LOGIC = Object.fromEntries(Object.entries(LOGICDATA).map(([k,v]) => [k,{..
 })();
 
 </script>
+<script src="/sound/kit.js" data-button="tr"></script>
+<script>
+/* Sound for the components lab (/sound/kit.js), added after the Tinycharts page above and separate from it: silent until the
+   speaker button is tapped, and nothing loads before that. It only reads the drawing (each frame's spinner, live ring and stop
+   sign, the tab tray, the frame scale); the sheet's own code is unchanged. The plain version of this demo uses the same sounds. */
+(() => {
+  if (!window.LabSound) return;
+  const snd = LabSound.scope(), byId = (id) => document.getElementById(id);
+  const shown = (id) => byId(id) && byId(id).style.display !== "none";
+  const kind = (k) => shown("spin" + k) ? "loading" : shown("ring" + k) ? "live" : shown("stop" + k) ? "gone" : "thumb";
+  let prev = null, scale = 1, dir = 0, frame = 0;
+  const tray = byId("tray");
+  if (tray) new MutationObserver(() => { if (tray.children.length) snd.play("tinycharts/ui-tab", { gain: 0.6 }); }).observe(tray, { childList: true });
+  const tick = () => {
+    frame = 0;
+    if (!LabSound.on) return;
+    const st = [0, 1, 2, 3, 4, 5].map(kind);
+    if (prev) {
+      const went = (a, b) => st.some((s, k) => prev[k] === a && s === b);
+      if (went("thumb", "loading")) snd.play("tinycharts/ui-tap", { gain: 0.6 });
+      if (went("loading", "live")) snd.play("tinycharts/ui-live", { gain: 0.5 });
+      if (st.some((s, k) => s === "gone" && prev[k] !== "gone")) snd.play("tinycharts/ui-stop", { gain: 0.6 });
+      if (went("gone", "thumb")) snd.play("tinycharts/ui-back", { gain: 0.6 });
+    }
+    prev = st;
+    // the window narrows or widens: every frame scales
+    const m = ((byId("fr0") || {}).style || {}).transform || "", s = +(m.match(/scale\(([\d.]+)\)/) || [0, 1])[1];
+    const d = Math.abs(s - scale) < 0.001 ? 0 : Math.sign(s - scale);
+    if (d && d !== dir) snd.play(d < 0 ? "tinycharts/ui-narrow" : "tinycharts/ui-widen", { gain: 0.45 });
+    dir = d; scale = s;
+    frame = requestAnimationFrame(tick);
+  };
+  LabSound.onChange((on) => { if (on && !frame) { prev = null; frame = requestAnimationFrame(tick); } });
+})();
+</script>
+

@@ -43,5 +43,18 @@
       "source": "General sewing-machine mechanism, as covered in service manuals and textbooks",
       "license": "Facts, restated"
     }
-  ]
+  ],
+  "sound": {
+    "note": "The treadle creaking and the band wheel turning, the needle clattering once per stitch at a rate that follows the speed, and small ticks as the hook catches the loop, the take-up lever pulls and the feed dog moves.",
+    "files": [
+      "teardown/feed-tick",
+      "teardown/flywheel-whirr",
+      "teardown/hook-tick",
+      "teardown/needle-1",
+      "teardown/needle-2",
+      "teardown/takeup-tick",
+      "teardown/treadle-creak-1",
+      "teardown/treadle-creak-2"
+    ]
+  }
 }

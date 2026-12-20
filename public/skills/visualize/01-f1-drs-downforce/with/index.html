@@ -7276,5 +7276,70 @@ const STUDIO_CONFIG = {"title":"How F1 Wings Make Downforce","about":"Inverted w
   });
 })(STUDIO_CONFIG, window.__studio);
 </script>
+<!-- lab-sound -->
+<script src="/sound/kit.js"></script>
+<script>
+// Sound (off until the speaker button is tapped). Reads the studio's own state each frame.
+(function () {
+  var L = window.LabSound;
+  if (!L) return;
+  var css = document.createElement('style');
+  css.textContent = '@media (max-width: 700px){.lab-sound-btn{top:calc(var(--sd-top-height, 110px) + 10px)!important;bottom:auto!important}}';
+  document.head.appendChild(css);
+  L.button({ corner: 'bl' });
+  var s = L.scope();
+  var verified = false, last = performance.now();
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function focusOf(st) { var S = window.__studio, step = S && S.steps && S.steps[st.step]; return (step && step.focus) || []; }
+  // Virtual 8-speed gearbox: each gear's top speed (km/h) at 12,000 rpm.
+  var TOP = [110, 140, 170, 200, 235, 270, 305, 345], gear = 1, v = 0, rpmS = 4000;
+  var eng = s.engine({ samples: [
+    { name: 'visualize/v6-engine-low', rpm: 4500 },
+    { name: 'visualize/v6-engine-mid', rpm: 8000 },
+    { name: 'visualize/v6-engine-high', rpm: 11500 }
+  ], rpm: 4000, load: 0.3, gain: 0 });
+  var air = s.loop('visualize/wind-loop', { gain: 0, filter: { type: 'lowpass', freq: 800, q: 0.6 } });
+  function drive(dt, target, drsOpen, duck) {
+    var k = 1 - Math.exp(-dt / 0.9);
+    var accel = (target - v);
+    v += accel * k;
+    var g0 = gear;
+    while (gear < 8 && 12000 * v / TOP[gear - 1] > 11800) gear++;
+    while (gear > 1 && 12000 * v / TOP[gear - 2] < 10500) gear--;
+    if (gear !== g0 && rpmS > 4500) s.play('sprite-stacking/shift', { gain: 0.32, vary: 0.05, throttle: 0.12 });
+    var rpm = Math.max(4000, 12000 * v / TOP[gear - 1]);
+    rpmS += (rpm - rpmS) * Math.min(1, dt * 14);
+    var load = Math.max(0, Math.min(1, 0.3 + accel / 60));
+    eng.set({ rpm: rpmS, load: load, gain: (0.17 + 0.1 * load) * duck }, 0.06);
+    var q = Math.min(1, v / 340);
+    air.set({ gain: 0.32 * q * q * (drsOpen ? 0.8 : 1) * duck, filter: { freq: 500 + 2600 * q * (drsOpen ? 1.25 : 1) } }, 0.1);
+  }
+  var wasOpen = null;
+  function tick(dt, st, duck) {
+    var sim = st.sim;
+    var open = !!sim.drsOpen;
+    if (wasOpen !== null && open !== wasOpen) s.play('visualize/latch', { gain: 0.55, rate: open ? 1 : 0.85, vary: 0.03 });
+    wasOpen = open;
+    drive(dt, +sim.speedKmh || 0, open, duck);
+  }
+  function frame(now) {
+    var dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+    last = now;
+    var S = window.__studio, st = null;
+    try { st = S && S.state ? S.state() : null; } catch (e) { st = null; }
+    if (st && st.sim) {
+      // narration plays through the studio's own Sound button: keep the scene quieter under it
+      var duck = st.playing && st.soundOn ? 0.55 : 1;
+      var ok = !!(st.challenge && st.challenge.verified);
+      if (ok && !verified) s.play('visualize/confirm', { gain: 0.45 });
+      verified = ok;
+      tick(dt, st, duck);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<!-- /lab-sound -->
 </body>
 </html>

@@ -100,6 +100,30 @@ It only reads the repositories with git and runs nothing from them. `--src <dir>
 
 Each page has a live example (Lenis: readouts from this site's own Lenis, a lerp slider and scrollTo with easings; GSAP: one timeline with SplitText, DrawSVG and MorphSVG, scrubbable; Vanta: eight effects that start in view and are destroyed when they leave) and the install command and code to add it, with copy buttons. Vanta was written for an older three.js: with this site's 0.187, Birds fails and Waves draws flat, so neither is offered.
 
+## Sound
+
+Everything on the site has sound: the skill demos (both sides, with the same sounds), the 42 components and the three library pages. It is **off until you tap the speaker button**, and nothing is downloaded or played before that. A live demo on a skill page also gets a full-size Sound button under its frame. The Claude Shorts videos keep their own audio, and the posters stay silent.
+
+- `public/sound/kit.js` is the kit (`window.LabSound`): a plain script on Web Audio, with no dependencies. It plays one-shots and loops, makes noise and tones, and has an engine voice that crossfades between recordings and bends their pitch to follow an rpm, so motors and engines speed up and slow down with the demo. Output goes through a limiter, and audio pauses while the tab is hidden.
+- The site's own components use it through `src/lib/sound.ts` (`soundScope()`), and stop their sounds in `destroy()`. The speaker button only shows on pages that have something to play.
+- The static demo pages under `public/skills/` load the kit with one script tag. Their sound was added afterwards, at the bottom of each page, and the demo's own code is unchanged apart from a few one-line hooks.
+- The files are in `public/sound/lib/<group>/`: 356 small MP3s, about 7 MB in all. Each has an entry in `public/sound/credits/<group>.json`, and the `/sounds` page lists every one with its author, source page, licence and what was changed.
+
+The recordings are from [OpenGameArt](https://opengameart.org), trimmed, levelled and converted: 290 are CC0, 46 are CC BY (credit required, given on `/sounds`), and 5 are CC BY-SA 3.0 (the small single-cylinder engine and a rail screech in the Teardown demos, the only real recordings that fitted; the edited files are offered under that same licence). 15 are made in code, where no recording that was free to use fitted: the high-rev racing engine loops, a mosquito whine, cicadas, a train arriving, a door chime, vinyl crackle and film grain. No real make, model or team is named or imitated.
+
+To add a sound to a component:
+
+```ts
+import { soundScope } from '../../lib/sound';
+
+const sound = soundScope();
+sound.play('components/page-turn-1', { gain: 0.5, vary: 0.05 }); // skipped while sound is off
+const rush = sound.loop('components/tunnel-rush', { gain: 0 }); // waits until sound is on
+rush.set({ gain: speed * 0.5, rate: 0.8 + speed }); // safe to call every frame
+// in destroy():
+sound.dispose();
+```
+
 ## Layout
 
 ```
@@ -111,6 +135,7 @@ src/
     README.md
   lib/                 shared helpers: one animation loop, scroll (Lenis + ScrollTrigger),
                        in-view, pointer, reduced motion, pending-content reveal
+  lib/sound.ts         sound for components, on top of public/sound/kit.js
   lib/gl/              WebGL: a canvas per element with its context managed (view.ts),
                        many images in one texture (atlas.ts), helpers
   layouts/Base.astro   ClientRouter, smooth scroll, error handling for islands
@@ -161,7 +186,7 @@ tests/                 Playwright
 
 ## What's tested, and what isn't yet
 
-Automated (`npm test`: 270 tests at desktop and phone size, of which 242 run because some are mouse-only, touch-only or keyboard-only, or only need running once; Chromium with software WebGL; about 10 minutes):
+Automated (`npm test`: 778 tests at desktop and phone size, of which 533 run because some are mouse-only, touch-only or keyboard-only, or only need running once; Chromium with software WebGL; about 17 minutes):
 
 - every demo page loads and scrolls through with no console errors, and no content is left hidden
 - each page's real content is in the server HTML
@@ -176,10 +201,12 @@ Automated (`npm test`: 270 tests at desktop and phone size, of which 242 run bec
 - sets 4 and 5, the skills: every skill has five demos with every file in place, each skill page shows them all without and with the skill, a live demo loads in place scaled to its frame, and every live page runs on its own with no console errors and no request outside its folder
 - the downloads: every zip matches its size and SHA-256 in the manifest, holds one folder named after the skill with `SKILL.md` and a licence, and is under 24 MB; every skill page has the box with the right zips and unzip lines, or the author's link; a copy button copies its command
 - set 5's libraries: each page has its example and install lines; the Lenis readout follows the scroll, its slider sets lerp and scrollTo flies back to the top; the GSAP timeline splits the heading, plays to the end and scrubs; a Vanta effect starts in view and switches on click
+- sound: every file in `public/sound/lib` has a credit and every credit has its file, with an accepted licence, an OpenGameArt source page, an author where the licence needs one, under 1 MB each and 40 MB in all, and no brand names; `/sounds` lists them all; every live demo has sound on both sides; and every demo page, component page, background page and library page loads no sound file before the speaker is tapped, then plays with no missing files and no errors; the Sound button under a live demo switches the page inside the frame; a page with nothing to play shows no speaker
 - 80 page visits (each component mounted and destroyed 4 times) don't leak: the heap grew about 1.35 MB over the last 60 visits in the last run (the test fails above 4 MB), and Chrome never warned about too many WebGL contexts
 
 Not checked yet:
 
 - frame rate on a real mid-range phone, and the WebGL components on a real GPU (tests run in headless Chrome with software WebGL, at about 15–60 fps)
 - Safari and Firefox (only Chromium is installed in this environment). The rift page tear needs View Transitions: Safari 18+, Firefox 144+
+- how the sound actually sounds. Levels were measured (nothing clips, nothing is silent) but nobody has listened to the mix yet, on speakers or on a phone
 - a pass with a real screen reader

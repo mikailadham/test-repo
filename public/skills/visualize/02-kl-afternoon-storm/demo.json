@@ -53,5 +53,19 @@
       "source": "https://www.ukm.my/jsm/pdf_files/SM-PDF-48-3-2019/03%20Ahmad%20Fairudz%20Jamaluddin.pdf",
       "license": "Quoted for reference (copyright the authors / Penerbit UKM); not relicensed"
     }
-  ]
+  ],
+  "sound": {
+    "note": "The weather follows the time of day: birds in the morning, cicadas in the heat, the sea breeze and gusts, then rain and thunder that comes a moment after each flash (later and duller when the storm is farther away), and crickets after dark. On the article, the sound follows the part of the day you are reading.",
+    "files": [
+      "sprite-stacking/birds",
+      "visualize/cicadas",
+      "visualize/confirm",
+      "visualize/crickets",
+      "visualize/rain-heavy",
+      "visualize/rain-light",
+      "visualize/thunder-1",
+      "visualize/thunder-2",
+      "visualize/wind-loop"
+    ]
+  }
 }

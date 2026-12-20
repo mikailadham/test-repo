@@ -1,7 +1,8 @@
 ---
 /**
  * GSAP, live: one timeline with three plugins that used to be paid (SplitText, DrawSVG, MorphSVG),
- * with Play and a scrub slider. Reduced motion shows the end state; the slider still works.
+ * with Play and a scrub slider. Reduced motion shows the end state; the slider still works. Sound, once the
+ * speaker is tapped: typewriter ticks as the letters land, a pen while the line draws, a swell for the morph.
  */
 const star = Array.from({ length: 10 }, (_, i) => {
   const r = i % 2 ? 26 : 62;
@@ -44,6 +45,8 @@ const starPath = `M${star.join(' L')} Z`;
   import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
   import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin';
   import { prefersReducedMotion } from '../../lib/reduced-motion';
+  import { onFrame } from '../../lib/loop';
+  import { soundScope } from '../../lib/sound';
 
   gsap.registerPlugin(SplitText, DrawSVGPlugin, MorphSVGPlugin);
 
@@ -65,6 +68,37 @@ const starPath = `M${star.join(' L')} Z`;
       .from(q('[data-line]'), { drawSVG: 0, duration: 1.4, ease: 'power2.inOut' }, '<0.2')
       .to(q('[data-circle]'), { morphSVG: q('[data-star]'), duration: 1, ease: 'back.inOut(1.6)' }, '-=0.7');
 
+    // Sound (off until the speaker is tapped), read from the timeline so Play and the scrub both make it:
+    // a typewriter tick as each letter lands, a pen scratching while the line draws, a swell for the morph.
+    const sound = soundScope();
+    const [, draw, morph] = tl.getChildren(false, true, false) as gsap.core.Tween[];
+    const pen = sound.loop('backgrounds/pencil', { gain: 0, filter: { type: 'lowpass', freq: 2000 } });
+    const keys = ['tools/type-1', 'tools/type-2', 'tools/type-3', 'tools/type-4'];
+    const letters = split.chars.length;
+    let landed = 0;
+    let lastDraw = 0;
+    let lastMorph = 0;
+    let penSpeed = 0;
+    const stopSound = onFrame((_t, delta) => {
+      const dt = Math.max(1, Math.min(delta, 100)) / 1000;
+      // A letter has landed about 0.15 s into its 0.8 s rise (expo.out).
+      const now = Math.max(0, Math.min(letters, Math.floor((tl.time() - 0.15) / 0.035) + 1));
+      if (now !== landed) {
+        // Playing: as letters land. Scrubbing: as they cross, either way. Not when Play restarts it.
+        if (now > landed || !tl.isActive()) sound.play(keys, { gain: 0.6, vary: 0.06, varyGain: 0.25, throttle: 22 });
+        landed = now;
+      }
+      const d = Math.abs(draw.ratio - lastDraw) / dt;
+      lastDraw = draw.ratio;
+      penSpeed += (Math.min(1, d / 1.4) - penSpeed) * (1 - Math.exp(-dt * 14));
+      pen.set({ gain: 0.55 * penSpeed, rate: 0.85 + 0.3 * penSpeed, filter: { freq: 1400 + 3600 * penSpeed } }, 0.06);
+      const m = morph.progress();
+      if (m > 0 && lastMorph === 0 && tl.isActive()) sound.play('tools/swell', { gain: 0.5 });
+      else if ((m - 0.5) * (lastMorph - 0.5) < 0 && !tl.isActive())
+        sound.play('tools/swell', { gain: 0.32, offset: 0.35, duration: 0.6, fadeOut: 0.25, throttle: 700 });
+      lastMorph = m;
+    });
+
     if (prefersReducedMotion()) tl.progress(1);
 
     // Start when it comes into view, once.
@@ -78,12 +112,18 @@ const starPath = `M${star.join(' L')} Z`;
     );
     seen.observe(root);
 
-    const onPlay = () => (prefersReducedMotion() ? tl.progress(1) : tl.play(0));
+    const onPlay = () => {
+      sound.play(['backgrounds/tick-1', 'backgrounds/tick-2'], { gain: 0.25 });
+      if (prefersReducedMotion()) tl.progress(1);
+      else tl.play(0);
+    };
     const onScrub = () => tl.pause().progress(Number(scrub.value));
     play.addEventListener('click', onPlay);
     scrub.addEventListener('input', onScrub);
 
     cleanup = () => {
+      stopSound();
+      sound.dispose();
       seen.disconnect();
       play.removeEventListener('click', onPlay);
       scrub.removeEventListener('input', onScrub);

@@ -23,5 +23,14 @@
       "source": "https://github.com/danielwh2/ply2d (danielwh2/sprite-stacking)",
       "license": "MIT, (c) 2026 Daniel White"
     }
-  ]
+  ],
+  "sound": {
+    "note": "Traffic with the odd horn, air-conditioner hum and a buzzing neon sign that cuts out as it flickers, plus rain while it rains; zooming in brings it all closer.",
+    "files": [
+      "sprite-stacking/horn",
+      "sprite-stacking/traffic",
+      "visualize/compressor",
+      "visualize/rain-heavy"
+    ]
+  }
 }

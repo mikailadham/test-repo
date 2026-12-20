@@ -108,5 +108,52 @@ let last=performance.now();
 function loop(tm){const dt=Math.min(.03,(tm-last)/1000);last=tm;step(dt);draw();$('v').textContent=Math.abs(v).toFixed(2);$('gov').textContent=govTrip?'TRIPPED':'idle';$('sg').textContent=wedge>0?(state==='held'?'holding':'gripping'):'off';requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script>
+<!-- lab-sound -->
+<script src="/sound/kit.js" data-button="tr"></script>
+<script>
+/* Sound (components lab). Off until the speaker button is tapped. Reads the drawing's state: the motor hums with the car
+   speed and the brake clacks open and clunks shut at each landing, the ropes snap, the governor whirrs as the car
+   falls and trips with a clack, the wedges screech on the rails, and the car thuds onto the buffers if it gets there. */
+(function () {
+  var L = window.LabSound;
+  if (!L) return;
+  var s = L.scope();
+  var motor = s.loop('teardown/lift-motor', { gain: 0 });
+  var gov = s.loop('teardown/governor-whirr', { gain: 0 });
+  var screech = s.loop('teardown/rail-screech', { gain: 0 });
+  var wind = s.noise({ color: 'pink', gain: 0, filter: { type: 'bandpass', freq: 500, q: 0.7 } });
+  var prev = null;
+  function frame() {
+    try {
+      if (typeof v === 'number') {
+        var sp = Math.abs(v);
+        var moving = state === 'run' && sp > 0.01;
+        // the drawing's lift is rated 1.6 m/s; the 3D one 1 m/s: same sound at the same share of rated speed
+        motor.set({ rate: 0.75 + 0.35 * Math.min(1.2, sp / 1.6), gain: moving ? 0.1 + 0.22 * Math.min(1, sp / 1.6) : 0 });
+        gov.set({ rate: 0.6 + 0.5 * Math.min(1.6, sp / TRIP), gain: !govTrip ? 0.2 * Math.min(1, sp / 0.64) : 0 });
+        wind.set({ gain: state === 'fall' ? 0.05 * Math.min(1, sp / 2.4) : 0, filter: { freq: 300 + 500 * Math.min(1, sp / 3.2) } });
+        var gripping = state === 'fall' && wedge >= 1 && v < 0;
+        screech.set({ rate: 1, gain: gripping ? 0.4 : 0 });
+        if (prev) {
+          if (moving && !prev.moving) s.play('teardown/brake-lift', { gain: 0.45, vary: 0.04 });
+          if (!moving && prev.moving && state === 'run') s.play('teardown/brake-drop', { gain: 0.6, vary: 0.04 });
+          if (ropesBroken && !prev.broken) s.play('teardown/rope-snap', { gain: 0.8 });
+          if (govTrip && !prev.trip) s.play('teardown/governor-trip', { gain: 0.7 });
+          if (state === 'held' && prev.state === 'fall') {
+            if (y <= 0.6) s.play('teardown/buffer-thud', { gain: 0.9 });
+            else s.play('teardown/brake-drop', { gain: 0.8, rate: 0.8 });
+          }
+        }
+        prev = { moving: moving, broken: ropesBroken, trip: govTrip, state: state };
+      }
+    } catch (e) {
+      /* sound must never stop the page */
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<!-- /lab-sound -->
 </body>
 </html>

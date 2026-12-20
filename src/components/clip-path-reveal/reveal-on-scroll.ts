@@ -2,6 +2,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { prefersReducedMotion } from '../../lib/reduced-motion';
 import { blindsClip, closedClip, OPEN, type RevealDirection } from './clip-shapes';
+import { soundScope } from '../../lib/sound';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -58,6 +59,10 @@ export function mount(el: HTMLElement, options: Partial<RevealOnScrollOptions> =
   });
   el.removeAttribute('data-motion-pending');
 
+  // Sound: a swish for each item as it wipes in; blinds get a quick run of slats instead.
+  const sound = soundScope();
+  const SWISHES = ['components/swish-1', 'components/swish-2', 'components/swish-3'];
+
   // Items that enter at the same moment are staggered; batch groups them.
   const batch = ScrollTrigger.batch(items, {
     start: 'top 88%',
@@ -67,6 +72,17 @@ export function mount(el: HTMLElement, options: Partial<RevealOnScrollOptions> =
         const direction = directionOf(item);
         const delay = i * opts.stagger;
         const image = item.querySelector('img');
+        if (direction === 'blinds') {
+          for (let k = 0; k < 4; k++)
+            sound.play(['components/tick-1', 'components/tick-2'], {
+              gain: 0.1,
+              rate: 0.7 + k * 0.08,
+              vary: 0.1,
+              delay: delay + 0.12 + k * 0.07,
+            });
+        } else {
+          sound.play(SWISHES, { gain: 0.2, rate: 0.85, vary: 0.08, varyGain: 0.2, delay });
+        }
         if (direction === 'blinds') {
           const state = { open: 0 };
           gsap.to(state, {
@@ -97,6 +113,7 @@ export function mount(el: HTMLElement, options: Partial<RevealOnScrollOptions> =
   return {
     destroy() {
       triggers.forEach((t) => t.kill());
+      sound.dispose();
       items.forEach((item) => {
         gsap.killTweensOf(item);
         const image = item.querySelector('img');

@@ -1,0 +1,692 @@
+[
+  {
+    "file": "ai-studio/bag.mp3",
+    "what": "Paper bag rustle",
+    "author": "Luckius",
+    "source": "https://opengameart.org/content/various-paper-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/04-ipoh-coffee-roaster/with/",
+      "/skills/ai-studio/04-ipoh-coffee-roaster/without/"
+    ],
+    "bytes": 6627
+  },
+  {
+    "file": "ai-studio/beans-pour.mp3",
+    "what": "Coffee beans poured into a tray",
+    "author": "focusonfungames",
+    "source": "https://opengameart.org/content/pouring-coffee-beans",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 5.1s to 8.5s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/04-ipoh-coffee-roaster/with/"
+    ],
+    "bytes": 41736
+  },
+  {
+    "file": "ai-studio/beans-stir.mp3",
+    "what": "Coffee beans trickling and tumbling, loop",
+    "author": "focusonfungames",
+    "source": "https://opengameart.org/content/pouring-coffee-beans",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 7.4s to 10.2s, looped with a 0.6s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/04-ipoh-coffee-roaster/with/",
+      "/skills/ai-studio/04-ipoh-coffee-roaster/without/"
+    ],
+    "bytes": 34526
+  },
+  {
+    "file": "ai-studio/boing.mp3",
+    "what": "Spring boing",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/02-creative-dev-portfolio/with/"
+    ],
+    "bytes": 16658
+  },
+  {
+    "file": "ai-studio/cart-roll.mp3",
+    "what": "Wheels rolling, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/30-cc0-sfx-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/01-penang-hawker-walk/with/"
+    ],
+    "bytes": 13524
+  },
+  {
+    "file": "ai-studio/confirm.mp3",
+    "what": "Short confirmation chime",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/01-penang-hawker-walk/with/",
+      "/skills/ai-studio/01-penang-hawker-walk/without/",
+      "/skills/ai-studio/02-creative-dev-portfolio/with/",
+      "/skills/ai-studio/03-cameron-highlands-trail-race/with/",
+      "/skills/ai-studio/04-ipoh-coffee-roaster/with/",
+      "/skills/ai-studio/04-ipoh-coffee-roaster/without/",
+      "/skills/ai-studio/05-night-race-tickets/with/"
+    ],
+    "bytes": 7254
+  },
+  {
+    "file": "ai-studio/cowbell.mp3",
+    "what": "Small bell clank",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, speed x0.7, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/03-cameron-highlands-trail-race/with/",
+      "/skills/ai-studio/03-cameron-highlands-trail-race/without/"
+    ],
+    "bytes": 10076
+  },
+  {
+    "file": "ai-studio/crack-a.mp3",
+    "what": "Single crackle pop",
+    "author": "AntumDeluge",
+    "source": "https://opengameart.org/content/fire-crackling",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.498s to 0.608s, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/04-ipoh-coffee-roaster/with/",
+      "/skills/ai-studio/04-ipoh-coffee-roaster/without/"
+    ],
+    "bytes": 2239
+  },
+  {
+    "file": "ai-studio/crack-b.mp3",
+    "what": "Single crackle pop",
+    "author": "AntumDeluge",
+    "source": "https://opengameart.org/content/fire-crackling",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.788s to 0.898s, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/04-ipoh-coffee-roaster/with/",
+      "/skills/ai-studio/04-ipoh-coffee-roaster/without/"
+    ],
+    "bytes": 2239
+  },
+  {
+    "file": "ai-studio/crack-c.mp3",
+    "what": "Single crackle pop",
+    "author": "AntumDeluge",
+    "source": "https://opengameart.org/content/fire-crackling",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 2.005s to 2.115s, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/04-ipoh-coffee-roaster/with/",
+      "/skills/ai-studio/04-ipoh-coffee-roaster/without/"
+    ],
+    "bytes": 2239
+  },
+  {
+    "file": "ai-studio/crowd-roar.mp3",
+    "what": "Crowd cheering swell",
+    "author": "Gregor Quendel",
+    "source": "https://opengameart.org/content/free-crowd-cheering-sounds",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "cut 4.5s to 11.5s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/05-night-race-tickets/with/"
+    ],
+    "bytes": 84681
+  },
+  {
+    "file": "ai-studio/cup-down.mp3",
+    "what": "Cup set down on a table",
+    "author": "TinyWorlds",
+    "source": "https://opengameart.org/content/cutlery-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/04-ipoh-coffee-roaster/with/",
+      "/skills/ai-studio/04-ipoh-coffee-roaster/without/"
+    ],
+    "bytes": 5374
+  },
+  {
+    "file": "ai-studio/drawer.mp3",
+    "what": "Cards pushed across a table",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/05-night-race-tickets/with/"
+    ],
+    "bytes": 10076
+  },
+  {
+    "file": "ai-studio/forest-birds.mp3",
+    "what": "Birds singing in trees, loop",
+    "author": "isaiah658",
+    "source": "https://opengameart.org/content/ambient-bird-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 1s to 8.5s, looped with a 1.2s crossfade, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/03-cameron-highlands-trail-race/with/",
+      "/skills/ai-studio/03-cameron-highlands-trail-race/without/"
+    ],
+    "bytes": 90951
+  },
+  {
+    "file": "ai-studio/gear-shift.mp3",
+    "what": "Short metal clunk",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/05-night-race-tickets/with/",
+      "/skills/ai-studio/05-night-race-tickets/without/"
+    ],
+    "bytes": 4120
+  },
+  {
+    "file": "ai-studio/grinder.mp3",
+    "what": "Small motor whirring, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/30-cc0-sfx-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 2.2s, looped with a 0.4s crossfade, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/04-ipoh-coffee-roaster/with/",
+      "/skills/ai-studio/04-ipoh-coffee-roaster/without/"
+    ],
+    "bytes": 27316
+  },
+  {
+    "file": "ai-studio/hawker-street.mp3",
+    "what": "Busy crowd murmur, loop",
+    "author": "Gregor Quendel",
+    "source": "https://opengameart.org/content/free-crowd-cheering-sounds",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "cut 8s to 14s, looped with a 1s crossfade, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/01-penang-hawker-walk/with/",
+      "/skills/ai-studio/01-penang-hawker-walk/without/"
+    ],
+    "bytes": 97010
+  },
+  {
+    "file": "ai-studio/kitchen-clatter.mp3",
+    "what": "Pots, pans and utensils clattering in a kitchen, loop",
+    "author": "DavidW",
+    "source": "https://opengameart.org/content/kitchen-ambience-sfx",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "cut 20s to 28s, looped with a 1s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/01-penang-hawker-walk/with/",
+      "/skills/ai-studio/01-penang-hawker-walk/without/"
+    ],
+    "bytes": 96907
+  },
+  {
+    "file": "ai-studio/plate-a.mp3",
+    "what": "Plate set down on a table",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/01-penang-hawker-walk/with/",
+      "/skills/ai-studio/01-penang-hawker-walk/without/"
+    ],
+    "bytes": 10389
+  },
+  {
+    "file": "ai-studio/plate-b.mp3",
+    "what": "Plate set down on a table",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/01-penang-hawker-walk/with/",
+      "/skills/ai-studio/01-penang-hawker-walk/without/"
+    ],
+    "bytes": 8195
+  },
+  {
+    "file": "ai-studio/plate-c.mp3",
+    "what": "Plate set down on a table",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/01-penang-hawker-walk/with/",
+      "/skills/ai-studio/01-penang-hawker-walk/without/"
+    ],
+    "bytes": 9449
+  },
+  {
+    "file": "ai-studio/pop.mp3",
+    "what": "Soft bubbly pop",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/02-creative-dev-portfolio/with/",
+      "/skills/ai-studio/02-creative-dev-portfolio/without/"
+    ],
+    "bytes": 3179
+  },
+  {
+    "file": "ai-studio/pour.mp3",
+    "what": "Liquid pouring, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/30-cc0-sfx-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/04-ipoh-coffee-roaster/with/",
+      "/skills/ai-studio/04-ipoh-coffee-roaster/without/"
+    ],
+    "bytes": 23555
+  },
+  {
+    "file": "ai-studio/race-crowd.mp3",
+    "what": "Distant stadium crowd murmur, loop",
+    "author": "Gregor Quendel",
+    "source": "https://opengameart.org/content/free-crowd-cheering-sounds",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "cut 18s to 24s, looped with a 1s crossfade, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/05-night-race-tickets/with/",
+      "/skills/ai-studio/05-night-race-tickets/without/"
+    ],
+    "bytes": 97010
+  },
+  {
+    "file": "ai-studio/race-engine-high.mp3",
+    "what": "Race car engine, high revs, loop",
+    "author": "domasx2",
+    "source": "https://opengameart.org/content/racing-car-engine-sound-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "looped by repeating with crossfades, speed x7 (higher pitch), mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/05-night-race-tickets/with/",
+      "/skills/ai-studio/05-night-race-tickets/without/"
+    ],
+    "bytes": 13210
+  },
+  {
+    "file": "ai-studio/race-engine-low.mp3",
+    "what": "Race car engine, low revs, loop",
+    "author": "domasx2",
+    "source": "https://opengameart.org/content/racing-car-engine-sound-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "looped by repeating with crossfades, speed x3.5 (higher pitch), mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/05-night-race-tickets/with/",
+      "/skills/ai-studio/05-night-race-tickets/without/"
+    ],
+    "bytes": 13210
+  },
+  {
+    "file": "ai-studio/roaster-drum.mp3",
+    "what": "Low machine rumble of a turning drum, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/30-cc0-sfx-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 2.7s, looped with a 0.45s crossfade, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/04-ipoh-coffee-roaster/with/",
+      "/skills/ai-studio/04-ipoh-coffee-roaster/without/"
+    ],
+    "bytes": 33272
+  },
+  {
+    "file": "ai-studio/start-light.mp3",
+    "what": "Soft low electronic bong",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/05-night-race-tickets/with/"
+    ],
+    "bytes": 2239
+  },
+  {
+    "file": "ai-studio/step-street-a.mp3",
+    "what": "Footstep on pavement",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/01-penang-hawker-walk/with/"
+    ],
+    "bytes": 3806
+  },
+  {
+    "file": "ai-studio/step-street-b.mp3",
+    "what": "Footstep on pavement",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/01-penang-hawker-walk/with/"
+    ],
+    "bytes": 3806
+  },
+  {
+    "file": "ai-studio/step-street-c.mp3",
+    "what": "Footstep on pavement",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/01-penang-hawker-walk/with/"
+    ],
+    "bytes": 4747
+  },
+  {
+    "file": "ai-studio/step-street-d.mp3",
+    "what": "Footstep on pavement",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/01-penang-hawker-walk/with/"
+    ],
+    "bytes": 3806
+  },
+  {
+    "file": "ai-studio/step-trail-a.mp3",
+    "what": "Footstep on a gravel trail",
+    "author": "congusbongus, from recordings by Ali_6868",
+    "source": "https://opengameart.org/content/footsteps-on-different-surfaces",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/03-cameron-highlands-trail-race/with/",
+      "/skills/ai-studio/03-cameron-highlands-trail-race/without/"
+    ],
+    "bytes": 3179
+  },
+  {
+    "file": "ai-studio/step-trail-b.mp3",
+    "what": "Footstep on a gravel trail",
+    "author": "congusbongus, from recordings by Ali_6868",
+    "source": "https://opengameart.org/content/footsteps-on-different-surfaces",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/03-cameron-highlands-trail-race/with/",
+      "/skills/ai-studio/03-cameron-highlands-trail-race/without/"
+    ],
+    "bytes": 3806
+  },
+  {
+    "file": "ai-studio/step-trail-c.mp3",
+    "what": "Footstep on a gravel trail",
+    "author": "congusbongus, from recordings by Ali_6868",
+    "source": "https://opengameart.org/content/footsteps-on-different-surfaces",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/03-cameron-highlands-trail-race/with/",
+      "/skills/ai-studio/03-cameron-highlands-trail-race/without/"
+    ],
+    "bytes": 3493
+  },
+  {
+    "file": "ai-studio/step-trail-d.mp3",
+    "what": "Footstep on a gravel trail",
+    "author": "congusbongus, from recordings by Ali_6868",
+    "source": "https://opengameart.org/content/footsteps-on-different-surfaces",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/03-cameron-highlands-trail-race/with/",
+      "/skills/ai-studio/03-cameron-highlands-trail-race/without/"
+    ],
+    "bytes": 3493
+  },
+  {
+    "file": "ai-studio/stream.mp3",
+    "what": "Mountain stream over rocks, loop",
+    "author": "kurt",
+    "source": "https://opengameart.org/content/stream-sounds",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 1s to 7s, looped with a 1s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/03-cameron-highlands-trail-race/with/",
+      "/skills/ai-studio/03-cameron-highlands-trail-race/without/"
+    ],
+    "bytes": 72769
+  },
+  {
+    "file": "ai-studio/stretch.mp3",
+    "what": "Slow creak, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.4s to 1.8s, looped with a 0.3s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/02-creative-dev-portfolio/with/"
+    ],
+    "bytes": 17599
+  },
+  {
+    "file": "ai-studio/ticket-a.mp3",
+    "what": "Card laid on a table",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/05-night-race-tickets/with/",
+      "/skills/ai-studio/05-night-race-tickets/without/"
+    ],
+    "bytes": 9135
+  },
+  {
+    "file": "ai-studio/ticket-b.mp3",
+    "what": "Card laid on a table",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/05-night-race-tickets/with/",
+      "/skills/ai-studio/05-night-race-tickets/without/"
+    ],
+    "bytes": 6314
+  },
+  {
+    "file": "ai-studio/ticket-slide.mp3",
+    "what": "Card sliding across a table",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/05-night-race-tickets/with/",
+      "/skills/ai-studio/05-night-race-tickets/without/"
+    ],
+    "bytes": 7881
+  },
+  {
+    "file": "ai-studio/tyre-squeal.mp3",
+    "what": "Tyre squeal under braking",
+    "author": "qubodup",
+    "source": "https://opengameart.org/content/car-tire-squeal-skid-loop",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 0.4s to 1.5s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/05-night-race-tickets/with/",
+      "/skills/ai-studio/05-night-race-tickets/without/"
+    ],
+    "bytes": 14151
+  },
+  {
+    "file": "ai-studio/ui-click.mp3",
+    "what": "Interface click",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/01-penang-hawker-walk/with/",
+      "/skills/ai-studio/01-penang-hawker-walk/without/",
+      "/skills/ai-studio/02-creative-dev-portfolio/with/",
+      "/skills/ai-studio/02-creative-dev-portfolio/without/",
+      "/skills/ai-studio/03-cameron-highlands-trail-race/with/",
+      "/skills/ai-studio/03-cameron-highlands-trail-race/without/",
+      "/skills/ai-studio/04-ipoh-coffee-roaster/with/",
+      "/skills/ai-studio/04-ipoh-coffee-roaster/without/",
+      "/skills/ai-studio/05-night-race-tickets/with/",
+      "/skills/ai-studio/05-night-race-tickets/without/"
+    ],
+    "bytes": 985
+  },
+  {
+    "file": "ai-studio/ui-tick.mp3",
+    "what": "Soft interface tick",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/01-penang-hawker-walk/with/",
+      "/skills/ai-studio/01-penang-hawker-walk/without/",
+      "/skills/ai-studio/02-creative-dev-portfolio/with/",
+      "/skills/ai-studio/02-creative-dev-portfolio/without/",
+      "/skills/ai-studio/03-cameron-highlands-trail-race/with/",
+      "/skills/ai-studio/03-cameron-highlands-trail-race/without/",
+      "/skills/ai-studio/04-ipoh-coffee-roaster/with/",
+      "/skills/ai-studio/04-ipoh-coffee-roaster/without/",
+      "/skills/ai-studio/05-night-race-tickets/with/",
+      "/skills/ai-studio/05-night-race-tickets/without/"
+    ],
+    "bytes": 985
+  },
+  {
+    "file": "ai-studio/ui-toggle.mp3",
+    "what": "Interface toggle switch",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/01-penang-hawker-walk/without/",
+      "/skills/ai-studio/02-creative-dev-portfolio/with/"
+    ],
+    "bytes": 2552
+  },
+  {
+    "file": "ai-studio/whoosh.mp3",
+    "what": "Soft airy whoosh",
+    "author": "remaxim",
+    "source": "https://opengameart.org/content/short-wind-sound",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.15s to 1.45s, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/01-penang-hawker-walk/with/",
+      "/skills/ai-studio/01-penang-hawker-walk/without/",
+      "/skills/ai-studio/02-creative-dev-portfolio/without/",
+      "/skills/ai-studio/03-cameron-highlands-trail-race/with/",
+      "/skills/ai-studio/03-cameron-highlands-trail-race/without/",
+      "/skills/ai-studio/04-ipoh-coffee-roaster/with/",
+      "/skills/ai-studio/04-ipoh-coffee-roaster/without/",
+      "/skills/ai-studio/05-night-race-tickets/with/",
+      "/skills/ai-studio/05-night-race-tickets/without/"
+    ],
+    "bytes": 16345
+  },
+  {
+    "file": "ai-studio/wind.mp3",
+    "what": "Soft wind, loop",
+    "author": "SketchMan3",
+    "source": "https://opengameart.org/content/wind-whoosh-loop",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 4.6s, looped with a 1.2s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/02-creative-dev-portfolio/without/",
+      "/skills/ai-studio/03-cameron-highlands-trail-race/with/",
+      "/skills/ai-studio/03-cameron-highlands-trail-race/without/"
+    ],
+    "bytes": 56156
+  },
+  {
+    "file": "ai-studio/wok-sizzle.mp3",
+    "what": "Hot oil crackle and sizzle, loop",
+    "author": "AntumDeluge",
+    "source": "https://opengameart.org/content/fire-crackling",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.1s to 2.4s, looped with a 0.4s crossfade, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/ai-studio/01-penang-hawker-walk/with/",
+      "/skills/ai-studio/01-penang-hawker-walk/without/"
+    ],
+    "bytes": 28570
+  }
+]

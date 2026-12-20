@@ -1644,5 +1644,144 @@ path.it-floor{fill:var(--sc-ink);fill-opacity:.04;stroke:var(--sc-ink);stroke-op
   window.SeeCode = { replay, setLive, setFocus, startJourney, route, reach, frame, resetView, standaloneSvg, doExport, bakeFrame, exportPlan };
 })();
 </script>
+<script src="/sound/kit.js" data-button="br"></script>
+<script>
+// Sound (components lab kit, /sound/kit.js): silent until the speaker button is tapped. A distant crowd; each session plays its cars live.
+(function () {
+  if (!window.LabSound) return;
+  const svg = document.querySelector('.sc-figure .sc-svg');
+  if (!svg) return;
+  const snd = LabSound.scope();
+  const page = (function () {
+    // A race weekend: a distant crowd under everything. Practice is one car passing, qualifying is faster and
+    // closer, the race is five start-light beeps, a held breath, then the grid launching through its gears and
+    // the crowd cheering. The engines are the made-in-code V6 loops from the Anatomy brake demo, pitched live.
+    const ENG = [{ name: 'anatomy/f1-engine-5500', rpm: 5520 }, { name: 'anatomy/f1-engine-8500', rpm: 8520 }, { name: 'anatomy/f1-engine-11500', rpm: 11520 }];
+    const crowd = snd.loop('seecode/crowd-bed', { gain: 0.1 });
+    const cars = [0, 1].map(() => ({ e: snd.engine({ samples: ENG, rpm: 0, load: 1, gain: 0 }), run: null }));
+    const beep = snd.tone({ freq: 880, type: 'sine', gain: 0 });
+    let timers = [], raf = 0;
+    const later = (s, fn) => timers.push(setTimeout(fn, s * 1000));
+    const tick = (now) => {
+      raf = 0;
+      let busy = false;
+      cars.forEach((c) => {
+        if (!c.run) return;
+        busy = true;
+        const t = (now - c.run.t0) / 1000;
+        if (t < 0) return;
+        const s = c.run.at(t);
+        if (!s) { c.e.set({ rpm: 0, gain: 0 }); c.run = null; return; }
+        c.e.set({ rpm: s.rpm, gain: s.gain, load: s.load == null ? 1 : s.load }, 0.03);
+        (c.e.voices || []).forEach((x) => x.v.set({ pan: s.pan || 0 }));
+      });
+      if (busy) raf = requestAnimationFrame(tick);
+    };
+    const drive = (i, delay, at) => { cars[i].run = { t0: performance.now() + delay * 1000, at }; if (!raf) raf = requestAnimationFrame(tick); };
+    // One car going past: louder and higher as it comes, lower as it goes (Doppler), left to right.
+    const passBy = (rpm, dur, peak, dir) => (t) => {
+      if (t > dur) return null;
+      const x = (t / dur) * 2 - 1;
+      return { rpm: rpm * (1 - 0.07 * Math.tanh(4 * x)) * (1 + 0.01 * Math.sin(t * 37)), gain: (peak / (1 + 14 * x * x)) * Math.min(1, t * 4, (dur - t) * 4), pan: dir * 0.85 * Math.tanh(2.2 * x) };
+    };
+    // Grid: held revs while the lights come on, then lights out and up through the gears, fading away.
+    const grid = (lightsOut, peak, side) => (t) => {
+      if (t < lightsOut) return { rpm: 9600 + 500 * Math.sin(t * 9 + side), load: 0.35, gain: peak * 0.45 * Math.min(1, t * 2), pan: side * 0.3 };
+      const u0 = t - lightsOut;
+      if (u0 > 5) return null;
+      const G = [0.55, 0.7, 0.85, 1.0, 1.15];
+      let u = u0, g = 0;
+      while (g < G.length - 1 && u > G[g]) { u -= G[g]; g++; }
+      const p = Math.min(1, u / G[g]);
+      return { rpm: g === 0 ? 7200 + 4600 * Math.sqrt(p) : 9200 + 2600 * p, load: g > 0 && u < 0.05 ? 0.15 : 1, gain: peak * Math.max(0, Math.min(1, (5 - u0) / 2.4)), pan: side * 0.3 - Math.min(0.6, u0 * 0.15) };
+    };
+    const cheer = (gain, delay, dur) => snd.play('seecode/crowd-cheer', { gain, delay, duration: dur, fadeOut: dur * 0.4, vary: 0.02 });
+    const stop = () => {
+      timers.forEach(clearTimeout); timers = [];
+      cars.forEach((c) => { c.run = null; c.e.set({ rpm: 0, gain: 0 }); });
+      beep.set({ gain: 0 }, 0.02);
+      crowd.set({ gain: 0.1 }, 0.3);
+    };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+    const session = (kind) => {
+      stop();
+      if (kind === 'practice') drive(0, 0, passBy(10800, 2.6, 0.5, 1));
+      else if (kind === 'quali') drive(0, 0, passBy(11600, 1.9, 0.6, 1));
+      else if (kind === 'quali3') { drive(0, 0, passBy(11600, 1.9, 0.6, 1)); drive(1, 0.45, passBy(11300, 1.9, 0.45, 1)); }
+      else if (kind === 'flag') { drive(0, 0, passBy(11700, 2, 0.6, -1)); cheer(0.45, 0.9, 5); }
+      else if (kind === 'podium') cheer(0.5, 0, 6);
+      else if (kind === 'parade') cheer(0.28, 0, 4);
+      else if (kind === 'anthem') { crowd.set({ gain: 0.02 }, 0.6); later(6, () => crowd.set({ gain: 0.1 }, 1.5)); }
+      else if (kind === 'race') {
+        const out = 3.6 + 0.8 + Math.random() * 1.0;
+        for (let i = 0; i < 5; i++) { later(i * 0.9, () => beep.set({ gain: 0.09 }, 0.01)); later(i * 0.9 + 0.2, () => beep.set({ gain: 0 }, 0.02)); }
+        drive(0, 0, grid(out, 0.55, -1));
+        drive(1, 0, grid(out + 0.12, 0.42, 1));
+        cheer(0.4, out + 0.4, 6);
+      }
+    };
+    const KIND = { fp1: 'practice', fp2: 'practice', fp3: 'practice', q1: 'quali', q2: 'quali', q3: 'quali3', race: 'race', flag: 'flag', podium: 'podium' };
+    const stagger = (parseFloat(getComputedStyle(svg).getPropertyValue('--sc-stagger')) || 420) / 1000;
+    return {
+      // Replay: the axis draws, then each session ticks in at its own step.
+      arrive(el, anim, target) {
+        if (anim !== 'sc-fade' || target !== el || el.getAttribute('data-sc-edge') !== 'axis') return;
+        svg.querySelectorAll('[data-sc-node][data-sc-step]').forEach((n, i) => snd.play('seecode/ui-tick', { gain: 0.3, rate: 0.9 + 0.04 * i, delay: (Number(n.getAttribute('data-sc-step')) - 1) * stagger }));
+      },
+      step(add, drop) {
+        const n = add.find((e) => e.hasAttribute('data-sc-node'));
+        snd.play('seecode/ui-tick', { gain: drop && !add.length ? 0.25 : 0.35, rate: drop && !add.length ? 0.8 : 1 });
+        if (n) session(KIND[n.getAttribute('data-sc-node')]);
+      },
+      hover() { snd.play('seecode/ui-tick', { gain: 0.18, vary: 0.05, throttle: 150 }); },
+      select(id) { if (id && KIND[id]) session(KIND[id]); },
+    };
+  })();
+  // Watch it assemble / Replay: each stepped element sounds as its CSS animation starts (or, for lifted parts, lands).
+  svg.addEventListener('animationstart', (e) => {
+    const el = e.target.closest('[data-sc-step]');
+    if (el && page.arrive) page.arrive(el, e.animationName, e.target);
+    if (e.animationName === 'sc-ftok' && page.hop) page.hop();
+  });
+  svg.addEventListener('animationend', (e) => {
+    const el = e.target.closest('[data-sc-step]');
+    if (el && page.land) page.land(el, e.animationName);
+  });
+  // Stepping with ◀ ▶ (or the arrow keys): the elements that gain or lose .is-shown.
+  let batch = null;
+  new MutationObserver((recs) => {
+    for (const r of recs) {
+      const el = r.target;
+      if (!el.hasAttribute('data-sc-step')) continue;
+      const was = (' ' + (r.oldValue || '') + ' ').includes(' is-shown '), now = el.classList.contains('is-shown');
+      if (was === now) continue;
+      if (!batch) {
+        batch = { add: [], drop: 0 };
+        queueMicrotask(() => { const b = batch; batch = null; if (page.step) page.step(b.add, b.drop); });
+      }
+      if (now) batch.add.push(el); else batch.drop++;
+    }
+  }).observe(svg, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+  // Nodes: hovering previews a node, clicking opens its passport.
+  svg.querySelectorAll('[data-sc-node]').forEach((n) => {
+    const id = n.getAttribute('data-sc-node');
+    n.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch' && page.hover) page.hover(id, n); });
+    n.addEventListener('pointerleave', () => { if (page.leave) page.leave(id, n); });
+    n.addEventListener('click', () => setTimeout(() => { if (page.select) page.select(n.classList.contains('is-current') ? id : null, id); }, 0));
+  });
+  // Toolbar buttons, and the passport panel opening and closing.
+  document.querySelectorAll('.sc-bar button').forEach((b) => b.addEventListener('click', () => snd.play('seecode/ui-click', { gain: 0.35, vary: 0.05 })));
+  const panel = document.querySelector('.sc-panel');
+  if (panel) {
+    let open = !panel.hidden;
+    new MutationObserver(() => {
+      if (panel.hidden === !open) return;
+      open = !panel.hidden;
+      snd.play(open ? 'seecode/ui-open' : 'seecode/ui-close', { gain: 0.3, vary: 0.03 });
+      if (!open && page.select) page.select(null, null);
+    }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+  }
+})();
+</script>
 </body>
 </html>

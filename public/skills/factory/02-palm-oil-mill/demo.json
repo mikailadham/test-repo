@@ -17,6 +17,25 @@
   },
   "difference": "Plain Claude drew a flow chart and multiplied ratios. The skill sizes the mill from cycle times and runs it: 4 sterilisers, 2 threshers and 5 presses forecast about 1,400 t of bunches a day in 20 processing hours (1,200 needed). Presses and threshers are neck and neck as the constraint at about 71 t an hour each, so a sixth press adds only about 10 to 25 t a day.",
   "interaction": "Drag to orbit and scroll to zoom. The HUD shows throughput over the last 4 production hours against the target, takt, WIP, lead time, the bottleneck and one bar per station (busy, blocked, starved, down). Click a station on the floor or in the list to open the inspector: change the number of machines with minus and plus, drag the cycle-time and buffer sliders, read the sizing formula, and get a 3-day forecast from the same simulation. The speed buttons at the bottom left change how fast production time runs. Try this: click Digester + screw press and press minus once. With four presses the forecast drops to about 1,165 t a day, just under target.",
+  "sound": {
+    "note": "Lorry loads tumble into the cages, steriliser doors clang shut and vent steam at the end of a cook, and the thresher drum, screw-press drives, bubbling clarifiers and purifiers run while they are busy; a breakdown sounds an alarm and a stop clunk. In 3D it all follows the simulation and its speed; on the flow chart the same sections play where they sit and the throughput slider sets how hard they work.",
+    "files": [
+      "factory/hall",
+      "factory/conveyor",
+      "factory/steam",
+      "factory/steam-burst",
+      "factory/door",
+      "factory/tumble",
+      "factory/drum",
+      "factory/motor",
+      "factory/boil",
+      "factory/clunk",
+      "factory/clank",
+      "factory/alarm",
+      "factory/click",
+      "factory/tick"
+    ]
+  },
   "credits": [
     {
       "what": "Factory skill: page runtime, discrete-event simulation engine, 3D machine kit, build and check scripts (all inlined into with/index.html by its build script)",

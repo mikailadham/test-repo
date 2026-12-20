@@ -1266,3 +1266,52 @@ const LOGIC = Object.fromEntries(Object.entries(LOGICDATA).map(([k,v]) => [k,{..
 })();
 
 </script>
+<script src="/sound/kit.js" data-button="tr"></script>
+<script>
+/* Sound for the components lab (/sound/kit.js), added after the Tinycharts page above and separate from it: silent until the
+   speaker button is tapped, and nothing loads before that. It only reads the drawing (the lit state, the flame, the gauges, the
+   tap water) and listens for taps on "lift the lid"; the sheet's own code is unchanged. The plain version uses the same sounds. */
+(() => {
+  if (!window.LabSound) return;
+  const snd = LabSound.scope(), byId = (id) => document.getElementById(id);
+  const flame = snd.noise({ color: "pink", gain: 0, filter: { type: "lowpass", freq: 500 } });
+  const boil = snd.loop("tinycharts/boil", { gain: 0, filter: { type: "lowpass", freq: 6000 } });
+  const hiss = snd.noise({ color: "white", gain: 0, filter: { type: "bandpass", freq: 3500, q: 0.8 } });
+  const tap = snd.loop("tinycharts/water-in", { gain: 0 });
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const state = () => { const b = [...document.querySelectorAll(".litbox")].find((r) => r.style.display !== "none"); return b ? b.id.slice(4) : null; };
+  let seen, water = null, frame = 0;
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("button");
+    if (b && LabSound.on && b.textContent.trim() === "lift the lid") setTimeout(() => { if (state() !== "open") snd.play("tinycharts/rattle", { gain: 0.6 }); }, 60);
+  }, true);
+  const tick = (now) => {
+    frame = 0;
+    if (!LabSound.on) return;
+    const at = state(), heat = +(byId("flame") ? byId("flame").style.opacity : 0) || 0;
+    const p = parseFloat((byId("gP") || {}).textContent) || 0, tt = ((byId("gT") || {}).textContent || "");
+    const T = +(tt.match(/(\d+) °C/) || [0, 30])[1], wet = tt !== "no water yet";
+    const shut = ["sealed", "full", "cooking"].includes(at) || ((at === "natural" || at === "quick") && p > 0.005);
+    flame.set({ gain: 0.06 * heat }, 0.3);
+    boil.set({ gain: at === "open" ? 0 : 0.3 * clamp((T - 92) / 8), filter: { freq: shut ? 700 : 6000 } }, 0.3);
+    const vent = at === "full" ? 1 : at === "cooking" ? 0.45 : 0, t = now / 1000;
+    let h = at === "heating" && T > 90 ? 0.025 : 0;                                                   // early steam past the float
+    if (vent) h = 0.07 * vent * (0.4 + 0.6 * Math.abs(Math.sin(t * (at === "full" ? 22 : 9))));     // the weight rocking
+    if (at === "quick" && p > 0.005) h = 0.09;
+    hiss.set({ gain: h }, 0.05);
+    tap.set({ gain: byId("tapw") && byId("tapw").style.display !== "none" ? 0.3 : 0 }, 0.2);
+    if (water === false && wet) snd.play("tinycharts/water-in", { gain: 0.5, duration: 1.2, fadeOut: 0.5 });
+    water = wet;
+    if (seen !== undefined && at !== seen) {
+      if (at === "sealed") snd.play("tinycharts/float", { gain: 0.6 });
+      if (at === "full") { snd.play("tinycharts/hiss-1", { gain: 0.5 }); snd.play("tinycharts/whistle", { gain: 0.45 }); }
+      if (at === "quick") snd.play("tinycharts/hiss-2", { gain: 0.6 });
+      if (at === "open") snd.play("tinycharts/lid", { gain: 0.7 });
+    }
+    seen = at;
+    frame = requestAnimationFrame(tick);
+  };
+  LabSound.onChange((on) => { if (on && !frame) { seen = undefined; water = null; frame = requestAnimationFrame(tick); } });
+})();
+</script>
+

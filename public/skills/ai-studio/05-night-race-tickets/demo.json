@@ -17,6 +17,26 @@
   },
   "difference": "Without shows the lap as a dot on a map; with puts you in the car for one lap and sells the grandstands at the corners you pass.",
   "interaction": "Scroll",
+  "sound": {
+    "note": "A race engine whose pitch follows the speed on the lap: it idles on the grid, rises and shifts gear as you scroll and fades when you stop, with a tone for each start light, a crowd roar at lights out, a tyre squeal into the hairpin and crowds at the grandstands. Ticket cards slide in at each stop and land when you add them.",
+    "files": [
+      "ai-studio/confirm",
+      "ai-studio/crowd-roar",
+      "ai-studio/drawer",
+      "ai-studio/gear-shift",
+      "ai-studio/race-crowd",
+      "ai-studio/race-engine-high",
+      "ai-studio/race-engine-low",
+      "ai-studio/start-light",
+      "ai-studio/ticket-a",
+      "ai-studio/ticket-b",
+      "ai-studio/ticket-slide",
+      "ai-studio/tyre-squeal",
+      "ai-studio/ui-click",
+      "ai-studio/ui-tick",
+      "ai-studio/whoosh"
+    ]
+  },
   "credits": [
     {
       "what": "Fonts (without): Rajdhani, Inter",

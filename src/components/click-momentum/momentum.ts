@@ -20,6 +20,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { onFrame } from '../../lib/loop';
 import { prefersReducedMotion } from '../../lib/reduced-motion';
+import { soundScope } from '../../lib/sound';
 import { createGLView, webglSupported, type GLView } from '../../lib/gl/view';
 import './click-momentum.css';
 
@@ -149,6 +150,38 @@ export function mount(el: HTMLElement, options: Partial<MomentumOptions> = {}): 
     });
   }
 
+  // Sound: every real hit makes a click of hard glossy plastic, as loud as the hit is fast.
+  // Only hits from the live simulation count (not the settling done before the first frame).
+  const sound = soundScope();
+  const IMPACTS = ['components/impact-1', 'components/impact-2', 'components/impact-3', 'components/impact-4'];
+  let listening = false;
+  let hitPeak = 0; // fastest hit since the last sound, in units per second
+  let hitCount = 0;
+  let lastHit = 0;
+  const hit = (speed: number) => {
+    if (!listening || speed < 1.2) return;
+    hitCount++;
+    if (speed > hitPeak) hitPeak = speed;
+  };
+  function impacts() {
+    const now = performance.now();
+    if (!hitPeak || now - lastHit < 45) return;
+    lastHit = now;
+    const g = Math.min(1, (hitPeak - 1.2) / 16);
+    sound.play(IMPACTS, {
+      gain: 0.04 + 0.5 * Math.pow(g, 0.8),
+      rate: 0.9 + 0.25 * g,
+      vary: 0.08,
+      varyGain: 0.15,
+      pan: (Math.random() - 0.5) * 0.6,
+    });
+    // A burst of many hits at once: a second, quieter click a moment later, like a scatter.
+    if (hitCount > 6)
+      sound.play(IMPACTS, { gain: 0.03 + 0.25 * g, rate: 1.05, vary: 0.1, delay: 0.025 + Math.random() * 0.03 });
+    hitPeak = 0;
+    hitCount = 0;
+  }
+
   const cursor = { pos: new Vector3(0, 0, 100), vel: new Vector3(), active: false };
   let resting = false;
   let restFrames = 0;
@@ -196,6 +229,7 @@ export function mount(el: HTMLElement, options: Partial<MomentumOptions> = {}): 
         const rel = tmp2.subVectors(a.vel, b.vel);
         const vn = rel.dot(n);
         if (vn < 0) {
+          hit(-vn);
           const impulse = (-(1 + RESTITUTION) * vn) / 2;
           a.vel.addScaledVector(n, impulse);
           b.vel.addScaledVector(n, -impulse);
@@ -233,6 +267,7 @@ export function mount(el: HTMLElement, options: Partial<MomentumOptions> = {}): 
           const lim = BOX[axis] - b.radius;
           if (b.pos[axis] < -lim) {
             b.pos[axis] = -lim;
+            if (b.vel[axis] < 0) hit(-b.vel[axis]);
             if (b.vel[axis] < 0) b.vel[axis] *= -RESTITUTION;
             if (axis === 'y') {
               // Floor friction: slow the slide, turn it into roll.
@@ -243,6 +278,7 @@ export function mount(el: HTMLElement, options: Partial<MomentumOptions> = {}): 
             }
           } else if (b.pos[axis] > lim) {
             b.pos[axis] = lim;
+            if (b.vel[axis] > 0) hit(b.vel[axis]);
             if (b.vel[axis] > 0) b.vel[axis] *= -RESTITUTION;
           }
         }
@@ -334,6 +370,8 @@ export function mount(el: HTMLElement, options: Partial<MomentumOptions> = {}): 
 
   function knockAt(point: Vector3) {
     nextPalette();
+    // The click itself: a soft knock (with reduced motion, only the colours change: a light tap).
+    sound.play('components/knock', { gain: reduced ? 0.12 : 0.3, rate: reduced ? 1.2 : 1, vary: 0.05 });
     if (reduced) return;
     for (const b of bodies) {
       tmp.subVectors(b.pos, point);
@@ -360,7 +398,10 @@ export function mount(el: HTMLElement, options: Partial<MomentumOptions> = {}): 
   function simulate(deltaMs: number) {
     if (reduced || resting) return false;
     const dt = Math.min(deltaMs, 50) / 1000 / SUBSTEPS;
+    listening = true;
     for (let s = 0; s < SUBSTEPS; s++) step(dt);
+    listening = false;
+    impacts();
     // Stop when everything has (nearly) stopped, until something wakes it.
     // A cursor sitting still doesn't keep it awake.
     const pushing = cursor.active && performance.now() - lastPointerTime < 250;
@@ -561,6 +602,7 @@ export function mount(el: HTMLElement, options: Partial<MomentumOptions> = {}): 
       el.removeEventListener('pointercancel', onPointerLeave);
       el.removeEventListener('click', onClick);
       button?.removeEventListener('click', onButton);
+      sound.dispose();
       el.classList.remove('om--gl');
       for (const key of ['tier', 'palette', 'moving', 'mounted']) delete el.dataset[key];
     },

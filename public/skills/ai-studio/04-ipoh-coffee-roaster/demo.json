@@ -17,6 +17,25 @@
   },
   "difference": "Without animates an illustrated bean in SVG; with plays a rendered roastery film under the scrollbar, with the products landing on its holds.",
   "interaction": "Scroll",
+  "sound": {
+    "note": "Following the bean: the roaster drum turning with beans tumbling inside, first-crack pops as you scroll past it, beans tipped and stirred in the cooling tray, the grinder, then coffee poured and the cup set down. Adding a bag rustles paper with a small chime.",
+    "files": [
+      "ai-studio/bag",
+      "ai-studio/beans-pour",
+      "ai-studio/beans-stir",
+      "ai-studio/confirm",
+      "ai-studio/crack-a",
+      "ai-studio/crack-b",
+      "ai-studio/crack-c",
+      "ai-studio/cup-down",
+      "ai-studio/grinder",
+      "ai-studio/pour",
+      "ai-studio/roaster-drum",
+      "ai-studio/ui-click",
+      "ai-studio/ui-tick",
+      "ai-studio/whoosh"
+    ]
+  },
   "credits": [
     {
       "what": "Fonts (without): Fraunces, Inter",

@@ -1,0 +1,535 @@
+[
+  {
+    "file": "teardown/brake-drop.mp3",
+    "what": "heavy metal clunk",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.4s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/05-lift-safety-brake/with/"
+    ],
+    "bytes": 5687
+  },
+  {
+    "file": "teardown/brake-lift.mp3",
+    "what": "metal latch release",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.2s, mono, speed x0.75, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/05-lift-safety-brake/with/"
+    ],
+    "bytes": 4120
+  },
+  {
+    "file": "teardown/buffer-thud.mp3",
+    "what": "heavy dull thud",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.6s, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/05-lift-safety-brake/with/"
+    ],
+    "bytes": 7881
+  },
+  {
+    "file": "teardown/cane-crunch-1.mp3",
+    "what": "fibrous crunch",
+    "author": "cogitollc",
+    "source": "https://opengameart.org/content/crunch-sounds-cucumber",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.27s to 0.59s, mono, speed x0.85, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/03-sugarcane-press/with/"
+    ],
+    "bytes": 5374
+  },
+  {
+    "file": "teardown/cane-crunch-2.mp3",
+    "what": "fibrous crunch",
+    "author": "cogitollc",
+    "source": "https://opengameart.org/content/crunch-sounds-cucumber",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.55s to 0.81s, mono, speed x0.85, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/03-sugarcane-press/with/"
+    ],
+    "bytes": 4433
+  },
+  {
+    "file": "teardown/cane-crunch-3.mp3",
+    "what": "fibrous crunch",
+    "author": "cogitollc",
+    "source": "https://opengameart.org/content/crunch-sounds-cucumber",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.24s to 0.56s, mono, speed x0.85, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/03-sugarcane-press/with/"
+    ],
+    "bytes": 5374
+  },
+  {
+    "file": "teardown/chain-tick.mp3",
+    "what": "light metal chain tick",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/01-kapcai-engine/with/"
+    ],
+    "bytes": 1612
+  },
+  {
+    "file": "teardown/clutch-bite.mp3",
+    "what": "short friction rub as the clutch shoes bite",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, speed x0.7, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/01-kapcai-engine/with/"
+    ],
+    "bytes": 3179
+  },
+  {
+    "file": "teardown/clutch-lock.mp3",
+    "what": "metal latch click",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.18s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/01-kapcai-engine/with/"
+    ],
+    "bytes": 2866
+  },
+  {
+    "file": "teardown/dog-click.mp3",
+    "what": "small hard metal click",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.16s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/02-f1-seamless-gearbox/with/"
+    ],
+    "bytes": 2866
+  },
+  {
+    "file": "teardown/dog-clunk.mp3",
+    "what": "heavy metal gear clunk",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.26s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/02-f1-seamless-gearbox/with/"
+    ],
+    "bytes": 3806
+  },
+  {
+    "file": "teardown/drip-1.mp3",
+    "what": "single liquid drop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.12s to 0.32s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/03-sugarcane-press/with/"
+    ],
+    "bytes": 3179
+  },
+  {
+    "file": "teardown/drip-2.mp3",
+    "what": "single liquid drop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.04s to 0.26s, mono, speed x1.2, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/03-sugarcane-press/with/"
+    ],
+    "bytes": 3179
+  },
+  {
+    "file": "teardown/drip-3.mp3",
+    "what": "single liquid drop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.1s to 0.3s, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/03-sugarcane-press/with/"
+    ],
+    "bytes": 3179
+  },
+  {
+    "file": "teardown/feed-tick.mp3",
+    "what": "soft small tick",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, speed x0.8, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/04-treadle-sewing-machine/with/"
+    ],
+    "bytes": 985
+  },
+  {
+    "file": "teardown/flywheel-whirr.mp3",
+    "what": "heavy wheel rolling, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/30-cc0-sfx-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/04-treadle-sewing-machine/with/"
+    ],
+    "bytes": 13524
+  },
+  {
+    "file": "teardown/glass-down.mp3",
+    "what": "glass set down on a table",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/03-sugarcane-press/with/"
+    ],
+    "bytes": 2239
+  },
+  {
+    "file": "teardown/governor-trip.mp3",
+    "what": "metal pawl catching",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.3s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/05-lift-safety-brake/with/"
+    ],
+    "bytes": 4433
+  },
+  {
+    "file": "teardown/governor-whirr.mp3",
+    "what": "spinning wheel whirr, loop",
+    "author": "Kresiek The Furry",
+    "source": "https://opengameart.org/content/sound-effect-large-fan-loop",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 4s to 6.5s, looped with a 0.4s crossfade, mono, speed x1.6, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/05-lift-safety-brake/with/"
+    ],
+    "bytes": 19480
+  },
+  {
+    "file": "teardown/hook-tick.mp3",
+    "what": "tiny metal tick",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/04-treadle-sewing-machine/with/"
+    ],
+    "bytes": 1298
+  },
+  {
+    "file": "teardown/juice-pour-glass.mp3",
+    "what": "liquid poured into a glass",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.4s to 1.8s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/03-sugarcane-press/without/"
+    ],
+    "bytes": 17599
+  },
+  {
+    "file": "teardown/juice-pour.mp3",
+    "what": "thin stream of liquid pouring, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 3.1s, looped with a 0.4s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/03-sugarcane-press/with/"
+    ],
+    "bytes": 37974
+  },
+  {
+    "file": "teardown/lift-motor.mp3",
+    "what": "electric motor running steadily, loop",
+    "author": "bart;",
+    "source": "https://opengameart.org/content/13-ambient-machine-sounds",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 3s to 6.5s, looped with a 0.4s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/05-lift-safety-brake/with/"
+    ],
+    "bytes": 42676
+  },
+  {
+    "file": "teardown/motor-hum.mp3",
+    "what": "electric motor running steadily, loop",
+    "author": "bart;",
+    "source": "https://opengameart.org/content/13-ambient-machine-sounds",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 2s to 5s, looped with a 0.4s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/03-sugarcane-press/with/"
+    ],
+    "bytes": 36720
+  },
+  {
+    "file": "teardown/needle-1.mp3",
+    "what": "small mechanical clack",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/04-treadle-sewing-machine/with/"
+    ],
+    "bytes": 985
+  },
+  {
+    "file": "teardown/needle-2.mp3",
+    "what": "small mechanical clack",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/04-treadle-sewing-machine/with/"
+    ],
+    "bytes": 985
+  },
+  {
+    "file": "teardown/paddle.mp3",
+    "what": "plastic paddle switch click",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.15s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/02-f1-seamless-gearbox/with/"
+    ],
+    "bytes": 2552
+  },
+  {
+    "file": "teardown/race-high.mp3",
+    "what": "high-revving six-cylinder racing engine near the rev limit, loop",
+    "author": "Components lab",
+    "source": "",
+    "license": "Own work (made in code)",
+    "licenseUrl": "",
+    "changes": "generated in code: exhaust pulse train at 11,800 rpm through exhaust resonances plus combustion noise; OpenGameArt has no high-revving racing engine recording",
+    "usedIn": [
+      "/skills/teardown/02-f1-seamless-gearbox/with/"
+    ],
+    "bytes": 11956
+  },
+  {
+    "file": "teardown/race-mid.mp3",
+    "what": "six-cylinder racing engine at mid-high revs, loop",
+    "author": "Components lab",
+    "source": "",
+    "license": "Own work (made in code)",
+    "licenseUrl": "",
+    "changes": "generated in code: exhaust pulse train at 9,000 rpm through exhaust resonances plus combustion noise; OpenGameArt has no high-revving racing engine recording",
+    "usedIn": [
+      "/skills/teardown/02-f1-seamless-gearbox/with/"
+    ],
+    "bytes": 12897
+  },
+  {
+    "file": "teardown/rail-screech.mp3",
+    "what": "metal screech and scraping, loop",
+    "author": "Halleck (shared by Calinou)",
+    "source": "https://opengameart.org/content/stunt-rally-sounds",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "cut 0.3s to 2.9s, looped with a 0.4s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/05-lift-safety-brake/with/"
+    ],
+    "bytes": 32018
+  },
+  {
+    "file": "teardown/rope-snap.mp3",
+    "what": "sharp metal crack and ring",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.42s, mono, speed x0.9, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/05-lift-safety-brake/with/"
+    ],
+    "bytes": 6314
+  },
+  {
+    "file": "teardown/single-high.mp3",
+    "what": "small single-cylinder engine at high revs, loop",
+    "author": "dklon",
+    "source": "https://opengameart.org/content/engines-startup-idle-rev",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "real firing pulses cut from the idle recording, shortened and re-spaced in code to 6900 rpm with slight timing jitter, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/01-kapcai-engine/with/"
+    ],
+    "bytes": 20107
+  },
+  {
+    "file": "teardown/single-idle.mp3",
+    "what": "small single-cylinder motorcycle engine idling, loop",
+    "author": "dklon",
+    "source": "https://opengameart.org/content/engines-startup-idle-rev",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "cut 18 even firing cycles from the idle section (about 20s in), mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/01-kapcai-engine/with/"
+    ],
+    "bytes": 23555
+  },
+  {
+    "file": "teardown/single-mid.mp3",
+    "what": "small single-cylinder engine at mid revs, loop",
+    "author": "dklon",
+    "source": "https://opengameart.org/content/engines-startup-idle-rev",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "real firing pulses cut from the idle recording, re-spaced in code to 3600 rpm with slight timing jitter, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/01-kapcai-engine/with/"
+    ],
+    "bytes": 22301
+  },
+  {
+    "file": "teardown/single-thump.mp3",
+    "what": "one firing stroke of a small single-cylinder engine",
+    "author": "dklon",
+    "source": "https://opengameart.org/content/engines-startup-idle-rev",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "one firing pulse cut from the idle recording, faded, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/01-kapcai-engine/with/"
+    ],
+    "bytes": 2239
+  },
+  {
+    "file": "teardown/spark-tick.mp3",
+    "what": "tiny electric spark tick",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/01-kapcai-engine/with/"
+    ],
+    "bytes": 985
+  },
+  {
+    "file": "teardown/switch.mp3",
+    "what": "machine power switch click",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.25s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/03-sugarcane-press/with/"
+    ],
+    "bytes": 3806
+  },
+  {
+    "file": "teardown/takeup-tick.mp3",
+    "what": "light metal tick",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, speed x1.2, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/04-treadle-sewing-machine/with/"
+    ],
+    "bytes": 1298
+  },
+  {
+    "file": "teardown/treadle-creak-1.mp3",
+    "what": "short wooden creak",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/04-treadle-sewing-machine/with/"
+    ],
+    "bytes": 4747
+  },
+  {
+    "file": "teardown/treadle-creak-2.mp3",
+    "what": "wooden creak",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.25s to 0.65s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/04-treadle-sewing-machine/with/"
+    ],
+    "bytes": 5687
+  },
+  {
+    "file": "teardown/valve-tick.mp3",
+    "what": "small metal tappet click",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.07s to 0.23s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/teardown/01-kapcai-engine/with/"
+    ],
+    "bytes": 2866
+  }
+]

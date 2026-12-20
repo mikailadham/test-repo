@@ -21,6 +21,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { prefersReducedMotion } from '../../lib/reduced-motion';
 import { createGLView, webglSupported, type GLView } from '../../lib/gl/view';
+import { onFrame } from '../../lib/loop';
+import { soundOn, soundScope } from '../../lib/sound';
 import { drawLabel, LABEL_HEIGHT, LABEL_WIDTH, type Flavour } from './label';
 import './product-flip.css';
 
@@ -137,6 +139,29 @@ export function mount(el: HTMLElement, options: Partial<ProductFlipOptions> = {}
   const keyframes = opts.keyframes ?? defaultKeyframes(Math.max(1, steps.length));
   el.dataset.mounted = '';
 
+  // ---- Sound ------------------------------------------------------------------------------
+  // The can cracks open with a fizz the first time it's on screen with sound on; it whooshes as
+  // it turns between steps (faster scroll, more air) and clinks down at each step; a flavour change
+  // spins it with a whoosh and a fresh fizz. Reduced motion (or no WebGL): nothing turns, so only
+  // the fizz of a new flavour.
+  const sound = soundScope();
+  const air = sound.loop('components/air-loop', { gain: 0, filter: { type: 'lowpass', freq: 900, q: 0.5 } });
+  let turning = 0; // 0–1, set by the view while it draws
+  let turningAt = -1;
+  let opened = false;
+  const stopAir = onFrame((time) => {
+    const level = time - turningAt < 0.2 ? turning : 0;
+    air.set({ gain: level < 0.02 ? 0 : level * 0.3, rate: 0.9 + level * 0.3, filter: { freq: 700 + level * 3500 } });
+  });
+  const fizz = (gain: number, delay = 0) =>
+    sound.play('components/can-fizz', { gain, vary: 0.05, delay, duration: 1.4, fadeOut: 0.6 });
+  function openCan() {
+    if (opened || !soundOn()) return;
+    opened = true;
+    sound.play('components/can-crack', { gain: 0.4, vary: 0.04 });
+    fizz(0.3, 0.04);
+  }
+
   // ---- Flavour ------------------------------------------------------------------------------
   let flavour = 0;
   const labelCanvas = document.createElement('canvas');
@@ -176,8 +201,11 @@ export function mount(el: HTMLElement, options: Partial<ProductFlipOptions> = {}
     spinTween?.progress(1);
     if (reduced || tier !== 'webgl') {
       paintLabel(flavour);
+      fizz(0.2);
       return;
     }
+    sound.play(['components/whoosh-1', 'components/whoosh-2'], { gain: 0.32, rate: 1.1, vary: 0.05 });
+    fizz(0.18, 0.55);
     // A full turn; the label changes halfway, when it's spinning fastest.
     let swapped = false;
     spin = { turn: 0 };
@@ -213,6 +241,18 @@ export function mount(el: HTMLElement, options: Partial<ProductFlipOptions> = {}
   let shown = progress();
   let dirty = true;
   let stepIndex = -1;
+
+  /** Sound for the can turning from one step to the next: air while it moves, a clink as it lands. */
+  let held = true;
+  function turnSound(from: number, to: number, dt: number, time: number) {
+    const steps = Math.max(1, keyframes.length - 1);
+    turning = Math.min(1, (Math.abs(to - from) * steps) / dt / 1.6);
+    turningAt = time;
+    const f = to * steps - Math.floor(to * steps);
+    const nowHeld = keyframes.length < 2 || f <= 0.15 || f >= 0.85 || to >= 1;
+    if (nowHeld && !held) sound.play('components/can-tap', { gain: 0.25, vary: 0.06, throttle: 200 });
+    held = nowHeld;
+  }
 
   /** The keyframe for a scroll position: it holds at each step and moves between them. */
   function pose(p: number): Keyframe {
@@ -285,12 +325,15 @@ export function mount(el: HTMLElement, options: Partial<ProductFlipOptions> = {}
           narrow = w / h < 1.1;
           dirty = true;
         },
-        frame(_time, deltaMs, force) {
+        frame(time, deltaMs, force) {
           if (!renderer) return;
           const dt = Math.min(Math.max(deltaMs, 1), 64) / 1000;
           const goal = progress();
+          const before = shown;
           shown += (goal - shown) * (reduced ? 1 : 1 - Math.exp(-dt * 9));
           if (Math.abs(goal - shown) < 1e-4) shown = goal;
+          openCan();
+          if (!reduced) turnSound(before, shown, dt, time);
           const moving = shown !== goal || spinTween !== null;
           updateStep(goal);
           if (!moving && !dirty && !force) return;
@@ -404,6 +447,8 @@ export function mount(el: HTMLElement, options: Partial<ProductFlipOptions> = {}
     destroy() {
       spinTween?.kill();
       view?.destroy();
+      stopAir();
+      sound.dispose();
       canvas2d?.remove();
       prevBtn?.removeEventListener('click', previous);
       nextBtn?.removeEventListener('click', next);

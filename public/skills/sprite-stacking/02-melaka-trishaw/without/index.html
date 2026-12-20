@@ -283,5 +283,61 @@
   requestAnimationFrame(frame);
 })();
 </script>
+<!-- lab-sound -->
+<script src="/sound/kit.js" data-button="tr"></script>
+<script>
+// Sound (off until the speaker button is tapped): an evening breeze, birds and a distant street; tap the trishaw to ring its bell; turning it clicks like a freewheel.
+(function () {
+  // After a mouse or touch tap on the speaker button, give the keys back to the demo (keyboard users keep focus).
+  document.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('.lab-sound-btn'); if (b && e.detail > 0) b.blur(); }, true);
+  var L = window.LabSound;
+  if (!L) return;
+  var s = L.scope(), last = performance.now(), T = 0;
+  // A loop whose level eases toward a target (0..1) times its own maximum.
+  function bed(name, max, filter) { var h = s.loop(name, { gain: 0, filter: filter }); h.cur = 0; h.max = max; return h; }
+  function ease(h, target, dt, tau, extra) {
+    h.cur += (target - h.cur) * Math.min(1, dt / (tau || 0.6));
+    var o = extra || {}; o.gain = h.cur * h.max; h.set(o, 0.08);
+  }
+  var birds = bed('sprite-stacking/birds', 0.24, { type: 'lowpass', freq: 5000, q: 0.5 }), crk = bed('visualize/crickets', 0.3);
+  var wind = bed('visualize/wind-loop', 0.3, { type: 'lowpass', freq: 1100, q: 0.5 });
+  var street = bed('sprite-stacking/traffic', 0.16, { type: 'lowpass', freq: 1200, q: 0.5 });
+  var cv = document.getElementById('c'), down = null, turned = 0, keysDown = {};
+  if (cv) {
+    cv.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY, lx: e.clientX, t: performance.now(), moved: 0 }; });
+    cv.addEventListener('pointermove', function (e) {
+      if (!down) return;
+      var d = (e.clientX - down.lx) * 0.012; down.lx = e.clientX;
+      down.moved += Math.abs(e.clientX - down.x) + Math.abs(e.clientY - down.y);
+      turned += Math.abs(d);
+    });
+    var up = function () {
+      // a quick tap with no drag rings the bell
+      if (down && down.moved < 8 && performance.now() - down.t < 350) s.play('sprite-stacking/bell', { gain: 0.5, vary: 0.03, throttle: 0.3 });
+      down = null;
+    };
+    cv.addEventListener('pointerup', up);
+    cv.addEventListener('pointercancel', function () { down = null; });
+  }
+  addEventListener('keydown', function (e) { keysDown[e.key] = true; });
+  addEventListener('keyup', function (e) { keysDown[e.key] = false; });
+  // the wheels' freewheel clicks while you turn the scene
+  function ticks(dt) {
+    if (keysDown.ArrowLeft || keysDown.ArrowRight || keysDown.a || keysDown.d) turned += 1.6 * dt;
+    if (turned > 0.2) { turned = 0; s.play('sprite-stacking/tick', { gain: 0.14, vary: 0.1, varyGain: 0.3, throttle: 0.05 }); }
+  }
+  function frame(now) {
+    var dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+    last = now; T += dt;
+    ease(birds, 1, dt, 1.5);
+    ease(street, 1, dt, 1.5);
+    ease(wind, 0.6 + 0.4 * Math.sin(T * 0.45), dt, 0.5);
+    ticks(dt);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<!-- /lab-sound -->
 </body>
 </html>

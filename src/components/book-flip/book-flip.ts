@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { prefersReducedMotion } from '../../lib/reduced-motion';
+import { soundScope } from '../../lib/sound';
 import './book-flip.css';
 
 export interface BookFlipOptions {
@@ -58,6 +59,33 @@ export function mount(el: HTMLElement, options: Partial<BookFlipOptions> = {}): 
   let leaves: Leaf[] = [];
   let turned = 0; // leaves turned to the left
   let animating = 0;
+
+  // Sound: a page turn for every leaf that moves; the cover opens and shuts like a hardback.
+  const sound = soundScope();
+  const TURNS = ['components/page-turn-1', 'components/page-turn-2', 'components/page-turn-3'];
+  let lastFlutter = 0;
+
+  /** A leaf starts moving from `from` to `to` degrees and lands `seconds` later. */
+  function turnSound(leaf: Leaf, from: number, to: number, seconds: number, speed: number) {
+    if (reduced) {
+      // The page just changes: a short flick, no swoosh.
+      sound.play('components/page-turn-3', { gain: 0.3, vary: 0.08 });
+      return;
+    }
+    // A page let go near where it lands makes less of a sound than a full turn.
+    const share = 0.45 + 0.55 * Math.min(1, Math.abs(to - from) / 180);
+    const fast = speed > 1;
+    sound.play(TURNS, { gain: (fast ? 0.42 : 0.5) * share, rate: fast ? 1.12 : 1, vary: 0.07, varyGain: 0.15 });
+    // The covers: the first leaf (and in two-page mode the last) opens and shuts like a hardback.
+    const index = leaves.indexOf(leaf);
+    const front = index === 0;
+    const back = mode === 'spread' && index === leaves.length - 1 && index > 0;
+    const opening = (front && from === 0) || (back && from === -180);
+    const closing = (front && to === 0) || (back && to === -180);
+    if (opening) sound.play('components/book-open', { gain: 0.4 * share, vary: 0.04 });
+    if (closing)
+      sound.play('components/book-close', { gain: 0.38 * share, vary: 0.04, delay: Math.max(0, seconds - 0.05) });
+  }
 
   // ---- Building the leaves ---------------------------------------------
 
@@ -170,10 +198,12 @@ export function mount(el: HTMLElement, options: Partial<BookFlipOptions> = {}): 
     leaf.el.style.zIndex = String(1000 + leaves.indexOf(leaf));
     leaf.el.style.visibility = '';
     const state = { a: leaf.angle };
+    const seconds = (duration * Math.abs(to - leaf.angle)) / 180 / speed;
+    if (Math.abs(to - leaf.angle) > 1) turnSound(leaf, leaf.angle, to, seconds, speed);
     animating++;
     leaf.tween = gsap.to(state, {
       a: to,
-      duration: (duration * Math.abs(to - leaf.angle)) / 180 / speed,
+      duration: seconds,
       ease: 'power2.inOut',
       onUpdate: () => setAngle(leaf, state.a),
       onComplete: () => {
@@ -237,6 +267,8 @@ export function mount(el: HTMLElement, options: Partial<BookFlipOptions> = {}): 
       book.setPointerCapture(e.pointerId);
       drag = { leaf, index, forward: press.forward, startX: e.clientX, lastX: e.clientX, lastT: e.timeStamp, v: 0 };
       el.classList.add('is-dragging');
+      // The page lifts off the stack.
+      sound.play('components/page-turn-3', { gain: 0.18, rate: 0.85, vary: 0.06 });
     }
     const pageW = book.getBoundingClientRect().width / (mode === 'spread' ? 2 : 1);
     const start = drag.forward ? 0 : -180;
@@ -246,6 +278,12 @@ export function mount(el: HTMLElement, options: Partial<BookFlipOptions> = {}): 
     drag.lastX = e.clientX;
     drag.lastT = e.timeStamp;
     setAngle(drag.leaf, angle);
+    // A quick swish of the page under the hand, louder the faster it moves.
+    const v = Math.abs(drag.v);
+    if (v > 0.6 && e.timeStamp - lastFlutter > 160) {
+      lastFlutter = e.timeStamp;
+      sound.play('components/page-turn-3', { gain: Math.min(0.3, 0.08 + v * 0.08), rate: 1.1, vary: 0.1 });
+    }
   }
 
   function onUp(e: PointerEvent) {
@@ -320,6 +358,7 @@ export function mount(el: HTMLElement, options: Partial<BookFlipOptions> = {}): 
       leaves = [];
       gsap.set(book, { clearProps: 'transform' });
       el.classList.remove('is-ready', 'bf--single', 'bf--spread', 'is-dragging');
+      sound.dispose();
       delete el.dataset.mounted;
     },
   };

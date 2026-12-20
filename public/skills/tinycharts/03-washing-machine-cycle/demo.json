@@ -17,6 +17,18 @@
   },
   "difference": "Without plays the cycle as a fixed sequence. With is a machine you can poke: pause it, unbalance it, try the door mid-wash, and see why it says no.",
   "interaction": "Without: Start, Pause, Reset. With: start, pause or carry on, a lopsided load, open the door, or ▶ Play all; open 'The logic' for the checked rules and flow chart.",
+  "sound": {
+    "note": "You hear the water fill, the drum tumble and slosh, the motor wind up to spin, the drain pump, the door lock click and three beeps at the end; everything stops when the cycle pauses. Same recordings on both versions.",
+    "files": [
+      "tinycharts/beep",
+      "tinycharts/lid",
+      "tinycharts/lock",
+      "tinycharts/motor",
+      "tinycharts/pump",
+      "tinycharts/slosh",
+      "tinycharts/water-in"
+    ]
+  },
   "credits": [
     {
       "what": "Drawing kit, page shell, 'The logic' panel and the statechart check script (with): Tinycharts, free version, downloaded 20 Dec 2026 (tinycharts.zip, last modified 17 Dec 2026; the files carry no version number)",

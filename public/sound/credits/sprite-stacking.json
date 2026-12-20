@@ -1,0 +1,208 @@
+[
+  {
+    "file": "sprite-stacking/bell.mp3",
+    "what": "bicycle bell ringing",
+    "author": "AntumDeluge",
+    "source": "https://opengameart.org/content/rotating-bicycle-bell",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 1.34s, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/sprite-stacking/02-melaka-trishaw/with/",
+      "/skills/sprite-stacking/02-melaka-trishaw/without/"
+    ],
+    "bytes": 16972
+  },
+  {
+    "file": "sprite-stacking/birds.mp3",
+    "what": "birds singing outdoors, loop",
+    "author": "isaiah658",
+    "source": "https://opengameart.org/content/ambient-bird-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 2s to 9s, looped with a 1s crossfade, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/sprite-stacking/02-melaka-trishaw/with/",
+      "/skills/sprite-stacking/02-melaka-trishaw/without/",
+      "/skills/sprite-stacking/03-kampung-house/with/",
+      "/skills/sprite-stacking/03-kampung-house/without/",
+      "/skills/visualize/02-kl-afternoon-storm/with/",
+      "/skills/visualize/02-kl-afternoon-storm/without/"
+    ],
+    "bytes": 84681
+  },
+  {
+    "file": "sprite-stacking/cluck-1.mp3",
+    "what": "hen clucking",
+    "author": "IMadeIt",
+    "source": "https://opengameart.org/content/chicken-sound-effect",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 0s to 1s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/sprite-stacking/03-kampung-house/with/"
+    ],
+    "bytes": 12897
+  },
+  {
+    "file": "sprite-stacking/cluck-2.mp3",
+    "what": "hen clucking",
+    "author": "IMadeIt",
+    "source": "https://opengameart.org/content/chicken-sound-effect",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 1s to 1.95s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/sprite-stacking/03-kampung-house/with/"
+    ],
+    "bytes": 12270
+  },
+  {
+    "file": "sprite-stacking/glass-1.mp3",
+    "what": "glass set down on a table",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/sprite-stacking/04-mamak-stall/with/",
+      "/skills/sprite-stacking/04-mamak-stall/without/"
+    ],
+    "bytes": 5374
+  },
+  {
+    "file": "sprite-stacking/glass-2.mp3",
+    "what": "glasses clinking",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/sprite-stacking/04-mamak-stall/with/",
+      "/skills/sprite-stacking/04-mamak-stall/without/"
+    ],
+    "bytes": 5374
+  },
+  {
+    "file": "sprite-stacking/horn.mp3",
+    "what": "car horn, short press",
+    "author": "GGBotNet",
+    "source": "https://opengameart.org/content/car-sound-effects-pack-low-quality",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/sprite-stacking/05-night-city-block/with/",
+      "/skills/sprite-stacking/05-night-city-block/without/"
+    ],
+    "bytes": 6627
+  },
+  {
+    "file": "sprite-stacking/murmur.mp3",
+    "what": "crowd talking in an open room, loop",
+    "author": "Gregor Quendel",
+    "source": "https://opengameart.org/content/free-crowd-cheering-sounds",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "cut 14s to 21s, looped with a 1s crossfade, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/sprite-stacking/04-mamak-stall/with/",
+      "/skills/sprite-stacking/04-mamak-stall/without/"
+    ],
+    "bytes": 84681
+  },
+  {
+    "file": "sprite-stacking/shift.mp3",
+    "what": "short metal clunk",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.22s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/sprite-stacking/01-f1-car-track/with/",
+      "/skills/sprite-stacking/01-f1-car-track/without/",
+      "/skills/visualize/01-f1-drs-downforce/with/",
+      "/skills/visualize/01-f1-drs-downforce/without/"
+    ],
+    "bytes": 3493
+  },
+  {
+    "file": "sprite-stacking/slap-1.mp3",
+    "what": "wet dough slapped down",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, speed x0.8, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/sprite-stacking/04-mamak-stall/with/",
+      "/skills/sprite-stacking/04-mamak-stall/without/"
+    ],
+    "bytes": 7568
+  },
+  {
+    "file": "sprite-stacking/slap-2.mp3",
+    "what": "wet dough slapped down",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, speed x0.8, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/sprite-stacking/04-mamak-stall/with/",
+      "/skills/sprite-stacking/04-mamak-stall/without/"
+    ],
+    "bytes": 8822
+  },
+  {
+    "file": "sprite-stacking/tick.mp3",
+    "what": "tiny mechanical tick",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/sprite-stacking/02-melaka-trishaw/with/",
+      "/skills/sprite-stacking/02-melaka-trishaw/without/",
+      "/skills/visualize/03-rice-cooker/with/",
+      "/skills/visualize/03-rice-cooker/without/"
+    ],
+    "bytes": 985
+  },
+  {
+    "file": "sprite-stacking/traffic.mp3",
+    "what": "city street traffic, loop",
+    "author": "IgnasD",
+    "source": "https://opengameart.org/content/high-traffic-road-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 1.5s to 7.5s, looped with a 1s crossfade, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/sprite-stacking/02-melaka-trishaw/with/",
+      "/skills/sprite-stacking/02-melaka-trishaw/without/",
+      "/skills/sprite-stacking/04-mamak-stall/with/",
+      "/skills/sprite-stacking/04-mamak-stall/without/",
+      "/skills/sprite-stacking/05-night-city-block/with/",
+      "/skills/sprite-stacking/05-night-city-block/without/"
+    ],
+    "bytes": 72769
+  },
+  {
+    "file": "sprite-stacking/tyre-squeal.mp3",
+    "what": "car tyres squealing, loop",
+    "author": "qubodup",
+    "source": "https://opengameart.org/content/car-tire-squeal-skid-loop",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/sprite-stacking/01-f1-car-track/with/",
+      "/skills/sprite-stacking/01-f1-car-track/without/"
+    ],
+    "bytes": 36720
+  }
+]

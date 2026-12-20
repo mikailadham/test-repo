@@ -953,4 +953,32 @@ new IntersectionObserver((entries) => { visible = entries[entries.length - 1].is
 if (still.matches) { s.level = 36; }
 draw(0);
 if (touring) { rest = 1.6; }
-</script></body></html>
+// Sound (components lab kit, /sound/kit.js): silent until the speaker button is tapped. The button clunks, the flush
+// rushes out while the canister is up and thuds back onto its seat, then the refill runs and rises in pitch as the
+// tank fills, until the float shuts the valve with a click; all read from the model's state.
+if (window.LabSound) {
+  const snd = LabSound.scope();
+  const drain = snd.loop("anatomy/cistern-fill", { gain: 0, rate: 0.7, filter: { type: "lowpass", freq: 1800 } });
+  const fill = snd.loop("anatomy/cistern-fill", { gain: 0 });
+  const whistle = snd.noise({ color: "white", gain: 0, filter: { type: "bandpass", freq: 2600, q: 4 } });
+  let wasMode = s.mode, wasOpen = fillOpen(s.level) > 0.001;
+  const listen = () => {
+    const live = !!frame && !still.matches;
+    if (s.mode && !wasMode) {
+      snd.play("anatomy/cistern-button", { gain: 0.8, vary: 0.03 });
+      snd.play("anatomy/flush", s.mode === "full" ? { gain: 0.9, delay: 0.08 } : { gain: 0.75, delay: 0.08, rate: 1.05, duration: 2.2, fadeOut: 0.8 });
+    }
+    if (!s.mode && wasMode) snd.play("anatomy/canister-seat", { gain: 0.7, vary: 0.04 });
+    const open = fillOpen(s.level), isOpen = open > 0.001;
+    if (!isOpen && wasOpen) snd.play("anatomy/float-shut", { gain: 0.8, vary: 0.03 });
+    wasMode = s.mode; wasOpen = isOpen;
+    const out = s.lift > 0.5 ? qOut(s.level) / 2.2 : 0;
+    const full = Math.max(0, Math.min(1, (s.level - 25) / (FULL - 25)));
+    drain.set({ gain: live ? 0.45 * out : 0 });
+    fill.set({ gain: live ? 0.32 * Math.sqrt(open) : 0, rate: 0.82 + 0.4 * full + 0.12 * (1 - open) });
+    whistle.set({ gain: live && isOpen ? 0.03 * Math.min(1, 4 * open * (1 - open)) : 0, filter: { freq: 2200 + 1400 * full } });
+    requestAnimationFrame(listen);
+  };
+  requestAnimationFrame(listen);
+}
+</script><script src="/sound/kit.js" data-button="bl"></script></body></html>

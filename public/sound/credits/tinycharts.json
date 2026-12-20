@@ -1,0 +1,345 @@
+[
+  {
+    "file": "tinycharts/beep.mp3",
+    "what": "short electronic beep",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/01-f1-race-start/",
+      "/skills/tinycharts/03-washing-machine-cycle/"
+    ],
+    "bytes": 5374
+  },
+  {
+    "file": "tinycharts/board.mp3",
+    "what": "short low click",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/01-f1-race-start/"
+    ],
+    "bytes": 985
+  },
+  {
+    "file": "tinycharts/boil.mp3",
+    "what": "food bubbling in an open pot, loop",
+    "author": "TinyWorlds",
+    "source": "https://opengameart.org/content/boiling-water-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 2s to 8s, looped with a 0.5s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/04-pressure-cooker/"
+    ],
+    "bytes": 72769
+  },
+  {
+    "file": "tinycharts/detent.mp3",
+    "what": "small switch clicking into place",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/02-ceiling-fan-regulator/"
+    ],
+    "bytes": 6941
+  },
+  {
+    "file": "tinycharts/f1-engine-hi.mp3",
+    "what": "car engine running, loop, pitched up for high revs",
+    "author": "domasx2",
+    "source": "https://opengameart.org/content/racing-car-engine-sound-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, speed x2.5, levelled, MP3",
+    "usedIn": [
+      "/skills/anima/05-f1-driver-heat/",
+      "/skills/tinycharts/01-f1-race-start/"
+    ],
+    "bytes": 5060
+  },
+  {
+    "file": "tinycharts/f1-engine.mp3",
+    "what": "car engine running, loop",
+    "author": "domasx2",
+    "source": "https://opengameart.org/content/racing-car-engine-sound-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/anima/05-f1-driver-heat/",
+      "/skills/tinycharts/01-f1-race-start/"
+    ],
+    "bytes": 11329
+  },
+  {
+    "file": "tinycharts/fan.mp3",
+    "what": "large electric fan running, loop",
+    "author": "Kresiek The Furry",
+    "source": "https://opengameart.org/content/sound-effect-large-fan-loop",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 4s to 10s, looped with a 0.5s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/02-ceiling-fan-regulator/"
+    ],
+    "bytes": 72769
+  },
+  {
+    "file": "tinycharts/float.mp3",
+    "what": "small metal click",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/04-pressure-cooker/"
+    ],
+    "bytes": 6314
+  },
+  {
+    "file": "tinycharts/hiss-1.mp3",
+    "what": "short burst of steam hissing",
+    "author": "bart",
+    "source": "https://opengameart.org/content/steam-release-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 1.2s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/04-pressure-cooker/"
+    ],
+    "bytes": 15091
+  },
+  {
+    "file": "tinycharts/hiss-2.mp3",
+    "what": "short burst of steam hissing",
+    "author": "bart",
+    "source": "https://opengameart.org/content/steam-release-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 1.2s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/04-pressure-cooker/"
+    ],
+    "bytes": 15091
+  },
+  {
+    "file": "tinycharts/lid.mp3",
+    "what": "metal pot lid set down",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/03-washing-machine-cycle/",
+      "/skills/tinycharts/04-pressure-cooker/"
+    ],
+    "bytes": 18226
+  },
+  {
+    "file": "tinycharts/lock.mp3",
+    "what": "low switch clack",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/03-washing-machine-cycle/"
+    ],
+    "bytes": 8195
+  },
+  {
+    "file": "tinycharts/motor.mp3",
+    "what": "electric motor running steadily, loop",
+    "author": "bart; recorded for the OLPC sound library by Berklee College of Music students, prepared by Dr. Richard Boulanger",
+    "source": "https://opengameart.org/content/13-ambient-machine-sounds",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 2s to 6s, looped with a 0.4s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/03-washing-machine-cycle/"
+    ],
+    "bytes": 48946
+  },
+  {
+    "file": "tinycharts/papers.mp3",
+    "what": "loose papers fluttering",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/02-ceiling-fan-regulator/"
+    ],
+    "bytes": 10076
+  },
+  {
+    "file": "tinycharts/pump.mp3",
+    "what": "small water pump running, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/30-cc0-sfx-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/03-washing-machine-cycle/"
+    ],
+    "bytes": 26063
+  },
+  {
+    "file": "tinycharts/rattle.mp3",
+    "what": "metal latch rattling",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/04-pressure-cooker/"
+    ],
+    "bytes": 4120
+  },
+  {
+    "file": "tinycharts/slosh.mp3",
+    "what": "water swirling and sloshing, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 1s to 5.5s, looped with a 0.5s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/03-washing-machine-cycle/"
+    ],
+    "bytes": 54902
+  },
+  {
+    "file": "tinycharts/ui-back.mp3",
+    "what": "short opening swish",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/05-live-demo-lifecycle/"
+    ],
+    "bytes": 4747
+  },
+  {
+    "file": "tinycharts/ui-live.mp3",
+    "what": "soft two-note confirmation",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/05-live-demo-lifecycle/"
+    ],
+    "bytes": 4433
+  },
+  {
+    "file": "tinycharts/ui-narrow.mp3",
+    "what": "short falling slide",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/05-live-demo-lifecycle/"
+    ],
+    "bytes": 3493
+  },
+  {
+    "file": "tinycharts/ui-stop.mp3",
+    "what": "short closing swish",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/05-live-demo-lifecycle/"
+    ],
+    "bytes": 4747
+  },
+  {
+    "file": "tinycharts/ui-tab.mp3",
+    "what": "soft drop blip",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/05-live-demo-lifecycle/"
+    ],
+    "bytes": 4120
+  },
+  {
+    "file": "tinycharts/ui-tap.mp3",
+    "what": "light interface click",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/05-live-demo-lifecycle/"
+    ],
+    "bytes": 985
+  },
+  {
+    "file": "tinycharts/ui-widen.mp3",
+    "what": "short rising slide",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/05-live-demo-lifecycle/"
+    ],
+    "bytes": 3493
+  },
+  {
+    "file": "tinycharts/water-in.mp3",
+    "what": "water flowing, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/30-cc0-sfx-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/03-washing-machine-cycle/",
+      "/skills/tinycharts/04-pressure-cooker/"
+    ],
+    "bytes": 23555
+  },
+  {
+    "file": "tinycharts/whistle.mp3",
+    "what": "steam whistle blowing",
+    "author": "bart",
+    "source": "https://opengameart.org/content/steam-whistle",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/tinycharts/04-pressure-cooker/"
+    ],
+    "bytes": 28570
+  }
+]

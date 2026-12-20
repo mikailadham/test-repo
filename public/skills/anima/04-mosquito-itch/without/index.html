@@ -200,5 +200,35 @@
   }
   show(0);
 </script>
+<script src="/sound/kit.js" data-button="br"></script>
+<script>
+/* Sound (the components lab kit, /sound/kit.js): silent until the speaker button is tapped, and nothing loads before that.
+   The skill's version of this demo uses the same recordings for the same events. */
+(() => {
+  if (!window.LabSound) return;
+  const snd = LabSound.scope();
+  const whine = snd.loop("anima/mosquito", { gain: 0 });
+  let seen = -1, nextScratch = 0, frame = 0;
+  const tick = (now) => {
+    frame = 0;
+    if (!LabSound.on) return;
+    if (cur !== seen) {
+      // the mast cells burst: a few soft pops
+      if (cur === 2 && seen >= 0) for (let k = 0; k < 4; k++) snd.play("anima/pop", { gain: 0.32, rate: 1.1 + k * 0.08, vary: 0.05, delay: 0.1 + k * 0.13, pan: (k - 1.5) * 0.2 });
+      seen = cur;
+    }
+    // She whines while she is there (the bite tab), and leaves when it closes.
+    whine.set({ gain: cur === 0 ? 0.26 : 0 }, cur === 0 ? 0.5 : 0.25);
+    // Scratching when the itch is up: strokes come quicker and harder as it peaks.
+    const itch = cur === 4 ? 0.85 : cur === 3 ? 0.3 : 0;
+    if (itch > 0.15 && now >= nextScratch) {
+      snd.play(["anima/scratch-1", "anima/scratch-2"], { gain: 0.15 + 0.35 * itch, rate: 1.1 + Math.random() * 0.3, duration: 0.32, fadeOut: 0.08 });
+      nextScratch = now + (900 - 520 * itch) * (0.8 + Math.random() * 0.4);
+    }
+    frame = requestAnimationFrame(tick);
+  };
+  LabSound.onChange((on) => { if (on && !frame) { seen = -1; frame = requestAnimationFrame(tick); } });
+})();
+</script>
 </body>
 </html>

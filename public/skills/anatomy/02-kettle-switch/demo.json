@@ -33,5 +33,13 @@
       "source": "Ingenia, 'How do kettles know when to switch off?', https://www.ingenia.org.uk/articles/how-do-kettles-know-when-to-switch-off",
       "license": "Facts only"
     }
-  ]
+  ],
+  "sound": {
+    "note": "A click when the kettle switches on, water that grows from a low rumble to a rolling boil as the temperature climbs, and the snap of the bimetal switch popping off at 100 °C.",
+    "files": [
+      "anatomy/kettle-boil",
+      "anatomy/switch-on",
+      "anatomy/switch-snap"
+    ]
+  }
 }

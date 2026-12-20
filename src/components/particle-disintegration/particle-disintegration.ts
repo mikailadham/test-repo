@@ -23,6 +23,8 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { prefersReducedMotion } from '../../lib/reduced-motion';
 import { createGLView, webglSupported, type GLView } from '../../lib/gl/view';
 import { simplexNoise3D } from '../../lib/gl/utils';
+import { onFrame } from '../../lib/loop';
+import { soundScope } from '../../lib/sound';
 import './particle-disintegration.css';
 
 export type ShapeName = 'knot' | 'sphere' | 'torus' | 'box';
@@ -226,6 +228,22 @@ export function mount(el: HTMLElement, options: Partial<DisintegrateOptions> = {
   let progress = target();
   let phaseName = '';
 
+  // Sound: sand pouring away while the object breaks into dust (and back while it forms),
+  // as fast as the scroll drives it. Reduced motion crossfades: one soft hush as it passes the middle.
+  const sound = soundScope();
+  const sand = sound.loop('components/sand-loop', { gain: 0, filter: { type: 'lowpass', freq: 3000, q: 0.5 } });
+  let pour = 0; // 0–1
+  let pourAt = -1; // the view stops drawing off screen; so does the sand
+  let lastSoundP = progress;
+  const stopSound = onFrame((time) => {
+    const level = time - pourAt < 0.2 ? pour : 0;
+    sand.set({
+      gain: level < 0.01 ? 0 : level * 0.42,
+      rate: 0.85 + level * 0.3,
+      filter: { freq: 3000 + level * 8000 },
+    });
+  });
+
   const scene = new Scene();
   const camera = new PerspectiveCamera(38, 1, 0.1, 100);
   camera.position.set(0, 0, 6.2);
@@ -352,13 +370,22 @@ export function mount(el: HTMLElement, options: Partial<DisintegrateOptions> = {
           pointsMat.uniforms.uScale.value = (h * dpr) / (2 * Math.tan((camera.fov * Math.PI) / 360));
         }
       },
-      frame(_time, deltaMs, force) {
+      frame(time, deltaMs, force) {
         if (!renderer || !groupA || !meshA) return;
         const dt = Math.min(Math.max(deltaMs, 1), 64) / 1000;
         const goal = target();
         progress += (goal - progress) * (reduced ? 1 : 1 - Math.exp(-dt * 7));
         if (Math.abs(goal - progress) < 1e-4) progress = goal;
         const p = progress;
+        // Sound: how fast the dust moves, from the scroll speed while something breaks or forms.
+        // Reduced motion: the two states crossfade at the midpoint, so a single soft hush there.
+        if (reduced && p !== lastSoundP && p >= 0.5 !== lastSoundP >= 0.5)
+          sound.play('components/sand-loop', { gain: 0.3, rate: 1.1, duration: 0.9, fadeOut: 0.6, throttle: 400 });
+        const busy = phaseName === 'breaking' || phaseName === 'forming' ? 1 : 0.15;
+        const rate = reduced ? 0 : Math.abs(p - lastSoundP) / dt;
+        lastSoundP = p;
+        pour += (Math.min(1, rate * 4) * busy - pour) * (1 - Math.exp(-dt * 8));
+        pourAt = time;
         // With reduced motion nothing turns, so only draw when the scroll moved.
         if (reduced && p === drawn && !force) return;
         drawn = p;
@@ -438,6 +465,8 @@ export function mount(el: HTMLElement, options: Partial<DisintegrateOptions> = {
     },
     destroy() {
       view.destroy();
+      stopSound();
+      sound.dispose();
       el.classList.remove('pd--static');
       delete el.dataset.tier;
       delete el.dataset.phase;

@@ -1,0 +1,468 @@
+[
+  {
+    "file": "backgrounds/birds.mp3",
+    "what": "birds singing outdoors, loop",
+    "author": "isaiah658",
+    "source": "https://opengameart.org/content/ambient-bird-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 2s to 9s, looped with a 1s crossfade, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/single-hue-landscape",
+      "/backgrounds/cloud-sky",
+      "/backgrounds/blurred-photo",
+      "/backgrounds"
+    ],
+    "bytes": 84681
+  },
+  {
+    "file": "backgrounds/brush.mp3",
+    "what": "dry brush dragged over canvas, loop",
+    "author": "Luckius",
+    "source": "https://opengameart.org/content/various-paper-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "a paper slide slowed and layered from short grains into a 4 s loop, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/impressionist-painting",
+      "/backgrounds"
+    ],
+    "bytes": 48946
+  },
+  {
+    "file": "backgrounds/crickets.mp3",
+    "what": "crickets at night, loop",
+    "author": "Wolfgang_",
+    "source": "https://opengameart.org/content/crickets-ambient-noise-loopable",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 1s to 8s, looped with a 0.8s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/grass-texture",
+      "/backgrounds/cloud-sky",
+      "/backgrounds"
+    ],
+    "bytes": 84681
+  },
+  {
+    "file": "backgrounds/data-chatter.mp3",
+    "what": "soft digital chatter of tiny clicks and glitches, loop",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "short interface clicks and glitches scattered into a 4 s loop, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/dithered-image",
+      "/backgrounds/pixel-mosaic",
+      "/backgrounds/ascii-art",
+      "/backgrounds"
+    ],
+    "bytes": 48946
+  },
+  {
+    "file": "backgrounds/drip-1.mp3",
+    "what": "single water drip",
+    "author": "qubodup",
+    "source": "https://opengameart.org/content/dripping-water-loop",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 2.27s to 2.69s, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/water-ripples",
+      "/backgrounds"
+    ],
+    "bytes": 6000
+  },
+  {
+    "file": "backgrounds/drip-2.mp3",
+    "what": "single water drip",
+    "author": "qubodup",
+    "source": "https://opengameart.org/content/dripping-water-loop",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 5.54s to 5.96s, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/water-ripples",
+      "/backgrounds"
+    ],
+    "bytes": 6000
+  },
+  {
+    "file": "backgrounds/drip-3.mp3",
+    "what": "single water drip",
+    "author": "qubodup",
+    "source": "https://opengameart.org/content/dripping-water-loop",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 8.29s to 8.71s, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/water-ripples",
+      "/backgrounds"
+    ],
+    "bytes": 6000
+  },
+  {
+    "file": "backgrounds/felt-1.mp3",
+    "what": "soft fabric brushed",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/felt-texture",
+      "/backgrounds"
+    ],
+    "bytes": 8822
+  },
+  {
+    "file": "backgrounds/felt-2.mp3",
+    "what": "soft fabric brushed",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/felt-texture",
+      "/backgrounds"
+    ],
+    "bytes": 5687
+  },
+  {
+    "file": "backgrounds/felt-3.mp3",
+    "what": "soft fabric brushed",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/felt-texture",
+      "/backgrounds"
+    ],
+    "bytes": 5374
+  },
+  {
+    "file": "backgrounds/film-grain.mp3",
+    "what": "soft film-grain hiss with dust crackles, loop",
+    "author": "Components lab",
+    "source": "",
+    "license": "Own work (made in code)",
+    "licenseUrl": "",
+    "changes": "generated in code: quiet filtered noise and sparse random clicks",
+    "usedIn": [
+      "/backgrounds/grainy-gradient",
+      "/backgrounds"
+    ],
+    "bytes": 48946
+  },
+  {
+    "file": "backgrounds/fire-crackle.mp3",
+    "what": "wood fire crackling, loop",
+    "author": "PagDev",
+    "source": "https://opengameart.org/content/fireplace-sound-loop",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 3s to 9s, looped with a 1s crossfade, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/thermal-gradients",
+      "/backgrounds"
+    ],
+    "bytes": 72769
+  },
+  {
+    "file": "backgrounds/glass-ring.mp3",
+    "what": "soft ringing glass tone, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "the ring of a small bell, stretched from short grains into a steady 6 s loop and pitched down, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/fluted-glass",
+      "/backgrounds/lens-distortion",
+      "/backgrounds/iridescent-shapes",
+      "/backgrounds"
+    ],
+    "bytes": 72769
+  },
+  {
+    "file": "backgrounds/grass-rustle.mp3",
+    "what": "soft dry rustle, loop",
+    "author": "Luckius",
+    "source": "https://opengameart.org/content/various-paper-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "short grains of a paper rustle layered into a 4 s loop, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/grass-texture",
+      "/backgrounds"
+    ],
+    "bytes": 48946
+  },
+  {
+    "file": "backgrounds/paper-1.mp3",
+    "what": "sheet of paper rustling",
+    "author": "Luckius",
+    "source": "https://opengameart.org/content/various-paper-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/paper-texture",
+      "/backgrounds"
+    ],
+    "bytes": 6627
+  },
+  {
+    "file": "backgrounds/paper-2.mp3",
+    "what": "sheet of paper rustling",
+    "author": "Luckius",
+    "source": "https://opengameart.org/content/various-paper-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/paper-texture",
+      "/backgrounds"
+    ],
+    "bytes": 7254
+  },
+  {
+    "file": "backgrounds/paper-3.mp3",
+    "what": "sheet of paper rustling",
+    "author": "Luckius",
+    "source": "https://opengameart.org/content/various-paper-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/paper-texture",
+      "/backgrounds"
+    ],
+    "bytes": 9135
+  },
+  {
+    "file": "backgrounds/pen-dot-1.mp3",
+    "what": "pencil tip tapped on paper",
+    "author": "AntumDeluge",
+    "source": "https://opengameart.org/content/pencil-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.055s to 0.125s, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/stippled-gradient",
+      "/backgrounds"
+    ],
+    "bytes": 1612
+  },
+  {
+    "file": "backgrounds/pen-dot-2.mp3",
+    "what": "pencil tip tapped on paper",
+    "author": "AntumDeluge",
+    "source": "https://opengameart.org/content/pencil-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.655s to 0.725s, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/stippled-gradient",
+      "/backgrounds"
+    ],
+    "bytes": 1612
+  },
+  {
+    "file": "backgrounds/pen-dot-3.mp3",
+    "what": "pencil tip tapped on paper",
+    "author": "AntumDeluge",
+    "source": "https://opengameart.org/content/pencil-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 1.005s to 1.075s, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/stippled-gradient",
+      "/backgrounds"
+    ],
+    "bytes": 1612
+  },
+  {
+    "file": "backgrounds/pencil.mp3",
+    "what": "pencil writing on paper, loop",
+    "author": "AntumDeluge",
+    "source": "https://opengameart.org/content/pencil-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "pieces of one take layered into a 4 s loop, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/speckled-graphite",
+      "/backgrounds/blueprint-grid",
+      "/backgrounds/contour-lines",
+      "/backgrounds",
+      "/tools/gsap"
+    ],
+    "bytes": 48946
+  },
+  {
+    "file": "backgrounds/press-hum.mp3",
+    "what": "soft machine hum, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/30-cc0-sfx-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.5s to 6s, looped with a 0.8s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/halftone",
+      "/backgrounds"
+    ],
+    "bytes": 66814
+  },
+  {
+    "file": "backgrounds/rain.mp3",
+    "what": "light rain recorded at a window, loop",
+    "author": "Ylmir",
+    "source": "https://opengameart.org/content/rain-loopable",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 4s to 10s, looped with a 0.8s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/water-ripples"
+    ],
+    "bytes": 72769
+  },
+  {
+    "file": "backgrounds/shimmer.mp3",
+    "what": "soft glittering shimmer, loop",
+    "author": "qubodup",
+    "source": "https://opengameart.org/content/shimmer-glitter-magic",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "short grains of it layered and pitched down into a 6 s loop, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/iridescent-shapes",
+      "/backgrounds/blurred-photo",
+      "/backgrounds",
+      "/tools/vanta"
+    ],
+    "bytes": 72769
+  },
+  {
+    "file": "backgrounds/tick-1.mp3",
+    "what": "soft interface tick",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/pixel-mosaic",
+      "/backgrounds/halftone",
+      "/backgrounds/square-dot-grid",
+      "/backgrounds",
+      "/tools/lenis",
+      "/tools/gsap",
+      "/tools/vanta"
+    ],
+    "bytes": 1298
+  },
+  {
+    "file": "backgrounds/tick-2.mp3",
+    "what": "soft interface tick",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/pixel-mosaic",
+      "/backgrounds/halftone",
+      "/backgrounds/square-dot-grid",
+      "/backgrounds",
+      "/tools/lenis",
+      "/tools/gsap",
+      "/tools/vanta"
+    ],
+    "bytes": 985
+  },
+  {
+    "file": "backgrounds/tick-3.mp3",
+    "what": "soft interface tick",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/pixel-mosaic",
+      "/backgrounds/halftone",
+      "/backgrounds/square-dot-grid",
+      "/backgrounds",
+      "/tools/lenis",
+      "/tools/gsap",
+      "/tools/vanta"
+    ],
+    "bytes": 1612
+  },
+  {
+    "file": "backgrounds/warm-hum.mp3",
+    "what": "low warm hum, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/30-cc0-sfx-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.3s to 6.3s, looped with a 1s crossfade, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/thermal-gradients",
+      "/backgrounds"
+    ],
+    "bytes": 72769
+  },
+  {
+    "file": "backgrounds/water-lap.mp3",
+    "what": "gentle stream of water, loop",
+    "author": "kurt",
+    "source": "https://opengameart.org/content/stream-sounds",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 1s to 7s, looped with a 1s crossfade, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/water-ripples",
+      "/backgrounds"
+    ],
+    "bytes": 72769
+  },
+  {
+    "file": "backgrounds/water-swish.mp3",
+    "what": "water sloshing, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.1s to 2.9s, looped with a 0.4s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/water-ripples",
+      "/backgrounds"
+    ],
+    "bytes": 34213
+  },
+  {
+    "file": "backgrounds/wind.mp3",
+    "what": "soft wind, loop",
+    "author": "SketchMan3",
+    "source": "https://opengameart.org/content/wind-whoosh-loop",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/backgrounds/single-hue-landscape",
+      "/backgrounds/grass-texture",
+      "/backgrounds/contour-lines",
+      "/backgrounds/cloud-sky",
+      "/backgrounds/blurred-photo",
+      "/backgrounds",
+      "/tools/lenis",
+      "/tools/vanta"
+    ],
+    "bytes": 72456
+  }
+]

@@ -1,0 +1,438 @@
+[
+  {
+    "file": "factory/alarm.mp3",
+    "what": "short two-tone alarm beep",
+    "author": "yd",
+    "source": "https://opengameart.org/content/short-alarm",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.9s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/01-glove-line/",
+      "/skills/factory/02-palm-oil-mill/",
+      "/skills/factory/03-frozen-roti-canai/",
+      "/skills/factory/04-chip-test-plant/",
+      "/skills/factory/05-f1-composites-shop/"
+    ],
+    "bytes": 11643
+  },
+  {
+    "file": "factory/beep.mp3",
+    "what": "single short electronic beep",
+    "author": "yd",
+    "source": "https://opengameart.org/content/short-alarm",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.2s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/03-frozen-roti-canai/",
+      "/skills/factory/04-chip-test-plant/"
+    ],
+    "bytes": 3179
+  },
+  {
+    "file": "factory/boil.mp3",
+    "what": "liquid bubbling in an open vessel, loop",
+    "author": "TinyWorlds",
+    "source": "https://opengameart.org/content/boiling-water-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 1s to 7s, looped with a 1s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/02-palm-oil-mill/"
+    ],
+    "bytes": 72769
+  },
+  {
+    "file": "factory/box.mp3",
+    "what": "carton set down with a dull thud",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/01-glove-line/",
+      "/skills/factory/03-frozen-roti-canai/"
+    ],
+    "bytes": 4120
+  },
+  {
+    "file": "factory/burner.mp3",
+    "what": "gas burner catching light with a soft whoomp",
+    "author": "DavidW",
+    "source": "https://opengameart.org/content/kitchen-ambience-sfx",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "cut 1.8s to 4s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/04-chip-test-plant/",
+      "/skills/factory/05-f1-composites-shop/"
+    ],
+    "bytes": 27316
+  },
+  {
+    "file": "factory/clank.mp3",
+    "what": "light metal clank",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/01-glove-line/",
+      "/skills/factory/02-palm-oil-mill/",
+      "/skills/factory/03-frozen-roti-canai/",
+      "/skills/factory/04-chip-test-plant/",
+      "/skills/factory/05-f1-composites-shop/"
+    ],
+    "bytes": 8822
+  },
+  {
+    "file": "factory/click.mp3",
+    "what": "small interface click",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/01-glove-line/",
+      "/skills/factory/02-palm-oil-mill/",
+      "/skills/factory/03-frozen-roti-canai/",
+      "/skills/factory/04-chip-test-plant/",
+      "/skills/factory/05-f1-composites-shop/"
+    ],
+    "bytes": 985
+  },
+  {
+    "file": "factory/clunk.mp3",
+    "what": "heavy metal clunk",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/01-glove-line/",
+      "/skills/factory/02-palm-oil-mill/",
+      "/skills/factory/03-frozen-roti-canai/",
+      "/skills/factory/04-chip-test-plant/",
+      "/skills/factory/05-f1-composites-shop/"
+    ],
+    "bytes": 10703
+  },
+  {
+    "file": "factory/compressor.mp3",
+    "what": "air compressor running, loop",
+    "author": "bart; recorded for the OLPC sound library by Berklee College of Music students, prepared by Dr. Richard Boulanger",
+    "source": "https://opengameart.org/content/12-ambient-machine-sounds",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 2s to 7s, looped with a 0.5s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/05-f1-composites-shop/"
+    ],
+    "bytes": 60858
+  },
+  {
+    "file": "factory/conveyor.mp3",
+    "what": "chain conveyor links rattling over sprockets, loop",
+    "author": "bart",
+    "source": "https://opengameart.org/content/chain-winch-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.02s to 1.7s, looped with a 0.12s crossfade, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/01-glove-line/",
+      "/skills/factory/02-palm-oil-mill/",
+      "/skills/factory/03-frozen-roti-canai/"
+    ],
+    "bytes": 21047
+  },
+  {
+    "file": "factory/door.mp3",
+    "what": "heavy door closing with a latch",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/02-palm-oil-mill/",
+      "/skills/factory/05-f1-composites-shop/"
+    ],
+    "bytes": 7254
+  },
+  {
+    "file": "factory/drum.mp3",
+    "what": "rotating drum tumbling its load, loop",
+    "author": "bart; recorded for the OLPC sound library by Berklee College of Music students, prepared by Dr. Richard Boulanger",
+    "source": "https://opengameart.org/content/12-ambient-machine-sounds",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 3s to 9s, looped with a 0.8s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/02-palm-oil-mill/",
+      "/skills/factory/03-frozen-roti-canai/"
+    ],
+    "bytes": 72769
+  },
+  {
+    "file": "factory/electric.mp3",
+    "what": "electrical hum and buzz of equipment, loop",
+    "author": "bart; recorded for the OLPC sound library by Berklee College of Music students, prepared by Dr. Richard Boulanger",
+    "source": "https://opengameart.org/content/12-ambient-machine-sounds",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 3s to 7s, looped with a 0.5s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/04-chip-test-plant/",
+      "/skills/factory/05-f1-composites-shop/"
+    ],
+    "bytes": 48946
+  },
+  {
+    "file": "factory/fan.mp3",
+    "what": "large electric fan running, loop",
+    "author": "Kresiek The Furry",
+    "source": "https://opengameart.org/content/sound-effect-large-fan-loop",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 5s to 11s, looped with a 1s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/03-frozen-roti-canai/",
+      "/skills/factory/04-chip-test-plant/",
+      "/skills/factory/05-f1-composites-shop/"
+    ],
+    "bytes": 72769
+  },
+  {
+    "file": "factory/hall.mp3",
+    "what": "low steady hum of a large machine room, loop",
+    "author": "bart; recorded for the OLPC sound library by Berklee College of Music students, prepared by Dr. Richard Boulanger",
+    "source": "https://opengameart.org/content/12-ambient-machine-sounds",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 6s to 12s, looped with a 1s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/01-glove-line/",
+      "/skills/factory/02-palm-oil-mill/",
+      "/skills/factory/03-frozen-roti-canai/",
+      "/skills/factory/04-chip-test-plant/",
+      "/skills/factory/05-f1-composites-shop/"
+    ],
+    "bytes": 72769
+  },
+  {
+    "file": "factory/motor.mp3",
+    "what": "electric motor running steadily, loop",
+    "author": "bart; recorded for the OLPC sound library by Berklee College of Music students, prepared by Dr. Richard Boulanger",
+    "source": "https://opengameart.org/content/13-ambient-machine-sounds",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 2s to 6s, looped with a 0.5s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/01-glove-line/",
+      "/skills/factory/02-palm-oil-mill/",
+      "/skills/factory/03-frozen-roti-canai/",
+      "/skills/factory/04-chip-test-plant/"
+    ],
+    "bytes": 48946
+  },
+  {
+    "file": "factory/oven.mp3",
+    "what": "hot-air blower roaring steadily, loop",
+    "author": "bart; recorded for the OLPC sound library by Berklee College of Music students, prepared by Dr. Richard Boulanger",
+    "source": "https://opengameart.org/content/13-ambient-machine-sounds",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 4s to 8s, looped with a 0.5s crossfade, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/01-glove-line/",
+      "/skills/factory/04-chip-test-plant/",
+      "/skills/factory/05-f1-composites-shop/"
+    ],
+    "bytes": 48946
+  },
+  {
+    "file": "factory/press.mp3",
+    "what": "heavy piston stroke thump",
+    "author": "MidFag",
+    "source": "https://opengameart.org/content/steampiston",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 0s to 0.9s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/03-frozen-roti-canai/",
+      "/skills/factory/04-chip-test-plant/",
+      "/skills/factory/05-f1-composites-shop/"
+    ],
+    "bytes": 11643
+  },
+  {
+    "file": "factory/puff.mp3",
+    "what": "short puff of compressed air",
+    "author": "bart",
+    "source": "https://opengameart.org/content/steam-release-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "attack of a steam burst with a fast decay, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/03-frozen-roti-canai/"
+    ],
+    "bytes": 4433
+  },
+  {
+    "file": "factory/puffs.mp3",
+    "what": "rhythmic air jets puffing about three times a second, loop",
+    "author": "bart",
+    "source": "https://opengameart.org/content/steam-release-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "short attacks of five steam bursts placed about three a second into a seamless 3.2s loop, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/01-glove-line/"
+    ],
+    "bytes": 39228
+  },
+  {
+    "file": "factory/seal.mp3",
+    "what": "sealing jaws snapping shut",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/03-frozen-roti-canai/",
+      "/skills/factory/04-chip-test-plant/"
+    ],
+    "bytes": 6314
+  },
+  {
+    "file": "factory/servo.mp3",
+    "what": "short motor whirr of a moving robot arm",
+    "author": "bart; recorded for the OLPC sound library by Berklee College of Music students, prepared by Dr. Richard Boulanger",
+    "source": "https://opengameart.org/content/13-ambient-machine-sounds",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 2s to 2.9s, mono, speed x1.7, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/01-glove-line/",
+      "/skills/factory/03-frozen-roti-canai/"
+    ],
+    "bytes": 7254
+  },
+  {
+    "file": "factory/steam-burst.mp3",
+    "what": "burst of steam venting",
+    "author": "bart",
+    "source": "https://opengameart.org/content/steam-release-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 1s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/02-palm-oil-mill/",
+      "/skills/factory/05-f1-composites-shop/"
+    ],
+    "bytes": 12897
+  },
+  {
+    "file": "factory/steam.mp3",
+    "what": "steady steam hiss, loop",
+    "author": "bart",
+    "source": "https://opengameart.org/content/steam-release-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "sustained parts of four steam bursts joined and levelled, looped with a 0.25s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/02-palm-oil-mill/"
+    ],
+    "bytes": 22301
+  },
+  {
+    "file": "factory/tick.mp3",
+    "what": "tiny interface tick",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/01-glove-line/",
+      "/skills/factory/02-palm-oil-mill/",
+      "/skills/factory/03-frozen-roti-canai/",
+      "/skills/factory/04-chip-test-plant/",
+      "/skills/factory/05-f1-composites-shop/"
+    ],
+    "bytes": 985
+  },
+  {
+    "file": "factory/ticks.mp3",
+    "what": "rapid fine mechanical ticking, loop",
+    "author": "bart",
+    "source": "https://opengameart.org/content/ticking-clock",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "four clock ticks pitched up 1.6x and placed about 14 a second into a seamless 2.4s loop, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/04-chip-test-plant/"
+    ],
+    "bytes": 29511
+  },
+  {
+    "file": "factory/tumble.mp3",
+    "what": "heavy load tumbling down a chute",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, speed x0.7, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/02-palm-oil-mill/"
+    ],
+    "bytes": 16658
+  },
+  {
+    "file": "factory/water.mp3",
+    "what": "running water splashing steadily, loop",
+    "author": "kurt",
+    "source": "https://opengameart.org/content/stream-sounds",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 2s to 7s, looped with a 0.8s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/01-glove-line/",
+      "/skills/factory/04-chip-test-plant/"
+    ],
+    "bytes": 60858
+  },
+  {
+    "file": "factory/whine.mp3",
+    "what": "high-speed spindle whirring, loop",
+    "author": "bart; recorded for the OLPC sound library by Berklee College of Music students, prepared by Dr. Richard Boulanger",
+    "source": "https://opengameart.org/content/13-ambient-machine-sounds",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 4s to 7s, looped with a 0.5s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/04-chip-test-plant/",
+      "/skills/factory/05-f1-composites-shop/"
+    ],
+    "bytes": 36720
+  },
+  {
+    "file": "factory/zap.mp3",
+    "what": "short electric buzz",
+    "author": "bart; recorded for the OLPC sound library by Berklee College of Music students, prepared by Dr. Richard Boulanger",
+    "source": "https://opengameart.org/content/12-ambient-machine-sounds",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 5s to 5.35s, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/factory/04-chip-test-plant/"
+    ],
+    "bytes": 5060
+  }
+]

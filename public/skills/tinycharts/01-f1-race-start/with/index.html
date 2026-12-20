@@ -1266,3 +1266,58 @@ const LOGIC = Object.fromEntries(Object.entries(LOGICDATA).map(([k,v]) => [k,{..
 })();
 
 </script>
+<script src="/sound/kit.js" data-button="tr"></script>
+<script>
+/* Sound for the components lab (/sound/kit.js), added after the Tinycharts page above and separate from it: silent until the
+   speaker button is tapped, and nothing loads before that. It only reads the drawing (which panel is lit, the signal board,
+   the start lamps); the sheet's own code is unchanged. The plain version of this demo uses the same recordings. */
+(() => {
+  if (!window.LabSound) return;
+  const snd = LabSound.scope(), byId = (id) => document.getElementById(id);
+  const engine = snd.engine({ samples: [{ name: "tinycharts/f1-engine", rpm: 2400 }, { name: "tinycharts/f1-engine-hi", rpm: 6000 }], rpm: 0, load: 0.3, gain: 0.5 });
+  // A standing start, gear by gear: [seconds, rpm at the start of the gear, rpm at the shift]
+  const GEARS = [[0.15, 9000, 12000], [0.95, 9800, 12000], [2.0, 10200, 12000], [3.2, 10500, 12000]];
+  const launch = (s) => {
+    if (s < 0.15) return { rpm: 11000 - 13000 * s, load: 1, gain: 0.6 };
+    let g = 0;
+    while (g < GEARS.length - 1 && s >= GEARS[g + 1][0]) g++;
+    const [t0, a, b] = GEARS[g], t1 = g < GEARS.length - 1 ? GEARS[g + 1][0] : t0 + 1.4;
+    return { rpm: a + (b - a) * Math.min(1, (s - t0) / (t1 - t0)), load: 1, gain: 0.6 * Math.max(0, Math.min(1, (4.6 - s) / 2.4)) };
+  };
+  const PANELS = ["grid", "formation", "back", "lights", "go", "extra"];
+  let seen = null, since = 0, lit = 0, gear = 0, board = null, frame = 0;
+  const tick = (now) => {
+    frame = 0;
+    if (!LabSound.on) return;
+    const at = PANELS.find((id) => byId("lit-" + id) && byId("lit-" + id).style.display !== "none");
+    if (at !== seen) { seen = at; since = now; gear = 0; }
+    const t = now / 1000, s = (now - since) / 1000;
+    // the signal board flips: 10, 5, 3, 1 minutes, 15 seconds
+    const sig = byId("sig") ? byId("sig").textContent : "";
+    if (board !== null && sig !== board) snd.play("tinycharts/board", { gain: 0.5, vary: 0.05 });
+    board = sig;
+    // the start lights: one beep for each column that comes on
+    const n = document.querySelectorAll('.rl[fill="#d1705d"]').length / 2;
+    if (n > lit) snd.play("tinycharts/beep", { gain: 0.35, rate: 0.45, duration: 0.2, fadeOut: 0.05 });
+    lit = n;
+    const idle = 4200 + 120 * Math.sin(now / 90);
+    let e = { rpm: 0, load: 0.3, gain: 0.45 };                                   // engines off until the one-minute board
+    if (at === "grid" && (sig === "1 MIN" || sig === "15 S")) e = { rpm: idle, load: 0.25, gain: 0.45 };
+    else if (at === "formation") e = { rpm: 6800 + 1800 * Math.sin(t * 3 + 1.7), load: 0.6, gain: 0.5 };   // weaving with the gold car
+    else if (at === "extra") e = { rpm: 6200 + 1500 * Math.sin(t * 3), load: 0.55, gain: 0.45 };
+    else if (at === "back") e = { rpm: idle, load: 0.25, gain: 0.45 };
+    else if (at === "lights") e = { rpm: 5200 + n * 1000 + 300 * Math.sin(now / 45), load: 0.5, gain: 0.5 };
+    else if (at === "go") {
+      e = launch(s);
+      let g = 0;
+      while (g < GEARS.length - 1 && s >= GEARS[g + 1][0]) g++;
+      if (g > gear) snd.play("tinycharts/board", { gain: 0.3, rate: 0.7 });
+      gear = g;
+    }
+    engine.set(e);
+    frame = requestAnimationFrame(tick);
+  };
+  LabSound.onChange((on) => { if (on && !frame) frame = requestAnimationFrame(tick); });
+})();
+</script>
+

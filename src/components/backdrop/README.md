@@ -86,12 +86,21 @@ Each kind's options, defaults and ranges are in `kinds.ts` (the playground's pan
 - **Tone filters level their source** (the darkest and lightest 2% become black and white), so dark pictures still give clear dots and characters.
 - **Changing options** redraws (live kinds update in place where they can). The playground waits 140 ms for sliders to settle.
 
+## Sound
+
+Every kind has a quiet sound of its own (`sounds.ts`), off until the visitor taps the site's speaker button: a bed that fits it (lapping water, wind, crickets, a warm hum, a room tone) and, where the pointer does something, a layer that follows how fast it moves (water swishing, paper rustling, a pencil on the blueprint, tiles clicking as they split). Water drips where you tap; options change it too (rain, wind, drift, time of day, the blurred photo's picture).
+
+- `sound` prop: `on` (default) plays while it's on screen; `preview` plays at half the level and only while `soundActive`, so on the overview only the hovered card is heard (on touch screens, the card in the middle of the screen); `off` for none.
+- Pointer layers marked `live` play only while the background really moves (`data-mode="live"`), so a still makes no sound it isn't showing.
+- The recordings are in `public/sound/lib/backgrounds/`, credited in `public/sound/credits/backgrounds.json` and on `/sounds`. Without the kit (`/sound/kit.js`) it's silent and costs nothing.
+
 ## Files
 
 - `Backdrop.tsx`: the React component. `mount.ts`: the core (`mount(el, …)`, `exportImage(…)`), plain TypeScript. Not named `backdrop.ts`: on Windows that would clash with `Backdrop.tsx`.
 - `kinds.ts`: every kind's name, options, defaults, colours and tier. `kinds/<id>.ts`: its drawing code, loaded on first use. `kinds/shared.ts`: helpers they share.
 - `css-looks.ts`: the CSS kinds' server-rendered looks. `color.ts`: colour helpers.
 - `Playground.tsx` and `BackdropCard.tsx`: the lab's `/backgrounds` pages. Not needed in a project.
+- `sounds.ts`: each kind's sound and the player for it, loaded on first use.
 
 ## Baked images
 
@@ -117,6 +126,8 @@ The baked image is what shows while a kind draws, with no WebGL, and with no Jav
 Copy `src/components/backdrop/`, `src/lib/gl/shader.ts`, `glsl.ts` and `blue-noise.ts`, `src/lib/loop.ts` and `reduced-motion.ts`, and `public/backgrounds/`. It needs `gsap` (the frame loop). Iridescent shapes also needs `three` and `src/lib/gl/view.ts`. Each kind's code is loaded on first use, so a page only downloads the kinds it shows.
 
 Without the baked images, set `fallback={false}`: the kind's base colour shows until it's drawn.
+
+For sound, also copy `src/lib/sound.ts`, `public/sound/kit.js` (loaded once in the layout) and `public/sound/lib/backgrounds/`; without them, or with `sound="off"`, it's silent.
 
 ## Known limits
 

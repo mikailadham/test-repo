@@ -276,5 +276,51 @@
   speed.addEventListener('input', update);
   update();
 </script>
+<!-- lab-sound -->
+<script src="/sound/kit.js" data-button="br"></script>
+<script>
+// Sound (off until the speaker button is tapped): engine and air follow the speed slider; DRS flap clacks.
+(function () {
+  var L = window.LabSound;
+  var speedEl = document.getElementById('speed'), drsBtn = document.getElementById('drsBtn');
+  if (!L || !speedEl || !drsBtn) return;
+  var s = L.scope(), last = performance.now();
+  // Virtual 8-speed gearbox: each gear's top speed (km/h) at 12,000 rpm.
+  var TOP = [110, 140, 170, 200, 235, 270, 305, 345], gear = 1, v = 0, rpmS = 4000;
+  var eng = s.engine({ samples: [
+    { name: 'visualize/v6-engine-low', rpm: 4500 },
+    { name: 'visualize/v6-engine-mid', rpm: 8000 },
+    { name: 'visualize/v6-engine-high', rpm: 11500 }
+  ], rpm: 4000, load: 0.3, gain: 0 });
+  var air = s.loop('visualize/wind-loop', { gain: 0, filter: { type: 'lowpass', freq: 800, q: 0.6 } });
+  function drive(dt, target, drsOpen, duck) {
+    var k = 1 - Math.exp(-dt / 0.9);
+    var accel = (target - v);
+    v += accel * k;
+    var g0 = gear;
+    while (gear < 8 && 12000 * v / TOP[gear - 1] > 11800) gear++;
+    while (gear > 1 && 12000 * v / TOP[gear - 2] < 10500) gear--;
+    if (gear !== g0 && rpmS > 4500) s.play('sprite-stacking/shift', { gain: 0.32, vary: 0.05, throttle: 0.12 });
+    var rpm = Math.max(4000, 12000 * v / TOP[gear - 1]);
+    rpmS += (rpm - rpmS) * Math.min(1, dt * 14);
+    var load = Math.max(0, Math.min(1, 0.3 + accel / 60));
+    eng.set({ rpm: rpmS, load: load, gain: (0.17 + 0.1 * load) * duck }, 0.06);
+    var q = Math.min(1, v / 340);
+    air.set({ gain: 0.32 * q * q * (drsOpen ? 0.8 : 1) * duck, filter: { freq: 500 + 2600 * q * (drsOpen ? 1.25 : 1) } }, 0.1);
+  }
+  function isOpen() { return drsBtn.getAttribute('aria-pressed') === 'true'; }
+  drsBtn.addEventListener('click', function () {
+    s.play('visualize/latch', { gain: 0.55, rate: isOpen() ? 1 : 0.85, vary: 0.03 });
+  });
+  function frame(now) {
+    var dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+    last = now;
+    drive(dt, +speedEl.value || 0, isOpen(), 1);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<!-- /lab-sound -->
 </body>
 </html>

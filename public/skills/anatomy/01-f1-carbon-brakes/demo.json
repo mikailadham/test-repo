@@ -43,5 +43,15 @@
       "source": "The Drive, 2026 article on the redesigned F1 brakes",
       "license": "Facts only"
     }
-  ]
+  ],
+  "sound": {
+    "note": "A V6 engine that follows the car's speed and gear (made in code, pitched live by rpm), wind that grows with speed, gear-change clunks, a brake roar and tyre squeal while the car slows from 330 km/h.",
+    "files": [
+      "anatomy/f1-engine-11500",
+      "anatomy/f1-engine-5500",
+      "anatomy/f1-engine-8500",
+      "anatomy/gear-shift",
+      "anatomy/tyre-squeal"
+    ]
+  }
 }

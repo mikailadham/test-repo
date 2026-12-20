@@ -21,6 +21,8 @@ import { prefersReducedMotion } from '../../lib/reduced-motion';
 import { getLenis } from '../../lib/scroll';
 import { createGLView, webglSupported, type GLView } from '../../lib/gl/view';
 import { createImageAtlas, type ImageAtlas } from '../../lib/gl/atlas';
+import { onFrame } from '../../lib/loop';
+import { soundScope } from '../../lib/sound';
 import './hyperspace-tunnel.css';
 
 export interface TunnelOptions {
@@ -310,6 +312,19 @@ export function mount(el: HTMLElement, options: Partial<TunnelOptions> = {}): Tu
   let phase = '';
   let shownEnd = -1;
 
+  // Sound: a rush that rises in pitch and level with your speed down the tunnel, with air on
+  // top that brightens as the streaks stretch, and a whoosh as you burst out into the light.
+  const sound = soundScope();
+  const rush = sound.loop('components/tunnel-rush', { gain: 0, filter: { type: 'lowpass', freq: 600, q: 0.5 } });
+  const air = sound.loop('components/air-loop', { gain: 0, filter: { type: 'lowpass', freq: 600, q: 0.5 } });
+  let level = 0;
+  let heardAt = -1; // the view stops drawing off screen; the sound stops with it
+  const stopSound = onFrame((time) => {
+    const l = time - heardAt < 0.2 ? level : 0;
+    rush.set({ gain: l * 0.5, rate: 0.6 + l * 0.9, filter: { freq: 350 + l * 3200 } });
+    air.set({ gain: l < 0.15 ? 0 : (l - 0.15) * 0.4, rate: 0.8 + l * 0.6, filter: { freq: 600 + l * 3500 } });
+  });
+
   const view: GLView = createGLView(
     stage,
     {
@@ -469,7 +484,15 @@ export function mount(el: HTMLElement, options: Partial<TunnelOptions> = {}): Tu
           end.style.pointerEvents = endT > 0.5 ? 'auto' : 'none';
         }
         const nextPhase = out < 1 ? 'tunnel' : endT < 1 ? 'exit' : 'end';
+        if (phase === 'tunnel' && nextPhase === 'exit' && speed > 2)
+          sound.play(['components/whoosh-1', 'components/whoosh-2'], {
+            gain: 0.25 + Math.min(0.2, speed / 300),
+            rate: 0.8,
+          });
         if (nextPhase !== phase) el.dataset.phase = phase = nextPhase;
+        // Out in the light the rush dies away.
+        level = out >= 1 ? level * 0.94 : Math.min(1, speed / 70);
+        heardAt = time;
 
         const inLight = out >= 1;
         const moving = speed > 0.01 || Math.abs(lookTo.x - look.x) + Math.abs(lookTo.y - look.y) > 1e-3;
@@ -529,6 +552,8 @@ export function mount(el: HTMLElement, options: Partial<TunnelOptions> = {}): Tu
     destroy() {
       view.destroy();
       atlas.dispose();
+      stopSound();
+      sound.dispose();
       el.removeEventListener('focusin', onFocusIn);
       stage.removeEventListener('pointermove', onPointerMove);
       el.classList.remove('ht--gl');

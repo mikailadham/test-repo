@@ -206,5 +206,28 @@
   }
   requestAnimationFrame(t => { last = t; tick(t); });
 </script>
+<script src="/sound/kit.js" data-button="br"></script>
+<script>
+/* Sound (the components lab kit, /sound/kit.js): silent until the speaker button is tapped, and nothing loads before that.
+   The skill's version of this demo uses the same recordings for the same events. */
+(() => {
+  if (!window.LabSound) return;
+  const snd = LabSound.scope();
+  // The sambal sizzles louder the more of it there is.
+  const sizzle = snd.loop("anima/sizzle", { gain: 0 });
+  // Each impulse on the nerve line is a soft tick, as it crosses the middle of the drawing.
+  let lastSpike = null, frame = 0;
+  const tick = () => {
+    frame = 0;
+    if (!LabSound.on) return;
+    sizzle.set({ gain: 0.07 * level }, 0.3);
+    const k = level ? Math.floor((3 * phase + Math.PI / 2 - 7) / (2 * Math.PI)) : null;
+    if (k !== null && lastSpike !== null && k > lastSpike) snd.play("anima/tick", { gain: 0.3, rate: 0.7, vary: 0.06, filter: { type: "lowpass", freq: 2600 } });
+    lastSpike = k;
+    frame = requestAnimationFrame(tick);
+  };
+  LabSound.onChange((on) => { if (on && !frame) frame = requestAnimationFrame(tick); });
+})();
+</script>
 </body>
 </html>

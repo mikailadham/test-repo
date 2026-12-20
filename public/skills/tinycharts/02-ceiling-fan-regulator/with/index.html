@@ -1226,3 +1226,35 @@ const LOGIC = Object.fromEntries(Object.entries(LOGICDATA).map(([k,v]) => [k,{..
 })();
 
 </script>
+<script src="/sound/kit.js" data-button="tr"></script>
+<script>
+/* Sound for the components lab (/sound/kit.js), added after the Tinycharts page above and separate from it: silent until the
+   speaker button is tapped, and nothing loads before that. It only reads the drawing (the knob and speed bars, the flying
+   papers); the sheet's own code is unchanged. A recorded fan follows the speed, blades whoosh, the knob clicks, papers flutter. */
+(() => {
+  if (!window.LabSound) return;
+  const snd = LabSound.scope(), byId = (id) => document.getElementById(id);
+  const fan = snd.engine({ samples: [{ name: "tinycharts/fan", rpm: 320 }], rpm: 0, load: 0.3, gain: 0 });
+  const whoosh = snd.noise({ color: "pink", gain: 0, filter: { type: "bandpass", freq: 420, q: 0.7 } });
+  const bar = (id) => (byId(id) ? +byId(id).getAttribute("width") || 0 : 0) / 196;
+  let knob = null, flying = false, angle = 0, last = 0, frame = 0;
+  const tick = (now) => {
+    frame = 0;
+    if (!LabSound.on) return;
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+    const k = Math.round(bar("mK") * 5), v = Math.max(0, Math.min(1, bar("mB")));
+    if (knob !== null && k !== knob) snd.play("tinycharts/detent", { gain: 0.6, vary: 0.04 });
+    knob = k;
+    const f = byId("flyer"), fl = !!f && f.style.display !== "none";
+    if (fl && !flying) snd.play("tinycharts/papers", { gain: 0.6 });
+    flying = fl;
+    fan.set({ rpm: v > 0.02 ? 320 * v : 0, gain: 0.4 * Math.pow(v, 0.6), load: 0.2 + 0.5 * v });
+    angle = (angle + v * 15.7 * dt) % (2 * Math.PI);
+    const pass = Math.pow(0.5 + 0.5 * Math.cos(3 * angle), 4);   // three blades
+    whoosh.set({ gain: 0.05 * v * (0.3 + 0.7 * pass) }, 0.02);
+    frame = requestAnimationFrame(tick);
+  };
+  LabSound.onChange((on) => { if (on && !frame) { last = 0; frame = requestAnimationFrame(tick); } });
+})();
+</script>
+

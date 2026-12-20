@@ -175,5 +175,72 @@ label(5.3, 14.35, "5 m", "sm", "start");
 add("path", { d: `M${X(23)} ${Y(13.8)} l 8 22 l -8 -6 l -8 6 z`, fill: "#222" });
 label(23.6, 14.4, "N", "lbl", "start");
 </script>
+<style>.lab-sound-btn svg { min-width: 0; } /* this page sizes every svg; keep the speaker icon small */</style>
+<script src="/sound/kit.js" data-button="br"></script>
+<script>
+// Sound (components lab kit, /sound/kit.js): silent until the speaker button is tapped. Mamak room tone with
+// plates and glasses now and then; click a labelled area to hear it (wok, sinks, teh tarik, cashier, big screen).
+(function () {
+  if (!window.LabSound) return;
+  const snd = LabSound.scope();
+  (function () {
+      // A mamak at night: a room-tone bed with plates and glasses clinking now and then. Each area has its own
+      // sound: the kitchen wok sizzles, the sinks run, the teh tarik pours, the cashier counts coins, the big
+      // screen's crowd cheers, the road hums with traffic.
+      const room = snd.loop('seecode/mamak-room', { gain: 0.22 });
+      const LOOPS = {
+        sizzle: snd.loop('seecode/wok-sizzle', { gain: 0 }),
+        tap: snd.loop('seecode/tea-pour', { gain: 0, rate: 0.78, filter: { type: 'lowpass', freq: 2600 } }),
+        pour: snd.loop('seecode/tea-pour', { gain: 0 }),
+        street: snd.noise({ color: 'brown', gain: 0, filter: { type: 'lowpass', freq: 420 } }),
+      };
+      const MAX = { sizzle: 0.42, tap: 0.3, pour: 0.4, street: 0.32, room: 0.42 };
+      const ZONE = {
+        room0: { loops: ['sizzle'], shots: [['seecode/pot-clank', 0, 0.6], ['seecode/ladle', 0.28, 0.6]] },
+        room1: { shots: [['seecode/door', 0, 0.7]] },
+        room2: { loops: ['tap'], shots: [['seecode/dishes-1', 0, 0.6], ['seecode/dishes-2', 0.4, 0.5]] },
+        room3: { shots: [['seecode/door', 0, 0.6], ['seecode/toilet-flush', 0.35, 0.55]] },
+        room4: { loops: ['room'], shots: [['seecode/dishes-2', 0, 0.55], ['seecode/glass-clink', 0.3, 0.5]] },
+        room5: { loops: ['street'], shots: [['seecode/glass-clink', 0, 0.45]] },
+        room6: { shots: [['seecode/door', 0, 0.6]] },
+        room7: { loops: ['street'], shots: [['seecode/car-idle', 0, 0.35, { duration: 2.4, fadeOut: 1.2 }]] },
+        b4: { shots: [['seecode/ladle', 0, 0.7], ['seecode/dishes-1', 0.3, 0.45]] },
+        b5: { loops: ['sizzle'], shots: [['seecode/dough-slap', 0, 0.7], ['seecode/dough-slap', 0.32, 0.6], ['seecode/dough-slap', 0.6, 0.7]] },
+        b6: { loops: ['pour'], shots: [['seecode/glass-clink', 0, 0.5]] },
+        b7: { shots: [['seecode/coins', 0, 0.7]] },
+        b8: { shots: [['seecode/crowd-cheer', 0, 0.45, { duration: 4, fadeOut: 1.5 }]] },
+        b9: { loops: ['tap'], shots: [['seecode/dishes-1', 0.2, 0.5]] },
+      };
+      let hovered = null, focused = null;
+      const mix = () => {
+        const want = { sizzle: 0, tap: 0, pour: 0, street: 0, room: 0 };
+        [[hovered, 0.55], [focused, 1]].forEach(([id, k]) => ((ZONE[id] || {}).loops || []).forEach((l) => { want[l] = Math.max(want[l], k); }));
+        for (const l in LOOPS) LOOPS[l].set({ gain: want[l] * MAX[l] }, 0.4);
+        room.set({ gain: 0.22 + want.room * (MAX.room - 0.22) }, 0.4);
+      };
+      const shots = (id, k) => ((ZONE[id] || {}).shots || []).forEach(([name, delay, gain, extra]) => snd.play(name, Object.assign({ gain: gain * k, delay, vary: 0.05 }, extra || {})));
+      // Plates and glasses now and then, from somewhere in the room.
+      const life = ['seecode/dishes-1', 'seecode/dishes-2', 'seecode/glass-clink'];
+      (function clink() {
+        if (!document.hidden) snd.play(life, { gain: 0.12 + Math.random() * 0.12, vary: 0.08, pan: Math.random() * 1.2 - 0.6, filter: { type: 'lowpass', freq: 3200 } });
+        setTimeout(clink, 4000 + Math.random() * 5000);
+      })();
+      // The plan's labels, matched by their words.
+      const WORDS = [[/roti/i, 'b5'], [/teh tarik|drinks/i, 'b6'], [/cashier/i, 'b7'], [/nasi kandar|lauk/i, 'b4'], [/sink/i, 'b9'], [/tv|screen/i, 'b8'], [/kitchen|wok|tandoor|prep/i, 'room0'], [/store|chillers/i, 'room1'], [/dish/i, 'room2'], [/toilet/i, 'room3'], [/dining|tables(?! \()/i, 'room4'], [/five-foot|roadside/i, 'room5'], [/back lane/i, 'room6'], [/road/i, 'room7']];
+      const zoneOf = (t) => { const w = WORDS.find(([re]) => re.test(t)); return w ? w[1] : null; };
+      const svg = document.getElementById('plan');
+      if (!svg) return;
+      let timer = 0;
+      svg.addEventListener('click', (e) => {
+        const t = e.target.closest('text');
+        const id = t && zoneOf(t.textContent);
+        if (!id) return;
+        focused = id; mix(); shots(id, 1);
+        clearTimeout(timer);
+        timer = setTimeout(() => { focused = null; mix(); }, 6000);
+      });
+    })();
+})();
+</script>
 </body>
 </html>

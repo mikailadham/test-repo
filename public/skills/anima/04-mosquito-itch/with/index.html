@@ -243,7 +243,7 @@ body{margin:0;background:var(--anatomy-page);color:var(--anatomy-text);font:14px
 </ul>
 <p><strong>What was simplified.</strong> Histamine is only one of the mediators a mast cell releases, and the delayed papule is a cell-mediated reaction in which histamine plays little part. The wheal and the papule are drawn as single smooth curves; real bites vary from person to person, from species to species, and from bite to bite. Nothing in the figure is drawn to scale: a mosquito's stylets are about as thick as a hair, the stratum corneum is a few hundredths of a millimetre deep, and a mast cell would be invisible at this magnification. Severe or spreading reactions, and bites that bring fever, are a matter for a doctor.</p>
 <p>For education only. This figure is not medical advice.</p>
-</footer></main><script type="module">
+</footer></main><script src="/sound/kit.js" data-button="tr"></script><script type="module">
 const model = function model(minutes, stage) {
   const t = Math.max(0, minutes);
   const imm = stage === 3 || stage === 4 ? 1 : 0;          // the immediate wheal happens
@@ -458,4 +458,33 @@ publish();
 still();
 start();
 
+
+/* Sound (the components lab kit, /sound/kit.js): silent until the speaker button is tapped, and nothing loads before that.
+   The plain version of this demo uses the same recordings for the same events. */
+if (window.LabSound) {
+  const snd = LabSound.scope();
+  const whine = snd.loop("anima/mosquito", { gain: 0 });
+  let seenPhase = null, nextScratch = 0, sndFrame = 0;
+  const sndTick = (now) => {
+    sndFrame = 0;
+    if (!LabSound.on) return;
+    const live = playing && visible;
+    // the mast cells burst: a few soft pops
+    if (M.phase !== seenPhase) {
+      if (live && seenPhase !== null && M.phase.startsWith("mast cells firing"))
+        for (let k = 0; k < 4; k++) snd.play("anima/pop", { gain: 0.32, rate: 1.1 + k * 0.08, vary: 0.05, delay: 0.1 + k * 0.13, pan: (k - 1.5) * 0.2 });
+      seenPhase = M.phase;
+    }
+    // She whines while she is there, and leaves when she has fed.
+    whine.set({ gain: live ? 0.26 * sm.feed : 0 }, 0.25);
+    // Scratching when the itch is up: strokes come quicker and harder as it peaks.
+    const itch = live ? sm.itch : 0;
+    if (itch > 0.15 && now >= nextScratch) {
+      snd.play(["anima/scratch-1", "anima/scratch-2"], { gain: 0.15 + 0.35 * itch, rate: 1.1 + Math.random() * 0.3, duration: 0.32, fadeOut: 0.08 });
+      nextScratch = now + (900 - 520 * itch) * (0.8 + Math.random() * 0.4);
+    }
+    sndFrame = requestAnimationFrame(sndTick);
+  };
+  LabSound.onChange((on) => { if (on && !sndFrame) { seenPhase = null; sndFrame = requestAnimationFrame(sndTick); } });
+}
 </script></body></html>

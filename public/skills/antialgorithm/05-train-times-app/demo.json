@@ -17,6 +17,17 @@
   },
   "difference": "The skill named the default first: a template shell with a greeting, search, a '3 min' card, a list, a tab bar and an obvious arrival name. It shaped the screen around the question a commuter asks while still walking to the station, 'will I make it, and should I run?'. A rolled visual seed (spreadsheet chart, seen from far below, typewriter type) gave the look: the columns hang from the platform, solid, hatched or dashed fills show the state, and the background is the KL sky at that hour.",
   "interaction": "Tap the two direction buttons. The columns shrink as the trains come in, and the verdict changes as they pass. It opens at 7:43am, during the morning rush, when trains every 3 minutes mean you never need to run. Remove ?at=0743 from the address to follow the real time in KL; the background changes with the hour.",
+  "sound": {
+    "note": "A two-tone platform chime as the next train is due, then the train runs in, brakes and stops with a hiss of air; the direction buttons and the verdict click as they change. On the plain screen this happens when the big countdown reaches 0; the train itself is made in code.",
+    "files": [
+      "antialgorithm/brake-hiss",
+      "antialgorithm/station-chime",
+      "antialgorithm/train-arrive",
+      "antialgorithm/ui-click",
+      "antialgorithm/ui-tick",
+      "antialgorithm/ui-toggle"
+    ]
+  },
   "credits": [
     {
       "what": "Inter font (without/fonts)",

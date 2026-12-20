@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
 import { onceInView } from '../../lib/in-view';
 import { prefersReducedMotion } from '../../lib/reduced-motion';
+import { soundScope } from '../../lib/sound';
 import './dot-matrix-reveal.css';
 
 export interface DotMatrixRevealOptions {
@@ -51,6 +52,20 @@ interface Grid {
   size: Float32Array; // 0–1 per cell
   delay: Float32Array;
   buckets: Map<string, number[]>; // fill colour → cell indices
+  /** Start times of the dots that show, sorted, for the sound. */
+  starts: Float32Array;
+}
+
+/** How many of the sorted values are <= x. */
+function countUpTo(sorted: Float32Array, x: number) {
+  let lo = 0;
+  let hi = sorted.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (sorted[mid] <= x) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
 }
 
 function easeOutBack(t: number) {
@@ -85,6 +100,23 @@ export function mount(el: HTMLElement, options: Partial<DotMatrixRevealOptions> 
   let destroyed = false;
   let width = 0;
   let height = 0;
+
+  // Sound: a soft ticking that sweeps with the wave, denser where more dots pop up at once.
+  const sound = soundScope();
+  const TICKS = ['components/tick-1', 'components/tick-2'];
+  let lastTick = 0;
+  let heard = 0; // progress the ticks have covered
+  function ticks(p: number) {
+    if (!grid || !grid.starts.length) return;
+    const now = performance.now();
+    if (now - lastTick < 34) return;
+    const born = countUpTo(grid.starts, p) - countUpTo(grid.starts, heard);
+    heard = p;
+    if (born <= 0) return;
+    lastTick = now;
+    const share = Math.min(1, born / (grid.starts.length * 0.035));
+    sound.play(TICKS, { gain: 0.05 + 0.2 * share, rate: 1.1 + share * 0.5, vary: 0.2, varyGain: 0.3 });
+  }
 
   /** Draw the source at grid resolution and read one brightness + colour per cell. */
   function sample(): Grid {
@@ -188,7 +220,8 @@ export function mount(el: HTMLElement, options: Partial<DotMatrixRevealOptions> 
       if (!list) buckets.set(fill, (list = []));
       list.push(i);
     }
-    return { cols, rows, size, delay, buckets };
+    const starts = Float32Array.from(delay.filter((_, i) => size[i] > 0)).sort();
+    return { cols, rows, size, delay, buckets, starts };
   }
 
   function resizeCanvas() {
@@ -237,6 +270,7 @@ export function mount(el: HTMLElement, options: Partial<DotMatrixRevealOptions> 
     if (!grid || destroyed) return;
     tween?.kill();
     progress = 0;
+    heard = 0;
     showSource(false, false);
     draw();
     const state = { p: 0 };
@@ -247,6 +281,7 @@ export function mount(el: HTMLElement, options: Partial<DotMatrixRevealOptions> 
       onUpdate: () => {
         progress = state.p;
         draw();
+        ticks(progress);
       },
       onComplete: () => {
         tween = null;
@@ -308,6 +343,7 @@ export function mount(el: HTMLElement, options: Partial<DotMatrixRevealOptions> 
       gsap.killTweensOf([source, canvas]);
       gsap.set(source, { clearProps: 'opacity' });
       canvas.remove();
+      sound.dispose();
       delete el.dataset.mounted;
     },
   };

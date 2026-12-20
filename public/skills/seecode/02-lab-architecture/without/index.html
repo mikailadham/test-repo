@@ -165,5 +165,14 @@
     <div><b>Tests</b><code>npm test</code> builds the site, starts <code>astro preview</code> and runs Playwright against it in a desktop and a phone profile.</div>
   </div>
 </div>
+<style>.lab-sound-btn svg { min-width: 0; } /* this page sizes every svg; keep the speaker icon small */</style>
+<script src="/sound/kit.js" data-button="br"></script>
+<script>
+// Sound (components lab kit, /sound/kit.js): silent until the speaker button is tapped. A soft server-room hum.
+(function () {
+  if (!window.LabSound) return;
+  LabSound.scope().loop('seecode/server-hum', { gain: 0.1 });
+})();
+</script>
 </body>
 </html>

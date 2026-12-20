@@ -3,6 +3,7 @@ import { SplitText } from 'gsap/SplitText';
 import { onFrame } from '../../lib/loop';
 import { onceInView } from '../../lib/in-view';
 import { prefersReducedMotion } from '../../lib/reduced-motion';
+import { soundScope } from '../../lib/sound';
 import './floral-scramble.css';
 
 gsap.registerPlugin(SplitText);
@@ -85,6 +86,10 @@ export function mount(el: HTMLElement, options: Partial<FloralScrambleOptions> =
   }
 
   ensureShapes();
+  // Sound: a light petal rustle while letters swap flowers and settle. Silent until the visitor turns sound on.
+  const sound = soundScope();
+  const PETALS = ['components/petal-1', 'components/petal-2', 'components/petal-3'];
+  let lastRustle = 0;
   const textColor = getComputedStyle(el).color;
   const colors = opts.colors?.length ? opts.colors : [textColor];
 
@@ -121,10 +126,15 @@ export function mount(el: HTMLElement, options: Partial<FloralScrambleOptions> =
     }
   }
 
+  let changes = 0; // letters that changed this frame, for the rustle
+  let settled = 0;
+
   function setState(i: number, state: CharState, variant = -1) {
     const char = chars[i];
     const flower = flowers[i];
     if (states[i] === state && variants[i] === variant) return;
+    if (state !== 'hidden') changes++;
+    if (state === 'text' && states[i] === 'flower') settled++;
     states[i] = state;
     variants[i] = variant;
     char.dataset.fs = state;
@@ -136,9 +146,25 @@ export function mount(el: HTMLElement, options: Partial<FloralScrambleOptions> =
     }
   }
 
+  function rustle() {
+    const now = performance.now();
+    if (!changes || now - lastRustle < 65) return;
+    lastRustle = now;
+    // Busier when many letters change at once, a little brighter as they settle into text.
+    const busy = Math.min(1, changes / 6);
+    sound.play(PETALS, {
+      gain: 0.08 + 0.2 * busy + (settled ? 0.06 : 0),
+      rate: settled ? 1.35 : 1.15,
+      vary: 0.18,
+      varyGain: 0.3,
+      pan: (Math.random() - 0.5) * 0.4,
+    });
+  }
+
   function tick() {
     const t = (performance.now() - startTime) / 1000;
     let done = true;
+    changes = settled = 0;
     for (let i = 0; i < n; i++) {
       const start = startAt[i];
       const end = start + opts.scrambleTime;
@@ -151,6 +177,7 @@ export function mount(el: HTMLElement, options: Partial<FloralScrambleOptions> =
         setState(i, 'text');
       }
     }
+    rustle();
     if (done) {
       stopFrame?.();
       stopFrame = null;
@@ -187,6 +214,7 @@ export function mount(el: HTMLElement, options: Partial<FloralScrambleOptions> =
       stopFrame = null;
       el.removeEventListener('pointerenter', onEnter);
       split.revert();
+      sound.dispose();
       delete el.dataset.mounted;
     },
   };

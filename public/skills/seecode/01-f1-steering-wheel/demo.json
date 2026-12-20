@@ -38,5 +38,20 @@
       "source": "https://github.com/mattdesl/gifenc, https://github.com/Vanilagy/mp4-muxer, https://github.com/Vanilagy/webm-muxer",
       "license": "MIT"
     }
-  ]
+  ],
+  "sound": {
+    "note": "Each part makes its own noise when you pick it: button clicks and rotary detents, paddle clacks, the display's chirps, a carbon knock and the hub latch; parts clack as the wheel assembles, collapses or explodes.",
+    "files": [
+      "seecode/button-click",
+      "seecode/carbon-tap",
+      "seecode/hub-latch",
+      "seecode/paddle-clack",
+      "seecode/part-land",
+      "seecode/rotary-detent",
+      "seecode/screen-beep",
+      "seecode/ui-click",
+      "seecode/ui-close",
+      "seecode/ui-open"
+    ]
+  }
 }

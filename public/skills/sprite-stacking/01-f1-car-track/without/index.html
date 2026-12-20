@@ -326,5 +326,59 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 </script>
+<!-- lab-sound -->
+<script src="/sound/kit.js" data-button="tr"></script>
+<script>
+// Sound (off until the speaker button is tapped): the engine follows the car's speed and throttle through eight gears; tyres squeal in hard corners and under heavy braking; grass rumbles.
+(function () {
+  // After a mouse or touch tap on the speaker button, give the keys back to the demo (keyboard users keep focus).
+  document.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('.lab-sound-btn'); if (b && e.detail > 0) b.blur(); }, true);
+  var L = window.LabSound;
+  if (!L || typeof car === 'undefined' || typeof keys === 'undefined') return;
+  var s = L.scope(), last = performance.now();
+  var TOP = [110, 140, 170, 200, 235, 270, 305, 345], gear = 1;
+  var eng = s.engine({ samples: [
+    { name: 'visualize/v6-engine-low', rpm: 4500 },
+    { name: 'visualize/v6-engine-mid', rpm: 8000 },
+    { name: 'visualize/v6-engine-high', rpm: 11500 }
+  ], rpm: 4000, load: 0.2, gain: 0 });
+  var squeal = s.loop('sprite-stacking/tyre-squeal', { gain: 0 });
+  var dirt = s.noise({ color: 'brown', gain: 0, filter: { type: 'lowpass', freq: 500, q: 0.7 } });
+  var air = s.noise({ color: 'pink', gain: 0, filter: { type: 'bandpass', freq: 1200, q: 0.4 } });
+  var rpmS = 4000, loadS = 0.2, sq = 0, dr = 0, lastGear = 0;
+  // o: rpm, load 0..1, gear, kmh, slip 0..1, ground 0 tarmac / 1 grass / 2 gravel
+  function carSound(dt, o) {
+    rpmS += (o.rpm - rpmS) * Math.min(1, dt * 12);
+    loadS += (o.load - loadS) * Math.min(1, dt * 8);
+    if (lastGear && o.gear !== lastGear && o.kmh > 15) s.play('sprite-stacking/shift', { gain: 0.3, vary: 0.05, throttle: 0.12 });
+    lastGear = o.gear;
+    eng.set({ rpm: rpmS, load: loadS, gain: 0.2 + 0.14 * loadS }, 0.05);
+    sq += ((o.ground ? 0 : o.slip) - sq) * Math.min(1, dt * 10);
+    squeal.set({ gain: 0.42 * sq, rate: 0.9 + 0.2 * Math.min(1, o.kmh / 250) }, 0.05);
+    var d = o.ground ? Math.min(1, o.kmh / 120) : 0;
+    dr += (d - dr) * Math.min(1, dt * 8);
+    dirt.set({ gain: (o.ground === 2 ? 0.55 : 0.3) * dr, filter: { freq: o.ground === 2 ? 900 : 450 } }, 0.05);
+    var q = Math.min(1, o.kmh / 340);
+    air.set({ gain: 0.12 * q * q, filter: { freq: 700 + 1500 * q } }, 0.1);
+  }
+  var hud = document.getElementById('hud');
+  function frame(now) {
+    var dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+    last = now;
+    var kmh = Math.abs(car.v) * 2.2;
+    while (gear < 8 && 12000 * kmh / TOP[gear - 1] > 11800) gear++;
+    while (gear > 1 && 12000 * kmh / TOP[gear - 2] < 10500) gear--;
+    var rpm = Math.max(4000, 12000 * kmh / TOP[gear - 1]);
+    var load = keys.up ? 1 : keys.down ? 0.05 : 0.2;
+    var off = hud && /OFF TRACK/.test(hud.textContent);
+    var slip = Math.max(0, Math.min(1, (Math.abs(car.steer) - 0.55) * 2.5)) * Math.min(1, Math.max(0, (kmh - 150) / 100));
+    if (keys.down && car.v > 0 && kmh > 180) slip = Math.max(slip, 0.6);
+    carSound(dt, { rpm: rpm, load: load, gear: gear, kmh: kmh, slip: slip, ground: off ? 1 : 0 });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<!-- /lab-sound -->
 </body>
 </html>

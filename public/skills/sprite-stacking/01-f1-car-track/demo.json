@@ -28,5 +28,16 @@
       "source": "https://github.com/danielwh2/sprite-stacking (skills/sprite-stacking/scripts)",
       "license": "MIT, (c) 2026 Daniel White"
     }
-  ]
+  ],
+  "sound": {
+    "note": "The engine follows the car's speed, gear and throttle and blips on the grid while the start lights beep on; tyres squeal when the car slides or brakes hard, and grass and gravel rumble under it.",
+    "files": [
+      "sprite-stacking/shift",
+      "sprite-stacking/tyre-squeal",
+      "visualize/remote-beep",
+      "visualize/v6-engine-high",
+      "visualize/v6-engine-low",
+      "visualize/v6-engine-mid"
+    ]
+  }
 }

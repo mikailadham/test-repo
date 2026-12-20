@@ -1644,5 +1644,82 @@ path.it-floor{fill:var(--sc-ink);fill-opacity:.04;stroke:var(--sc-ink);stroke-op
   window.SeeCode = { replay, setLive, setFocus, startJourney, route, reach, frame, resetView, standaloneSvg, doExport, bakeFrame, exportPlan };
 })();
 </script>
+<script src="/sound/kit.js" data-button="br"></script>
+<script>
+// Sound (components lab kit, /sound/kit.js): silent until the speaker button is tapped. A server-room hum; arrows type themselves in.
+(function () {
+  if (!window.LabSound) return;
+  const svg = document.querySelector('.sc-figure .sc-svg');
+  if (!svg) return;
+  const snd = LabSound.scope();
+  const page = (function () {
+    // A soft server-room hum under everything; each arrow drawing in is typed out on a keyboard, each node and
+    // route hop ticks.
+    snd.loop('seecode/server-hum', { gain: 0.1 });
+    const keys = ['seecode/key-1', 'seecode/key-2', 'seecode/key-3', 'seecode/key-4'];
+    const type = (n, gain) => { let t = 0; for (let i = 0; i < n; i++) { snd.play(keys, { gain: gain * (0.8 + 0.4 * Math.random()), vary: 0.05, delay: t }); t += 0.06 + Math.random() * 0.05; } };
+    return {
+      arrive(el, anim) {
+        if (anim !== 'sc-draw') return;
+        type(3 + Math.floor(Math.random() * 3), 0.5);
+        if (el.classList.contains('ek-primary')) snd.play('seecode/ui-tick', { gain: 0.35, delay: 0.5 });
+      },
+      step(add, drop) {
+        const edges = add.filter((e) => e.hasAttribute('data-sc-edge')).length, nodes = add.filter((e) => e.hasAttribute('data-sc-node')).length;
+        if (edges) type(4, 0.5);
+        if (nodes) snd.play('seecode/ui-tick', { gain: 0.45, delay: edges ? 0.3 : 0 });
+        if (!edges && !nodes && drop) snd.play('seecode/ui-tick', { gain: 0.25, rate: 0.8 });
+      },
+      hover() { snd.play(keys, { gain: 0.18, vary: 0.05, throttle: 120 }); },
+      select(id) { if (id) type(2, 0.45); },
+      hop() { snd.play('seecode/ui-tick', { gain: 0.3, vary: 0.05, throttle: 80 }); },
+    };
+  })();
+  // Watch it assemble / Replay: each stepped element sounds as its CSS animation starts (or, for lifted parts, lands).
+  svg.addEventListener('animationstart', (e) => {
+    const el = e.target.closest('[data-sc-step]');
+    if (el && page.arrive) page.arrive(el, e.animationName, e.target);
+    if (e.animationName === 'sc-ftok' && page.hop) page.hop();
+  });
+  svg.addEventListener('animationend', (e) => {
+    const el = e.target.closest('[data-sc-step]');
+    if (el && page.land) page.land(el, e.animationName);
+  });
+  // Stepping with ◀ ▶ (or the arrow keys): the elements that gain or lose .is-shown.
+  let batch = null;
+  new MutationObserver((recs) => {
+    for (const r of recs) {
+      const el = r.target;
+      if (!el.hasAttribute('data-sc-step')) continue;
+      const was = (' ' + (r.oldValue || '') + ' ').includes(' is-shown '), now = el.classList.contains('is-shown');
+      if (was === now) continue;
+      if (!batch) {
+        batch = { add: [], drop: 0 };
+        queueMicrotask(() => { const b = batch; batch = null; if (page.step) page.step(b.add, b.drop); });
+      }
+      if (now) batch.add.push(el); else batch.drop++;
+    }
+  }).observe(svg, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+  // Nodes: hovering previews a node, clicking opens its passport.
+  svg.querySelectorAll('[data-sc-node]').forEach((n) => {
+    const id = n.getAttribute('data-sc-node');
+    n.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch' && page.hover) page.hover(id, n); });
+    n.addEventListener('pointerleave', () => { if (page.leave) page.leave(id, n); });
+    n.addEventListener('click', () => setTimeout(() => { if (page.select) page.select(n.classList.contains('is-current') ? id : null, id); }, 0));
+  });
+  // Toolbar buttons, and the passport panel opening and closing.
+  document.querySelectorAll('.sc-bar button').forEach((b) => b.addEventListener('click', () => snd.play('seecode/ui-click', { gain: 0.35, vary: 0.05 })));
+  const panel = document.querySelector('.sc-panel');
+  if (panel) {
+    let open = !panel.hidden;
+    new MutationObserver(() => {
+      if (panel.hidden === !open) return;
+      open = !panel.hidden;
+      snd.play(open ? 'seecode/ui-open' : 'seecode/ui-close', { gain: 0.3, vary: 0.03 });
+      if (!open && page.select) page.select(null, null);
+    }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+  }
+})();
+</script>
 </body>
 </html>

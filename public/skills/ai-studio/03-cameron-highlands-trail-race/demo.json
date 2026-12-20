@@ -17,6 +17,23 @@
   },
   "difference": "Without draws the course in a sticky map panel; with wraps it in a layered sunrise hero, a race-day reel and a contour-map course with leg-by-leg copy.",
   "interaction": "Scroll",
+  "sound": {
+    "note": "Wind and birdsong on the mountain, a stream near the river crossing, footsteps on gravel that follow the kilometres as the course draws itself, and a bell at each checkpoint. Buttons click and sections arrive with a soft whoosh.",
+    "files": [
+      "ai-studio/confirm",
+      "ai-studio/cowbell",
+      "ai-studio/forest-birds",
+      "ai-studio/step-trail-a",
+      "ai-studio/step-trail-b",
+      "ai-studio/step-trail-c",
+      "ai-studio/step-trail-d",
+      "ai-studio/stream",
+      "ai-studio/ui-click",
+      "ai-studio/ui-tick",
+      "ai-studio/whoosh",
+      "ai-studio/wind"
+    ]
+  },
   "credits": [
     {
       "what": "Fonts (without): Oswald, Inter",

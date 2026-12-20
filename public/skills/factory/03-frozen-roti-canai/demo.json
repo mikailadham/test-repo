@@ -17,6 +17,27 @@
   },
   "difference": "Plain Claude explained the steps and multiplied 20,000 by 85 g. The skill sizes and runs the line: at 10,000 an hour per make-up line it needs three of them, and the simulation shows the spiral freezer and the carton robots both topping out at 24,000 an hour, so a second freezer on its own gains nothing.",
   "interaction": "Drag to orbit and scroll to zoom. The HUD shows throughput over the last 4 production hours against the target, takt, WIP, lead time, the bottleneck and one bar per station (busy, blocked, starved, down). Click a station on the floor or in the list to open the inspector: change the number of machines with minus and plus, drag the cycle-time and buffer sliders, read the sizing formula, and get a 3-day forecast from the same simulation. The speed buttons at the bottom left change how fast production time runs. Try this: add a second Spiral freezer. The forecast stays at about 384,000 a day because Carton + palletise takes over; add a third carton robot as well and it rises to about 421,000, with Press + film as the new limit.",
+  "sound": {
+    "note": "The dough mixers tumble, the sheeting and coiling rollers and the spiral freezer fans run, each pressed disc thumps, each pack is sealed and the carton robot whirrs and sets a box down; the metal detector beeps and a reject is blown off with a puff of air. In 3D these follow the simulation and its speed (with an alarm and a stop clunk for breakdowns); on the schematic a press stroke plays as each piece reaches Coil & press and a seal with the pack counter.",
+    "files": [
+      "factory/hall",
+      "factory/conveyor",
+      "factory/drum",
+      "factory/motor",
+      "factory/fan",
+      "factory/press",
+      "factory/seal",
+      "factory/beep",
+      "factory/puff",
+      "factory/servo",
+      "factory/box",
+      "factory/clunk",
+      "factory/clank",
+      "factory/alarm",
+      "factory/click",
+      "factory/tick"
+    ]
+  },
   "credits": [
     {
       "what": "Factory skill: page runtime, discrete-event simulation engine, 3D machine kit, build and check scripts (all inlined into with/index.html by its build script)",

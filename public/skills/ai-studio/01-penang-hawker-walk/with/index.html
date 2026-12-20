@@ -19,5 +19,124 @@
   </head>
   <body>
     <div id="root"></div>
+<!-- lab-sound -->
+<script src="/sound/kit.js"></script>
+<script>
+/* Sound for this demo. Nothing loads or plays until the speaker button is tapped (see /sound/kit.js). */
+(function () {
+  var L = window.LabSound;
+  if (!L) return;
+  L.button({ corner: 'br', y: 96 });
+  // Shared bits: hover ticks, clicks, form sounds and a soft whoosh as each section reaches the middle of the screen.
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function ramp(a, b, v) { return clamp((v - a) / (b - a), 0, 1); }
+  function prog(el) {
+    var r = el.getBoundingClientRect(), vh = innerHeight;
+    return { p: clamp(-r.top / Math.max(1, r.height - vh), 0, 1), on: r.bottom > 0 && r.top < vh, r: r };
+  }
+  function ui(s, o) {
+    var hover = o.hover || 'a[href],button,summary,select,[role="button"],input[type="submit"]';
+    var press = o.press || 'a[href],button,summary,[role="button"],input[type="submit"]';
+    var over = null;
+    document.addEventListener('pointerover', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      var t = e.target && e.target.closest ? e.target.closest(hover) : null;
+      if (t === over) return;
+      over = t;
+      if (t && !t.hasAttribute('data-lab-sound')) s.play(o.tick, { gain: o.tickGain || 0.1, vary: 0.08, throttle: 45 });
+    }, true);
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest(press) : null;
+      if (!t || t.hasAttribute('data-lab-sound')) return;
+      if (o.onPress && o.onPress(t) === false) return;
+      s.play(o.click, { gain: o.clickGain || 0.3, vary: 0.05, throttle: 40 });
+    }, true);
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t && t.matches && t.matches('select,input[type="date"],input[type="checkbox"],input[type="radio"]')) s.play(o.click, { gain: 0.22, vary: 0.05 });
+    }, true);
+    if (o.confirm) document.addEventListener('submit', function () { s.play(o.confirm, { gain: o.confirmGain || 0.32, delay: 0.05 }); }, true);
+    if (o.whoosh && o.sections && 'IntersectionObserver' in window) {
+      var last = null, lastT = 0, seen = [];
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (en) {
+          if (!en.isIntersecting || en.target === last) return;
+          var t = performance.now();
+          last = en.target;
+          if (t - lastT < 700) return;
+          lastT = t;
+          s.play(o.whoosh, { gain: o.whooshGain || 0.12, vary: 0.06 });
+        });
+      }, { rootMargin: '-48% 0px -48% 0px', threshold: 0 });
+      // React pages render after this script runs, so look for the sections until they are all there.
+      var tries = 0;
+      (function find() {
+        document.querySelectorAll(o.sections).forEach(function (el) {
+          if (seen.indexOf(el) < 0) { seen.push(el); io.observe(el); }
+        });
+        if (++tries < 40) setTimeout(find, 250);
+      })();
+    }
+  }
+  var s = L.scope();
+  ui(s, { tick: 'ai-studio/ui-tick', click: 'ai-studio/ui-click', confirm: 'ai-studio/confirm', whoosh: 'ai-studio/whoosh', sections: '#plates,#route,#walk,#book' });
+  var street = s.loop('ai-studio/hawker-street', { gain: 0 });
+  var wok = s.loop('ai-studio/wok-sizzle', { gain: 0 });
+  var clatter = s.loop('ai-studio/kitchen-clatter', { gain: 0 });
+  var cart = s.loop('ai-studio/cart-roll', { gain: 0 });
+  var PLATES = ['ai-studio/plate-a', 'ai-studio/plate-b', 'ai-studio/plate-c'];
+  var STEPS = ['ai-studio/step-street-a', 'ai-studio/step-street-b', 'ai-studio/step-street-c', 'ai-studio/step-street-d'];
+  var hero, plates, route, plateNo, walked, last = performance.now(), lastP = -1, roll = 0;
+  var lastPlate = null, lastWalked = null, stepAt = 0, lastReached = -1;
+  function find() {
+    hero = hero || document.getElementById('top');
+    plates = plates || document.getElementById('plates');
+    route = route || document.getElementById('route');
+    if (plates && !plateNo) plateNo = [].slice.call(plates.querySelectorAll('span')).filter(function (e) { return /^0\d$/.test(e.textContent.trim()); })[0];
+    if (route && !walked) {
+      var p = [].slice.call(route.querySelectorAll('p')).filter(function (e) { return /^Walked/.test(e.textContent.trim()); })[0];
+      walked = p && p.querySelector('span');
+    }
+  }
+  function frame(now) {
+    requestAnimationFrame(frame);
+    var dt = clamp((now - last) / 1000, 0.001, 0.1); last = now;
+    find();
+    if (!hero) return;
+    // Dusk on Lebuh Chulia: the street gets louder as the smoke clears and you step under the five-foot way.
+    var h = prog(hero), p = h.p;
+    var near = ramp(0, 0.5, p) * (1 - 0.45 * ramp(0.7, 1, p));
+    street.set({ gain: h.on ? 0.1 + 0.3 * near : 0.12 }, 0.3);
+    clatter.set({ gain: h.on ? 0.06 + 0.22 * near : 0.08 }, 0.3);
+    // The hawker cart rolls up and fires its wok.
+    var cartIn = ramp(0.34, 0.62, p);
+    wok.set({ gain: h.on ? 0.32 * cartIn * (1 - 0.6 * ramp(0.72, 1, p)) : 0.04 }, 0.3);
+    var speed = lastP < 0 ? 0 : Math.abs(p - lastP) / dt; lastP = p;
+    var target = h.on && p > 0.34 && p < 0.64 ? clamp(speed * 7, 0, 1) : 0;
+    roll += (target - roll) * clamp(dt * (target > roll ? 10 : 4), 0, 1);
+    cart.set({ gain: 0.45 * roll, rate: 0.85 + 0.3 * roll }, 0.08);
+    // Plates reel: a plate goes down on the marble each time a new one comes to the front.
+    if (plateNo) {
+      var n = plateNo.textContent;
+      if (lastPlate !== null && n !== lastPlate && prog(plates).on) s.play(PLATES, { gain: 0.5, vary: 0.04, varyGain: 0.15 });
+      lastPlate = n;
+    }
+    // The walk: a footstep every few metres walked, and a plate at each stop reached.
+    if (walked) {
+      var km = parseFloat(walked.textContent) || 0;
+      if (lastWalked !== null && Math.abs(km - lastWalked) > 0.0001) {
+        stepAt += Math.abs(km - lastWalked);
+        if (stepAt >= 0.02) { stepAt = 0; s.play(STEPS, { gain: 0.3, vary: 0.06, varyGain: 0.2, throttle: 110 }); }
+      }
+      lastWalked = km;
+      var reached = route.querySelectorAll('.is-reached').length;
+      if (lastReached >= 0 && reached > lastReached) s.play(PLATES, { gain: 0.42, vary: 0.05, delay: 0.05 });
+      lastReached = reached;
+    }
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<!-- /lab-sound -->
   </body>
 </html>

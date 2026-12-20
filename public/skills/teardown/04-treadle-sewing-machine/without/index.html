@@ -143,5 +143,74 @@ function step(dt){if(playing){const nt=th+dt*spd*360;if(nt>=360){stitches++}th=n
   document.querySelectorAll('#steps div').forEach((d,i)=>d.classList.toggle('on',i===ph))}
 let last=performance.now();function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);drawTreadle();drawStitch();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 </script>
+<!-- lab-sound -->
+<script src="/sound/kit.js" data-button="tr"></script>
+<script>
+/* Sound (components lab). Off until the speaker button is tapped. Reads the drawing's handwheel angle (th): the needle
+   clacks through the cloth once a turn, the hook ticks as it takes the loop, the take-up and feed dogs click, the
+   treadle creaks as it swings back (once a turn in this drawing), and the wheel whirrs with the speed. */
+(function () {
+  var L = window.LabSound;
+  if (!L) return;
+  var s = L.scope();
+  var whirr = s.loop('teardown/flywheel-whirr', { gain: 0 });
+  var prev = null;
+  var unwrapped = 0;
+  var last = performance.now();
+  var lastAt = {};
+  var creak = 0;
+  function hits(a0, a1, P, at, max) {
+    var out = [];
+    var lo = Math.min(a0, a1);
+    var hi = Math.max(a0, a1);
+    for (var x = at + (Math.floor((lo - at) / P) + 1) * P; x <= hi && out.length < max; x += P) out.push((x - a0) / (a1 - a0));
+    return out;
+  }
+  function at(a0, a1, P, deg, dt, name, o, gap) {
+    hits(a0, a1, P, deg, 3).forEach(function (f) {
+      var t = performance.now() + f * dt * 1000;
+      var key = typeof name === 'string' ? name : name[0];
+      if (gap && t - (lastAt[key] || 0) < gap) return;
+      lastAt[key] = t;
+      o.delay = f * dt;
+      s.play(name, o);
+    });
+  }
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    try {
+      if (typeof th === 'number') {
+        var eff = playing ? spd / 4.84 : 0; // as a fraction of the 3D page's real speed
+        whirr.set({ rate: Math.min(1.1, 0.6 + 0.5 * eff), gain: 0.22 * Math.max(0, Math.min(1, (eff - 0.1) / 0.5)) });
+        var slow = Math.max(0, Math.min(1, (0.4 - eff) / 0.3));
+        if (prev !== null) {
+          var d = ((((th - prev) % 360) + 540) % 360) - 180;
+          var a0 = unwrapped;
+          var a1 = unwrapped + d;
+          unwrapped = a1;
+          if (d !== 0) {
+            at(a0, a1, 360, 74, dt, ['teardown/needle-1', 'teardown/needle-2'], { gain: 0.5, vary: 0.05, varyGain: 0.15 }, 40);
+            at(a0, a1, 360, 200, dt, 'teardown/hook-tick', { gain: 0.12 + 0.3 * slow, vary: 0.06 }, 40);
+            at(a0, a1, 360, 320, dt, 'teardown/takeup-tick', { gain: 0.1 + 0.2 * slow, vary: 0.06 }, 40);
+            at(a0, a1, 360, 340, dt, 'teardown/feed-tick', { gain: 0.08 + 0.16 * slow, vary: 0.08 }, 40);
+            // the drawn treadle swings once a turn and springs back at the top
+            hits(a0, a1, 360, 0, 2).forEach(function (f) {
+              creak = (creak + 1) % 2;
+              s.play(creak ? 'teardown/treadle-creak-1' : 'teardown/treadle-creak-2', { gain: 0.28, vary: 0.06, varyGain: 0.2, delay: f * dt });
+            });
+          }
+        }
+        prev = th;
+      }
+    } catch (e) {
+      /* sound must never stop the page */
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<!-- /lab-sound -->
 </body>
 </html>

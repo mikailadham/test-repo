@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
 import { prefersReducedMotion } from '../../lib/reduced-motion';
 import { closedClip, OPEN, type RevealDirection } from './clip-shapes';
+import { soundScope } from '../../lib/sound';
 import './clip-path-reveal.css';
 
 export interface ClipRevealOptions {
@@ -55,6 +56,10 @@ export function mount(el: HTMLElement, options: Partial<ClipRevealOptions> = {})
   let lastPointer = 'mouse';
   let downAt = -Infinity;
 
+  // Sound: a swish as a preview wipes in, a lighter one as it wipes away.
+  const sound = soundScope();
+  const SWISHES = ['components/swish-1', 'components/swish-2', 'components/swish-3'];
+
   // The pictures are lazy in the markup, and a fully clipped image never counts as visible,
   // so it would only load (and decode) once its wipe had begun, and stay blank for most of it.
   // Load and decode them all now instead.
@@ -75,6 +80,9 @@ export function mount(el: HTMLElement, options: Partial<ClipRevealOptions> = {})
       i === index ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current'),
     );
     opts.onChange?.(index);
+    if (reduced) sound.play(SWISHES, { gain: 0.07, rate: 1.2, vary: 0.05, throttle: 90 });
+    else if (index >= 0) sound.play(SWISHES, { gain: 0.26, vary: 0.08, varyGain: 0.2, throttle: 90 });
+    else sound.play(SWISHES, { gain: 0.14, rate: 1.15, vary: 0.06, throttle: 90 });
 
     // The new preview wipes in on top of whatever is showing; once it's fully open, the rest close.
     if (index >= 0) {
@@ -188,6 +196,7 @@ export function mount(el: HTMLElement, options: Partial<ClipRevealOptions> = {})
       el.removeEventListener('pointerleave', onLeave);
       el.removeEventListener('focusout', onFocusOut);
       gsap.set([...previews, ...titles, ...backgrounds, ...(intro ? [intro] : [])], { clearProps: 'all' });
+      sound.dispose();
       el.classList.remove('cr--ready');
       delete el.dataset.active;
       delete el.dataset.mounted;

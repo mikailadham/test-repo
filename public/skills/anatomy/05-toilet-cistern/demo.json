@@ -28,5 +28,15 @@
       "source": "Typical published values for modern dual-flush cisterns; no single source, chosen as a model",
       "license": "Facts only"
     }
-  ]
+  ],
+  "sound": {
+    "note": "The button, the flush, water draining and the canister seating, then the fill valve hissing (higher as the tank fills) until the float shuts it off.",
+    "files": [
+      "anatomy/canister-seat",
+      "anatomy/cistern-button",
+      "anatomy/cistern-fill",
+      "anatomy/float-shut",
+      "anatomy/flush"
+    ]
+  }
 }

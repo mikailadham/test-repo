@@ -122,5 +122,74 @@ function draw(dt){
 }
 let last=performance.now();function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;draw(dt);requestAnimationFrame(loop)}requestAnimationFrame(loop);
 </script>
+<!-- lab-sound -->
+<script src="/sound/kit.js" data-button="tr"></script>
+<script>
+/* Sound (components lab). Off until the speaker button is tapped. Reads the drawing's state: the motor hums and the
+   gears growl while the motor box is ticked, the stalk crunches as it passes each squeeze, drops patter into the
+   tray, juice runs into the jug, and the Pour button pours it into the glass. */
+(function () {
+  var L = window.LabSound;
+  if (!L) return;
+  var s = L.scope();
+  var hum = s.loop('teardown/motor-hum', { gain: 0 });
+  var gear = s.tone({ type: 'sawtooth', freq: 72, gain: 0, filter: { type: 'lowpass', freq: 380, q: 0.7 } });
+  var pour = s.loop('teardown/juice-pour', { gain: 0 });
+  var box = document.getElementById('motor');
+  var prev = null;
+  var seen = new WeakSet();
+  var dripAt = 0;
+  var last = performance.now();
+  var flow = 0;
+  function crunch(x0, x1, nip, pass, second, dt) {
+    // the stalk's travel while it overlaps this nip, one crunch every 15 px
+    var step = 15;
+    var n = 0;
+    for (var x = (Math.floor(x0 / step) + 1) * step; x <= x1 && n < 3; x += step, n++) {
+      var g = (pass === 0 ? 0.55 : pass === 1 ? 0.38 : 0.28) * (second ? 0.6 : 1);
+      s.play(['teardown/cane-crunch-1', 'teardown/cane-crunch-2', 'teardown/cane-crunch-3'], { gain: g, vary: 0.08, varyGain: 0.2, rate: second ? 1.15 : 1, delay: ((x - x0) / (x1 - x0 || 1)) * dt });
+    }
+  }
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    try {
+      var on = box && box.checked ? 1 : 0;
+      hum.set({ rate: 1, gain: 0.3 * on });
+      gear.set({ freq: 72, gain: 0.028 * on });
+      var c = typeof cane !== 'undefined' ? cane : null;
+      if (prev && c && prev.cane === c && c.x > prev.x) {
+        [-52, 52].forEach(function (nip, i) {
+          if (c.x + c.len > nip && c.x < nip) crunch(prev.x, c.x, nip, c.pass, i === 1, dt);
+        });
+      }
+      // each new drop lands in the tray a moment later
+      if (typeof drops !== 'undefined') {
+        drops.forEach(function (d) {
+          if (seen.has(d)) return;
+          seen.add(d);
+          if (now < dripAt) return;
+          dripAt = now + 70 + Math.random() * 90;
+          s.play(['teardown/drip-1', 'teardown/drip-2', 'teardown/drip-3'], { gain: 0.22, vary: 0.12, varyGain: 0.3, delay: 0.38 });
+        });
+      }
+      if (prev && typeof jug === 'number') {
+        var dj = jug - prev.jug;
+        if (dj > 0 && dt > 0) flow += (dj / dt - flow) * 0.2;
+        else flow *= 0.8;
+        if (jug < prev.jug - 0.04 && glass > prev.glass) s.play('teardown/juice-pour-glass', { gain: 0.5 });
+      }
+      pour.set({ gain: 0.32 * Math.min(1, Math.sqrt(flow / 0.12)), rate: 0.92 + 0.25 * Math.min(1, typeof jug === 'number' ? jug : 0) });
+      if (prev && on !== prev.on) s.play('teardown/switch', { gain: 0.5 });
+      prev = { on: on, cane: c, x: c ? c.x : 0, jug: typeof jug === 'number' ? jug : 0, glass: typeof glass === 'number' ? glass : 0 };
+    } catch (e) {
+      /* sound must never stop the page */
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<!-- /lab-sound -->
 </body>
 </html>

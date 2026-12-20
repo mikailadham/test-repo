@@ -17,6 +17,19 @@
   },
   "difference": "Without is a working dial with a list of steps beside it. With draws the whole route as a flowchart you walk through, with both ways to let the pressure out, and explains each 'no' in one line.",
   "interaction": "Without: the five buttons. With: press the event buttons (or ▶ Play all); open 'The logic' for the checked rules and flow chart.",
+  "sound": {
+    "note": "A gas flame, water boiling (muffled once the lid seals), steam hissing past the float and the rocking weight, a whistle at full pressure, a rush on quick release, and the lid rattling when it is locked. Recordings plus filtered noise for the flame and steady hiss; same on both versions.",
+    "files": [
+      "tinycharts/boil",
+      "tinycharts/float",
+      "tinycharts/hiss-1",
+      "tinycharts/hiss-2",
+      "tinycharts/lid",
+      "tinycharts/rattle",
+      "tinycharts/water-in",
+      "tinycharts/whistle"
+    ]
+  },
   "credits": [
     {
       "what": "Drawing kit, page shell, 'The logic' panel and the statechart check script (with): Tinycharts, free version, downloaded 20 Dec 2026 (tinycharts.zip, last modified 17 Dec 2026; the files carry no version number)",

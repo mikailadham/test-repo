@@ -17,6 +17,27 @@
   },
   "difference": "Without describes the tour like a brochure, section after section. With makes the scroll play the evening: dusk falls on the street, then the walk draws itself across George Town while the clock and the distance tick along with it.",
   "interaction": "Scroll",
+  "sound": {
+    "note": "A street crowd, kitchen clatter and a sizzling wok, loudest in the hero as dusk falls, with wheels rolling as the cart comes in; a plate goes down for each dish or stop, and on the walk footsteps follow the distance ticking up. Buttons click and each section arrives with a soft whoosh.",
+    "files": [
+      "ai-studio/cart-roll",
+      "ai-studio/confirm",
+      "ai-studio/hawker-street",
+      "ai-studio/kitchen-clatter",
+      "ai-studio/plate-a",
+      "ai-studio/plate-b",
+      "ai-studio/plate-c",
+      "ai-studio/step-street-a",
+      "ai-studio/step-street-b",
+      "ai-studio/step-street-c",
+      "ai-studio/step-street-d",
+      "ai-studio/ui-click",
+      "ai-studio/ui-tick",
+      "ai-studio/ui-toggle",
+      "ai-studio/whoosh",
+      "ai-studio/wok-sizzle"
+    ]
+  },
   "credits": [
     {
       "what": "Page structure and scroll code (with): SELENE library build",
