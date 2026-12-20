@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How a lift is held up, and what stops it falling</title>
+<style>
+  :root{--bg:#0f1216;--card:#181d24;--line:#2a313b;--ink:#e8ecf1;--mut:#95a0ae;--ok:#3ccf8e;--bad:#ff5a5a;--amb:#ffb648}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:1180px;margin:0 auto;padding:16px;display:grid;grid-template-columns:420px 1fr;gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+  canvas{display:block;width:100%;height:600px}
+  h1{font-size:21px;margin:0 0 6px}h2{font-size:15px;margin:16px 0 4px}p{margin:6px 0}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  button{background:#242c37;color:var(--ink);border:1px solid #3a4553;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+  button.red{background:#ff5a5a22;border-color:var(--bad);color:#ffb3b3}
+  .stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+  .stat div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+  .stat b{display:block;font-size:20px}
+  .stat span{font-size:12px;color:var(--mut)}
+  #status{padding:8px 10px;border-radius:8px;background:#3ccf8e22;color:var(--ok);font-weight:600}
+  ol{padding-left:20px;margin:6px 0}li{margin:4px 0}
+  @media (max-width:860px){main{grid-template-columns:1fr}canvas{height:520px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="card"><canvas id="c"></canvas></div>
+  <div>
+    <h1>What holds a lift up &mdash; and what stops it falling</h1>
+    <p>Most building lifts are <b>traction lifts</b>. The car hangs from several steel ropes that run over a grooved wheel (the traction sheave) at the top and down to a heavy <b>counterweight</b>. The motor turns the sheave and friction in the grooves moves the ropes.</p>
+    <div class="controls">
+      <button id="up">Call up</button><button id="down">Call down</button>
+      <button id="cut" class="red">Break the ropes</button><button id="reset">Reset</button>
+    </div>
+    <div id="status">Normal running</div>
+    <div class="stat">
+      <div><b id="v">0.00</b><span>car speed, m/s (rated 1.6)</span></div>
+      <div><b id="gov">idle</b><span>overspeed governor</span></div>
+      <div><b id="sg">off</b><span>safety gear on the rails</span></div>
+    </div>
+    <h2>Layer 1: lots of ropes and a counterweight</h2>
+    <p>There are usually 4 to 8 ropes, and any one of them could hold the car on its own. Codes require a big safety factor on the ropes (12 or more for most traction lifts). The counterweight weighs about the car plus half its rated load, so the motor only has to lift the difference.</p>
+    <h2>Layer 2: the machine brake</h2>
+    <p>Springs clamp the brake onto the motor drum whenever power is off; electricity is needed to <i>release</i> it. A power cut therefore stops and holds the lift.</p>
+    <h2>Layer 3: overspeed governor + safety gear</h2>
+    <ol>
+      <li>A separate thin <b>governor rope</b> loops from a governor wheel at the top, down to a tension pulley in the pit, and is clamped to a lever on the car, so it moves with the car.</li>
+      <li>If the car goes too fast (at least 115% of rated speed), flyweights in the governor swing out, first opening a switch that cuts the motor and drops the brake, then gripping the governor rope.</li>
+      <li>The car keeps falling but the governor rope doesn't, so it pulls the lever up. That jams <b>wedges</b> in the safety gear against the steel guide rails and the car is brought to a stop.</li>
+    </ol>
+    <h2>Layer 4: buffers</h2>
+    <p>Spring or oil buffers in the pit absorb the energy if the car ever overruns the bottom floor.</p>
+  </div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('c'),ctx=cv.getContext('2d');let W,H;
+function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}addEventListener('resize',resize);resize();
+// physics in metres; shaft 30 m, rated 1.6 m/s
+const SHAFT=30,RATED=1.6,TRIP=RATED*1.15*1.0+0.2;
+let y=20,v=0,target=20,state='run',govTrip=false,wedge=0,sheave=0,govAng=0,ropesBroken=false,t=0;
+$('up').onclick=()=>{if(state==='run')target=26};
+$('down').onclick=()=>{if(state==='run')target=4};
+$('cut').onclick=()=>{if(state==='run'){state='fall';ropesBroken=true;$('status').textContent='Ropes broken: car in free fall';$('status').style.background='#ff5a5a22';$('status').style.color='#ff8a8a'}};
+$('reset').onclick=()=>{y=20;v=0;target=20;state='run';govTrip=false;wedge=0;ropesBroken=false;$('status').textContent='Normal running';$('status').style.background='#3ccf8e22';$('status').style.color='#3ccf8e'};
+function step(dt){
+  if(state==='run'){const d=target-y;const want=Math.max(-RATED,Math.min(RATED,d*0.8));v+=(want-v)*Math.min(1,dt*2);y+=v*dt;sheave+=v*dt/0.3}
+  else if(state==='fall'){v-=9.81*dt;y+=v*dt;if(-v>TRIP&&!govTrip){govTrip=true;$('status').textContent='Governor tripped at '+(-v).toFixed(2)+' m/s - safety gear engaging'}
+    if(govTrip){wedge=Math.min(1,wedge+dt*6);if(wedge>=1){v+=0.6*9.81*dt*1.6; if(v>=0){v=0;state='held';$('status').textContent='Car stopped and held on the rails by the safety gear';$('status').style.background='#ffb64822';$('status').style.color='#ffb648'}}}
+    if(y<0.6){y=0.6;v=0;state='held'}}
+  govAng+=v*dt/0.15*(govTrip?0:1);
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);const top=70,bot=H-50,sx=W/2;const mpx=(bot-top)/SHAFT;const Y=m=>bot-m*mpx;
+  // shaft walls and rails
+  ctx.fillStyle='#141920';ctx.fillRect(sx-150,top-40,300,bot-top+70);
+  ctx.fillStyle='#596273';ctx.fillRect(sx-112,top,5,bot-top);ctx.fillRect(sx+30,top,5,bot-top);
+  // machine room
+  ctx.fillStyle='#232a34';ctx.fillRect(sx-150,10,300,60);ctx.fillStyle='#95a0ae';ctx.font='12px system-ui';ctx.fillText('machine room',sx-144,26);
+  // sheave
+  const shx=sx-20,shy=48;ctx.save();ctx.translate(shx,shy);ctx.rotate(sheave);ctx.strokeStyle='#c7cfda';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,40,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(-40,0);ctx.lineTo(40,0);ctx.moveTo(0,-40);ctx.lineTo(0,40);ctx.stroke();ctx.restore();
+  ctx.fillStyle='#3c4b63';ctx.fillRect(shx+44,30,44,34);ctx.fillStyle='#95a0ae';ctx.fillText('motor + brake',shx+44,24);
+  // governor
+  const gx=sx-130,gy=48;ctx.save();ctx.translate(gx,gy);ctx.rotate(govAng);ctx.strokeStyle=govTrip?'#ff5a5a':'#ffb648';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,14,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(-14,0);ctx.lineTo(14,0);ctx.stroke();ctx.restore();
+  ctx.fillStyle='#95a0ae';ctx.fillText('governor',gx-24,gy-20);
+  // car
+  const carH=2.6*mpx,carTop=Y(y)-carH;const cxL=sx-105,cxR=sx+25;
+  ctx.fillStyle='#4a5566';ctx.fillRect(cxL,carTop,cxR-cxL,carH);ctx.fillStyle='#6d7b90';ctx.fillRect(cxL+8,carTop+8,cxR-cxL-16,carH-16);
+  ctx.fillStyle='#e8ecf1';ctx.fillText('CAR',cxL+44,carTop+carH/2+4);
+  // safety gear wedges
+  ctx.fillStyle=wedge>0?'#ff5a5a':'#9aa6b6';ctx.fillRect(cxL-6,Y(y)-14-wedge*6,8,14);ctx.fillRect(cxR-2,Y(y)-14-wedge*6,8,14);
+  // counterweight
+  const cwY=Y(SHAFT-y-2.6)-0;ctx.fillStyle='#3a3f47';ctx.fillRect(sx+60,cwY-3*mpx,50,3*mpx);ctx.fillStyle='#95a0ae';ctx.fillText('counter-',sx+62,cwY-1.6*mpx);ctx.fillText('weight',sx+64,cwY-1.6*mpx+14);
+  // ropes
+  if(!ropesBroken){ctx.strokeStyle='#c7cfda';ctx.lineWidth=1.5;for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(shx-40+i*2,shy);ctx.lineTo(sx-50+i*4,carTop);ctx.stroke();ctx.beginPath();ctx.moveTo(shx+40-i*2,shy);ctx.lineTo(sx+78+i*4,cwY-3*mpx);ctx.stroke()}}
+  else{ctx.strokeStyle='#c7cfda';ctx.lineWidth=1.5;for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(shx-40+i*2,shy);ctx.lineTo(shx-44+i*3,shy+60+i*8);ctx.stroke()}}
+  // governor rope loop
+  ctx.strokeStyle='#ffb648';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(gx-14,gy);ctx.lineTo(gx-14,bot+10);ctx.moveTo(gx+14,gy);ctx.lineTo(gx+14,bot+10);ctx.stroke();
+  ctx.beginPath();ctx.arc(gx,bot+10,14,0,Math.PI);ctx.stroke();
+  ctx.strokeStyle='#ffb648';ctx.beginPath();ctx.moveTo(gx+14,Y(y)-6);ctx.lineTo(cxL,Y(y)-6);ctx.stroke();
+  // pit + buffers
+  ctx.fillStyle='#2a313b';ctx.fillRect(sx-150,bot,300,30);ctx.fillStyle='#7d8796';ctx.fillRect(sx-60,bot-14,16,14);ctx.fillRect(sx+76,bot-14,16,14);ctx.fillStyle='#95a0ae';ctx.fillText('buffers',sx-30,bot+20);
+  ctx.fillText('guide rails',sx+40,top+16);
+}
+let last=performance.now();
+function loop(tm){const dt=Math.min(.03,(tm-last)/1000);last=tm;step(dt);draw();$('v').textContent=Math.abs(v).toFixed(2);$('gov').textContent=govTrip?'TRIPPED':'idle';$('sg').textContent=wedge>0?(state==='held'?'holding':'gripping'):'off';requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

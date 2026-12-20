@@ -1,0 +1,47 @@
+{
+  "skill": "teardown",
+  "id": "01-kapcai-engine",
+  "title": "The kapcai engine, four strokes",
+  "kind": "html",
+  "aspect": "16:9",
+  "prompt": "Show how the 110cc four-stroke engine in a small underbone motorcycle works.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A 2D canvas cutaway of an upright single cylinder: piston, valves and a half-speed cam, the stroke named and colour-coded, pause and next-stroke buttons, and a text panel of typical numbers."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "A 3D model of a 109 cc air-cooled single (50 x 55.6 mm, 9.0:1, laid nearly flat as in an underbone) where one crank angle drives the piston, rod, chain-driven cam, rockers and valves, the spark, the centrifugal clutch and five live panels (720° cycle dial, cylinder pressure, valve lift, pressure-volume loop, clutch and power); five subsystem buttons, section and x-ray cuts, five cameras and an auto tour."
+  },
+  "difference": "Without explains the engine with a flat diagram and paragraphs. With, the engine is a machine you can take apart: every part, chart and caption runs off the same crank angle, and each subsystem opens up on its own.",
+  "interaction": "Leave it alone for the auto tour (a pointer drives it). Click a subsystem button to open it up, switch cameras and cutaways (section, x-ray), drag to orbit, scroll to zoom, use the action buttons and the slow-motion slider. Any input takes over; 25 s of quiet hands it back to the tour. On a phone the panels stack under the 3D view.",
+  "credits": [
+    {
+      "what": "Build script, shader warm-up helper and the live-page design (studio, console, auto tour) adapted from the skill's V8 example (with)",
+      "source": "teardown skill, github.com/elvarofficial/teardown (built on whaleyxbt/claude-motion)",
+      "license": "MIT"
+    },
+    {
+      "what": "three.js, inlined into the page by the skill's build (with)",
+      "source": "github.com/mrdoob/three.js via npm",
+      "license": "MIT"
+    },
+    {
+      "what": "Fonts Inter and JetBrains Mono, inlined by the build (with)",
+      "source": "Fontsource (@fontsource-variable/inter, @fontsource/jetbrains-mono)",
+      "license": "SIL Open Font License 1.1"
+    },
+    {
+      "what": "3D models, panels and all drawings (both versions)",
+      "source": "Built in code for this demo",
+      "license": "Own work"
+    },
+    {
+      "what": "Engine figures: bore 50.0 mm, stroke 55.6 mm, 9.0:1, about 6 kW at 7,500 rpm (typical published spec of a 110 cc underbone single; clutch, timing and torque curves are a model)",
+      "source": "Owner's-manual style specification sheets of common 110 cc underbone engines (no maker named in the demo)",
+      "license": "Facts, restated"
+    }
+  ]
+}

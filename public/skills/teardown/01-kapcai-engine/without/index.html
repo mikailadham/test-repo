@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How a 110cc four-stroke underbone engine works</title>
+<style>
+  :root{--bg:#0f1318;--panel:#18202a;--line:#2a3442;--ink:#e9eef4;--mut:#97a3b3;--acc:#ffb020}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{display:flex;gap:16px;padding:16px;height:100%}
+  .stage{flex:1.25;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;position:relative;overflow:hidden}
+  canvas{display:block;width:100%;height:100%}
+  aside{flex:1;min-width:0;overflow:auto;padding-right:4px}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--mut);margin:0 0 12px;font-size:13px}
+  .stroke{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+  .stroke b{font-size:17px}
+  .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 14px}
+  button{background:#26303d;color:var(--ink);border:1px solid #3a4656;border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+  button:hover{background:#2f3b4b}
+  label{color:var(--mut);font-size:13px;display:flex;align-items:center;gap:6px}
+  input[type=range]{width:140px}
+  ol{padding-left:20px;margin:6px 0}
+  li{margin:4px 0}
+  li.on{color:var(--acc)}
+  .facts{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px;color:var(--mut)}
+  .facts span:nth-child(odd){color:var(--ink)}
+  h2{font-size:15px;margin:16px 0 6px}
+  p{margin:6px 0}
+  @media (max-width:760px){.wrap{flex-direction:column;height:auto}.stage{height:52vh;flex:none}aside{overflow:visible}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage"><canvas id="c"></canvas></div>
+  <aside>
+    <h1>The 110cc four-stroke "kapcai" engine</h1>
+    <p class="sub">Single cylinder, air-cooled, two valves, one overhead camshaft. Shown upright here for clarity; in the bike the cylinder leans forward almost flat under the floorboard.</p>
+    <div class="stroke" id="strokeBox"><b id="strokeName">Intake</b><span class="tag" id="strokeTag">0-180°</span><p id="strokeText"></p></div>
+    <div class="controls">
+      <button id="play">Pause</button>
+      <button id="step">Next stroke</button>
+      <label>Speed <input id="speed" type="range" min="0.05" max="2" step="0.05" value="0.5"></label>
+      <span id="angle" style="color:var(--mut);font-size:13px"></span>
+    </div>
+    <h2>The four strokes (two turns of the crank)</h2>
+    <ol id="list">
+      <li data-s="0"><b>Intake</b> - piston goes down, intake valve open, fuel-air mix is sucked in from the carburettor / injector.</li>
+      <li data-s="1"><b>Compression</b> - both valves shut, piston goes up and squeezes the mix to about 1/9 of its volume.</li>
+      <li data-s="2"><b>Power</b> - the spark plug fires just before the top, the mix burns and pushes the piston down. This is the only stroke that makes power.</li>
+      <li data-s="3"><b>Exhaust</b> - exhaust valve opens, piston goes up and pushes the burnt gas out to the exhaust pipe.</li>
+    </ol>
+    <h2>Typical numbers</h2>
+    <div class="facts">
+      <span>Displacement</span><span>about 110 cc (e.g. 50 mm bore x 55.6 mm stroke)</span>
+      <span>Compression</span><span>about 9 : 1</span>
+      <span>Power</span><span>roughly 6 kW (8 hp) at 7,500 rpm</span>
+      <span>Valves</span><span>2 (1 intake, 1 exhaust), SOHC, chain-driven cam</span>
+      <span>Cooling</span><span>air, by fins on the cylinder and head</span>
+      <span>Ignition</span><span>CDI / ECU fed by the flywheel magneto</span>
+    </div>
+    <h2>Getting the power to the wheel</h2>
+    <p>The crank drives a <b>centrifugal clutch</b>, so the bike won't stall when you stop, and a <b>4-speed gearbox</b> worked by the heel-toe pedal (no clutch lever). A chain then takes the drive to the rear wheel.</p>
+    <p>The camshaft turns at <b>half</b> crank speed, which is why each valve opens once every two crank turns.</p>
+  </aside>
+</div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W=0,H=0,dpr=1;
+function resize(){dpr=window.devicePixelRatio||1;const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+
+const strokes=[
+ {n:'Intake',c:'#4ea8ff',t:'The piston moves down and the intake valve is open. The falling piston lowers the pressure in the cylinder, so air and fuel are drawn in through the intake port.'},
+ {n:'Compression',c:'#9b7bff',t:'Both valves are closed. The piston rises and squeezes the fuel-air mix, heating it and making it easy to ignite.'},
+ {n:'Power',c:'#ff7a2f',t:'The spark plug fires a little before top dead centre. The burning gas expands and drives the piston down, turning the crank. The flywheel stores some of this energy to carry the engine through the other three strokes.'},
+ {n:'Exhaust',c:'#8d96a3',t:'The exhaust valve opens near the bottom. The piston rises and pushes the burnt gas out through the exhaust port and muffler.'}
+];
+let phi=0,playing=true,speed=0.5,last=performance.now();
+const $=id=>document.getElementById(id);
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play'};
+$('step').onclick=()=>{phi=(Math.floor(phi/180)+1)*180%720+1};
+$('speed').oninput=e=>speed=+e.target.value;
+
+// valve lift 0..1 using cycle angle (0 = TDC at start of intake)
+function lift(a,open,close){let len=(close-open+720)%720;let x=(a-open+720)%720;if(x>len)return 0;return Math.sin(Math.PI*x/len)}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  const s=Math.min(W/520,H/560);
+  ctx.save();ctx.translate(W/2,H/2+10*s);ctx.scale(s,s);
+  const th=phi*Math.PI/180; // crank angle (two turns per cycle)
+  const R=55,L=130,cx=0,cy=150;
+  const px=R*Math.sin(th),py=-R*Math.cos(th);
+  const pinX=cx+px,pinY=cy+py;
+  const pistonY=cy-(R*Math.cos(th)+Math.sqrt(L*L-R*R*Math.sin(th)**2)); // wrist pin y
+  const bore=100,topDeck=-170;
+  const si=Math.floor(phi/180)%4,st=strokes[si];
+  // crankcase
+  ctx.fillStyle='#2b333e';rr(-130,60,260,180,40);ctx.fill();
+  // cylinder walls with fins
+  ctx.fillStyle='#3a4452';
+  for(let i=0;i<7;i++){rr(-bore/2-34,topDeck+12+i*24,bore+68,10,4);ctx.fill()}
+  ctx.fillStyle='#4a5565';ctx.fillRect(-bore/2-12,topDeck,12,240);ctx.fillRect(bore/2,topDeck,12,240);
+  // combustion chamber gas
+  const crownY=pistonY-30;
+  let gas=st.c,alpha=0.55;
+  if(si===2){const k=Math.max(0,1-(phi-360)/180);alpha=0.35+0.5*k}
+  ctx.fillStyle=gas;ctx.globalAlpha=alpha;ctx.fillRect(-bore/2,topDeck,bore,crownY-topDeck);ctx.globalAlpha=1;
+  // head
+  ctx.fillStyle='#55606f';
+  ctx.beginPath();ctx.moveTo(-bore/2-40,topDeck);ctx.lineTo(bore/2+40,topDeck);ctx.lineTo(bore/2+30,topDeck-70);ctx.lineTo(-bore/2-30,topDeck-70);ctx.closePath();ctx.fill();
+  // ports
+  ctx.fillStyle=(si===0)?'#4ea8ff':'#202833';
+  ctx.beginPath();ctx.moveTo(-36,topDeck);ctx.lineTo(-20,topDeck);ctx.lineTo(-90,topDeck-46);ctx.lineTo(-140,topDeck-46);ctx.lineTo(-140,topDeck-24);ctx.lineTo(-92,topDeck-24);ctx.closePath();ctx.fill();
+  ctx.fillStyle=(si===3)?'#8d96a3':'#202833';
+  ctx.beginPath();ctx.moveTo(36,topDeck);ctx.lineTo(20,topDeck);ctx.lineTo(90,topDeck-46);ctx.lineTo(140,topDeck-46);ctx.lineTo(140,topDeck-24);ctx.lineTo(92,topDeck-24);ctx.closePath();ctx.fill();
+  // carb + exhaust stubs
+  ctx.fillStyle='#6b7787';rr(-200,topDeck-52,60,34,6);ctx.fill();
+  ctx.fillStyle='#7a6a5a';rr(140,topDeck-50,70,30,8);ctx.fill();
+  ctx.fillStyle='#c9d3df';ctx.font='12px system-ui';ctx.textAlign='center';
+  ctx.fillText('carb',-170,topDeck-60);ctx.fillText('exhaust',175,topDeck-58);
+  // valves
+  const li=lift(phi,700,215),le=lift(phi,505,10);
+  function valve(x,dir,l,col){const d=l*16;ctx.save();ctx.translate(x+dir*(-d*0.35),topDeck+d);ctx.rotate(dir*-0.35);
+    ctx.fillStyle=col;ctx.fillRect(-3,-78,6,74);ctx.beginPath();ctx.moveTo(-16,0);ctx.lineTo(16,0);ctx.lineTo(4,-8);ctx.lineTo(-4,-8);ctx.closePath();ctx.fill();ctx.restore()}
+  valve(-28,1,li,'#cfd8e3');valve(28,-1,le,'#e3c9b5');
+  // camshaft (half speed)
+  const camA=th/2;
+  ctx.save();ctx.translate(0,topDeck-110);
+  ctx.fillStyle='#384250';ctx.beginPath();ctx.arc(0,0,26,0,7);ctx.fill();
+  ctx.rotate(camA);ctx.fillStyle='#a8b4c2';ctx.beginPath();ctx.ellipse(0,0,12,18,0,0,7);ctx.fill();
+  ctx.fillStyle='#ffb020';ctx.beginPath();ctx.arc(0,-24,3,0,7);ctx.fill();ctx.restore();
+  // rockers (simple)
+  ctx.strokeStyle='#8f9bab';ctx.lineWidth=6;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-18,topDeck-100+li*4);ctx.lineTo(-58,topDeck-84+li*10);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(18,topDeck-100+le*4);ctx.lineTo(58,topDeck-84+le*10);ctx.stroke();
+  // spark plug
+  ctx.fillStyle='#e6e6e6';ctx.fillRect(-5,topDeck-62,10,40);ctx.fillStyle='#b0b0b0';ctx.fillRect(-9,topDeck-78,18,18);
+  if(phi>340&&phi<356){ctx.fillStyle='#fff6a0';ctx.beginPath();ctx.arc(0,topDeck+4,10+Math.random()*6,0,7);ctx.fill()}
+  // cam chain
+  ctx.strokeStyle='#596474';ctx.lineWidth=3;ctx.setLineDash([6,4]);ctx.lineDashOffset=-phi;
+  ctx.beginPath();ctx.moveTo(-80,topDeck-110);ctx.lineTo(-80,cy);ctx.moveTo(-60,topDeck-110);ctx.lineTo(-60,cy);ctx.stroke();ctx.setLineDash([]);
+  // piston
+  ctx.fillStyle='#b7c1cc';rr(-bore/2+2,crownY,bore-4,58,4);ctx.fill();
+  ctx.fillStyle='#8792a0';for(let i=0;i<3;i++)ctx.fillRect(-bore/2+2,crownY+6+i*7,bore-4,2);
+  // con rod
+  ctx.strokeStyle='#9aa6b5';ctx.lineWidth=14;ctx.beginPath();ctx.moveTo(0,pistonY);ctx.lineTo(pinX,pinY);ctx.stroke();
+  ctx.fillStyle='#6e7a89';ctx.beginPath();ctx.arc(0,pistonY,8,0,7);ctx.fill();
+  // crank
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(th);
+  ctx.fillStyle='#596474';ctx.beginPath();ctx.arc(0,0,72,Math.PI*0.15,Math.PI*0.85);ctx.lineTo(0,0);ctx.fill();
+  ctx.beginPath();ctx.moveTo(-26,0);ctx.lineTo(-18,-R);ctx.lineTo(18,-R);ctx.lineTo(26,0);ctx.fill();
+  ctx.restore();
+  ctx.fillStyle='#ffb020';ctx.beginPath();ctx.arc(pinX,pinY,9,0,7);ctx.fill();
+  ctx.fillStyle='#202833';ctx.beginPath();ctx.arc(cx,cy,10,0,7);ctx.fill();
+  // labels
+  ctx.fillStyle='#c9d3df';ctx.font='13px system-ui';ctx.textAlign='left';
+  ctx.fillText('camshaft (½ speed)',34,topDeck-108);ctx.fillText('piston',bore/2+24,crownY+30);ctx.fillText('crankshaft',84,cy+6);ctx.fillText('spark plug',14,topDeck-86);
+  ctx.restore();
+  // stroke readout
+  ctx.fillStyle=st.c;ctx.font='bold 18px system-ui';ctx.fillText(st.n.toUpperCase(),16,28);
+}
+function ui(){
+  const si=Math.floor(phi/180)%4,st=strokes[si];
+  $('strokeName').textContent=st.n;$('strokeName').style.color=st.c;
+  $('strokeTag').textContent=(si*180)+'-'+(si*180+180)+'°';$('strokeTag').style.background=st.c+'33';
+  $('strokeText').textContent=st.t;
+  $('angle').textContent='crank '+Math.floor(phi)+'° of 720°';
+  document.querySelectorAll('#list li').forEach(li=>li.classList.toggle('on',+li.dataset.s===si));
+}
+function loop(t){const dt=Math.max(0,Math.min(0.05,(t-last)/1000));last=t;if(playing)phi=(phi+dt*speed*360)%720;draw();ui();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

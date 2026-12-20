@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How an F1 seamless-shift gearbox works</title>
+<style>
+  :root{--bg:#0e1116;--panel:#171c24;--line:#29313d;--ink:#eaeef3;--mut:#95a1b1;--a:#ff4d4d;--b:#38d39f}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:1180px;margin:0 auto;padding:16px}
+  h1{font-size:21px;margin:0 0 4px}
+  .sub{color:var(--mut);margin:0 0 12px;font-size:14px}
+  .grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+  canvas{display:block;width:100%}
+  #gear{height:330px}#torque{height:150px}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+  button{background:#232b36;color:var(--ink);border:1px solid #3a4655;border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+  button.on{background:#38d39f22;border-color:var(--b);color:var(--b)}
+  button.on.conv{background:#ff4d4d22;border-color:var(--a);color:var(--a)}
+  .seg{display:inline-flex;gap:0}.seg button{border-radius:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+  label{color:var(--mut);font-size:13px;display:flex;gap:6px;align-items:center}
+  h2{font-size:15px;margin:14px 0 6px}
+  p{margin:6px 0}
+  ol{padding-left:20px;margin:6px 0}li{margin:4px 0}
+  .readout{font:13px ui-monospace,Menlo,monospace;color:var(--mut)}
+  @media (max-width:820px){.grid{grid-template-columns:1fr}#gear{height:260px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Seamless-shift gearbox: changing gear without a gap in drive</h1>
+  <p class="sub">A normal sequential gearbox has to let go of one gear before it picks up the next, so for a moment no torque reaches the rear wheels. A seamless-shift box engages the next gear <i>before</i> the old one has let go.</p>
+  <div class="grid">
+    <div>
+      <div class="card">
+        <canvas id="gear"></canvas>
+        <div class="controls">
+          <div class="seg"><button id="mConv" class="conv">Conventional</button><button id="mSeam" class="on">Seamless</button></div>
+          <button id="shift">Upshift 3 &rarr; 4</button>
+          <label><input type="checkbox" id="slow" checked> slow motion</label>
+          <span class="readout" id="read"></span>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <canvas id="torque"></canvas>
+        <div class="readout">Torque at the rear wheels during the shift (last two shifts shown)</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">What you are looking at</h2>
+      <p>The top shaft is driven by the engine and carries gears fixed to it. The bottom (output) shaft carries gears that spin freely on bearings. A gear only drives the car when a <b>dog ring</b>, which is splined to the output shaft, slides across and locks onto the dogs on the side of that gear.</p>
+      <h2>Conventional shift</h2>
+      <ol>
+        <li>Ignition is cut so the 3rd-gear dogs unload.</li>
+        <li>The dog ring slides out of 3rd: now <b>no gear is engaged</b>.</li>
+        <li>It slides across and into 4th. Drive comes back.</li>
+      </ol>
+      <p>That gap is only tens of milliseconds, but the car is not being pushed for that time, and the drop and snap of torque unsettles the rear.</p>
+      <h2>Seamless shift</h2>
+      <ol>
+        <li>3rd and 4th sit on <b>different</b> dog rings, so both can be engaged at once.</li>
+        <li>The 4th-gear ring goes in while 3rd is still driving. 4th wants to turn the output shaft faster, so it takes the load straight away and the engine is pulled down to the new speed.</li>
+        <li>The load on the 3rd-gear dogs reverses. Their faces are ramped, so the 3rd-gear ring is pushed out and its actuator pulls it clear.</li>
+      </ol>
+      <p>Torque to the wheels dips a little while the engine revs fall, but it never goes to zero. The whole thing is controlled by the gearbox electronics and hydraulic actuators, triggered by the paddle on the steering wheel.</p>
+      <h2>Context</h2>
+      <p>Current F1 cars have 8 forward gears and a reverse, with ratios fixed for the season, and the clutch is only used to pull away.</p>
+    </div>
+  </div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const gc=$('gear'),g=gc.getContext('2d'),tc=$('torque'),t2=tc.getContext('2d');
+function fit(c,ctx){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);return[r.width,r.height]}
+let GW,GH,TW,TH;function resize(){[GW,GH]=fit(gc,g);[TW,TH]=fit(tc,t2)}addEventListener('resize',resize);resize();
+
+let mode='seam',gear=3,shiftT=-1,ring3=1,ring4=0,inputAng=0,outAng=0,rpm=11500,hist=[];
+$('mConv').onclick=()=>{mode='conv';$('mConv').classList.add('on');$('mSeam').classList.remove('on')};
+$('mSeam').onclick=()=>{mode='seam';$('mSeam').classList.add('on');$('mConv').classList.remove('on')};
+$('shift').onclick=()=>{if(shiftT>=0)return;if(gear===4){gear=3;ring3=1;ring4=0;rpm=11500;$('shift').innerHTML='Upshift 3 &rarr; 4';return}shiftT=0;hist=[]};
+const r3=1.45,r4=1.22; // overall gear factors (input/output)
+// shift timeline in ms
+const conv={cut:0,out:[5,25],in:[45,65],end:90},seam={in:[0,8],out:[8,16],end:40};
+function clamp(x){return Math.max(0,Math.min(1,x))}
+function step(dt){
+  const ms=dt*1000;let torque=1;
+  if(shiftT>=0){
+    shiftT+=ms;const t=shiftT;
+    if(mode==='conv'){
+      ring3=1-clamp((t-conv.out[0])/(conv.out[1]-conv.out[0]));
+      ring4=clamp((t-conv.in[0])/(conv.in[1]-conv.in[0]));
+      if(t<conv.out[1])torque=t<3?1-t/3*0.9:0.1*(ring3>0.5?1:0);
+      else if(t<conv.in[1])torque=0;
+      else torque=Math.min(1,0.15+(t-conv.in[1])/15);
+      if(t>conv.out[1]&&t<conv.in[1])rpm+=(11500/r3*r4-rpm)*0.05; // engine drops on its own
+      if(t>=conv.in[1])rpm=11500/r3*r4;
+      if(t>conv.end){shiftT=-1;gear=4;$('shift').textContent='Reset to 3rd'}
+    }else{
+      ring4=clamp((t-seam.in[0])/(seam.in[1]-seam.in[0]));
+      ring3=1-clamp((t-seam.out[0])/(seam.out[1]-seam.out[0]));
+      const target=11500/r3*r4;
+      if(t>seam.in[1]*0.6)rpm+=(target-rpm)*0.25;
+      torque=t<seam.in[1]?1:t<30?0.78+0.22*clamp((t-seam.in[1])/22):1;
+      if(t>seam.end){shiftT=-1;gear=4;rpm=target;$('shift').textContent='Reset to 3rd'}
+    }
+    hist.push([shiftT,torque]);
+  }
+  const ratio=(ring4>0.99)?r4:(ring3>0.99?r3:(mode==='seam'&&ring4>0.5?r4:r3));
+  inputAng+=rpm/60*2*Math.PI*dt*0.02;
+  const engaged=ring3>0.95||ring4>0.95;
+  outAng+=(engaged?rpm/ratio:11500/r3)/60*2*Math.PI*dt*0.02;
+  return torque;
+}
+function gearShape(ctx,x,y,rad,teeth,ang,col){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle=col;ctx.beginPath();
+  for(let i=0;i<teeth*2;i++){const a=i*Math.PI/teeth,rr=i%2?rad:rad+6;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}ctx.closePath();ctx.fill();ctx.restore()}
+function drawGear(){
+  const w=GW,h=GH;g.clearRect(0,0,w,h);
+  const s=Math.min(w/640,h/330);g.save();g.translate(w/2,h/2);g.scale(s,s);
+  // shafts
+  g.fillStyle='#4b5563';g.fillRect(-300,-90,600,12);g.fillRect(-300,70,600,12);
+  g.fillStyle='#cbd5e1';g.font='12px system-ui';g.fillText('input shaft (from engine)',-300,-100);g.fillText('output shaft (to diff / wheels)',-300,108);
+  // side view of the 4 gear pairs: 2nd,3rd,4th,5th
+  const pairs=[{n:'2',x:-210,a:58,b:96},{n:'3',x:-70,a:68,b:86},{n:'4',x:70,a:76,b:78},{n:'5',x:210,a:82,b:72}];
+  pairs.forEach(p=>{const ka=p.a/150,kb=p.b/150;
+    const act=(p.n==='3'&&ring3>0.95)||(p.n==='4'&&ring4>0.95);
+    g.fillStyle='#64748b';g.fillRect(p.x-14,-84-ka*70,28,ka*140);
+    g.fillStyle=act?'#f59e0b':'#94a3b8';g.fillRect(p.x-14,76-kb*70,28,kb*140);
+    g.fillStyle='#e2e8f0';g.fillText(p.n==='2'?'2nd':p.n==='3'?'3rd':p.n==='4'?'4th':'5th',p.x-12,170);
+  });
+  // dog rings (ring A between 1st..3rd side, ring B for 4th) shown as sliders on output shaft
+  function ring(x,pos,label,col){const xx=x+pos;g.fillStyle=col;g.fillRect(xx-9,40,18,72);g.fillStyle='#0e1116';for(let i=0;i<4;i++)g.fillRect(pos>0?xx+9:xx-12,46+i*16,3,8);g.fillStyle='#cbd5e1';g.fillText(label,xx-24,30)}
+  // ring for 3rd sits between 2nd and 3rd; engaged = slid right toward 3rd
+  const r3x=-140+ring3*44;ring(r3x,0,'ring A',ring3>0.95?'#f59e0b':'#ef4444');
+  const r4x=140-ring4*44;ring(r4x,0,'ring B',ring4>0.95?'#f59e0b':'#38d39f');
+  // rotating gear icons (end view)
+  gearShape(g,-250,-160,22,12,inputAng,'#64748b');gearShape(g,250,-160,22,12,outAng,'#94a3b8');
+  g.fillStyle='#cbd5e1';g.fillText('engine '+Math.round(rpm)+' rpm',-290,-128);g.fillText('output',228,-128);
+  g.restore();
+}
+function drawTorque(){
+  const w=TW,h=TH;t2.clearRect(0,0,w,h);
+  t2.strokeStyle='#29313d';t2.beginPath();t2.moveTo(30,10);t2.lineTo(30,h-20);t2.lineTo(w-10,h-20);t2.stroke();
+  t2.fillStyle='#95a1b1';t2.font='11px system-ui';t2.fillText('100%',0,16);t2.fillText('0',16,h-20);t2.fillText('0 ms',30,h-6);t2.fillText('100 ms',w-50,h-6);
+  if(!hist.length)return;
+  t2.strokeStyle=mode==='seam'?'#38d39f':'#ff4d4d';t2.lineWidth=2;t2.beginPath();
+  hist.forEach(([t,v],i)=>{const x=30+(w-40)*t/100,y=h-20-(h-30)*v;i?t2.lineTo(x,y):t2.moveTo(x,y)});t2.stroke();
+}
+let last=performance.now();
+function loop(now){let dt=Math.min(0.05,(now-last)/1000);last=now;const sim=$('slow').checked?dt*0.04:dt;
+  step(sim);drawGear();drawTorque();
+  $('read').textContent=(shiftT>=0?'t = '+shiftT.toFixed(1)+' ms  ':'')+'gear '+gear+(mode==='seam'?' (seamless)':' (conventional)');
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

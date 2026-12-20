@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How a roadside sugarcane juice press works</title>
+<style>
+  :root{--bg:#f6f3ea;--panel:#fffdf7;--line:#e2dccb;--ink:#26301f;--mut:#6c735f;--acc:#5a8f29}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:1180px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
+  .stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px}
+  canvas{display:block;width:100%;height:440px}
+  h1{font-size:21px;margin:0 0 6px}
+  h2{font-size:15px;margin:14px 0 4px}
+  p{margin:6px 0}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 4px 2px}
+  button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+  button.ghost{background:#e9e4d4;color:var(--ink)}
+  label{font-size:13px;color:var(--mut);display:flex;gap:6px;align-items:center}
+  .meter{font:13px ui-monospace,Menlo,monospace;color:var(--mut)}
+  ol{padding-left:20px;margin:6px 0}li{margin:4px 0}
+  @media (max-width:820px){main{grid-template-columns:1fr}canvas{height:340px}}
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <div class="stage">
+      <canvas id="c"></canvas>
+      <div class="controls">
+        <button id="feed">Feed a cane stalk</button>
+        <button id="refeed" class="ghost">Fold &amp; feed it again</button>
+        <button id="pour" class="ghost">Pour a glass</button>
+        <label>Motor <input type="checkbox" id="motor" checked></label>
+        <span class="meter" id="meter"></span>
+      </div>
+    </div>
+  </div>
+  <div>
+    <h1>Inside the air tebu machine</h1>
+    <p>The roadside sugarcane press is a small <b>roller mill</b>. Peeled cane stalks are squeezed between heavy grooved steel rollers. The juice is pressed out of the soft fibres and runs down into a tray; the crushed fibre (bagasse) comes out the other side.</p>
+    <h2>The parts</h2>
+    <ol>
+      <li><b>Motor</b> - usually an electric motor or a small petrol engine under the table.</li>
+      <li><b>Belt and gears</b> - a V-belt and a big pulley, then a small pinion driving a large gear, slow the rollers right down and multiply the torque so they can crush the hard cane.</li>
+      <li><b>Rollers</b> - three grooved rollers geared together so neighbours turn in opposite directions and pull the cane through. The cane is squeezed twice: once in the wide first gap and again in the tighter second gap.</li>
+      <li><b>Juice tray and strainer</b> - the juice runs off the rollers into a sloping tray, through a mesh strainer that catches bits of fibre, and into the jug.</li>
+    </ol>
+    <h2>Why they fold it and feed it again</h2>
+    <p>One pass only gets part of the juice out. The seller folds the flattened stalk and runs it through two or three more times, getting less juice each time, until the bagasse is dry and stringy.</p>
+    <h2>Serving</h2>
+    <p>The juice is poured over ice, often with a squeeze of lime or a slice of calamansi. It goes brown quickly as it oxidises, which is why it's pressed fresh in front of you.</p>
+  </div>
+</main>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');let W,H;
+function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',resize);resize();
+const $=id=>document.getElementById(id);
+let ang=0,cane=null,passes=0,drops=[],jug=0,tray=0,stalkLeft=0,glass=0;
+const yields=[0.55,0.25,0.12,0.05];
+$('feed').onclick=()=>{if(cane)return;passes=0;stalkLeft=1;startPass()};
+$('refeed').onclick=()=>{if(cane||passes===0||passes>=4)return;startPass()};
+$('pour').onclick=()=>{if(jug>0.05){glass=Math.min(1,glass+jug);jug=0}};
+function startPass(){cane={x:-260,thick:passes?16:30,len:220,pass:passes,juice:yields[passes]}}
+function roller(x,y,r,dir){ctx.save();ctx.translate(x,y);ctx.fillStyle='#8a9098';ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
+  ctx.rotate(ang*dir);ctx.strokeStyle='#5c636b';ctx.lineWidth=3;for(let i=0;i<18;i++){const a=i/18*Math.PI*2;ctx.beginPath();ctx.moveTo(Math.cos(a)*(r-6),Math.sin(a)*(r-6));ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);ctx.stroke()}
+  ctx.fillStyle='#3d434a';ctx.beginPath();ctx.arc(0,0,8,0,7);ctx.fill();ctx.restore()}
+function draw(dt){
+  ctx.clearRect(0,0,W,H);const s=Math.min(W/640,H/440);ctx.save();ctx.translate(W/2,30*s);ctx.scale(s,s);
+  const on=$('motor').checked;
+  // frame
+  ctx.fillStyle='#4f6b3a';ctx.fillRect(-230,150,460,16);ctx.fillRect(-210,166,14,230);ctx.fillRect(196,166,14,230);
+  // motor + belt
+  ctx.fillStyle='#2f6fa6';ctx.fillRect(-170,300,110,70);ctx.fillStyle='#21507a';ctx.fillRect(-60,322,16,26);
+  ctx.fillStyle='#bbb';ctx.beginPath();ctx.arc(-44,335,12,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(130,240,48,0,7);ctx.fillStyle='#9aa0a7';ctx.fill();ctx.fillStyle='#5c636b';ctx.beginPath();ctx.arc(130,240,10,0,7);ctx.fill();
+  ctx.strokeStyle='#222';ctx.lineWidth=5;ctx.setLineDash([10,6]);ctx.lineDashOffset=-ang*60;ctx.beginPath();ctx.moveTo(-44,323);ctx.lineTo(130,192);ctx.moveTo(-44,347);ctx.lineTo(130,288);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle='#777';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(130,240);ctx.lineTo(70,110);ctx.stroke();
+  ctx.fillStyle='#333';ctx.font='12px system-ui';ctx.fillText('motor',-140,390);ctx.fillText('pulley + reduction gears',90,305);
+  // rollers: top and two bottom
+  const top=[0,40],b1=[-52,110],b2=[52,110],R=44;
+  roller(...b1,R,1);roller(...b2,R,1);roller(...top,R,-1);
+  // cane
+  if(cane){
+    if(on)cane.x+=dt*90;
+    const x=cane.x,th=cane.thick;
+    // shape: before nip thick, after squeezed
+    ctx.fillStyle='#c9d17a';
+    const nip1=-52,nip2=52;
+    const segs=40;for(let i=0;i<segs;i++){const sx=x+i*cane.len/segs;let t=th;if(sx>nip1-10)t=Math.min(t,14);if(sx>nip2-10)t=Math.min(t,7);
+      let y;if(sx<nip1)y=90-(sx-nip1)*-0.25;else if(sx<nip2)y=90+((sx-nip1)/(nip2-nip1))*0;else y=90+(sx-nip2)*0.3;
+      ctx.fillStyle=sx>nip1?'#b5b06a':'#c9d17a';ctx.fillRect(sx,y-t/2,cane.len/segs+1,t)}
+    // juice drops while cane is in the rollers
+    if(on&&x+cane.len>nip1&&x<nip2+20){for(let k=0;k<2;k++)if(Math.random()<0.6)drops.push({x:-60+Math.random()*120,y:140,v:0,amt:cane.juice*stalkLeft/180})}
+    if(x>300){passes++;cane=null}
+  }
+  // tray
+  ctx.fillStyle='#d9d3c3';ctx.beginPath();ctx.moveTo(-120,176);ctx.lineTo(120,176);ctx.lineTo(150,196);ctx.lineTo(-120,196);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(176,160,60,.6)';ctx.fillRect(-118,186-Math.min(8,tray*20),262,Math.min(8,tray*20));
+  // strainer
+  ctx.strokeStyle='#888';ctx.lineWidth=1;for(let i=0;i<8;i++){ctx.beginPath();ctx.moveTo(150+i*4,198);ctx.lineTo(150+i*4,212);ctx.stroke()}
+  // jug
+  ctx.strokeStyle='#6c735f';ctx.lineWidth=2;ctx.strokeRect(140,230,60,80);
+  ctx.fillStyle='#b8ab4e';const jh=Math.min(76,jug*76);ctx.fillRect(142,308-jh,56,jh);
+  ctx.fillStyle='#333';ctx.fillText('jug',160,326);ctx.fillText('strainer',150,224);
+  // glass
+  ctx.strokeStyle='#6c735f';ctx.strokeRect(230,250,34,60);ctx.fillStyle='#b8ab4e';const gh=Math.min(56,glass*56);ctx.fillRect(232,308-gh,30,gh);
+  ctx.fillStyle='rgba(200,230,255,.9)';for(let i=0;i<3;i++)ctx.fillRect(236+i*8,300-gh*0.6,7,7);
+  ctx.fillStyle='#333';ctx.fillText('glass',232,326);
+  // drops physics
+  drops.forEach(d=>{d.v+=dt*600;d.y+=d.v*dt;ctx.fillStyle='#c6b84f';ctx.beginPath();ctx.arc(d.x,d.y,3,0,7);ctx.fill();if(d.y>186){tray+=d.amt;d.dead=1}});
+  drops=drops.filter(d=>!d.dead);
+  if(tray>0){const f=Math.min(tray,dt*0.25);tray-=f;jug+=f;if(f>0.0005)for(let i=0;i<1;i++){ctx.fillStyle='#c6b84f';ctx.fillRect(168,212,4,18)}}
+  // labels
+  ctx.fillStyle='#333';ctx.font='12px system-ui';
+  ctx.fillText('1st squeeze',-120,60);ctx.fillText('2nd squeeze',70,60);ctx.fillText('cane in',-250,70);ctx.fillText('bagasse out',230,120);ctx.fillText('juice tray',-110,214);
+  ctx.restore();
+  if(on)ang+=dt*1.6;
+  $('meter').textContent='passes: '+passes+'   jug: '+Math.round(jug*100)+'%';
+}
+let last=performance.now();function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;draw(dt);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script>
+</body>
+</html>
