@@ -1,0 +1,57 @@
+{
+  "skill": "visualize",
+  "id": "02-kl-afternoon-storm",
+  "title": "Why KL gets afternoon thunderstorms",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Explain why Kuala Lumpur so often gets a thunderstorm in the late afternoon.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A one-page article with an inline SVG cross-section (Strait of Malacca, KL, Titiwangsa Range, sea breeze, rising air, storm cloud), six 'ingredient' cards, a typical-day timeline and a note on the seasons."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "A narrated 7-step 3D studio of the Klang Valley from the Strait of Malacca to the Titiwangsa Range: the sun crosses the sky, warm air rises, a sea-breeze front pushes inland, upslope winds climb the hills and a cumulonimbus grows, rains and dies, all driven by one hour-by-hour model with humid / drier-day presets and a 'dry the air out' challenge."
+  },
+  "difference": "Plain Claude wrote a clear article with a still diagram; the skill built an orbitable 3D valley where time-of-day and dew-point controls drive one checked model of air temperature, cloud base and storm stage, with a spoken tour and a quoted source behind every number.",
+  "interaction": "Press Play for the narrated walkthrough, or use the numbered step tabs / arrow keys. Drag to orbit and scroll to zoom the 3D valley. Switch 'Humid day / Drier day', open Tune to drag Time of day and Dew point, and try the Challenge (stop the 4 pm storm). Evidence lists the sources.",
+  "credits": [
+    {
+      "what": "Visualize skill v4.0: studio page engine, 3D/2D scene kit, checks",
+      "source": "https://github.com/Aaryan1524/Visualize",
+      "license": "MIT"
+    },
+    {
+      "what": "three.js 0.187 (bundled into the page by the skill)",
+      "source": "https://github.com/mrdoob/three.js",
+      "license": "MIT"
+    },
+    {
+      "what": "Narration voice generated offline with Kokoro-82M (ONNX q8, voice af_heart) via kokoro-js",
+      "source": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX",
+      "license": "Apache-2.0"
+    },
+    {
+      "what": "Manrope and IBM Plex Mono fonts embedded by the skill",
+      "source": "https://github.com/Aaryan1524/Visualize/tree/main/src/render/fonts",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "what": "Quoted passages shown in the Evidence drawer: 'Kuala Lumpur', 'Port Klang', 'Anabatic wind' and 'Lifted condensation level' articles",
+      "source": "https://en.wikipedia.org",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "what": "Quoted passages from NOAA JetStream pages (sea breeze, how clouds form, parcel theory, thunderstorm ingredients and life cycle)",
+      "source": "https://www.noaa.gov/jetstream",
+      "license": "Public domain (US government work)"
+    },
+    {
+      "what": "Short quoted excerpts, with citation, from Jamaluddin et al. (2019), 'Klimatologi Hujan Diurnal dan Bayu Laut-Darat di Semenanjung Malaysia', Sains Malaysiana 48(3): 509-522",
+      "source": "https://www.ukm.my/jsm/pdf_files/SM-PDF-48-3-2019/03%20Ahmad%20Fairudz%20Jamaluddin.pdf",
+      "license": "Quoted for reference (copyright the authors / Penerbit UKM); not relicensed"
+    }
+  ]
+}
