@@ -17,6 +17,20 @@
   },
   "difference": "Without is a polished but familiar generative-canvas portfolio; with is a single tactile hero you play with, built around a stretchable self-portrait.",
   "interaction": "Without: scroll. With: grab the face and pull it, then let go.",
+  "sound": {
+    "note": "Pull the face and it creaks with the stretch, springs back with a boing as big as the pull and pops at each new expression; on the plain version a soft wind follows your cursor over the hero and project rows pop as you hover them. Buttons and links tick and click.",
+    "files": [
+      "ai-studio/boing",
+      "ai-studio/confirm",
+      "ai-studio/pop",
+      "ai-studio/stretch",
+      "ai-studio/ui-click",
+      "ai-studio/ui-tick",
+      "ai-studio/ui-toggle",
+      "ai-studio/whoosh",
+      "ai-studio/wind"
+    ]
+  },
   "credits": [
     {
       "what": "Fonts (without): Space Grotesk, JetBrains Mono",

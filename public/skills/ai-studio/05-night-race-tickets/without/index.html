@@ -329,5 +329,107 @@ addEventListener('scroll', update, { passive: true });
 addEventListener('resize', update);
 update();
 </script>
+<!-- lab-sound -->
+<script src="/sound/kit.js"></script>
+<script>
+/* Sound for this demo. Nothing loads or plays until the speaker button is tapped (see /sound/kit.js). */
+(function () {
+  var L = window.LabSound;
+  if (!L) return;
+  L.button({ corner: 'tr', y: 56 });
+  // Shared bits: hover ticks, clicks, form sounds and a soft whoosh as each section reaches the middle of the screen.
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function ramp(a, b, v) { return clamp((v - a) / (b - a), 0, 1); }
+  function prog(el) {
+    var r = el.getBoundingClientRect(), vh = innerHeight;
+    return { p: clamp(-r.top / Math.max(1, r.height - vh), 0, 1), on: r.bottom > 0 && r.top < vh, r: r };
+  }
+  function ui(s, o) {
+    var hover = o.hover || 'a[href],button,summary,select,[role="button"],input[type="submit"]';
+    var press = o.press || 'a[href],button,summary,[role="button"],input[type="submit"]';
+    var over = null;
+    document.addEventListener('pointerover', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      var t = e.target && e.target.closest ? e.target.closest(hover) : null;
+      if (t === over) return;
+      over = t;
+      if (t && !t.hasAttribute('data-lab-sound')) s.play(o.tick, { gain: o.tickGain || 0.1, vary: 0.08, throttle: 45 });
+    }, true);
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest(press) : null;
+      if (!t || t.hasAttribute('data-lab-sound')) return;
+      if (o.onPress && o.onPress(t) === false) return;
+      s.play(o.click, { gain: o.clickGain || 0.3, vary: 0.05, throttle: 40 });
+    }, true);
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t && t.matches && t.matches('select,input[type="date"],input[type="checkbox"],input[type="radio"]')) s.play(o.click, { gain: 0.22, vary: 0.05 });
+    }, true);
+    if (o.confirm) document.addEventListener('submit', function () { s.play(o.confirm, { gain: o.confirmGain || 0.32, delay: 0.05 }); }, true);
+    if (o.whoosh && o.sections && 'IntersectionObserver' in window) {
+      var last = null, lastT = 0, seen = [];
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (en) {
+          if (!en.isIntersecting || en.target === last) return;
+          var t = performance.now();
+          last = en.target;
+          if (t - lastT < 700) return;
+          lastT = t;
+          s.play(o.whoosh, { gain: o.whooshGain || 0.12, vary: 0.06 });
+        });
+      }, { rootMargin: '-48% 0px -48% 0px', threshold: 0 });
+      // React pages render after this script runs, so look for the sections until they are all there.
+      var tries = 0;
+      (function find() {
+        document.querySelectorAll(o.sections).forEach(function (el) {
+          if (seen.indexOf(el) < 0) { seen.push(el); io.observe(el); }
+        });
+        if (++tries < 40) setTimeout(find, 250);
+      })();
+    }
+  }
+  var s = L.scope();
+  var TICKET = ['ai-studio/ticket-a', 'ai-studio/ticket-b'];
+  ui(s, { tick: 'ai-studio/ui-tick', click: 'ai-studio/ui-click', whoosh: 'ai-studio/whoosh', sections: '#lap,#tickets,#schedule,.final',
+    onPress: function (t) { if (/^(Buy|Select|Enquire)$/.test((t.textContent || '').trim())) { s.play(TICKET, { gain: 0.45, vary: 0.04 }); return false; } } });
+  // The lap HUD: the engine follows the speed and gear on screen while you scroll, idles on the grid,
+  // clunks on each gear change, and the crowd swells at the grandstands.
+  var ENGINE = [{ name: 'ai-studio/race-engine-low', rpm: 6000 }, { name: 'ai-studio/race-engine-high', rpm: 12000 }];
+  var eng = s.engine({ samples: ENGINE, rpm: 4300, load: 0.2, gain: 0 });
+  var crowd = s.loop('ai-studio/race-crowd', { gain: 0 });
+  var lap = document.getElementById('lap'), hero = document.querySelector('header.hero') || document.body.firstElementChild;
+  var speedEl = document.getElementById('speed'), gearEl = document.getElementById('gear'), nameEl = document.getElementById('tName');
+  var CORNERS = [0, 0.14, 0.38, 0.62, 0.8];
+  var last = performance.now(), lastY = scrollY, lastV = 0, lastP = 0, motion = 0, gear = null, corner = null;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    var dt = clamp((now - last) / 1000, 0.001, 0.1); last = now;
+    var l = prog(lap), p = l.p;
+    var dy = Math.abs(scrollY - lastY); lastY = scrollY;
+    var m = clamp(dy / dt / 900, 0, 1);
+    motion += (m - motion) * clamp(dt * (m > motion ? 12 : 3), 0, 1);
+    var v = parseFloat(speedEl.textContent) || 0, gt = gearEl.textContent.trim(), g = parseInt(gt, 10) || 0;
+    var rpm = g ? clamp(12000 * v / (42 * g), 5200, 12200) : 4300;
+    var load = v > lastV + 0.5 ? 1 : v < lastV - 0.5 ? 0.15 : 0.6;
+    lastV = v;
+    eng.set({ rpm: rpm, load: load, gain: l.on ? Math.max(v === 0 ? 0.2 : 0, 0.62 * motion) : 0 });
+    var near = 0;
+    CORNERS.forEach(function (c, i) { near = Math.max(near, (i ? 0.3 : 0.4) * clamp(1 - Math.abs(p - c) / 0.07, 0, 1)); });
+    var hr = hero.getBoundingClientRect(), heroSeen = clamp(hr.bottom / Math.max(1, hr.height), 0, 1);
+    crowd.set({ gain: l.on ? Math.max(0.1, near) : 0.06 + 0.16 * heroSeen }, 0.3);
+    if (gear !== null && gt !== gear && l.on && motion > 0.15 && g && parseInt(gear, 10)) s.play('ai-studio/gear-shift', { gain: g > parseInt(gear, 10) ? 0.35 : 0.25, vary: 0.05, throttle: 90 });
+    gear = gt;
+    // hardest braking of the lap, into the hairpin
+    if (lastP < 0.125 && p >= 0.125 && motion > 0.3 && l.on) s.play('ai-studio/tyre-squeal', { gain: 0.3 });
+    lastP = p;
+    // a new corner, a new ticket panel
+    var n = nameEl.textContent;
+    if (corner !== null && n !== corner && l.on) s.play('ai-studio/ticket-slide', { gain: 0.3, vary: 0.04 });
+    corner = n;
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<!-- /lab-sound -->
 </body>
 </html>

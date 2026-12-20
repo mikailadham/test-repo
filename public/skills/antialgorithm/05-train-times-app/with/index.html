@@ -150,6 +150,7 @@
     const trains = lines[dir].filter(t => t > now).map(t => ({ t, left: t - now }));
     const shown = trains.filter(x => x.left <= SPAN).slice(0, 6);
     trains.forEach(x => x.state = x.left >= WALK ? 'walk' : x.left >= RUN ? 'run' : 'gone');
+    window.__labTrains = { dir, next: trains.length ? trains[0].t : null, left: trains.length ? trains[0].left : null }; // for the sound
 
     // ---- verdict ----
     const first = trains.find(x => x.state !== 'gone');
@@ -226,5 +227,86 @@
   addEventListener('resize', draw);
 })();
 </script>
+<!-- lab-sound -->
+<script src="/sound/kit.js"></script>
+<script>
+/* Sound for this demo. Nothing loads or plays until the speaker button is tapped (see /sound/kit.js). */
+(function () {
+  var L = window.LabSound;
+  if (!L) return;
+  L.button(innerWidth < 600 ? { corner: 'tr', y: 420 } : { corner: 'bl' });
+  // Shared bits: hover ticks, clicks, form sounds and a soft whoosh as each section reaches the middle of the screen.
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function ramp(a, b, v) { return clamp((v - a) / (b - a), 0, 1); }
+  function prog(el) {
+    var r = el.getBoundingClientRect(), vh = innerHeight;
+    return { p: clamp(-r.top / Math.max(1, r.height - vh), 0, 1), on: r.bottom > 0 && r.top < vh, r: r };
+  }
+  function ui(s, o) {
+    var hover = o.hover || 'a[href],button,summary,select,[role="button"],input[type="submit"]';
+    var press = o.press || 'a[href],button,summary,[role="button"],input[type="submit"]';
+    var over = null;
+    document.addEventListener('pointerover', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      var t = e.target && e.target.closest ? e.target.closest(hover) : null;
+      if (t === over) return;
+      over = t;
+      if (t && !t.hasAttribute('data-lab-sound')) s.play(o.tick, { gain: o.tickGain || 0.1, vary: 0.08, throttle: 45 });
+    }, true);
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest(press) : null;
+      if (!t || t.hasAttribute('data-lab-sound')) return;
+      if (o.onPress && o.onPress(t) === false) return;
+      s.play(o.click, { gain: o.clickGain || 0.3, vary: 0.05, throttle: 40 });
+    }, true);
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t && t.matches && t.matches('select,input[type="date"],input[type="checkbox"],input[type="radio"]')) s.play(o.click, { gain: 0.22, vary: 0.05 });
+    }, true);
+    if (o.confirm) document.addEventListener('submit', function () { s.play(o.confirm, { gain: o.confirmGain || 0.32, delay: 0.05 }); }, true);
+    if (o.whoosh && o.sections && 'IntersectionObserver' in window) {
+      var last = null, lastT = 0, seen = [];
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (en) {
+          if (!en.isIntersecting || en.target === last) return;
+          var t = performance.now();
+          last = en.target;
+          if (t - lastT < 700) return;
+          lastT = t;
+          s.play(o.whoosh, { gain: o.whooshGain || 0.12, vary: 0.06 });
+        });
+      }, { rootMargin: '-48% 0px -48% 0px', threshold: 0 });
+      // React pages render after this script runs, so look for the sections until they are all there.
+      var tries = 0;
+      (function find() {
+        document.querySelectorAll(o.sections).forEach(function (el) {
+          if (seen.indexOf(el) < 0) { seen.push(el); io.observe(el); }
+        });
+        if (++tries < 40) setTimeout(find, 250);
+      })();
+    }
+  }
+  var s = L.scope();
+  ui(s, { tick: 'antialgorithm/ui-tick', click: 'antialgorithm/ui-click',
+    onPress: function (t) { if (t.closest('.dirs')) { s.play('antialgorithm/ui-toggle', { gain: 0.2 }); return false; } } });
+  // Trains for the direction you picked: the platform chime plays as the next one is about to come in,
+  // then you hear it run in and stop. When the verdict changes (WALK, RUN, DON'T RUN) a soft tick marks it.
+  var ARRIVE = 8.6; // seconds from the start of the arrival sound to the train stopping
+  var big = document.getElementById('big');
+  function chime() { s.play('antialgorithm/station-chime', { gain: 0.35 }); s.play('antialgorithm/station-chime', { gain: 0.3, rate: 0.8, delay: 0.6 }); }
+  var lastNext = null, lastDir = null, chimed = null, arriving = null, verdict = big ? big.textContent : '';
+  setInterval(function () {
+    var t = window.__labTrains;
+    if (!t) return;
+    if (t.dir !== lastDir) { lastDir = t.dir; lastNext = t.next; chimed = arriving = null; return; }
+    if (t.next !== lastNext) { lastNext = t.next; }
+    if (t.left != null && t.left <= 24 && t.left > 0 && chimed !== t.next) { chimed = t.next; chime(); }
+    if (t.left != null && t.left <= ARRIVE && t.left > 0 && arriving !== t.next) { arriving = t.next; s.play('antialgorithm/train-arrive', { gain: 0.5, offset: Math.max(0, ARRIVE - t.left) }); s.play('antialgorithm/brake-hiss', { gain: 0.3, delay: t.left + 0.25 }); }
+    var v = big ? big.textContent : '';
+    if (v !== verdict) { verdict = v; s.play('antialgorithm/ui-toggle', { gain: 0.14, rate: 0.8 }); }
+  }, 250);
+})();
+</script>
+<!-- /lab-sound -->
 </body>
 </html>

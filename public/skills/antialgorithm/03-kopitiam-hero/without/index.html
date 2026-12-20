@@ -227,5 +227,80 @@
     </div>
   </div>
 </header>
+<!-- lab-sound -->
+<script src="/sound/kit.js" data-button="bl"></script>
+<script>
+/* Sound for this demo. Nothing loads or plays until the speaker button is tapped (see /sound/kit.js). */
+(function () {
+  var L = window.LabSound;
+  if (!L) return;
+  // Shared bits: hover ticks, clicks, form sounds and a soft whoosh as each section reaches the middle of the screen.
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function ramp(a, b, v) { return clamp((v - a) / (b - a), 0, 1); }
+  function prog(el) {
+    var r = el.getBoundingClientRect(), vh = innerHeight;
+    return { p: clamp(-r.top / Math.max(1, r.height - vh), 0, 1), on: r.bottom > 0 && r.top < vh, r: r };
+  }
+  function ui(s, o) {
+    var hover = o.hover || 'a[href],button,summary,select,[role="button"],input[type="submit"]';
+    var press = o.press || 'a[href],button,summary,[role="button"],input[type="submit"]';
+    var over = null;
+    document.addEventListener('pointerover', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      var t = e.target && e.target.closest ? e.target.closest(hover) : null;
+      if (t === over) return;
+      over = t;
+      if (t && !t.hasAttribute('data-lab-sound')) s.play(o.tick, { gain: o.tickGain || 0.1, vary: 0.08, throttle: 45 });
+    }, true);
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest(press) : null;
+      if (!t || t.hasAttribute('data-lab-sound')) return;
+      if (o.onPress && o.onPress(t) === false) return;
+      s.play(o.click, { gain: o.clickGain || 0.3, vary: 0.05, throttle: 40 });
+    }, true);
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t && t.matches && t.matches('select,input[type="date"],input[type="checkbox"],input[type="radio"]')) s.play(o.click, { gain: 0.22, vary: 0.05 });
+    }, true);
+    if (o.confirm) document.addEventListener('submit', function () { s.play(o.confirm, { gain: o.confirmGain || 0.32, delay: 0.05 }); }, true);
+    if (o.whoosh && o.sections && 'IntersectionObserver' in window) {
+      var last = null, lastT = 0, seen = [];
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (en) {
+          if (!en.isIntersecting || en.target === last) return;
+          var t = performance.now();
+          last = en.target;
+          if (t - lastT < 700) return;
+          lastT = t;
+          s.play(o.whoosh, { gain: o.whooshGain || 0.12, vary: 0.06 });
+        });
+      }, { rootMargin: '-48% 0px -48% 0px', threshold: 0 });
+      // React pages render after this script runs, so look for the sections until they are all there.
+      var tries = 0;
+      (function find() {
+        document.querySelectorAll(o.sections).forEach(function (el) {
+          if (seen.indexOf(el) < 0) { seen.push(el); io.observe(el); }
+        });
+        if (++tries < 40) setTimeout(find, 250);
+      })();
+    }
+  }
+  var s = L.scope();
+  ui(s, { tick: 'antialgorithm/ui-tick', click: 'antialgorithm/ui-click' });
+  // The kopitiam during opening hours: the room, cups going down on marble and kopi being pulled and poured.
+  var room = s.loop('antialgorithm/kopitiam', { gain: 0.45 });
+  var street = s.loop('antialgorithm/street', { gain: 0.05 });
+  var CUPS = ['antialgorithm/cup-a', 'antialgorithm/cup-b', 'antialgorithm/cup-c'];
+  var nextCup = 0, nextPour = 0;
+  setInterval(function () {
+    if (!L.on) return;
+    var t = performance.now();
+    if (t > nextCup) { nextCup = t + 3500 + Math.random() * 6000; s.play(CUPS, { gain: 0.2 + Math.random() * 0.15, vary: 0.05, pan: Math.random() * 1.2 - 0.6 }); }
+    if (t > nextPour) { nextPour = t + 16000 + Math.random() * 14000; s.play('antialgorithm/kopi-pour', { gain: 0.22, pan: 0.3 }); s.play('antialgorithm/stir', { gain: 0.12, pan: 0.3, delay: 2.4 }); }
+  }, 500);
+  L.onChange(function (on) { if (on) { var t = performance.now(); nextCup = t + 1200; nextPour = t + 5000; } });
+})();
+</script>
+<!-- /lab-sound -->
 </body>
 </html>

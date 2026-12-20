@@ -528,7 +528,9 @@
     '-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.25);transition:background .2s,transform .2s}' +
     '.lab-sound-btn:hover{transform:scale(1.06)}.lab-sound-btn:focus-visible{outline:2px solid #ff5a36;outline-offset:2px}' +
     '.lab-sound-btn[aria-pressed=true]{background:#ff5a36;border-color:#ff5a36;color:#111}' +
-    '.lab-sound-btn svg{width:20px;height:20px;display:block}.lab-sound-btn .w{display:none}.lab-sound-btn .x{display:inline}' +
+    // The sizes are forced: some pages style every svg (min-width, width:100%) and would stretch the icon.
+    '.lab-sound-btn svg{width:20px!important;height:20px!important;min-width:0!important;min-height:0!important;max-width:none!important;' +
+    'display:block!important;margin:0!important;position:static!important;flex:none}.lab-sound-btn .w{display:none}.lab-sound-btn .x{display:inline}' +
     '.lab-sound-btn[aria-pressed=true] .w{display:inline}.lab-sound-btn[aria-pressed=true] .x{display:none}' +
     '.lab-sound-btn.inline{position:static}.lab-sound-btn[hidden]{display:none}' +
     '@media print{.lab-sound-btn{display:none}}';

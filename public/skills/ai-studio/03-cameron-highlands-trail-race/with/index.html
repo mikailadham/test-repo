@@ -15,5 +15,110 @@
   </head>
   <body>
     <div id="root"></div>
+<!-- lab-sound -->
+<script src="/sound/kit.js"></script>
+<script>
+/* Sound for this demo. Nothing loads or plays until the speaker button is tapped (see /sound/kit.js). */
+(function () {
+  var L = window.LabSound;
+  if (!L) return;
+  L.button({ corner: 'tr', y: 56 });
+  // Shared bits: hover ticks, clicks, form sounds and a soft whoosh as each section reaches the middle of the screen.
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function ramp(a, b, v) { return clamp((v - a) / (b - a), 0, 1); }
+  function prog(el) {
+    var r = el.getBoundingClientRect(), vh = innerHeight;
+    return { p: clamp(-r.top / Math.max(1, r.height - vh), 0, 1), on: r.bottom > 0 && r.top < vh, r: r };
+  }
+  function ui(s, o) {
+    var hover = o.hover || 'a[href],button,summary,select,[role="button"],input[type="submit"]';
+    var press = o.press || 'a[href],button,summary,[role="button"],input[type="submit"]';
+    var over = null;
+    document.addEventListener('pointerover', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      var t = e.target && e.target.closest ? e.target.closest(hover) : null;
+      if (t === over) return;
+      over = t;
+      if (t && !t.hasAttribute('data-lab-sound')) s.play(o.tick, { gain: o.tickGain || 0.1, vary: 0.08, throttle: 45 });
+    }, true);
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest(press) : null;
+      if (!t || t.hasAttribute('data-lab-sound')) return;
+      if (o.onPress && o.onPress(t) === false) return;
+      s.play(o.click, { gain: o.clickGain || 0.3, vary: 0.05, throttle: 40 });
+    }, true);
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t && t.matches && t.matches('select,input[type="date"],input[type="checkbox"],input[type="radio"]')) s.play(o.click, { gain: 0.22, vary: 0.05 });
+    }, true);
+    if (o.confirm) document.addEventListener('submit', function () { s.play(o.confirm, { gain: o.confirmGain || 0.32, delay: 0.05 }); }, true);
+    if (o.whoosh && o.sections && 'IntersectionObserver' in window) {
+      var last = null, lastT = 0, seen = [];
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (en) {
+          if (!en.isIntersecting || en.target === last) return;
+          var t = performance.now();
+          last = en.target;
+          if (t - lastT < 700) return;
+          lastT = t;
+          s.play(o.whoosh, { gain: o.whooshGain || 0.12, vary: 0.06 });
+        });
+      }, { rootMargin: '-48% 0px -48% 0px', threshold: 0 });
+      // React pages render after this script runs, so look for the sections until they are all there.
+      var tries = 0;
+      (function find() {
+        document.querySelectorAll(o.sections).forEach(function (el) {
+          if (seen.indexOf(el) < 0) { seen.push(el); io.observe(el); }
+        });
+        if (++tries < 40) setTimeout(find, 250);
+      })();
+    }
+  }
+  var s = L.scope();
+  ui(s, { tick: 'ai-studio/ui-tick', click: 'ai-studio/ui-click', confirm: 'ai-studio/confirm', whoosh: 'ai-studio/whoosh', sections: '#log,#trajectory,#missions,#reserve' });
+  var birds = s.loop('ai-studio/forest-birds', { gain: 0 });
+  var wind = s.loop('ai-studio/wind', { gain: 0 });
+  var falls = s.loop('ai-studio/stream', { gain: 0 });
+  var STEPS = ['ai-studio/step-trail-a', 'ai-studio/step-trail-b', 'ai-studio/step-trail-c', 'ai-studio/step-trail-d'];
+  var hero, course, dist, last = performance.now(), lastP = -1, run = 0, stepT = 0, lastKm = null, stepAt = 0;
+  var CPS = [12, 24, 36, 50];
+  function find() {
+    hero = hero || document.getElementById('top');
+    course = course || document.getElementById('trajectory');
+    if (course && !dist) dist = course.querySelector('span.tabular-nums');
+  }
+  function frame(now) {
+    requestAnimationFrame(frame);
+    var dt = clamp((now - last) / 1000, 0.001, 0.1); last = now;
+    find();
+    if (!hero) return;
+    // Dawn: wind in the mist first, then the birds wake as the sun comes up over the ridges.
+    var h = prog(hero), p = h.p;
+    var sun = ramp(0.04, 0.5, p);
+    birds.set({ gain: h.on ? 0.08 + 0.3 * sun : 0.12 }, 0.3);
+    wind.set({ gain: h.on ? 0.3 * (1 - 0.7 * ramp(0, 0.24, p)) : 0.06 }, 0.3);
+    // The runner comes up the trail while you scroll them in.
+    var speed = lastP < 0 ? 0 : Math.abs(p - lastP) / dt; lastP = p;
+    var target = h.on && p > 0.36 && p < 0.62 ? clamp(speed * 6, 0, 1) : 0;
+    run += (target - run) * clamp(dt * (target > run ? 10 : 5), 0, 1);
+    stepT += dt * run * 2.8;
+    if (stepT >= 1) { stepT = 0; s.play(STEPS, { gain: 0.32 * run, vary: 0.06, varyGain: 0.2 }); }
+    // The course: a footstep every so often as the distance counter runs, water near Robinson Falls,
+    // and a cowbell from the marshals at each checkpoint.
+    if (dist && course) {
+      var c = prog(course), km = parseFloat(dist.textContent) || 0;
+      if (lastKm !== null && Math.abs(km - lastKm) > 0.0001) {
+        stepAt += Math.abs(km - lastKm);
+        if (stepAt >= 0.35) { stepAt = 0; s.play(STEPS, { gain: 0.3, vary: 0.06, varyGain: 0.2, throttle: 120 }); }
+      }
+      falls.set({ gain: c.on ? 0.3 * clamp(1 - Math.abs(km - 12) / 4, 0, 1) : 0 }, 0.3);
+      if (lastKm !== null && km > lastKm) CPS.forEach(function (k) { if (lastKm < k - 0.05 && km >= k - 0.05) s.play('ai-studio/cowbell', { gain: 0.35, vary: 0.03 }); });
+      lastKm = km;
+    }
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<!-- /lab-sound -->
   </body>
 </html>

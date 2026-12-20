@@ -1,0 +1,200 @@
+[
+  {
+    "file": "antialgorithm/brake-hiss.mp3",
+    "what": "Short air release hiss",
+    "author": "bart",
+    "source": "https://opengameart.org/content/steam-release-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 1.5s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/antialgorithm/05-train-times-app/with/",
+      "/skills/antialgorithm/05-train-times-app/without/"
+    ],
+    "bytes": 18853
+  },
+  {
+    "file": "antialgorithm/cup-a.mp3",
+    "what": "Cup set down on a table",
+    "author": "TinyWorlds",
+    "source": "https://opengameart.org/content/cutlery-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/antialgorithm/03-kopitiam-hero/with/",
+      "/skills/antialgorithm/03-kopitiam-hero/without/"
+    ],
+    "bytes": 5374
+  },
+  {
+    "file": "antialgorithm/cup-b.mp3",
+    "what": "Metal spoon tapping china",
+    "author": "TinyWorlds",
+    "source": "https://opengameart.org/content/cutlery-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/antialgorithm/03-kopitiam-hero/with/",
+      "/skills/antialgorithm/03-kopitiam-hero/without/"
+    ],
+    "bytes": 3806
+  },
+  {
+    "file": "antialgorithm/cup-c.mp3",
+    "what": "Cup set down on a table",
+    "author": "Nicole Marie T",
+    "source": "https://opengameart.org/content/cup-on-table-sfx-sound-effect",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "cut 0.38s to 1.13s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/antialgorithm/03-kopitiam-hero/with/",
+      "/skills/antialgorithm/03-kopitiam-hero/without/"
+    ],
+    "bytes": 9762
+  },
+  {
+    "file": "antialgorithm/kopi-pour.mp3",
+    "what": "Liquid poured into a cup",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/30-cc0-sfx-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/antialgorithm/03-kopitiam-hero/with/",
+      "/skills/antialgorithm/03-kopitiam-hero/without/"
+    ],
+    "bytes": 23555
+  },
+  {
+    "file": "antialgorithm/kopitiam.mp3",
+    "what": "Indoor crowd murmur, loop",
+    "author": "Gregor Quendel",
+    "source": "https://opengameart.org/content/free-crowd-cheering-sounds",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "cut 24.5s to 30.5s, looped with a 1s crossfade, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/antialgorithm/03-kopitiam-hero/with/",
+      "/skills/antialgorithm/03-kopitiam-hero/without/"
+    ],
+    "bytes": 97010
+  },
+  {
+    "file": "antialgorithm/station-chime.mp3",
+    "what": "Single soft chime",
+    "author": "PWL",
+    "source": "https://opengameart.org/content/bell-dingschimes",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 1.6s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/antialgorithm/05-train-times-app/with/",
+      "/skills/antialgorithm/05-train-times-app/without/"
+    ],
+    "bytes": 20107
+  },
+  {
+    "file": "antialgorithm/stir.mp3",
+    "what": "Spoon stirring in a cup",
+    "author": "scorcher24",
+    "source": "https://opengameart.org/content/scorchers-foley-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.55s to 2.45s, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/antialgorithm/03-kopitiam-hero/with/",
+      "/skills/antialgorithm/03-kopitiam-hero/without/"
+    ],
+    "bytes": 23555
+  },
+  {
+    "file": "antialgorithm/street.mp3",
+    "what": "Crickets outside at night, loop",
+    "author": "Wolfgang_",
+    "source": "https://opengameart.org/content/crickets-ambient-noise-loopable",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 7s, looped with a 1s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/antialgorithm/03-kopitiam-hero/with/",
+      "/skills/antialgorithm/03-kopitiam-hero/without/"
+    ],
+    "bytes": 84681
+  },
+  {
+    "file": "antialgorithm/train-arrive.mp3",
+    "what": "Electric train running into a platform and stopping: rumble, rail-joint clacks, motor whine and brake squeal",
+    "author": "Components lab",
+    "source": "",
+    "license": "Own work (made in code)",
+    "licenseUrl": "",
+    "changes": "generated in code (numpy): no train recording with an accepted licence on OpenGameArt",
+    "usedIn": [
+      "/skills/antialgorithm/05-train-times-app/with/",
+      "/skills/antialgorithm/05-train-times-app/without/"
+    ],
+    "bytes": 126686
+  },
+  {
+    "file": "antialgorithm/ui-click.mp3",
+    "what": "Interface click",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/antialgorithm/03-kopitiam-hero/with/",
+      "/skills/antialgorithm/03-kopitiam-hero/without/",
+      "/skills/antialgorithm/05-train-times-app/with/",
+      "/skills/antialgorithm/05-train-times-app/without/"
+    ],
+    "bytes": 985
+  },
+  {
+    "file": "antialgorithm/ui-tick.mp3",
+    "what": "Soft interface tick",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/antialgorithm/03-kopitiam-hero/with/",
+      "/skills/antialgorithm/03-kopitiam-hero/without/",
+      "/skills/antialgorithm/05-train-times-app/with/",
+      "/skills/antialgorithm/05-train-times-app/without/"
+    ],
+    "bytes": 1298
+  },
+  {
+    "file": "antialgorithm/ui-toggle.mp3",
+    "what": "Interface toggle switch",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/antialgorithm/05-train-times-app/with/"
+    ],
+    "bytes": 2552
+  },
+  {
+    "file": "antialgorithm/wok.mp3",
+    "what": "Hot oil crackle and sizzle, loop",
+    "author": "AntumDeluge",
+    "source": "https://opengameart.org/content/fire-crackling",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.3s to 2.5s, looped with a 0.3s crossfade, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/antialgorithm/03-kopitiam-hero/with/"
+    ],
+    "bytes": 27316
+  }
+]

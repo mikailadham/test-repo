@@ -18,5 +18,108 @@
   </head>
   <body>
     <div id="root"></div>
+<!-- lab-sound -->
+<script src="/sound/kit.js"></script>
+<script>
+/* Sound for this demo. Nothing loads or plays until the speaker button is tapped (see /sound/kit.js). */
+(function () {
+  var L = window.LabSound;
+  if (!L) return;
+  L.button({ corner: 'tr', y: 56 });
+  // Shared bits: hover ticks, clicks, form sounds and a soft whoosh as each section reaches the middle of the screen.
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function ramp(a, b, v) { return clamp((v - a) / (b - a), 0, 1); }
+  function prog(el) {
+    var r = el.getBoundingClientRect(), vh = innerHeight;
+    return { p: clamp(-r.top / Math.max(1, r.height - vh), 0, 1), on: r.bottom > 0 && r.top < vh, r: r };
+  }
+  function ui(s, o) {
+    var hover = o.hover || 'a[href],button,summary,select,[role="button"],input[type="submit"]';
+    var press = o.press || 'a[href],button,summary,[role="button"],input[type="submit"]';
+    var over = null;
+    document.addEventListener('pointerover', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      var t = e.target && e.target.closest ? e.target.closest(hover) : null;
+      if (t === over) return;
+      over = t;
+      if (t && !t.hasAttribute('data-lab-sound')) s.play(o.tick, { gain: o.tickGain || 0.1, vary: 0.08, throttle: 45 });
+    }, true);
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest(press) : null;
+      if (!t || t.hasAttribute('data-lab-sound')) return;
+      if (o.onPress && o.onPress(t) === false) return;
+      s.play(o.click, { gain: o.clickGain || 0.3, vary: 0.05, throttle: 40 });
+    }, true);
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t && t.matches && t.matches('select,input[type="date"],input[type="checkbox"],input[type="radio"]')) s.play(o.click, { gain: 0.22, vary: 0.05 });
+    }, true);
+    if (o.confirm) document.addEventListener('submit', function () { s.play(o.confirm, { gain: o.confirmGain || 0.32, delay: 0.05 }); }, true);
+    if (o.whoosh && o.sections && 'IntersectionObserver' in window) {
+      var last = null, lastT = 0, seen = [];
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (en) {
+          if (!en.isIntersecting || en.target === last) return;
+          var t = performance.now();
+          last = en.target;
+          if (t - lastT < 700) return;
+          lastT = t;
+          s.play(o.whoosh, { gain: o.whooshGain || 0.12, vary: 0.06 });
+        });
+      }, { rootMargin: '-48% 0px -48% 0px', threshold: 0 });
+      // React pages render after this script runs, so look for the sections until they are all there.
+      var tries = 0;
+      (function find() {
+        document.querySelectorAll(o.sections).forEach(function (el) {
+          if (seen.indexOf(el) < 0) { seen.push(el); io.observe(el); }
+        });
+        if (++tries < 40) setTimeout(find, 250);
+      })();
+    }
+  }
+  var s = L.scope();
+  ui(s, { tick: 'ai-studio/ui-tick', click: 'ai-studio/ui-click', confirm: 'ai-studio/confirm', whoosh: 'ai-studio/whoosh', sections: '#set,footer',
+    onPress: function (t) {
+      if (/^(Add|Added)/i.test((t.textContent || '').trim())) { s.play('ai-studio/bag', { gain: 0.45, vary: 0.04 }); s.play('ai-studio/confirm', { gain: 0.22, delay: 0.15 }); return false; }
+      if (/^Open bag/.test(t.getAttribute('aria-label') || '')) { s.play('ai-studio/whoosh', { gain: 0.18 }); return false; }
+    } });
+  // The roastery film. Film time k runs 0..20 (6 frames per unit): the drum (0..4.5), beans tipped into the
+  // cooling tray (4.5..6.5) and stirred (to the hold at 10), the grinder (11..15, hold at 15), then the
+  // kettle and the cup (16..20, hold at 20).
+  var drum = s.loop('ai-studio/roaster-drum', { gain: 0 });
+  var stir = s.loop('ai-studio/beans-stir', { gain: 0 });
+  var tumble = s.loop('ai-studio/beans-stir', { gain: 0, rate: 0.7 });
+  var grind = s.loop('ai-studio/grinder', { gain: 0 });
+  var pour = s.loop('ai-studio/pour', { gain: 0 });
+  var CRACK = ['ai-studio/crack-a', 'ai-studio/crack-b', 'ai-studio/crack-c'];
+  function bell(k, a, b, c, d) { return k <= a || k >= d ? 0 : k < b ? (k - a) / (b - a) : k <= c ? 1 : (d - k) / (d - c); }
+  var last = performance.now(), motion = 0, lastK = null, card = -1;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    var dt = clamp((now - last) / 1000, 0.001, 0.1); last = now;
+    var f = window.__labFilm;
+    if (!f) return;
+    var k = f.k, on = f.on;
+    var m = clamp(f.v / 1.4, 0, 1);
+    motion += (m - motion) * clamp(dt * (m > motion ? 12 : 3), 0, 1);
+    // the drum turns whether or not you scroll; the beans crack inside it as you move past its window
+    drum.set({ gain: on ? 0.42 * bell(k, -1, 0.5, 4.2, 6) : 0 }, 0.25);
+    tumble.set({ gain: on ? 0.16 * bell(k, -1, 0.5, 4.2, 6) : 0 }, 0.25);
+    if (on && bell(k, 0.8, 2, 3.8, 4.8) > 0 && Math.random() < dt * (2 + 14 * motion) * bell(k, 0.8, 2, 3.8, 4.8)) s.play(CRACK, { gain: 0.18 + Math.random() * 0.2, vary: 0.12, pan: Math.random() * 0.6 - 0.3 });
+    stir.set({ gain: on ? 0.34 * bell(k, 4.4, 5.6, 10.2, 11) * (0.55 + 0.45 * motion) : 0 }, 0.2);
+    grind.set({ gain: on ? 0.36 * bell(k, 10.8, 11.8, 15.2, 16) * (0.6 + 0.4 * motion) : 0 }, 0.2);
+    pour.set({ gain: on ? 0.4 * bell(k, 16.2, 17, 19.3, 19.8) * motion : 0 }, 0.12);
+    if (lastK !== null && on && motion > 0.1) {
+      if (lastK < 4.6 && k >= 4.6) s.play('ai-studio/beans-pour', { gain: 0.45 });
+      if (lastK < 19.5 && k >= 19.5) s.play('ai-studio/cup-down', { gain: 0.45 });
+    }
+    lastK = k;
+    if (f.card !== card && f.card >= 0 && on) s.play('ai-studio/whoosh', { gain: 0.12, vary: 0.05 });
+    card = f.card;
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<!-- /lab-sound -->
   </body>
 </html>

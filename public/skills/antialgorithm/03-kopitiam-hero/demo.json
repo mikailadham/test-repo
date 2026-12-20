@@ -17,6 +17,21 @@
   },
   "difference": "Plain Claude built a template hero: headline, buttons, stats. The skill's hero answers what a visitor actually wants to know, which stalls are cooking right now, and the picture changes with the hour.",
   "interaction": "The skill's version follows the real time in Penang, so most of the day it shows SHUT. Here it opens at Saturday 9:30am, when the stalls are cooking; remove ?at=sat-0930 from the address to see it live.",
+  "sound": {
+    "note": "When the kopitiam is open you hear the room, cups going down on marble, kopi poured and stirred, and Ah Huat's wok while his stall is cooking; when it shows SHUT there are only crickets outside. The plain hero always sounds open.",
+    "files": [
+      "antialgorithm/cup-a",
+      "antialgorithm/cup-b",
+      "antialgorithm/cup-c",
+      "antialgorithm/kopi-pour",
+      "antialgorithm/kopitiam",
+      "antialgorithm/stir",
+      "antialgorithm/street",
+      "antialgorithm/ui-click",
+      "antialgorithm/ui-tick",
+      "antialgorithm/wok"
+    ]
+  },
   "credits": [
     {
       "what": "Playfair Display and Inter fonts (without/fonts)",
