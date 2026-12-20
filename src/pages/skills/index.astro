@@ -1,64 +1,112 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { demosFor, skillHref, skills } from '../../data/skills';
+import { demosFor, skillHref, skillsInSet } from '../../data/skills';
+import { tools } from '../../data/tools';
 
-const rows = skills.map((skill) => ({ skill, demos: demosFor(skill.slug) }));
+const groups = [
+  {
+    set: 4,
+    title: 'Set 4 · five skills',
+    note: 'From the reel “5 Claude skills” (@felix.about.ai). Most demos are about F1, Malaysia or this lab.',
+  },
+  {
+    set: 5,
+    title: 'Set 5 · six more skills',
+    note: 'From a second reel: machines, factories, diagrams, biology and charts you can play.',
+  },
+].map((g) => ({ ...g, rows: skillsInSet(g.set).map((skill) => ({ skill, demos: demosFor(skill.slug) })) }));
+const rows = groups.flatMap((g) => g.rows);
+const expected = rows.length * 5;
 const total = rows.reduce((n, r) => n + r.demos.length, 0);
 ---
 
-<Base title="Claude skills · Components lab" description="Five Claude skills, five demos each, before and after.">
+<Base
+  title="Claude skills · Components lab"
+  description="Eleven Claude skills, five demos each, before and after, with downloads."
+>
   <header class="hero wrap">
     <nav class="crumbs label">
       <a href="/">← Components lab</a>
     </nav>
-    <p class="label">Set 4 · {total === 25 ? '25 demos' : `${total} of 25 demos in`}</p>
-    <h1 class="serif">Five Claude skills, before and after</h1>
+    <p class="label">Sets 4 and 5 · {total === expected ? `${total} demos` : `${total} of ${expected} demos in`}</p>
+    <h1 class="serif">Claude skills, before and after</h1>
     <p class="intro">
-      The five skills from the reel “5 Claude skills” (@felix.about.ai). Each one made five things, and plain Claude
-      made the same five from the same prompts, so you can see exactly what the skill adds. Most are about F1, Malaysia
-      or this lab.
+      Eleven skills from two reels. Each one made five things, and plain Claude made the same five from the same
+      prompts, so you can see exactly what the skill adds. Every skill page has a “Use this skill” box: a zip for the
+      Claude app and the command for Claude Code.
     </p>
   </header>
 
   <main class="wrap">
-    <ol class="skills">
-      {rows.map(({ skill, demos }) => (
-        <li>
-          <a class="skill" href={skillHref(skill)}>
-            <span class="rank serif">{skill.rank}</span>
-            <span class="body">
-              <span class="name serif">
-                {skill.name}
-                {skill.by && <span class="by"> by {skill.by}</span>}
-              </span>
-              <span class="repo label">
-                {skill.repo} · ★ {skill.stars}
-              </span>
-              <span class="summary">{skill.summary}</span>
-              {demos.length > 0 && (
-                <span class="thumbs">
-                  {demos.map((d) => {
-                    const thumb = d.with.thumb ?? (d.kind === 'image' ? d.with.file : null);
-                    return thumb ? (
-                      <img
-                        src={d.base + thumb.replace(/^\.?\//, '')}
-                        alt={d.title}
-                        loading="lazy"
-                        decoding="async"
-                        data-portrait={d.aspect && /^9:/.test(d.aspect) ? '' : undefined}
-                      />
-                    ) : (
-                      <span class="thumb-text label">{d.title}</span>
-                    );
-                  })}
+    {groups.map((group) => (
+      <section class="group" aria-labelledby={`set-${group.set}`}>
+        <h2 id={`set-${group.set}`} class="group-title label">
+          {group.title}
+        </h2>
+        <p class="group-note">{group.note}</p>
+        <ol class="skills">
+          {group.rows.map(({ skill, demos }) => (
+            <li>
+              <a class="skill" href={skillHref(skill)}>
+                <span class="rank serif">{skill.rank}</span>
+                <span class="body">
+                  <span class="name serif">
+                    {skill.name}
+                    {skill.by && <span class="by"> by {skill.by}</span>}
+                  </span>
+                  <span class="repo label">
+                    {skill.repo}
+                    {skill.stars ? ` · ★ ${skill.stars}` : ''}
+                  </span>
+                  <span class="summary">{skill.summary}</span>
+                  {demos.length > 0 && (
+                    <span class="thumbs">
+                      {demos.map((d) => {
+                        const thumb = d.with.thumb ?? (d.kind === 'image' ? d.with.file : null);
+                        return thumb ? (
+                          <img
+                            src={d.base + thumb.replace(/^\.?\//, '')}
+                            alt={d.title}
+                            loading="lazy"
+                            decoding="async"
+                            data-portrait={d.aspect && /^9:/.test(d.aspect) ? '' : undefined}
+                          />
+                        ) : (
+                          <span class="thumb-text label">{d.title}</span>
+                        );
+                      })}
+                    </span>
+                  )}
+                  <span class="status label">
+                    {demos.length === 5 ? '5 demos' : `${demos.length} of 5 demos`} ·{' '}
+                    {skill.install.zips ? 'Download' : 'Get it'} · Open →
+                  </span>
                 </span>
-              )}
-              <span class="status label">{demos.length === 5 ? '5 demos' : `${demos.length} of 5 demos`} · Open →</span>
-            </span>
-          </a>
-        </li>
-      ))}
-    </ol>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+    <section class="group" aria-labelledby="set-5-tools">
+      <h2 id="set-5-tools" class="group-title label">
+        Set 5 · three libraries
+      </h2>
+      <p class="group-note">
+        The same reel ends with three libraries for the web, not skills. Each has a live example and how to add it.
+      </p>
+      <ol class="tools">
+        {tools.map((t) => (
+          <li>
+            <a class="tool" href={`/tools/${t.slug}`}>
+              <span class="name serif">{t.name}</span>
+              <span class="summary">{t.summary}</span>
+              <span class="status label">Open →</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
   </main>
 </Base>
 
@@ -94,11 +142,52 @@ const total = rows.reduce((n, r) => n + r.demos.length, 0);
     margin: 0;
   }
 
-  .skills {
+  .group-title {
+    margin: 0;
+    color: var(--fg);
+  }
+
+  .group-note {
+    margin: 0.35rem 0 1.25rem;
+    color: var(--muted);
+  }
+
+  .skills,
+  .tools {
     list-style: none;
-    margin: 0 0 6rem;
+    margin: 0 0 5rem;
     padding: 0;
     border-top: 1px solid var(--line);
+  }
+
+  .tool {
+    display: grid;
+    grid-template-columns: minmax(8rem, 1fr) 2fr auto;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+    padding: 1.4rem 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+
+  .tool .name {
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    line-height: 1.1;
+  }
+
+  .tool:hover .status {
+    color: var(--accent);
+  }
+
+  @media (max-width: 760px) {
+    .tool {
+      grid-template-columns: 1fr auto;
+    }
+
+    .tool .summary {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
   }
 
   .skill {
@@ -180,7 +269,8 @@ const total = rows.reduce((n, r) => n + r.demos.length, 0);
     color: var(--fg);
   }
 
-  .skill:hover .status {
+  .skill:hover .status,
+  .tool:hover .status {
     color: var(--accent);
   }
 </style>

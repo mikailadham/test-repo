@@ -1,0 +1,122 @@
+[
+  {
+    "slug": "antialgorithm",
+    "name": "antialgorithm",
+    "file": "/skills/antialgorithm/download/antialgorithm.zip",
+    "bytes": 63408,
+    "files": 23,
+    "sha256": "d31fb88e34040700af143eaf60641aa52537c9372eb9bedc330da19063ffd442",
+    "repo": "mankidev/antialgorithm",
+    "dir": "",
+    "commit": "c40b60225b07eae3b720c716f393820caae36bd6",
+    "leftOut": 7
+  },
+  {
+    "slug": "visualize",
+    "name": "visualize",
+    "file": "/skills/visualize/download/visualize.zip",
+    "bytes": 1576746,
+    "files": 495,
+    "sha256": "3ff66a7750497eb9d16186614100fbda61718cad5317bc7fb8ef3a7a03bcea30",
+    "repo": "Aaryan1524/Visualize",
+    "dir": "",
+    "commit": "b4811cfd3c1b7ebb3907979a22be6879c86052d2",
+    "leftOut": 153
+  },
+  {
+    "slug": "claude-shorts",
+    "name": "cartoon-3d-short",
+    "file": "/skills/claude-shorts/download/cartoon-3d-short.zip",
+    "bytes": 2475644,
+    "files": 194,
+    "sha256": "1b3766ef4030f1c1f9f1e97eed6b548fae7e409a74e1cf4a5fe82274b857b9d4",
+    "repo": "fahniazz/claude-shorts-skills",
+    "dir": "skills/cartoon-3d-short",
+    "commit": "e744eb1d06f87517d308531440c524c904ce0b24",
+    "leftOut": 0
+  },
+  {
+    "slug": "claude-shorts",
+    "name": "captions",
+    "file": "/skills/claude-shorts/download/captions.zip",
+    "bytes": 4081,
+    "files": 4,
+    "sha256": "9d59d4bc5e325c9648cfe72ebeac1a18939c18938c8be5d75f9573877861838b",
+    "repo": "fahniazz/claude-shorts-skills",
+    "dir": "skills/captions",
+    "commit": "e744eb1d06f87517d308531440c524c904ce0b24",
+    "leftOut": 0
+  },
+  {
+    "slug": "sprite-stacking",
+    "name": "sprite-stacking",
+    "file": "/skills/sprite-stacking/download/sprite-stacking.zip",
+    "bytes": 120423,
+    "files": 13,
+    "sha256": "a5e3f9f937428502ece5c7b32b99c7ae1687e56463d81d12075edd5c87433533",
+    "repo": "danielwh2/sprite-stacking",
+    "dir": "skills/sprite-stacking",
+    "commit": "d375859b6950fd9b33c91dbf69a991bbf1e4a784",
+    "leftOut": 0
+  },
+  {
+    "slug": "teardown",
+    "name": "teardown",
+    "file": "/skills/teardown/download/teardown.zip",
+    "bytes": 920931,
+    "files": 84,
+    "sha256": "bbcd553bf54f969b0061e8348b74d1fa12235ed8aca627e5cfe235cf78e7ae6b",
+    "repo": "elvarofficial/teardown",
+    "dir": "",
+    "commit": "a91262ac1109051e014662d42ecb0b7bc1f113b1",
+    "leftOut": 4
+  },
+  {
+    "slug": "anatomy",
+    "name": "anatomy",
+    "file": "/skills/anatomy/download/anatomy.zip",
+    "bytes": 858914,
+    "files": 152,
+    "sha256": "4dbb91a15ea4af1528276b18e30074b34ae39d6edff1bc5a6f80fb67a8e53f44",
+    "repo": "wheresryan22/anatomy",
+    "dir": "",
+    "commit": "1482e8469b0a9e0d8cc18ea2740a01423d29ae80",
+    "leftOut": 38
+  },
+  {
+    "slug": "factory",
+    "name": "factory",
+    "file": "/skills/factory/download/factory.zip",
+    "bytes": 331659,
+    "files": 40,
+    "sha256": "7d5a4d55eb5a7420099230e4f7b0b44ad1e0704b3334552cfa1377fe3d0a9897",
+    "repo": "AirsupHQ/factory-skill",
+    "dir": "",
+    "commit": "9fde7554e6a30e77ea1008dec08f2ba8d8d37f27",
+    "leftOut": 20
+  },
+  {
+    "slug": "seecode",
+    "name": "seecode",
+    "file": "/skills/seecode/download/seecode.zip",
+    "bytes": 362056,
+    "files": 204,
+    "sha256": "a9c99386a4eee3961774fed652f224cd963f44dc68c903ae6ae573351e636447",
+    "repo": "Aryanutkarsh/SeeCode",
+    "dir": "skills/seecode",
+    "commit": "99252b42731e049fc1bbe093c4e508450750b0c7",
+    "leftOut": 0
+  },
+  {
+    "slug": "anima",
+    "name": "anima",
+    "file": "/skills/anima/download/anima.zip",
+    "bytes": 1021337,
+    "files": 118,
+    "sha256": "a50d9a67154427a4b9e47c33953a477a3a97a56d5a94038460dbb8249f84c940",
+    "repo": "Garinmckayl/anima",
+    "dir": "",
+    "commit": "688e6b611868b8a87cb6146442fb5d8c0711d5af",
+    "leftOut": 38
+  }
+]

@@ -6,6 +6,7 @@ The test repo for portfolio components. Each one is built and tested here on its
 - **Set 2** (11–20): effects from live sites, rebuilt from scratch with our own code and artwork. Plan and what changed from it: [PLAN-2.md](PLAN-2.md).
 - **Set 3** (21–42): 22 backgrounds from another reel by the same creator as set 1, built as one component with 22 kinds: [`src/components/backdrop/`](src/components/backdrop/README.md). See them all at `/backgrounds`. Plan: [PLAN-3.md](PLAN-3.md).
 - **Set 4**: five Claude skills from the reel “5 Claude skills” (@felix.about.ai), five demos each, made twice from the same prompt: by plain Claude, then by Claude following the skill. See them at `/skills`. Details below.
+- **Set 5**: six more Claude skills from a second reel, made the same way, and the three web libraries that reel ends with (Lenis, GSAP, Vanta) at `/tools`, each with a live example. Every skill in sets 4 and 5 has a **Use this skill** box: a zip for the Claude app and the command for Claude Code.
 
 ## Run it
 
@@ -17,6 +18,7 @@ npm run check      # type check
 npm run format     # Prettier
 npm run images     # regenerate the demo artwork in src/assets/demo/
 npm run bake       # regenerate the backgrounds' baked images in public/backgrounds/
+npm run pack-skills  # rebuild the skill zips from the authors' repositories
 ```
 
 ### Hosting it
@@ -54,21 +56,48 @@ Every WebGL component has a fallback without it (a CSS, SVG or 2D-canvas version
 
 Each built component has a demo page at `/c/<name>` and a README in its folder with props, behaviour and known limits.
 
-## Set 4: Claude skills, before and after
+## Sets 4 and 5: Claude skills, before and after
 
-| Skill                  | Repo                                                                              | Page                      |
-| ---------------------- | --------------------------------------------------------------------------------- | ------------------------- |
-| Antialgorithm          | [mankidev/antialgorithm](https://github.com/mankidev/antialgorithm)               | `/skills/antialgorithm`   |
-| AI Studio (Scrolltide) | [scrolltide/ai-studio-skill](https://github.com/scrolltide/ai-studio-skill)       | `/skills/ai-studio`       |
-| Visualize              | [Aaryan1524/Visualize](https://github.com/Aaryan1524/Visualize)                   | `/skills/visualize`       |
-| Claude Shorts          | [fahniazz/claude-shorts-skills](https://github.com/fahniazz/claude-shorts-skills) | `/skills/claude-shorts`   |
-| Sprite Stacking        | [danielwh2/sprite-stacking](https://github.com/danielwh2/sprite-stacking)         | `/skills/sprite-stacking` |
+| Set | Skill                  | Repo                                                                              | Download                  | Page                      |
+| --- | ---------------------- | --------------------------------------------------------------------------------- | ------------------------- | ------------------------- |
+| 4   | Antialgorithm          | [mankidev/antialgorithm](https://github.com/mankidev/antialgorithm)               | zip                       | `/skills/antialgorithm`   |
+| 4   | AI Studio (Scrolltide) | [scrolltide/ai-studio-skill](https://github.com/scrolltide/ai-studio-skill)       | link to Scrolltide's zip  | `/skills/ai-studio`       |
+| 4   | Visualize              | [Aaryan1524/Visualize](https://github.com/Aaryan1524/Visualize)                   | zip                       | `/skills/visualize`       |
+| 4   | Claude Shorts          | [fahniazz/claude-shorts-skills](https://github.com/fahniazz/claude-shorts-skills) | two zips                  | `/skills/claude-shorts`   |
+| 4   | Sprite Stacking        | [danielwh2/sprite-stacking](https://github.com/danielwh2/sprite-stacking)         | zip                       | `/skills/sprite-stacking` |
+| 5   | Teardown               | [elvarofficial/teardown](https://github.com/elvarofficial/teardown)               | zip                       | `/skills/teardown`        |
+| 5   | Anatomy                | [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy)                   | zip                       | `/skills/anatomy`         |
+| 5   | Factory                | [AirsupHQ/factory-skill](https://github.com/AirsupHQ/factory-skill)               | zip                       | `/skills/factory`         |
+| 5   | TinyCharts (April Zhu) | [april-zhu.com/tinycharts](https://april-zhu.com/tinycharts)                      | link to the author's page | `/skills/tinycharts`      |
+| 5   | SeeCode                | [Aryanutkarsh/SeeCode](https://github.com/Aryanutkarsh/SeeCode)                   | zip                       | `/skills/seecode`         |
+| 5   | Anima                  | [Garinmckayl/anima](https://github.com/Garinmckayl/anima)                         | zip                       | `/skills/anima`           |
 
 Each demo is a folder `public/skills/<skill>/<nn>-<slug>/` with `without/` (plain Claude), `with/` (the skill) and a `demo.json` holding the prompt, a note on each version, what the skill changed and credits. The pages read these at build time ([`src/data/skills.ts`](src/data/skills.ts)), so a new demo needs no code. The plain versions were made first, before the skill was opened, so they don't borrow from it. Most demos are about F1, Malaysia or this lab.
 
 - Live pages are self-contained: they load nothing from outside their folder, and the skill page draws them at desktop or phone size, scaled to fit, when you click them.
 - AI Studio's pages start from free Scrolltide builds (© Scrolltide, fine for your own sites, not to be passed on as templates); all their media is made in code. Credits are in each `demo.json`.
 - Claude Shorts: 30-second cuts instead of 55–70 s, a free offline voice, and the Minecraft parts of the pack left out (no Minecraft art); its story formulas are told with original cartoon characters. They were rendered at 720×1280, not 1080×1920, because this machine renders 3D in software.
+- TinyCharts isn't open source: its demos use the free version, which is for personal, non-commercial use. Credit to April Zhu.
+
+### Use this skill: the downloads
+
+Every skill page has a box with a zip for the Claude app (Settings → Capabilities: code execution on; then Customize → Skills → Add → Upload skill) and, for Claude Code, the author's own install command plus unzip lines for macOS, Linux and Windows. [`scripts/package-skills.mjs`](scripts/package-skills.mjs) (`npm run pack-skills`) packs each zip straight from the author's git repository, at the commit the demos were made with:
+
+- one folder named after the skill with `SKILL.md` inside, as the Claude app and `~/.claude/skills` need, plus the licence and a `PACKED.txt` saying where it came from and listing every file left out;
+- README media, tests, CI files and the built pages of examples are left out, so every zip is under 3 MB (Railway serves files up to 25 MiB);
+- the same commit gives the same bytes; sizes and SHA-256 go in [`src/data/skill-downloads.json`](src/data/skill-downloads.json), which the pages and tests read.
+
+It only reads the repositories with git and runs nothing from them. `--src <dir>` uses existing clones at `<dir>/<owner>/<repo>`; otherwise it clones into `node_modules/.cache/skill-sources/`. All the packed skills are MIT. Two aren't hosted here: AI Studio's library of builds may not be re-shared, so its box links to Scrolltide's own zip, and TinyCharts links to April Zhu's page.
+
+### Set 5: three libraries
+
+| Library | By                   | Licence                                          | Page           |
+| ------- | -------------------- | ------------------------------------------------ | -------------- |
+| Lenis   | darkroom.engineering | MIT                                              | `/tools/lenis` |
+| GSAP    | GreenSock            | free for any use, every plugin (its own licence) | `/tools/gsap`  |
+| Vanta   | Teng Bao             | MIT                                              | `/tools/vanta` |
+
+Each page has a live example (Lenis: readouts from this site's own Lenis, a lerp slider and scrollTo with easings; GSAP: one timeline with SplitText, DrawSVG and MorphSVG, scrubbable; Vanta: eight effects that start in view and are destroyed when they leave) and the install command and code to add it, with copy buttons. Vanta was written for an older three.js: with this site's 0.187, Birds fails and Waves draws flat, so neither is offered.
 
 ## Layout
 
@@ -143,7 +172,9 @@ Automated (`npm test`: 270 tests at desktop and phone size, of which 242 run bec
 - reduced motion (including the rift crossfade, particles switching at once, the walkthrough as a plain list, and for set 2: fades instead of wipes, the flythrough jumping, the agentic page shown at once, the tunnel as a grid, flat genie cards, momentum that only changes colour, a crossfade instead of dust, a can that stays put, and a carousel that only turns when dragged)
 - navigating between pages with ClientRouter leaves nothing mounted behind
 - set 3, the backgrounds: every kind draws with no console errors at both sizes, settles in the expected mode (CSS, drawn once, or live), and drawn-once kinds don't change afterwards; the sample text over each meets WCAG AA contrast, measured from the pixels behind it; the overview draws all 22 without going live or near Chrome's WebGL context limit, and a hovered card plays; without WebGL shader kinds show their baked image and CPU kinds still draw; reduced motion draws stills; the same seed gives identical pixels and another seed different ones; tiles meet their copies without a seam; option and seed changes redraw; a filter can use another background as its source; lens, mosaic and water answer the pointer; Download PNG saves a PNG at the chosen size; baked images exist and stay within budget; two laps of all 22 pages with ClientRouter grew the heap 0.25 MB and freed every WebGL context
-- set 4, the skills: every skill has five demos with every file in place, each skill page shows them all without and with the skill, a live demo loads in place scaled to its frame, and every live page runs on its own with no console errors and no request outside its folder
+- sets 4 and 5, the skills: every skill has five demos with every file in place, each skill page shows them all without and with the skill, a live demo loads in place scaled to its frame, and every live page runs on its own with no console errors and no request outside its folder
+- the downloads: every zip matches its size and SHA-256 in the manifest, holds one folder named after the skill with `SKILL.md` and a licence, and is under 24 MB; every skill page has the box with the right zips and unzip lines, or the author's link; a copy button copies its command
+- set 5's libraries: each page has its example and install lines; the Lenis readout follows the scroll, its slider sets lerp and scrollTo flies back to the top; the GSAP timeline splits the heading, plays to the end and scrubs; a Vanta effect starts in view and switches on click
 - 80 page visits (each component mounted and destroyed 4 times) don't leak: the heap grew about 1.35 MB over the last 60 visits in the last run (the test fails above 4 MB), and Chrome never warned about too many WebGL contexts
 
 Not checked yet:

@@ -1,0 +1,295 @@
+---
+/**
+ * "Use this skill": how to get a skill into the Claude app (a zip to upload) and into Claude Code (the
+ * author's own command, or the same zip unzipped into ~/.claude/skills). Every command has a copy button.
+ */
+import Cmd from './Cmd.astro';
+import { downloadsFor, repoHref, type SkillInfo } from '../../data/skills';
+
+interface Props {
+  skill: SkillInfo;
+}
+
+const { skill } = Astro.props;
+const { install } = skill;
+const zips = downloadsFor(skill);
+const skillMd = skill.home
+  ? skill.home
+  : zips[0]
+    ? `https://github.com/${zips[0].repo}/blob/${zips[0].commit.slice(0, 7)}/${zips[0].dir ? `${zips[0].dir}/` : ''}SKILL.md`
+    : repoHref(skill);
+
+const size = (bytes: number) =>
+  bytes >= 1024 * 1024 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+
+const unzipMac = zips.map((z) => `unzip -o ~/Downloads/${z.name}.zip -d ~/.claude/skills`).join('\n');
+const unzipWin = zips
+  .map((z) => `Expand-Archive -Force "$HOME\\Downloads\\${z.name}.zip" "$HOME\\.claude\\skills"`)
+  .join('\n');
+const skillDir = zips[0]?.name ?? skill.slug;
+const setup =
+  install.setup &&
+  (install.setup.in === 'skill'
+    ? [`cd ~/.claude/skills/${skillDir}`, ...install.setup.lines]
+    : install.setup.lines
+  ).join('\n');
+---
+
+<section class="use" id="use" aria-labelledby="use-title">
+  <div class="use-head">
+    <h2 id="use-title" class="serif">
+      Use this skill
+    </h2>
+    <p class="licence label">Licence: {skill.licence}</p>
+  </div>
+  {zips.length > 0 && (
+    <p class="lede">
+      {zips.length === 1 ? 'The zip holds' : 'The zips hold'} the version these demos were made with (commit{' '}
+      {skill.commit} of <a href={repoHref(skill)}>{skill.repo}</a>), ready to upload or unzip. README media, tests and
+      built example pages are left out to keep {zips.length === 1 ? 'it' : 'them'} small; PACKED.txt inside lists them.
+    </p>
+  )}
+  {install.external && <p class="lede">{install.external.why}</p>}
+
+  <div class="cols">
+    <div class="col">
+      <h3 class="label">
+        Claude app <span>claude.ai and the desktop app</span>
+      </h3>
+      <div class="buttons">
+        {zips.map((z) => (
+          <a class="download" href={z.file} download data-zip={z.name}>
+            <span>Download {z.name}.zip</span>
+            <span class="size">{size(z.bytes)}</span>
+          </a>
+        ))}
+        {install.external && (
+          <a class="download" href={install.external.href} target="_blank" rel="noopener">
+            <span>Get {install.external.label} ↗</span>
+          </a>
+        )}
+      </div>
+      {(zips.length > 0 || install.external?.href.endsWith('.zip')) && (
+        <ol class="steps">
+          <li>
+            In <b>Settings → Capabilities</b>, turn on <b>Code execution and file creation</b>.
+          </li>
+          <li>
+            In <b>Customize → Skills</b>, choose <b>Add → Upload skill</b> and pick the zip as it is.
+            {zips.length > 1 && ' Upload each zip you want.'}
+          </li>
+          <li>In a new chat, ask for what you want. Claude uses the skill when it fits, or name it in your ask.</li>
+        </ol>
+      )}
+      {install.app && <p class="note">{install.app}</p>}
+    </div>
+
+    <div class="col">
+      <h3 class="label">
+        Claude Code <span>on your computer</span>
+      </h3>
+      {install.code && (
+        <>
+          <p class="how">
+            {install.code.in === 'claude'
+              ? 'Type these in Claude Code, one at a time (the author’s own way):'
+              : 'Run this in a terminal (the author’s own way, gets the latest version):'}
+          </p>
+          <Cmd text={install.code.lines.join('\n')} />
+        </>
+      )}
+      {zips.length > 0 && (
+        <>
+          <p class="how">
+            {install.code ? 'Or unzip the download' : 'Unzip the download'} into your skills folder. macOS or Linux:
+          </p>
+          <Cmd text={unzipMac} />
+          <p class="how">Windows (PowerShell):</p>
+          <Cmd text={unzipWin} />
+        </>
+      )}
+      {setup && (
+        <>
+          <p class="how">
+            {install.setup?.why ?? 'Then, once, in the skill’s folder'}
+            {install.setup?.in === 'project' ? ' (in your project’s folder):' : ':'}
+          </p>
+          <Cmd text={setup} />
+        </>
+      )}
+      {install.external && !install.code && (
+        <p class="how">
+          Follow the install steps on <a href={install.external.href}>the author’s page</a>.
+        </p>
+      )}
+      <p class="note">
+        Claude Code picks up a new skill in a running session; if it doesn’t, type <code>/reload-skills</code>. Then ask
+        for what you want: Claude uses the skill when it fits.
+      </p>
+    </div>
+  </div>
+
+  <div class="foot">
+    {install.needs && (
+      <p>
+        <span class="label">Needs</span> {install.needs}
+      </p>
+    )}
+    {install.note && (
+      <p>
+        <span class="label">Note</span> {install.note}
+      </p>
+    )}
+    <p class="warn">
+      <span class="label">Read first</span> A skill can run code on your computer, and nobody checks skills for you.
+      Read its{' '}
+      <a href={skillMd} target="_blank" rel="noopener">
+        SKILL.md
+      </a>{' '}
+      before you install it.
+    </p>
+  </div>
+</section>
+
+<style>
+  .use {
+    margin: 0 0 clamp(3rem, 7vw, 5rem);
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+    scroll-margin-top: 2rem;
+  }
+
+  .use-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+  }
+
+  h2 {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    line-height: 1;
+    margin: 0;
+  }
+
+  .licence {
+    margin: 0;
+    text-transform: none;
+  }
+
+  .lede {
+    max-width: 52rem;
+    color: var(--muted);
+    margin: 0.9rem 0 0;
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    margin-top: 1.75rem;
+  }
+
+  .col {
+    min-width: 0;
+  }
+
+  h3 {
+    margin: 0 0 0.9rem;
+    color: var(--fg);
+  }
+
+  h3 span {
+    color: var(--muted);
+    text-transform: none;
+    margin-left: 0.4rem;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .download {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.75em 1.1em;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #140a06;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 0.2s ease;
+  }
+
+  .download:hover {
+    transform: translateY(-1px);
+  }
+
+  .size {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    opacity: 0.75;
+  }
+
+  .steps {
+    margin: 1.1rem 0 0;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .steps b {
+    font-weight: 600;
+  }
+
+  .how {
+    margin: 0 0 0.45rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .note code,
+  .foot code {
+    font-size: 0.875em;
+    padding: 0.1em 0.35em;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+
+  .note {
+    margin: 1rem 0 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .foot {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .foot p {
+    margin: 0;
+    color: var(--muted);
+    max-width: 60rem;
+  }
+
+  .foot .label {
+    display: inline-block;
+    min-width: 6.5rem;
+    color: var(--fg);
+  }
+
+  .warn a {
+    color: var(--fg);
+  }
+</style>

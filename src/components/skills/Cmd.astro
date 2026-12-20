@@ -1,0 +1,68 @@
+---
+/** A command or code snippet with a Copy button. */
+
+interface Props {
+  text: string;
+  label?: string;
+}
+
+const { text, label } = Astro.props;
+---
+
+<div class="cmd">
+  <pre><code>{text}</code></pre>
+  <button type="button" class="copy" data-copy={text} aria-label={label ? `Copy: ${label}` : 'Copy'}>
+    Copy
+  </button>
+</div>
+
+<script>
+  import { bindCopyButtons } from '../../lib/copy-buttons';
+  bindCopyButtons();
+</script>
+
+<style>
+  .cmd {
+    position: relative;
+    margin-bottom: 1rem;
+  }
+
+  pre {
+    margin: 0;
+    padding: 0.8rem 4.6rem 0.8rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    /* Wrap long commands rather than scroll them under the button; Copy copies the real text. */
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  code {
+    font-family: var(--font-mono);
+  }
+
+  .copy {
+    position: absolute;
+    top: 0.45rem;
+    right: 0.45rem;
+    padding: 0.3em 0.75em;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg-raised);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+
+  .copy:hover {
+    border-color: var(--muted);
+  }
+
+  .copy[data-state='copied'] {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+</style>
