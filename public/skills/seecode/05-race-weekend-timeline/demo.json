@@ -38,5 +38,19 @@
       "source": "https://github.com/mattdesl/gifenc, https://github.com/Vanilagy/mp4-muxer, https://github.com/Vanilagy/webm-muxer",
       "license": "MIT"
     }
-  ]
+  ],
+  "sound": {
+    "note": "A distant crowd; pick a session to hear it: a car passing in practice, faster ones in qualifying, five start beeps and the grid launching through its gears for the race (live engines), and the podium cheer.",
+    "files": [
+      "anatomy/f1-engine-11500",
+      "anatomy/f1-engine-5500",
+      "anatomy/f1-engine-8500",
+      "seecode/crowd-bed",
+      "seecode/crowd-cheer",
+      "seecode/ui-click",
+      "seecode/ui-close",
+      "seecode/ui-open",
+      "seecode/ui-tick"
+    ]
+  }
 }

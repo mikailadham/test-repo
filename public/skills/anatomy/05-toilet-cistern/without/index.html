@@ -133,5 +133,33 @@
   }
   requestAnimationFrame(loop);
 </script>
+<script src="/sound/kit.js" data-button="br"></script>
+<script>
+  // Sound (components lab kit): silent until the speaker button is tapped. The lever clunks, the flush rushes out,
+  // then the refill runs and rises in pitch as the tank fills, until the float shuts the valve with a click; all read
+  // from the loop above.
+  (function () {
+    if (!window.LabSound) return;
+    const snd = LabSound.scope();
+    const drain = snd.loop('anatomy/cistern-fill', { gain: 0, rate: 0.7, filter: { type: 'lowpass', freq: 1800 } });
+    const fill = snd.loop('anatomy/cistern-fill', { gain: 0 });
+    const whistle = snd.noise({ color: 'white', gain: 0, filter: { type: 'bandpass', freq: 2600, q: 4 } });
+    let wasPhase = phase, wasOpen = level < 0.995;
+    document.getElementById('flush').addEventListener('click', () => snd.play('anatomy/cistern-button', { gain: 0.8, vary: 0.03 }));
+    (function listen() {
+      if (phase === 'draining' && wasPhase !== 'draining') snd.play('anatomy/flush', { gain: 0.9, delay: 0.08 });
+      if (phase === 'refilling' && wasPhase === 'draining') snd.play('anatomy/canister-seat', { gain: 0.7, vary: 0.04 });
+      const isOpen = level < 0.995;
+      if (!isOpen && wasOpen) snd.play('anatomy/float-shut', { gain: 0.8, vary: 0.03 });
+      wasPhase = phase; wasOpen = isOpen;
+      const open = phase === 'draining' ? 1 : Math.min(1, (1 - level) * 6);
+      const full = Math.max(0, Math.min(1, (level - 0.5) / 0.5));
+      drain.set({ gain: phase === 'draining' ? 0.45 * Math.min(1, level * 1.5) : 0 });
+      fill.set({ gain: isOpen ? 0.32 * Math.sqrt(open) : 0, rate: 0.82 + 0.4 * full + 0.12 * (1 - open) });
+      whistle.set({ gain: isOpen ? 0.03 * Math.min(1, 4 * open * (1 - open)) : 0, filter: { freq: 2200 + 1400 * full } });
+      requestAnimationFrame(listen);
+    })();
+  })();
+</script>
 </body>
 </html>

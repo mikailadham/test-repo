@@ -154,5 +154,20 @@
   }
   requestAnimationFrame(loop);
 </script>
+<script src="/sound/kit.js" data-button="br"></script>
+<script>
+  // Sound (components lab kit): silent until the speaker button is tapped. One tick each time the balance passes
+  // centre and the escape wheel moves on, read from the loop above.
+  (function () {
+    if (!window.LabSound) return;
+    const snd = LabSound.scope();
+    let heard = ticks;
+    (function listen() {
+      if (ticks > heard && running) snd.play(ticks % 2 ? 'anatomy/watch-tick' : 'anatomy/watch-tock', { gain: speed > 0.5 ? 0.6 : 0.9, vary: 0.015, varyGain: 0.08 });
+      heard = ticks;
+      requestAnimationFrame(listen);
+    })();
+  })();
+</script>
 </body>
 </html>

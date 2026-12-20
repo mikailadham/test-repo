@@ -152,5 +152,35 @@
   }
   requestAnimationFrame(loop);
 </script>
+<script src="/sound/kit.js" data-button="br"></script>
+<script>
+  // Sound (components lab kit): silent until the speaker button is tapped. Knob clicks, the igniter ticking while it
+  // sparks, gas hissing, the flame catching and burning, the puff that blows it out and the valve snapping shut;
+  // all read from the loop above.
+  (function () {
+    if (!window.LabSound) return;
+    const snd = LabSound.scope();
+    const roar = snd.noise({ color: 'pink', gain: 0, filter: { type: 'bandpass', freq: 650, q: 0.5 } });
+    const hiss = snd.noise({ color: 'white', gain: 0, filter: { type: 'highpass', freq: 3800 } });
+    let wasFlame = flame, wasOpen = valveOpen, turnedOff = false, nextSpark = 0, fl = 0;
+    document.getElementById('push').addEventListener('click', () => snd.play('anatomy/knob-click', { gain: 0.45, vary: 0.04 }));
+    document.getElementById('off').addEventListener('click', () => { turnedOff = true; snd.play('anatomy/knob-click', { gain: 0.35, rate: 0.85 }); });
+    (function listen(now) {
+      now = now || 0;
+      if (flame && !wasFlame) snd.play('anatomy/flame-catch', { gain: 0.8, vary: 0.05 });
+      if (!flame && wasFlame && valveOpen) snd.play('anatomy/blow-out', { gain: 0.45, vary: 0.05 });
+      if (!valveOpen && wasOpen && !turnedOff) snd.play('anatomy/valve-snap', { gain: 0.6, vary: 0.03 });
+      if (!valveOpen) turnedOff = false;
+      if (spark > 0) {
+        if (now >= nextSpark) { snd.play('anatomy/igniter-click', { gain: 0.6, vary: 0.06, varyGain: 0.2 }); nextSpark = now + 140 + Math.random() * 40; }
+      } else nextSpark = 0;
+      wasFlame = flame; wasOpen = valveOpen;
+      fl += ((flame ? 1 : 0) - fl) * 0.08;
+      roar.set({ gain: 0.16 * fl * (0.9 + 0.1 * Math.sin(now / 90)) });
+      hiss.set({ gain: valveOpen ? 0.05 * (1 - 0.8 * fl) : 0 });
+      requestAnimationFrame(listen);
+    })();
+  })();
+</script>
 </body>
 </html>

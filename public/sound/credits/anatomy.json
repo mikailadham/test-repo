@@ -1,0 +1,265 @@
+[
+  {
+    "file": "anatomy/blow-out.mp3",
+    "what": "short soft swish, used as a breath blowing out a flame",
+    "author": "artisticdude",
+    "source": "https://opengameart.org/content/swishes-sound-pack",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, speed x0.8, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/anatomy/04-gas-stove-safety-valve/"
+    ],
+    "bytes": 2866
+  },
+  {
+    "file": "anatomy/canister-seat.mp3",
+    "what": "soft dull thud",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/anatomy/05-toilet-cistern/"
+    ],
+    "bytes": 5687
+  },
+  {
+    "file": "anatomy/cistern-button.mp3",
+    "what": "plastic push button clunk",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.2s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/anatomy/05-toilet-cistern/"
+    ],
+    "bytes": 3179
+  },
+  {
+    "file": "anatomy/cistern-fill.mp3",
+    "what": "running water, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 2.9s, looped with a 0.4s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/anatomy/05-toilet-cistern/"
+    ],
+    "bytes": 35467
+  },
+  {
+    "file": "anatomy/f1-engine-11500.mp3",
+    "what": "1.6 litre V6 turbo racing engine at about 11500 rpm, loop",
+    "author": "Components lab",
+    "source": "",
+    "license": "Own work (made in code)",
+    "licenseUrl": "",
+    "changes": "generated in code: a V6 firing-pulse train with cylinder-to-cylinder scatter, exhaust and airbox resonances, gated combustion rasp and a faint turbo whine, built as a seamless 2 s loop (no recording of this kind of engine on OpenGameArt)",
+    "usedIn": [
+      "/skills/anatomy/01-f1-carbon-brakes/",
+      "/skills/seecode/05-race-weekend-timeline/"
+    ],
+    "bytes": 24809
+  },
+  {
+    "file": "anatomy/f1-engine-5500.mp3",
+    "what": "1.6 litre V6 turbo racing engine at about 5500 rpm, loop",
+    "author": "Components lab",
+    "source": "",
+    "license": "Own work (made in code)",
+    "licenseUrl": "",
+    "changes": "generated in code: a V6 firing-pulse train with cylinder-to-cylinder scatter, exhaust and airbox resonances, gated combustion rasp and a faint turbo whine, built as a seamless 2 s loop (no recording of this kind of engine on OpenGameArt)",
+    "usedIn": [
+      "/skills/anatomy/01-f1-carbon-brakes/",
+      "/skills/seecode/05-race-weekend-timeline/"
+    ],
+    "bytes": 24809
+  },
+  {
+    "file": "anatomy/f1-engine-8500.mp3",
+    "what": "1.6 litre V6 turbo racing engine at about 8500 rpm, loop",
+    "author": "Components lab",
+    "source": "",
+    "license": "Own work (made in code)",
+    "licenseUrl": "",
+    "changes": "generated in code: a V6 firing-pulse train with cylinder-to-cylinder scatter, exhaust and airbox resonances, gated combustion rasp and a faint turbo whine, built as a seamless 2 s loop (no recording of this kind of engine on OpenGameArt)",
+    "usedIn": [
+      "/skills/anatomy/01-f1-carbon-brakes/",
+      "/skills/seecode/05-race-weekend-timeline/"
+    ],
+    "bytes": 24809
+  },
+  {
+    "file": "anatomy/flame-catch.mp3",
+    "what": "gas burner catching light with a soft whoomp",
+    "author": "DavidW",
+    "source": "https://opengameart.org/content/kitchen-ambience-sfx",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "cut 1.8s to 4.2s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/anatomy/04-gas-stove-safety-valve/"
+    ],
+    "bytes": 29511
+  },
+  {
+    "file": "anatomy/float-shut.mp3",
+    "what": "plastic tap, used as a float valve shutting",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, speed x0.8, levelled, MP3",
+    "usedIn": [
+      "/skills/anatomy/05-toilet-cistern/"
+    ],
+    "bytes": 4747
+  },
+  {
+    "file": "anatomy/flush.mp3",
+    "what": "toilet flush",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/100-cc0-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 5.5s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/anatomy/05-toilet-cistern/"
+    ],
+    "bytes": 66814
+  },
+  {
+    "file": "anatomy/gear-shift.mp3",
+    "what": "short metal latch clack, used as a gear change",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, speed x0.85, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/anatomy/01-f1-carbon-brakes/"
+    ],
+    "bytes": 4433
+  },
+  {
+    "file": "anatomy/igniter-click.mp3",
+    "what": "sharp electric tick, used as an igniter spark",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/anatomy/04-gas-stove-safety-valve/"
+    ],
+    "bytes": 985
+  },
+  {
+    "file": "anatomy/kettle-boil.mp3",
+    "what": "water at a rolling boil, loop",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/30-cc0-sfx-loops",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 4s, looped with a 0.45s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/anatomy/02-kettle-switch/"
+    ],
+    "bytes": 48946
+  },
+  {
+    "file": "anatomy/knob-click.mp3",
+    "what": "plastic knob click",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.2s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/anatomy/04-gas-stove-safety-valve/"
+    ],
+    "bytes": 3179
+  },
+  {
+    "file": "anatomy/switch-on.mp3",
+    "what": "plastic rocker switch click",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 0.2s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/anatomy/02-kettle-switch/"
+    ],
+    "bytes": 3179
+  },
+  {
+    "file": "anatomy/switch-snap.mp3",
+    "what": "sharp snap of a switch popping off",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/interface-sounds",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/skills/anatomy/02-kettle-switch/"
+    ],
+    "bytes": 2552
+  },
+  {
+    "file": "anatomy/tyre-squeal.mp3",
+    "what": "car tyres squealing, loop",
+    "author": "qubodup",
+    "source": "https://opengameart.org/content/car-tire-squeal-skid-loop",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "cut 0s to 2.6s, looped with a 0.4s crossfade, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/anatomy/01-f1-carbon-brakes/"
+    ],
+    "bytes": 32018
+  },
+  {
+    "file": "anatomy/valve-snap.mp3",
+    "what": "small metal click",
+    "author": "Kenney",
+    "source": "https://opengameart.org/content/50-rpg-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.07s to 0.37s, mono, levelled, MP3",
+    "usedIn": [
+      "/skills/anatomy/04-gas-stove-safety-valve/"
+    ],
+    "bytes": 4433
+  },
+  {
+    "file": "anatomy/watch-tick.mp3",
+    "what": "small clock tick, pitched up to a watch-sized tick",
+    "author": "bart",
+    "source": "https://opengameart.org/content/ticking-clock",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.03s to 0.16s, mono, speed x1.3, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/anatomy/03-watch-escapement/"
+    ],
+    "bytes": 1925
+  },
+  {
+    "file": "anatomy/watch-tock.mp3",
+    "what": "small clock tock, pitched up to a watch-sized tick",
+    "author": "bart",
+    "source": "https://opengameart.org/content/ticking-clock",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0.02s to 0.15s, mono, speed x1.3, filtered, levelled, MP3",
+    "usedIn": [
+      "/skills/anatomy/03-watch-escapement/"
+    ],
+    "bytes": 1925
+  }
+]

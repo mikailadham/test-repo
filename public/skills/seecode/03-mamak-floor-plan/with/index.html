@@ -1644,5 +1644,117 @@ path.it-floor{fill:var(--sc-ink);fill-opacity:.04;stroke:var(--sc-ink);stroke-op
   window.SeeCode = { replay, setLive, setFocus, startJourney, route, reach, frame, resetView, standaloneSvg, doExport, bakeFrame, exportPlan };
 })();
 </script>
+<script src="/sound/kit.js" data-button="br"></script>
+<script>
+// Sound (components lab kit, /sound/kit.js): silent until the speaker button is tapped. Mamak room tone; each area sounds like itself.
+(function () {
+  if (!window.LabSound) return;
+  const svg = document.querySelector('.sc-figure .sc-svg');
+  if (!svg) return;
+  const snd = LabSound.scope();
+  const page = (function () {
+    // A mamak at night: a room-tone bed with plates and glasses clinking now and then. Each area has its own
+    // sound: the kitchen wok sizzles, the sinks run, the teh tarik pours, the cashier counts coins, the big
+    // screen's crowd cheers, the road hums with traffic.
+    const room = snd.loop('seecode/mamak-room', { gain: 0.22 });
+    const LOOPS = {
+      sizzle: snd.loop('seecode/wok-sizzle', { gain: 0 }),
+      tap: snd.loop('seecode/tea-pour', { gain: 0, rate: 0.78, filter: { type: 'lowpass', freq: 2600 } }),
+      pour: snd.loop('seecode/tea-pour', { gain: 0 }),
+      street: snd.noise({ color: 'brown', gain: 0, filter: { type: 'lowpass', freq: 420 } }),
+    };
+    const MAX = { sizzle: 0.42, tap: 0.3, pour: 0.4, street: 0.32, room: 0.42 };
+    const ZONE = {
+      room0: { loops: ['sizzle'], shots: [['seecode/pot-clank', 0, 0.6], ['seecode/ladle', 0.28, 0.6]] },
+      room1: { shots: [['seecode/door', 0, 0.7]] },
+      room2: { loops: ['tap'], shots: [['seecode/dishes-1', 0, 0.6], ['seecode/dishes-2', 0.4, 0.5]] },
+      room3: { shots: [['seecode/door', 0, 0.6], ['seecode/toilet-flush', 0.35, 0.55]] },
+      room4: { loops: ['room'], shots: [['seecode/dishes-2', 0, 0.55], ['seecode/glass-clink', 0.3, 0.5]] },
+      room5: { loops: ['street'], shots: [['seecode/glass-clink', 0, 0.45]] },
+      room6: { shots: [['seecode/door', 0, 0.6]] },
+      room7: { loops: ['street'], shots: [['seecode/car-idle', 0, 0.35, { duration: 2.4, fadeOut: 1.2 }]] },
+      b4: { shots: [['seecode/ladle', 0, 0.7], ['seecode/dishes-1', 0.3, 0.45]] },
+      b5: { loops: ['sizzle'], shots: [['seecode/dough-slap', 0, 0.7], ['seecode/dough-slap', 0.32, 0.6], ['seecode/dough-slap', 0.6, 0.7]] },
+      b6: { loops: ['pour'], shots: [['seecode/glass-clink', 0, 0.5]] },
+      b7: { shots: [['seecode/coins', 0, 0.7]] },
+      b8: { shots: [['seecode/crowd-cheer', 0, 0.45, { duration: 4, fadeOut: 1.5 }]] },
+      b9: { loops: ['tap'], shots: [['seecode/dishes-1', 0.2, 0.5]] },
+    };
+    let hovered = null, focused = null;
+    const mix = () => {
+      const want = { sizzle: 0, tap: 0, pour: 0, street: 0, room: 0 };
+      [[hovered, 0.55], [focused, 1]].forEach(([id, k]) => ((ZONE[id] || {}).loops || []).forEach((l) => { want[l] = Math.max(want[l], k); }));
+      for (const l in LOOPS) LOOPS[l].set({ gain: want[l] * MAX[l] }, 0.4);
+      room.set({ gain: 0.22 + want.room * (MAX.room - 0.22) }, 0.4);
+    };
+    const shots = (id, k) => ((ZONE[id] || {}).shots || []).forEach(([name, delay, gain, extra]) => snd.play(name, Object.assign({ gain: gain * k, delay, vary: 0.05 }, extra || {})));
+    // Plates and glasses now and then, from somewhere in the room.
+    const life = ['seecode/dishes-1', 'seecode/dishes-2', 'seecode/glass-clink'];
+    (function clink() {
+      if (!document.hidden) snd.play(life, { gain: 0.12 + Math.random() * 0.12, vary: 0.08, pan: Math.random() * 1.2 - 0.6, filter: { type: 'lowpass', freq: 3200 } });
+      setTimeout(clink, 4000 + Math.random() * 5000);
+    })();
+    return {
+      land(el, anim) {
+        if (anim !== 'sc-drop') return;
+        if (el.hasAttribute('data-sc-node')) snd.play('seecode/ui-tick', { gain: 0.25, vary: 0.06, throttle: 60 });
+        else snd.play('seecode/part-land', { gain: 0.16, vary: 0.1, throttle: 70 });
+      },
+      step(add, drop) {
+        if (add.some((e) => e.hasAttribute('data-sc-node'))) snd.play('seecode/ui-tick', { gain: 0.4 });
+        if (add.some((e) => !e.hasAttribute('data-sc-node'))) snd.play('seecode/part-land', { gain: 0.3, vary: 0.06, delay: 0.05 });
+        if (!add.length && drop) snd.play('seecode/ui-tick', { gain: 0.25, rate: 0.8 });
+      },
+      hover(id) { hovered = id; mix(); },
+      leave(id) { if (hovered === id) { hovered = null; mix(); } },
+      select(id) { focused = id; mix(); if (id) shots(id, 1); },
+    };
+  })();
+  // Watch it assemble / Replay: each stepped element sounds as its CSS animation starts (or, for lifted parts, lands).
+  svg.addEventListener('animationstart', (e) => {
+    const el = e.target.closest('[data-sc-step]');
+    if (el && page.arrive) page.arrive(el, e.animationName, e.target);
+    if (e.animationName === 'sc-ftok' && page.hop) page.hop();
+  });
+  svg.addEventListener('animationend', (e) => {
+    const el = e.target.closest('[data-sc-step]');
+    if (el && page.land) page.land(el, e.animationName);
+  });
+  // Stepping with ◀ ▶ (or the arrow keys): the elements that gain or lose .is-shown.
+  let batch = null;
+  new MutationObserver((recs) => {
+    for (const r of recs) {
+      const el = r.target;
+      if (!el.hasAttribute('data-sc-step')) continue;
+      const was = (' ' + (r.oldValue || '') + ' ').includes(' is-shown '), now = el.classList.contains('is-shown');
+      if (was === now) continue;
+      if (!batch) {
+        batch = { add: [], drop: 0 };
+        queueMicrotask(() => { const b = batch; batch = null; if (page.step) page.step(b.add, b.drop); });
+      }
+      if (now) batch.add.push(el); else batch.drop++;
+    }
+  }).observe(svg, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+  // Nodes: hovering previews a node, clicking opens its passport.
+  svg.querySelectorAll('[data-sc-node]').forEach((n) => {
+    const id = n.getAttribute('data-sc-node');
+    n.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch' && page.hover) page.hover(id, n); });
+    n.addEventListener('pointerleave', () => { if (page.leave) page.leave(id, n); });
+    n.addEventListener('click', () => setTimeout(() => { if (page.select) page.select(n.classList.contains('is-current') ? id : null, id); }, 0));
+  });
+  // Toolbar buttons, and the passport panel opening and closing.
+  document.querySelectorAll('.sc-bar button').forEach((b) => b.addEventListener('click', () => snd.play('seecode/ui-click', { gain: 0.35, vary: 0.05 })));
+  const panel = document.querySelector('.sc-panel');
+  if (panel) {
+    let open = !panel.hidden;
+    new MutationObserver(() => {
+      if (panel.hidden === !open) return;
+      open = !panel.hidden;
+      snd.play(open ? 'seecode/ui-open' : 'seecode/ui-close', { gain: 0.3, vary: 0.03 });
+      if (!open && page.select) page.select(null, null);
+    }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+  }
+})();
+</script>
 </body>
 </html>

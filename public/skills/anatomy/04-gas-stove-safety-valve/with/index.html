@@ -1011,4 +1011,30 @@ new IntersectionObserver((entries) => { visible = entries[entries.length - 1].is
 if (still.matches) { s.turned = true; s.held = true; s.gas = true; s.lit = true; s.T = 700; }
 draw(0);
 if (touring) { step = 0; tourT = 0; TOUR[0][0](); }
-</script></body></html>
+// Sound (components lab kit, /sound/kit.js): silent until the speaker button is tapped. Knob clicks, the igniter
+// ticking while it sparks, gas hissing from the ports, the flame catching and burning, the puff that blows it out
+// and the valve snapping shut when the magnet lets go; all read from the model's state.
+if (window.LabSound) {
+  const snd = LabSound.scope();
+  const roar = snd.noise({ color: "pink", gain: 0, filter: { type: "bandpass", freq: 650, q: 0.5 } });
+  const hiss = snd.noise({ color: "white", gain: 0, filter: { type: "highpass", freq: 3800 } });
+  let was = { pushed: s.pushed, turned: s.turned, lit: s.lit, held: s.held }, wasOut = outAt, nextSpark = 0;
+  const listen = (now) => {
+    const live = !!frame && !still.matches;
+    if (s.pushed && !was.pushed) snd.play("anatomy/knob-click", { gain: 0.45, vary: 0.04 });
+    if (!s.turned && was.turned) snd.play("anatomy/knob-click", { gain: 0.35, rate: 0.85 });
+    if (s.lit && !was.lit) snd.play("anatomy/flame-catch", { gain: 0.8, vary: 0.05 });
+    if (outAt >= 0 && outAt !== wasOut) snd.play("anatomy/blow-out", { gain: 0.45, vary: 0.05 });
+    if (!s.held && was.held) snd.play("anatomy/valve-snap", { gain: 0.6, vary: 0.03 });
+    if (live && sparking && !s.lit) {
+      if (now >= nextSpark) { snd.play("anatomy/igniter-click", { gain: 0.6, vary: 0.06, varyGain: 0.2 }); nextSpark = now + 140 + Math.random() * 40; }
+    } else nextSpark = 0;
+    was = { pushed: s.pushed, turned: s.turned, lit: s.lit, held: s.held }; wasOut = outAt;
+    const fl = live ? ease.flame : 0;
+    roar.set({ gain: 0.16 * fl * (0.9 + 0.1 * Math.sin(now / 90)) });
+    hiss.set({ gain: live && s.gas ? 0.05 * (1 - 0.8 * fl) : 0 });
+    requestAnimationFrame(listen);
+  };
+  requestAnimationFrame(listen);
+}
+</script><script src="/sound/kit.js" data-button="bl"></script></body></html>

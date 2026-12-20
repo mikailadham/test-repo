@@ -28,5 +28,15 @@
       "source": "'Describe pilot thermocouple systems', Plumbing Level 3 (BCcampus Open Education), https://opentextbc.ca/plumbing3e/chapter/describe-pilot-thermocouple-systems/",
       "license": "Facts only (the textbook is CC BY 4.0; no text or images reused)"
     }
-  ]
+  ],
+  "sound": {
+    "note": "The knob click, igniter sparks, the burner catching and roaring while gas hisses, a puff when the flame blows out and the valve snapping shut when the thermocouple cools.",
+    "files": [
+      "anatomy/blow-out",
+      "anatomy/flame-catch",
+      "anatomy/igniter-click",
+      "anatomy/knob-click",
+      "anatomy/valve-snap"
+    ]
+  }
 }
