@@ -5,7 +5,7 @@ The test repo for portfolio components. Each one is built and tested here on its
 - **Set 1** (1–10): the components from the reel “10 portfolio components that hit different” (@charles.unemployed). Plan: [PLAN.md](PLAN.md).
 - **Set 2** (11–20): effects from live sites, rebuilt from scratch with our own code and artwork. Plan and what changed from it: [PLAN-2.md](PLAN-2.md).
 - **Set 3** (21–42): 22 backgrounds from another reel by the same creator as set 1, built as one component with 22 kinds: [`src/components/backdrop/`](src/components/backdrop/README.md). See them all at `/backgrounds`. Plan: [PLAN-3.md](PLAN-3.md).
-- **Set 4**: five Claude skills from the reel “5 Claude skills” (@felix.about.ai), five demos each, made twice from the same prompt: by plain Claude, then by Claude following the skill. See them at `/skills`. Details below.
+- **Set 4**: five Claude skills from the reel “5 Claude skills” (@felix.about.ai), up to five demos each, made twice from the same prompt: by plain Claude, then by Claude following the skill. See them at `/skills`. Details below.
 
 ## Run it
 
@@ -64,7 +64,7 @@ Each built component has a demo page at `/c/<name>` and a README in its folder w
 | Claude Shorts          | [fahniazz/claude-shorts-skills](https://github.com/fahniazz/claude-shorts-skills) | `/skills/claude-shorts`   |
 | Sprite Stacking        | [danielwh2/sprite-stacking](https://github.com/danielwh2/sprite-stacking)         | `/skills/sprite-stacking` |
 
-Each demo is a folder `public/skills/<skill>/<nn>-<slug>/` with `without/` (plain Claude), `with/` (the skill) and a `demo.json` holding the prompt, a note on each version, what the skill changed and credits. The pages read these at build time ([`src/data/skills.ts`](src/data/skills.ts)), so a new demo needs no code. The plain versions were made first, before the skill was opened, so they don't borrow from it. Two of every five demos are about DuitPoket, F1 or this lab.
+Each demo is a folder `public/skills/<skill>/<nn>-<slug>/` with `without/` (plain Claude), `with/` (the skill) and a `demo.json` holding the prompt, a note on each version, what the skill changed and credits. The pages read these at build time ([`src/data/skills.ts`](src/data/skills.ts)), so a new demo needs no code. The plain versions were made first, before the skill was opened, so they don't borrow from it. Most demos are about F1, Malaysia or this lab.
 
 - Live pages are self-contained: they load nothing from outside their folder, and the skill page draws them at desktop or phone size, scaled to fit, when you click them.
 - AI Studio's pages start from free Scrolltide builds (© Scrolltide, fine for your own sites, not to be passed on as templates); all their media is made in code. Credits are in each `demo.json`.
@@ -143,7 +143,7 @@ Automated (`npm test`: 270 tests at desktop and phone size, of which 242 run bec
 - reduced motion (including the rift crossfade, particles switching at once, the walkthrough as a plain list, and for set 2: fades instead of wipes, the flythrough jumping, the agentic page shown at once, the tunnel as a grid, flat genie cards, momentum that only changes colour, a crossfade instead of dust, a can that stays put, and a carousel that only turns when dragged)
 - navigating between pages with ClientRouter leaves nothing mounted behind
 - set 3, the backgrounds: every kind draws with no console errors at both sizes, settles in the expected mode (CSS, drawn once, or live), and drawn-once kinds don't change afterwards; the sample text over each meets WCAG AA contrast, measured from the pixels behind it; the overview draws all 22 without going live or near Chrome's WebGL context limit, and a hovered card plays; without WebGL shader kinds show their baked image and CPU kinds still draw; reduced motion draws stills; the same seed gives identical pixels and another seed different ones; tiles meet their copies without a seam; option and seed changes redraw; a filter can use another background as its source; lens, mosaic and water answer the pointer; Download PNG saves a PNG at the chosen size; baked images exist and stay within budget; two laps of all 22 pages with ClientRouter grew the heap 0.25 MB and freed every WebGL context
-- set 4, the skills: every skill has five demos with every file in place, each skill page shows them all without and with the skill, a live demo loads in place scaled to its frame, and every live page runs on its own with no console errors and no request outside its folder
+- set 4, the skills: every skill has three to five demos with every file in place, each skill page shows them all without and with the skill, a live demo loads in place scaled to its frame, and every live page runs on its own with no console errors and no request outside its folder
 - 80 page visits (each component mounted and destroyed 4 times) don't leak: the heap grew about 1.35 MB over the last 60 visits in the last run (the test fails above 4 MB), and Chrome never warned about too many WebGL contexts
 
 Not checked yet:

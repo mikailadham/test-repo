@@ -3,7 +3,7 @@ import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { watchErrors } from './helpers';
 
-/** Set 4: five Claude skills, five before/after demos each, in public/skills/<skill>/<nn>-<slug>/. */
+/** Set 4: five Claude skills, up to five before/after demos each, in public/skills/<skill>/<nn>-<slug>/. */
 const skills = ['antialgorithm', 'ai-studio', 'visualize', 'claude-shorts', 'sprite-stacking'];
 const root = path.join(process.cwd(), 'public', 'skills');
 
@@ -40,12 +40,11 @@ test('the skills page lists the five skills and links each one', async ({ page }
   expect(errors).toEqual([]);
 });
 
-test('every skill has five demos, each with a prompt and both versions on disk', async ({ request }) => {
+test('every skill has three to five demos, each with a prompt and both versions on disk', async ({ request }) => {
   for (const skill of skills) {
-    expect(
-      demos.filter((d) => d.skill === skill).map((d) => d.id),
-      skill,
-    ).toHaveLength(5);
+    const count = demos.filter((d) => d.skill === skill).length;
+    expect(count, skill).toBeGreaterThanOrEqual(3);
+    expect(count, skill).toBeLessThanOrEqual(5);
   }
   for (const { skill, id, data } of demos) {
     expect(data.prompt.length, `${skill}/${id} prompt`).toBeGreaterThan(10);
