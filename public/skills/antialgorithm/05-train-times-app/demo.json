@@ -1,0 +1,37 @@
+{
+  "skill": "antialgorithm",
+  "id": "05-train-times-app",
+  "title": "Train times app, first screen",
+  "kind": "html",
+  "aspect": "390:844",
+  "prompt": "Design the first screen of a phone app that tells KL commuters when their next train comes.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "'Tiba': a greeting with an avatar, a search box, a purple gradient card saying '3 min', two list rows, an 'all lines running normally' banner and a four-tab bar."
+  },
+  "with": {
+    "file": "with/index.html?at=0743",
+    "thumb": "with/thumb.jpg",
+    "note": "'Sempat' (Malay for 'in time'): a column chart hangs from the elevated platform, with one column per train and lines for your own walk and run times. Below it, one huge verdict: WALK, RUN or DON'T RUN."
+  },
+  "difference": "The skill named the default first: a template shell with a greeting, search, a '3 min' card, a list, a tab bar and an obvious arrival name. It shaped the screen around the question a commuter asks while still walking to the station, 'will I make it, and should I run?'. A rolled visual seed (spreadsheet chart, seen from far below, typewriter type) gave the look: the columns hang from the platform, solid, hatched or dashed fills show the state, and the background is the KL sky at that hour.",
+  "interaction": "Tap the two direction buttons. The columns shrink as the trains come in, and the verdict changes as they pass. It opens at 7:43am, during the morning rush, when trains every 3 minutes mean you never need to run. Remove ?at=0743 from the address to follow the real time in KL; the background changes with the hour.",
+  "credits": [
+    {
+      "what": "Inter font (without/fonts)",
+      "source": "https://fontsource.org (Google Fonts)",
+      "license": "OFL-1.1"
+    },
+    {
+      "what": "Courier Prime font (with/fonts)",
+      "source": "https://fontsource.org (Google Fonts)",
+      "license": "OFL-1.1"
+    },
+    {
+      "what": "antialgorithm skill (SKILL.md, visuals.md, seed.py, moves.py)",
+      "source": "https://github.com/mankidev/antialgorithm",
+      "license": "MIT"
+    }
+  ]
+}

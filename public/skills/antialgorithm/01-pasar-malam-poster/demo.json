@@ -1,0 +1,31 @@
+{
+  "skill": "antialgorithm",
+  "id": "01-pasar-malam-poster",
+  "title": "Pasar malam poster",
+  "kind": "image",
+  "aspect": "2:3",
+  "prompt": "Design an A3 poster for a Friday-night pasar malam (night market) in a KL suburb. It runs 5pm to 11pm every Friday on Jalan SS2/24, with about 120 stalls.",
+  "without": {
+    "file": "without/final.svg",
+    "thumb": "without/thumb.jpg",
+    "note": "A purple night sky with string lights and a moon, a huge yellow and orange 'PASAR MALAM', three info pills, striped stall canopies, a crowd in silhouette and a 'MAKAN · SHOP · LEPAK' footer."
+  },
+  "with": {
+    "file": "with/final.svg",
+    "thumb": "with/thumb.jpg",
+    "note": "The whole poster is one sheet of fluorescent orange card written in black chisel marker, the way every stall writes its own price sign: 'PASAR MALAM, EVERY FRIDAY, 5PM-11PM, JLN SS2/24, ±120 STALLS'. The last M is squeezed where the writer ran out of room."
+  },
+  "difference": "The skill first named its default: a night sky, string lights, striped canopies and a fat display font, which was exactly the plain version. It took the look from the market instead, because every stall there announces itself in marker on card. The letters are drawn as marker strokes with no font, and the times and street stay readable even at icon size.",
+  "credits": [
+    {
+      "what": "Anton and DM Sans fonts, outlined to paths in without/final.svg",
+      "source": "https://fontsource.org (Google Fonts)",
+      "license": "OFL-1.1"
+    },
+    {
+      "what": "antialgorithm skill (SKILL.md, visuals.md, check.py, moves.py)",
+      "source": "https://github.com/mankidev/antialgorithm",
+      "license": "MIT"
+    }
+  ]
+}

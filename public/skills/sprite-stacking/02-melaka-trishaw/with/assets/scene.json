@@ -1,0 +1,67 @@
+{
+ "ground": {
+  "w": 72,
+  "l": 80,
+  "h": 8,
+  "offset": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "normals": true,
+  "emissive": false,
+  "materials": false
+ },
+ "wall": {
+  "w": 6,
+  "l": 80,
+  "h": 16,
+  "offset": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "normals": true,
+  "emissive": false,
+  "materials": false
+ },
+ "lamp": {
+  "w": 7,
+  "l": 7,
+  "h": 47,
+  "offset": [
+   1.0,
+   1.0,
+   0.0
+  ],
+  "normals": true,
+  "emissive": true,
+  "materials": true
+ },
+ "planter": {
+  "w": 14,
+  "l": 13,
+  "h": 20,
+  "offset": [
+   2.0,
+   3.0,
+   0.0
+  ],
+  "normals": true,
+  "emissive": false,
+  "materials": false
+ },
+ "pigeon": {
+  "w": 4,
+  "l": 7,
+  "h": 5,
+  "offset": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "normals": true,
+  "emissive": false,
+  "materials": false
+ }
+}

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tiba – Next train</title>
+<style>
+  @font-face { font-family: "Inter"; src: url("fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; }
+  @font-face { font-family: "Inter"; src: url("fonts/inter-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: block; }
+  @font-face { font-family: "Inter"; src: url("fonts/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; }
+  @font-face { font-family: "Inter"; src: url("fonts/inter-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: block; }
+  @font-face { font-family: "Inter"; src: url("fonts/inter-latin-800-normal.woff2") format("woff2"); font-weight: 800; font-display: block; }
+
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --brand: #4f46e5;
+    --brand-soft: #eef2ff;
+    --green: #16a34a;
+    --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Inter", system-ui, sans-serif;
+    background: #dfe3ec;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    display: flex; justify-content: center;
+  }
+  .app {
+    width: 100%; max-width: 430px; min-height: 100vh;
+    background: var(--bg);
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+  .status { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px 6px; font-size: 15px; font-weight: 600; }
+  .status .icons { display: flex; gap: 6px; align-items: center; }
+  .status svg { display: block; }
+
+  header { padding: 10px 20px 4px; display: flex; justify-content: space-between; align-items: center; }
+  .logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 22px; letter-spacing: -0.02em; }
+  .logo .mark { width: 30px; height: 30px; border-radius: 9px; background: var(--brand); display: grid; place-items: center; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+
+  .greet { padding: 14px 20px 0; }
+  .greet h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+  .greet p { color: var(--muted); font-size: 14px; margin-top: 4px; display: flex; align-items: center; gap: 6px; }
+
+  .search { margin: 16px 20px 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 15px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+
+  .section-title { display: flex; justify-content: space-between; align-items: baseline; padding: 22px 20px 10px; }
+  .section-title h2 { font-size: 17px; font-weight: 700; }
+  .section-title a { font-size: 13px; color: var(--brand); font-weight: 600; text-decoration: none; }
+
+  .hero { margin: 0 20px; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; border-radius: 20px; padding: 18px; box-shadow: 0 10px 24px rgba(79,70,229,.28); }
+  .hero .top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; opacity: .9; }
+  .pill { background: rgba(255,255,255,.18); padding: 4px 10px; border-radius: 999px; font-weight: 600; font-size: 12px; }
+  .hero .dest { font-size: 18px; font-weight: 700; margin-top: 12px; }
+  .hero .big { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; }
+  .hero .big .n { font-size: 56px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+  .hero .big .u { font-size: 18px; font-weight: 600; opacity: .9; }
+  .hero .then { margin-top: 12px; display: flex; gap: 8px; font-size: 13px; }
+  .hero .then span { background: rgba(255,255,255,.14); padding: 6px 10px; border-radius: 10px; }
+  .crowd { display: flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 12px; opacity: .95; }
+  .crowd .bars { display: flex; gap: 3px; }
+  .crowd .bars i { width: 14px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.3); }
+  .crowd .bars i.on { background: #fff; }
+
+  .list { margin: 12px 20px 0; background: var(--card); border-radius: 18px; border: 1px solid var(--line); overflow: hidden; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 14px; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+  .row .meta { flex: 1; min-width: 0; }
+  .row .meta b { display: block; font-size: 15px; font-weight: 600; }
+  .row .meta small { color: var(--muted); font-size: 13px; }
+  .row .eta { text-align: right; }
+  .row .eta b { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+  .row .eta small { display: block; color: var(--muted); font-size: 12px; }
+
+  .status-banner { margin: 14px 20px 0; display: flex; gap: 10px; align-items: center; background: #ecfdf5; color: #065f46; border-radius: 14px; padding: 12px 14px; font-size: 13px; font-weight: 500; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(22,163,74,.15); flex: none; }
+
+  .spacer { flex: 1; min-height: 24px; }
+  nav { position: sticky; bottom: 0; background: rgba(255,255,255,.92); backdrop-filter: blur(10px); border-top: 1px solid var(--line); display: flex; justify-content: space-around; padding: 10px 0 22px; }
+  nav a { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--muted); text-decoration: none; }
+  nav a.active { color: var(--brand); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="status">
+    <span id="clock">9:41</span>
+    <span class="icons">
+      <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#0f172a"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#0f172a"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#0f172a"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#0f172a"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12"><rect x="0.5" y="0.5" width="22" height="11" rx="3" fill="none" stroke="#0f172a" opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="2" fill="#0f172a"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#0f172a" opacity=".4"/></svg>
+    </span>
+  </div>
+
+  <header>
+    <div class="logo">
+      <div class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M9 20l-2 2M15 20l2 2M9 13h.01M15 13h.01"/></svg></div>
+      Tiba
+    </div>
+    <div class="avatar">AH</div>
+  </header>
+
+  <div class="greet">
+    <h1 id="hello">Good evening, Aiman</h1>
+    <p><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Nearest station: Pasar Seni · 240 m</p>
+  </div>
+
+  <div class="search">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    Where are you going?
+  </div>
+
+  <div class="section-title"><h2>Next train</h2><a href="#">Change station</a></div>
+
+  <div class="hero">
+    <div class="top"><span>Pasar Seni · Platform 1</span><span class="pill">Live</span></div>
+    <div class="dest">Towards Gombak</div>
+    <div class="big"><span class="n" id="m0">3</span><span class="u">min</span></div>
+    <div class="then"><span>Then <b id="m1">9</b> min</span><span><b id="m2">15</b> min</span></div>
+    <div class="crowd"><div class="bars"><i class="on"></i><i class="on"></i><i></i></div>Moderately busy</div>
+  </div>
+
+  <div class="list">
+    <div class="row">
+      <div class="ic" style="background:#fef3c7"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="meta"><b>Towards Putra Heights</b><small>Platform 2 · Pasar Seni</small></div>
+      <div class="eta"><b id="p0">5</b><small>min</small></div>
+    </div>
+    <div class="row">
+      <div class="ic" style="background:#dcfce7"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="meta"><b>Towards Kajang</b><small>Underground · Pasar Seni</small></div>
+      <div class="eta"><b id="k0">7</b><small>min</small></div>
+    </div>
+  </div>
+
+  <div class="status-banner"><span class="dot"></span>All lines running normally</div>
+
+  <div class="spacer"></div>
+
+  <nav>
+    <a href="#" class="active"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+    <a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</a>
+    <a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</a>
+    <a href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Alerts</a>
+  </nav>
+</div>
+<script>
+  // Demo data: arrivals count down from page load (illustrative, not live).
+  const trains = { m: [3, 9, 15], p: [5], k: [7] };
+  const start = Date.now();
+  function tick() {
+    const mins = Math.floor((Date.now() - start) / 60000);
+    const at = (base, gap) => { let v = base - mins; while (v < 0) v += gap; return v; };
+    document.getElementById('m0').textContent = at(3, 6);
+    document.getElementById('m1').textContent = at(9, 6);
+    document.getElementById('m2').textContent = at(15, 6);
+    document.getElementById('p0').textContent = at(5, 6);
+    document.getElementById('k0').textContent = at(7, 5);
+    const d = new Date();
+    const h = d.getHours();
+    document.getElementById('hello').textContent = (h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', Aiman';
+    document.getElementById('clock').textContent = (d.getHours() % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  tick(); setInterval(tick, 5000);
+</script>
+</body>
+</html>

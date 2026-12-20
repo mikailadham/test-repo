@@ -1,0 +1,47 @@
+{
+  "skill": "ai-studio",
+  "id": "01-penang-hawker-walk",
+  "title": "Kaki Lima, an evening hawker walk in George Town",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Make a landing page for a guided evening hawker food walk in George Town, Penang: three hours, eight stops, small groups, RM 180 per person.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A tidy single-file landing page: an SVG hero with swaying lanterns and a hawker cart, four reason cards, the eight stops as a card grid with small drawn dishes, a static route map, a price card beside a booking form, reviews, FAQ and a closing band."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "Started from the skill's SELENE build: a six-layer dusk scene on Lebuh Chulia (the wok smoke clears, lantern strings drop in and light up, you step under a five-foot way as a hawker cart rolls up and a marble table rises), a reel of four plates, the 2.2 km walk drawn stop by stop on a map of the heritage core while the evening clock runs from 6:15 to 9:30 pm, the ticket in three numbers, and a booking form with a countdown to the next walk. All art drawn in code."
+  },
+  "difference": "Without describes the tour like a brochure, section after section. With makes the scroll play the evening: dusk falls on the street, then the walk draws itself across George Town while the clock and the distance tick along with it.",
+  "interaction": "Scroll",
+  "credits": [
+    {
+      "what": "Page structure and scroll code (with): SELENE library build",
+      "source": "Scrolltide (scrolltide.co/templates/selene)",
+      "license": "© Scrolltide; free library build, used here for the owner's own site, not for redistribution as a template"
+    },
+    {
+      "what": "Fonts (with): Big Shoulders Display, Instrument Serif, Inter, JetBrains Mono",
+      "source": "Google Fonts via Fontsource, served locally",
+      "license": "SIL Open Font License 1.1"
+    },
+    {
+      "what": "React, Lenis, Tailwind CSS (compiled into the bundle)",
+      "source": "npm",
+      "license": "MIT"
+    },
+    {
+      "what": "Hero layers (two cuts) and the four plate stills",
+      "source": "Drawn for this demo on canvas and rendered with Playwright",
+      "license": "Own work"
+    },
+    {
+      "what": "WenQuanYi Zen Hei, used only to letter the Chinese signboards inside the rendered images (no font file shipped)",
+      "source": "WenQuanYi project",
+      "license": "GPL v2 with font embedding exception"
+    }
+  ]
+}
