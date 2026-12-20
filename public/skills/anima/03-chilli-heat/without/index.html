@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Why sambal feels hot</title>
+<style>
+  :root {
+    --bg: #fff8f3;
+    --ink: #2a1712;
+    --muted: #7a5a50;
+    --red: #d7261e;
+    --chili: #b3150f;
+    --nerve: #f0a33a;
+    --ion: #2b7bd6;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .hero {
+    padding: 26px 36px 14px;
+    background: linear-gradient(120deg, #d7261e, #f06b2b);
+    color: #fff;
+  }
+  .hero h1 { margin: 0; font-size: 28px; }
+  .hero p { margin: 6px 0 0; opacity: 0.92; max-width: 760px; }
+  .grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 22px; padding: 22px 36px; }
+  .card { background: var(--card); border-radius: 14px; box-shadow: 0 2px 12px rgba(120, 30, 10, 0.08); padding: 18px 20px; }
+  h2 { font-size: 18px; margin: 0 0 8px; }
+  svg { width: 100%; height: auto; display: block; }
+  .ctrl { display: flex; align-items: center; gap: 12px; margin-top: 10px; font-size: 14px; flex-wrap: wrap; }
+  input[type=range] { flex: 1; min-width: 160px; accent-color: var(--red); }
+  .meter { height: 14px; background: #f3e4dc; border-radius: 8px; overflow: hidden; margin-top: 8px; }
+  .meter div { height: 100%; width: 0; background: linear-gradient(90deg, #f0a33a, #d7261e); transition: width 0.3s; }
+  .readout { font-size: 14px; color: var(--muted); margin-top: 6px; min-height: 40px; }
+  .chain { display: flex; flex-direction: column; gap: 10px; }
+  .chain div { border-left: 4px solid var(--red); padding: 4px 0 4px 12px; }
+  .chain b { display: block; }
+  .tips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .tip { background: #fdf0ea; border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+  .tip b { display: block; margin-bottom: 2px; }
+  footer { padding: 0 36px 24px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+  @media (max-width: 820px) {
+    .hero { padding: 20px 18px 12px; }
+    .hero h1 { font-size: 22px; }
+    .grid { grid-template-columns: 1fr; padding: 16px 14px; }
+    .tips { grid-template-columns: 1fr; }
+    footer { padding: 0 14px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>🌶️ Why sambal feels hot</h1>
+  <p>Sambal isn't actually hot. The capsaicin in chilli tricks a heat sensor on your nerves into reporting a burn that isn't there.</p>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>The heat sensor: TRPV1</h2>
+    <svg id="nerve" viewBox="0 0 560 300" aria-label="Schematic of capsaicin opening TRPV1 on a nerve ending">
+      <!-- outside label -->
+      <text x="16" y="24" font-size="12" fill="#7a5a50">Inside your mouth (outside the nerve cell)</text>
+      <!-- membrane -->
+      <rect x="0" y="120" width="560" height="44" fill="#fde3c4"/>
+      <line x1="0" y1="120" x2="560" y2="120" stroke="#e7b98a" stroke-width="2"/>
+      <line x1="0" y1="164" x2="560" y2="164" stroke="#e7b98a" stroke-width="2"/>
+      <text x="16" y="290" font-size="12" fill="#7a5a50">Inside the nerve ending</text>
+      <!-- channels -->
+      <g id="channels"></g>
+      <!-- capsaicin -->
+      <g id="caps"></g>
+      <!-- ions -->
+      <g id="ions"></g>
+      <!-- signal -->
+      <path id="signal" d="M0 240 L560 240" stroke="#f0a33a" stroke-width="3" fill="none" opacity="0.3"/>
+      <text x="544" y="24" font-size="11" fill="#b39486" text-anchor="end">schematic, not to scale</text>
+    </svg>
+    <div class="ctrl">
+      <label for="spice">Sambal:</label>
+      <span>none</span>
+      <input type="range" id="spice" min="0" max="5" step="1" value="0">
+      <span>extra cili padi</span>
+    </div>
+    <div class="meter"><div id="burn"></div></div>
+    <div class="readout" id="readout"></div>
+  </div>
+
+  <div class="card">
+    <h2>What's happening</h2>
+    <div class="chain">
+      <div><b>1. Capsaicin dissolves into the nerve membrane</b>It's an oily molecule, so it slips into the fatty membrane of pain-sensing nerve endings in your tongue and mouth.</div>
+      <div><b>2. It opens TRPV1</b>TRPV1 is a channel that normally opens when tissue gets hotter than about 43 °C. Capsaicin binds to it and opens it at body temperature.</div>
+      <div><b>3. Ions rush in</b>Calcium and sodium flow into the nerve, which fires electrical signals.</div>
+      <div><b>4. Your brain reads it as heat</b>The signals travel along the trigeminal nerve to the brain, which can't tell the difference: it's the same "burning" line as real heat.</div>
+      <div><b>5. The body tries to cool down</b>Sweating, a red face and a runny nose are your body reacting to a fire that doesn't exist.</div>
+    </div>
+    <div class="tips">
+      <div class="tip"><b>Why water doesn't help</b>Capsaicin is oily and doesn't dissolve in water, so it just spreads it around.</div>
+      <div class="tip"><b>What does help</b>Milk (casein), yoghurt, coconut milk, or plain rice to physically carry it away.</div>
+      <div class="tip"><b>Why you get used to it</b>Repeated exposure desensitises TRPV1 nerves, so regular chilli eaters feel less burn.</div>
+      <div class="tip"><b>How hot is cili padi?</b>Roughly 50,000–100,000 Scoville units. Pure capsaicin is about 16 million.</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Simplified explainer. TRPV1 was identified as the capsaicin receptor by Caterina et al., <i>Nature</i> 1997 (work recognised with the 2021 Nobel Prize in Physiology or Medicine for David Julius). Further reading: Julius, "TRP channels and pain", <i>Annu Rev Cell Dev Biol</i> 2013.
+</footer>
+
+<script>
+  const NS = "http://www.w3.org/2000/svg";
+  const chG = document.getElementById("channels");
+  const capsG = document.getElementById("caps");
+  const ionG = document.getElementById("ions");
+  const xs = [80, 200, 320, 440];
+  const channels = [];
+  xs.forEach(x => {
+    const g = document.createElementNS(NS, "g");
+    g.innerHTML = `
+      <rect class="l" x="${x - 22}" y="110" width="18" height="64" rx="7" fill="#d7261e"/>
+      <rect class="r" x="${x + 4}" y="110" width="18" height="64" rx="7" fill="#d7261e"/>`;
+    chG.appendChild(g);
+    channels.push(g);
+  });
+
+  const msgs = [
+    "No capsaicin: TRPV1 channels stay shut at body temperature (~37 °C). No burn.",
+    "A little sambal: a few channels open. Pleasant warmth.",
+    "Normal sambal: more channels open and the nerve fires steadily.",
+    "Spicy: most channels open. Your eyes water and you start to sweat.",
+    "Very spicy: all channels open, the nerve fires flat out. Your brain registers it like a burn.",
+    "Extra cili padi: maximum signal. Nothing is actually damaged, but the brain is shouting \"fire!\""
+  ];
+
+  let level = 0;
+  let ions = [];
+
+  function setLevel(v) {
+    level = v;
+    const open = [0, 1, 2, 3, 4, 4][v];
+    channels.forEach((g, i) => {
+      const isOpen = i < open;
+      g.querySelector(".l").setAttribute("transform", isOpen ? "translate(-6,0)" : "");
+      g.querySelector(".r").setAttribute("transform", isOpen ? "translate(6,0)" : "");
+      g.querySelectorAll("rect").forEach(r => r.style.transition = "transform 0.4s");
+      g.dataset.open = isOpen ? "1" : "";
+    });
+    capsG.innerHTML = "";
+    for (let i = 0; i < v * 3; i++) {
+      const c = document.createElementNS(NS, "circle");
+      const tx = 40 + ((i * 97) % 480);
+      const ty = 40 + ((i * 53) % 60);
+      c.setAttribute("cx", tx); c.setAttribute("cy", ty); c.setAttribute("r", 6);
+      c.setAttribute("fill", "#b3150f");
+      capsG.appendChild(c);
+    }
+    document.getElementById("burn").style.width = (v / 5 * 100) + "%";
+    document.getElementById("readout").textContent = msgs[v];
+  }
+
+  document.getElementById("spice").oninput = e => setLevel(parseInt(e.target.value, 10));
+  setLevel(0);
+
+  // ions flow through open channels; signal line pulses with rate
+  const signal = document.getElementById("signal");
+  let last = 0, spawnAcc = 0, phase = 0;
+  function tick(now) {
+    const dt = Math.min(50, now - last); last = now;
+    const openCh = channels.filter(g => g.dataset.open);
+    spawnAcc += dt * openCh.length * 0.004 * (level >= 5 ? 1.4 : 1);
+    while (spawnAcc > 1 && openCh.length) {
+      spawnAcc -= 1;
+      const g = openCh[Math.floor(Math.random() * openCh.length)];
+      const x = xs[channels.indexOf(g)];
+      const c = document.createElementNS(NS, "text");
+      c.textContent = Math.random() < 0.5 ? "Ca²⁺" : "Na⁺";
+      c.setAttribute("font-size", "11");
+      c.setAttribute("fill", "#2b7bd6");
+      c.setAttribute("text-anchor", "middle");
+      ionG.appendChild(c);
+      ions.push({ el: c, x, y: 92, vy: 0.08 + Math.random() * 0.04 });
+    }
+    ions = ions.filter(o => {
+      o.y += o.vy * dt;
+      o.el.setAttribute("x", o.x);
+      o.el.setAttribute("y", o.y);
+      if (o.y > 215) { o.el.remove(); return false; }
+      return true;
+    });
+    // action potential spikes
+    phase += dt * 0.002 * (1 + level);
+    let d = "M0 240";
+    for (let x = 0; x <= 560; x += 4) {
+      const s = level ? Math.max(0, Math.sin((x / 40) - phase * 3)) ** 12 * (10 + level * 6) : 0;
+      d += ` L${x} ${240 - s}`;
+    }
+    signal.setAttribute("d", d);
+    signal.setAttribute("opacity", level ? 1 : 0.3);
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(t => { last = t; tick(t); });
+</script>
+</body>
+</html>

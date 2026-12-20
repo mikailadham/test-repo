@@ -1,0 +1,32 @@
+{
+  "skill": "anima",
+  "id": "04-mosquito-itch",
+  "title": "Why a mosquito bite itches",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Show why a mosquito bite itches.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A tabbed page (bite, saliva, mast cells, bump, itch) with a skin cross-section SVG and three explanation boxes."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "A cross-section of skin with a female mosquito feeding: the labium bent back outside while the fascicle probes to a vessel, saliva going in, a mast cell with IgE on its surface emptying its granules, histamine spreading to the vessel lining and to the bare endings of an itch fibre, plasma lifting the surface into a wheal, and a chart tracking the immediate wheal and the delayed bump across three days. Histamine is drawn as a correct skeletal formula."
+  },
+  "difference": "Plain Claude explained the bite in five tabs; the skill drew one scene on a clock, where the same model raises the wheal, opens the vessel, fires the itch fibre and moves the marker on the chart, and a second slider walks through the five stages of reaction a person passes through over years of bites.",
+  "interaction": "Drag 'time since the bite' from the moment of the bite out to three days, and 'how often this person has been bitten before' through the five stages. Hover or tab to a part for a one-line explanation; Space pauses.",
+  "credits": [
+    {
+      "what": "anima skill: isometric SVG figure kit (blob, iso-kit), bio-audit and capture/line checks",
+      "source": "https://github.com/Garinmckayl/anima",
+      "license": "MIT"
+    },
+    {
+      "what": "Histamine skeletal formula, drawn by hand from the PubChem record (CID 774)",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/774",
+      "license": "PubChem data: public domain (US National Library of Medicine)"
+    }
+  ]
+}

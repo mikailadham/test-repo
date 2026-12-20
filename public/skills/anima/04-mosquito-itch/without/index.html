@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Why a mosquito bite itches</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --ink: #1d2733;
+    --muted: #5f6f82;
+    --skin: #f3cfb3;
+    --skin2: #e8b896;
+    --blood: #c4352b;
+    --hist: #8e44ad;
+    --nerve: #e1a400;
+    --card: #fff;
+    --accent: #2563eb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  header { padding: 24px 34px 6px; }
+  header h1 { margin: 0; font-size: 27px; }
+  header p { margin: 6px 0 0; color: var(--muted); max-width: 800px; }
+  .tabs { display: flex; gap: 6px; padding: 14px 34px 0; flex-wrap: wrap; }
+  .tabs button {
+    border: none; background: #e3e9f2; color: var(--ink);
+    padding: 9px 14px; border-radius: 10px 10px 0 0; font-size: 14px; cursor: pointer;
+  }
+  .tabs button.active { background: var(--card); color: var(--accent); font-weight: 600; }
+  .panel {
+    margin: 0 34px; background: var(--card); border-radius: 0 12px 12px 12px;
+    box-shadow: 0 2px 10px rgba(20, 40, 80, 0.07);
+    display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; padding: 18px 20px;
+  }
+  svg { width: 100%; height: auto; display: block; }
+  .text h2 { margin: 2px 0 8px; font-size: 20px; }
+  .text p { line-height: 1.55; margin: 0 0 10px; }
+  .time { display: inline-block; background: #eef2ff; color: var(--accent); font-size: 12px; padding: 3px 9px; border-radius: 99px; margin-bottom: 8px; }
+  .bottom { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 16px 34px; }
+  .box { background: var(--card); border-radius: 12px; padding: 12px 14px; font-size: 14px; box-shadow: 0 1px 6px rgba(20, 40, 80, 0.05); }
+  .box b { display: block; margin-bottom: 4px; }
+  footer { padding: 0 34px 22px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  @media (max-width: 820px) {
+    header, .tabs { padding-left: 14px; padding-right: 14px; }
+    header h1 { font-size: 22px; }
+    .panel { margin: 0 14px; grid-template-columns: 1fr; }
+    .bottom { grid-template-columns: 1fr; padding: 14px; }
+    footer { padding: 0 14px 20px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🦟 Why a mosquito bite itches</h1>
+  <p>The itch isn't caused by the mosquito itself. It's your immune system overreacting to the saliva the mosquito leaves behind.</p>
+</header>
+
+<div class="tabs" id="tabs"></div>
+<div class="panel">
+  <svg id="skin" viewBox="0 0 520 330" aria-label="Schematic cross-section of skin at a mosquito bite">
+    <!-- air -->
+    <rect x="0" y="0" width="520" height="80" fill="#eaf2fb"/>
+    <!-- epidermis -->
+    <path id="surface" d="M0 80 L520 80 L520 120 L0 120 Z" fill="#f3cfb3"/>
+    <!-- dermis -->
+    <rect x="0" y="120" width="520" height="210" fill="#f7dcc7"/>
+    <text x="512" y="104" font-size="11" fill="#9b7259" text-anchor="end">epidermis</text>
+    <text x="512" y="142" font-size="11" fill="#9b7259" text-anchor="end">dermis</text>
+    <!-- blood vessel -->
+    <path id="vessel" d="M0 270 C 120 255, 300 285, 520 265" fill="none" stroke="#c4352b" stroke-width="16" stroke-linecap="round" opacity="0.85"/>
+    <!-- nerve fibre -->
+    <path id="nerve" d="M150 100 C 170 160, 120 210, 60 320" fill="none" stroke="#e1a400" stroke-width="5"/>
+    <text x="50" y="314" font-size="11" fill="#a07600" text-anchor="end" transform="translate(30,0)">itch nerve</text>
+    <!-- mast cell -->
+    <g id="mast">
+      <circle cx="330" cy="185" r="26" fill="#d9c6ee" stroke="#8e44ad" stroke-width="2"/>
+      <g id="granules"></g>
+      <text x="330" y="228" font-size="11" fill="#6b2f88" text-anchor="middle">mast cell</text>
+    </g>
+    <!-- swelling -->
+    <ellipse id="bump" cx="260" cy="80" rx="0" ry="0" fill="#f0b9a0" opacity="0.9"/>
+    <!-- mosquito proboscis -->
+    <g id="mosq">
+      <line x1="300" y1="0" x2="262" y2="240" stroke="#3a2f2a" stroke-width="3"/>
+      <ellipse cx="305" cy="-12" rx="22" ry="12" fill="#3a2f2a"/>
+    </g>
+    <!-- saliva -->
+    <g id="saliva"></g>
+    <!-- histamine -->
+    <g id="hist"></g>
+    <!-- signal -->
+    <g id="sig"></g>
+    <text x="10" y="18" font-size="11" fill="#7d8ea3">schematic, not to scale</text>
+  </svg>
+  <div class="text">
+    <span class="time" id="time"></span>
+    <h2 id="title"></h2>
+    <p id="body"></p>
+  </div>
+</div>
+
+<div class="bottom">
+  <div class="box"><b>Only females bite</b>They need the protein in blood to make eggs. Males feed on nectar.</div>
+  <div class="box"><b>Why scratching makes it worse</b>Scratching causes mild pain that briefly drowns out the itch, but it damages skin and triggers more inflammation, so the itch comes back stronger.</div>
+  <div class="box"><b>What helps</b>A cold compress, calamine, or an antihistamine (which blocks histamine receptors). Mild hydrocortisone cream reduces the inflammation.</div>
+</div>
+
+<footer>
+  Simplified explainer, not medical advice. See a doctor if a bite swells a lot, blisters, or you feel unwell (in Malaysia, fever after mosquito bites can mean dengue).
+  Sources: Peng &amp; Simons, "Mosquito allergy: immune mechanisms and recombinant salivary allergens", <i>Int Arch Allergy Immunol</i> 2004; Ribeiro, "Role of saliva in blood-feeding by arthropods", <i>Annu Rev Entomol</i> 1987.
+</footer>
+
+<script>
+  const NS = "http://www.w3.org/2000/svg";
+  const steps = [
+    { tab: "1. Bite", time: "0 s", title: "The mosquito probes for blood",
+      body: "A female mosquito pushes her needle-like mouthparts into your skin and hunts for a tiny blood vessel. While she probes she injects saliva, which contains proteins that stop your blood from clotting and widen the vessels so she can drink faster." },
+    { tab: "2. Saliva", time: "~1–2 min", title: "Saliva is left behind",
+      body: "When she flies away, some of the saliva stays in your skin. Your immune system sees its proteins as foreign invaders." },
+    { tab: "3. Mast cells", time: "minutes", title: "Mast cells release histamine",
+      body: "If you've been bitten before, you have antibodies (IgE) sitting on mast cells. They recognise the saliva and the mast cells burst open, releasing histamine and other chemicals." },
+    { tab: "4. Bump", time: "~20 min", title: "Histamine makes the bump",
+      body: "Histamine makes nearby blood vessels leaky, so fluid seeps out into the tissue. That's the raised, red, puffy bump (a wheal)." },
+    { tab: "5. Itch", time: "~20 min onwards", title: "Histamine triggers itch nerves",
+      body: "Histamine also binds to H1 receptors on special itch-sensing nerve fibres. They send a signal up the spinal cord to the brain, which you feel as itch. A slower reaction can cause a second, firmer bump a day or so later." }
+  ];
+
+  let cur = 0;
+  const tabs = document.getElementById("tabs");
+  steps.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.textContent = s.tab;
+    b.onclick = () => show(i);
+    tabs.appendChild(b);
+  });
+
+  const salivaG = document.getElementById("saliva");
+  const histG = document.getElementById("hist");
+  const granG = document.getElementById("granules");
+  const sigG = document.getElementById("sig");
+  const bump = document.getElementById("bump");
+  const mosq = document.getElementById("mosq");
+  const vessel = document.getElementById("vessel");
+
+  for (let i = 0; i < 7; i++) {
+    const a = i / 7 * Math.PI * 2;
+    const c = document.createElementNS(NS, "circle");
+    c.setAttribute("cx", 330 + Math.cos(a) * 13);
+    c.setAttribute("cy", 185 + Math.sin(a) * 13);
+    c.setAttribute("r", 4);
+    c.setAttribute("fill", "#8e44ad");
+    granG.appendChild(c);
+  }
+
+  function dots(group, n, cx, cy, spread, color, r) {
+    group.innerHTML = "";
+    for (let i = 0; i < n; i++) {
+      const c = document.createElementNS(NS, "circle");
+      const a = i * 2.39996;
+      const rr = Math.sqrt(i / n) * spread;
+      c.setAttribute("cx", cx + Math.cos(a) * rr);
+      c.setAttribute("cy", cy + Math.sin(a) * rr * 0.6);
+      c.setAttribute("r", r);
+      c.setAttribute("fill", color);
+      group.appendChild(c);
+    }
+  }
+
+  function show(i) {
+    cur = i;
+    [...tabs.children].forEach((b, k) => b.classList.toggle("active", k === i));
+    const s = steps[i];
+    document.getElementById("time").textContent = s.time;
+    document.getElementById("title").textContent = s.title;
+    document.getElementById("body").textContent = s.body;
+
+    mosq.style.transition = "opacity 0.6s, transform 0.8s";
+    mosq.style.opacity = i === 0 ? 1 : 0;
+    mosq.style.transform = i === 0 ? "translateY(0)" : "translateY(-60px)";
+
+    if (i >= 1) dots(salivaG, 18, 262, 200, 40, "#4a9d5b", 3.5); else dots(salivaG, 6, 262, 230, 12, "#4a9d5b", 3.5);
+    granG.style.opacity = i >= 2 ? 0.2 : 1;
+    if (i >= 2) dots(histG, 30, 300, 170, 80, "#8e44ad", 2.6); else histG.innerHTML = "";
+    bump.style.transition = "all 0.8s";
+    bump.setAttribute("rx", i >= 3 ? 90 : 0);
+    bump.setAttribute("ry", i >= 3 ? 22 : 0);
+    vessel.setAttribute("stroke-width", i >= 3 ? 22 : 16);
+    vessel.setAttribute("opacity", i >= 3 ? 1 : 0.85);
+    sigG.innerHTML = "";
+    if (i >= 4) {
+      sigG.innerHTML = `<circle r="7" fill="#e1a400"><animateMotion dur="1.4s" repeatCount="indefinite" path="M150 100 C 170 160, 120 210, 60 320"/></circle>
+                        <circle r="7" fill="#e1a400"><animateMotion dur="1.4s" begin="0.7s" repeatCount="indefinite" path="M150 100 C 170 160, 120 210, 60 320"/></circle>`;
+    }
+  }
+  show(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How an F1 driver's body copes with a hot, humid race</title>
+<style>
+  :root {
+    --bg: #111317;
+    --panel: #1b1f26;
+    --ink: #f1f3f6;
+    --muted: #9aa3b1;
+    --hot: #ff5a36;
+    --warm: #ffb238;
+    --cool: #38b6ff;
+    --ok: #4cd08a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 24px 30px; }
+  h1 { font-size: 26px; margin: 0; }
+  .sub { color: var(--muted); margin: 6px 0 16px; }
+  .top { display: grid; grid-template-columns: 1fr 1.25fr; gap: 20px; }
+  .panel { background: var(--panel); border-radius: 14px; padding: 16px 18px; }
+  .panel h2 { font-size: 16px; margin: 0 0 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  svg { width: 100%; height: auto; display: block; }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .stat { background: #232833; border-radius: 10px; padding: 10px 12px; }
+  .stat .v { font-size: 22px; font-weight: 700; }
+  .stat .l { font-size: 12px; color: var(--muted); }
+  .slider { margin-top: 14px; font-size: 14px; }
+  .slider label { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  input[type=range] { width: 100%; accent-color: var(--hot); }
+  .bar { height: 12px; border-radius: 6px; background: #2a303b; overflow: hidden; margin-top: 6px; }
+  .bar div { height: 100%; background: linear-gradient(90deg, var(--ok), var(--warm), var(--hot)); width: 0; transition: width 0.3s; }
+  .mechs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+  .mech { background: var(--panel); border-radius: 12px; padding: 14px; font-size: 14px; line-height: 1.5; color: #d6dbe3; }
+  .mech b { color: var(--ink); display: block; margin-bottom: 4px; font-size: 15px; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 16px; line-height: 1.5; }
+  @media (max-width: 860px) {
+    .wrap { padding: 16px 14px; }
+    h1 { font-size: 21px; }
+    .top, .mechs { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🏎️ Surviving a race in 35 °C and high humidity</h1>
+  <p class="sub">An F1 driver sits for about 90 minutes in a fireproof suit, inside a cockpit next to a hot engine, pulling up to 5 g in corners. Here's how the body copes, and where it starts to struggle.</p>
+
+  <div class="top">
+    <div class="panel">
+      <h2>The driver's body</h2>
+      <svg id="body" viewBox="0 0 320 380" aria-label="Schematic of heat flows in a driver's body">
+        <!-- simple seated figure -->
+        <circle cx="160" cy="62" r="34" fill="#2d3442" stroke="#59657a" stroke-width="2"/>
+        <rect x="118" y="100" width="84" height="130" rx="30" fill="#2d3442" stroke="#59657a" stroke-width="2"/>
+        <rect x="96" y="110" width="24" height="96" rx="12" fill="#2d3442" stroke="#59657a" stroke-width="2"/>
+        <rect x="200" y="110" width="24" height="96" rx="12" fill="#2d3442" stroke="#59657a" stroke-width="2"/>
+        <rect x="124" y="226" width="30" height="120" rx="14" fill="#2d3442" stroke="#59657a" stroke-width="2"/>
+        <rect x="166" y="226" width="30" height="120" rx="14" fill="#2d3442" stroke="#59657a" stroke-width="2"/>
+        <!-- core glow -->
+        <circle id="core" cx="160" cy="160" r="30" fill="#ff5a36" opacity="0.4"/>
+        <!-- heart -->
+        <path id="heart" d="M160 150 c -8 -12 -26 -4 -18 10 l18 18 l18 -18 c 8 -14 -10 -22 -18 -10z" fill="#ff5a36"/>
+        <!-- sweat drops -->
+        <g id="sweat"></g>
+        <!-- heat in arrows -->
+        <g fill="#ffb238" font-size="11">
+          <path d="M20 150 L80 150" stroke="#ffb238" stroke-width="3" marker-end="url(#arr)"/>
+          <text x="18" y="140">engine &amp; sun</text>
+          <path d="M300 200 L240 200" stroke="#ffb238" stroke-width="3" marker-end="url(#arr)"/>
+          <text x="250" y="190">muscles</text>
+        </g>
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="#ffb238"/>
+          </marker>
+        </defs>
+        <text id="coreTxt" x="160" y="210" font-size="13" text-anchor="middle" fill="#fff">core 38.5 °C</text>
+        <text x="314" y="372" font-size="10" fill="#6f7a8b" text-anchor="end">schematic, not to scale</text>
+      </svg>
+    </div>
+
+    <div class="panel">
+      <h2>Race conditions</h2>
+      <div class="stats">
+        <div class="stat"><div class="v">50 °C+</div><div class="l">cockpit air temperature on a hot day</div></div>
+        <div class="stat"><div class="v">2–4 kg</div><div class="l">body weight lost as sweat in a hot race</div></div>
+        <div class="stat"><div class="v">160–180</div><div class="l">average heart rate, beats per minute</div></div>
+        <div class="stat"><div class="v">~1 L</div><div class="l">drink bottle in the car (it warms up fast)</div></div>
+      </div>
+
+      <div class="slider">
+        <label for="hum"><span>Humidity</span><span id="humOut">75%</span></label>
+        <input type="range" id="hum" min="30" max="95" value="75">
+        <label for="lap" style="margin-top:10px"><span>Race progress</span><span id="lapOut">Lap 30 of 56</span></label>
+        <input type="range" id="lap" min="1" max="56" value="30">
+      </div>
+      <div style="margin-top:12px;font-size:14px">Heat strain on the driver</div>
+      <div class="bar"><div id="strain"></div></div>
+      <p id="strainTxt" style="font-size:14px;color:#c9d0da;min-height:42px"></p>
+    </div>
+  </div>
+
+  <div class="mechs">
+    <div class="mech"><b>💧 Sweating</b>Sweat cools you only when it evaporates. At 35 °C with high humidity the air is already full of water, so sweat drips off instead of evaporating, and the suit traps it too. The body keeps sweating harder to compensate.</div>
+    <div class="mech"><b>❤️ Heart and blood</b>Blood is sent to the skin to dump heat, but the muscles and brain still need it. As sweat lowers blood volume, the heart beats faster to keep up. This "cardiovascular drift" is why heart rates climb through a hot race.</div>
+    <div class="mech"><b>🧠 Brain and focus</b>Losing more than about 2% of body weight in fluid hurts concentration and reaction time. In extreme heat drivers have reported blurred vision, dizziness and nearly fainting in the car.</div>
+    <div class="mech"><b>🏋️ Heat training</b>Drivers train in heat chambers or saunas for 1–2 weeks before hot races. Acclimatisation makes them sweat earlier and more, and expands blood plasma volume.</div>
+    <div class="mech"><b>🧊 Cooling tricks</b>Ice vests and slushy drinks before the start, cool towels on the grid, and since 2025 a liquid-cooled vest when the FIA declares a "heat hazard" (forecast above 30.5 °C).</div>
+    <div class="mech"><b>🥤 Drinking</b>Drivers pre-load fluid and electrolytes before the race and sip from the in-car drink system, but they can't fully replace what they lose.</div>
+  </div>
+
+  <p class="note">Simplified explainer; figures are typical values reported by teams and the FIA and vary by driver and race. Sources: Formula1.com, "What does the heat hazard declaration mean" (2025); Potkanowicz &amp; Mendel, "The case for driver science in motorsport", <i>Sports Medicine</i> 2013; Sawka et al., ACSM position stand "Exercise and fluid replacement", 2007.</p>
+</div>
+
+<script>
+  const hum = document.getElementById("hum");
+  const lap = document.getElementById("lap");
+  const sweatG = document.getElementById("sweat");
+  const NS = "http://www.w3.org/2000/svg";
+
+  // sweat drops around the figure
+  const drops = [];
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElementNS(NS, "path");
+    const x = 110 + (i % 4) * 34 + (i % 2) * 8;
+    const y = 110 + Math.floor(i / 4) * 50;
+    p.setAttribute("d", `M${x} ${y} q5 8 0 12 q-5 -4 0 -12z`);
+    p.setAttribute("fill", "#38b6ff");
+    sweatG.appendChild(p);
+    drops.push(p);
+  }
+
+  function update() {
+    const h = +hum.value, l = +lap.value;
+    document.getElementById("humOut").textContent = h + "%";
+    document.getElementById("lapOut").textContent = `Lap ${l} of 56`;
+    // simple illustrative strain index (not a physiological model)
+    const strain = Math.min(1, (l / 56) * 0.6 + (h - 30) / 65 * 0.45);
+    document.getElementById("strain").style.width = (strain * 100) + "%";
+    const core = 37.2 + strain * 1.9;
+    document.getElementById("coreTxt").textContent = `core ≈ ${core.toFixed(1)} °C`;
+    document.getElementById("core").setAttribute("r", 22 + strain * 26);
+    document.getElementById("core").setAttribute("opacity", 0.25 + strain * 0.5);
+    drops.forEach((d, i) => d.style.opacity = i < 3 + strain * 9 ? 1 : 0);
+    let t;
+    if (strain < 0.35) t = "Early race: sweating and skin blood flow keep core temperature under control.";
+    else if (strain < 0.65) t = "Mid race: the humidity stops sweat evaporating well. Heart rate creeps up as fluid is lost.";
+    else t = "Late race: core temperature is near 39 °C and the driver may be 2–3% dehydrated. Focus and reaction time start to suffer.";
+    document.getElementById("strainTxt").textContent = t;
+  }
+  hum.oninput = update;
+  lap.oninput = update;
+  update();
+
+  // heartbeat pulse
+  const heart = document.getElementById("heart");
+  let beat = 0;
+  function pulse(now) {
+    const bpm = 150 + (+lap.value / 56) * 25;
+    const period = 60000 / bpm;
+    const ph = (now % period) / period;
+    const s = 1 + (ph < 0.15 ? Math.sin(ph / 0.15 * Math.PI) * 0.12 : 0);
+    heart.setAttribute("transform", `translate(160 160) scale(${s}) translate(-160 -160)`);
+    requestAnimationFrame(pulse);
+  }
+  requestAnimationFrame(pulse);
+</script>
+</body>
+</html>

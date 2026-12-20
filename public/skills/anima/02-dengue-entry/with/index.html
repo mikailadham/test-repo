@@ -1,0 +1,421 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>How dengue virus gets into a cell | anima</title><style>
+.iso{
+  --anatomy-page:#0b0b0b;--anatomy-card:#131313;--anatomy-text:#a3a3a3;--anatomy-strong:#e6e6e6;--anatomy-muted:#6e6e6e;
+  --anatomy-paper:#131313;--anatomy-face:#1b1b1b;--anatomy-top:#1c1c1c;
+  --anatomy-shade-0:#0f0f0f;--anatomy-shade-1:#121212;--anatomy-shade-2:#151515;--anatomy-shade-3:#181818;
+  --anatomy-lit-top:#262626;--anatomy-lit-shade:#1d1d1d;
+  --anatomy-hi:#d4d4d4;--anatomy-mid:#6a6a6a;--anatomy-lo:#3e3e3e;--anatomy-faint:#2a2a2a;--anatomy-lit:#ffffff;
+  --anatomy-halo:#050505;--anatomy-halo-opacity:.9;--anatomy-dot:#e6e6e6;
+  --anatomy-red:#ff6b6b;--anatomy-green:#6be0a0;--anatomy-blue:#6b9bff;
+  --anatomy-weight:.6px;--anatomy-ease:cubic-bezier(.32,.72,0,1);
+  --anatomy-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --anatomy-lift:inset 0 1px 0 0 #ffffff0a,inset 0 0 0 1px #ffffff06,0 0 0 1px #00000026,0 1px 1px -.5px #00000014,0 3px 3px -1.5px #00000014,0 6px 6px -3px #00000014,0 12px 12px -6px #00000014;
+}
+.iso[data-theme="light"]{
+  --anatomy-page:#f2f2ef;--anatomy-card:#fbfbfa;--anatomy-text:#57575a;--anatomy-strong:#18181a;--anatomy-muted:#8c8c90;
+  --anatomy-paper:#fbfbfa;--anatomy-face:#ffffff;--anatomy-top:#ffffff;
+  --anatomy-shade-0:#dcdcd9;--anatomy-shade-1:#e5e5e2;--anatomy-shade-2:#ededea;--anatomy-shade-3:#f4f4f1;
+  --anatomy-lit-top:#ffffff;--anatomy-lit-shade:#eeeeeb;
+  --anatomy-hi:#26262a;--anatomy-mid:#8a8a8f;--anatomy-lo:#b4b4b8;--anatomy-faint:#d4d4d6;--anatomy-lit:#000000;
+  --anatomy-halo:#8a8a80;--anatomy-halo-opacity:.32;--anatomy-dot:#3a3a3e;
+  --anatomy-red:#e5484d;--anatomy-green:#30a46c;--anatomy-blue:#3e63dd;
+  --anatomy-lift:inset 0 1px 0 0 #ffffff,0 0 0 1px #0000000f,0 1px 1px -.5px #0000000a,0 3px 3px -1.5px #0000000a,0 6px 6px -3px #0000000a,0 12px 12px -6px #0000000a;
+}
+.iso-svg{display:block;width:100%;height:auto;overflow:visible}
+.iso-svg path,.iso-svg circle{vector-effect:non-scaling-stroke}
+.iso-fill{fill:var(--anatomy-paper);stroke:none}
+.iso-solid[data-lit]>.iso-fill{fill:var(--anatomy-face)}
+.iso-shade,.iso-top{stroke:none}
+.iso-shade[data-shade="0"]{fill:var(--anatomy-shade-0)}
+.iso-shade[data-shade="1"]{fill:var(--anatomy-shade-1)}
+.iso-shade[data-shade="2"]{fill:var(--anatomy-shade-2)}
+.iso-shade[data-shade="3"]{fill:var(--anatomy-shade-3)}
+.iso-top{fill:var(--anatomy-top)}
+.iso-solid[data-lit]>.iso-top{fill:var(--anatomy-lit-top)}
+.iso-solid[data-lit]>.iso-shade{fill:var(--anatomy-lit-shade)}
+.iso-solid[data-seamless]>.iso-shade,.iso-solid[data-seamless]>.iso-top{stroke-width:.4;stroke-linejoin:round}
+.iso-solid[data-seamless]>.iso-shade[data-shade="0"]{stroke:var(--anatomy-shade-0)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="1"]{stroke:var(--anatomy-shade-1)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="2"]{stroke:var(--anatomy-shade-2)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="3"]{stroke:var(--anatomy-shade-3)}
+.iso-solid[data-seamless]>.iso-top{stroke:var(--anatomy-top)}
+.iso-solid[data-seamless][data-lit]>.iso-top{stroke:var(--anatomy-lit-top)}
+.iso-solid[data-seamless][data-lit]>.iso-shade{stroke:var(--anatomy-lit-shade)}
+.iso-solid[data-lit]>.iso-edge{stroke:var(--anatomy-lit)}
+.iso-halo{fill:var(--anatomy-halo);stroke:none;filter:blur(9px);opacity:var(--anatomy-halo-opacity);transform:translateY(3px)}
+.iso-line{fill:none;stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight);stroke-linecap:round;stroke-linejoin:round}
+.iso-line[data-tone="hi"]{stroke:var(--anatomy-hi)}
+.iso-line[data-tone="mid"]{stroke:var(--anatomy-mid)}
+.iso-line[data-tone="lo"]{stroke:var(--anatomy-lo)}
+.iso-line[data-tone="faint"]{stroke:var(--anatomy-faint)}
+.iso-line[data-tone="lit"]{stroke:var(--anatomy-lit)}
+.iso-line[data-tone="red"]{stroke:var(--anatomy-red)}
+.iso-line[data-tone="green"]{stroke:var(--anatomy-green)}
+.iso-line[data-tone="blue"]{stroke:var(--anatomy-blue)}
+.iso-line[data-dotted]{stroke-dasharray:.01 3.5;stroke-width:1}
+.iso-line[data-dashed]{stroke-dasharray:3 3}
+.iso-line[data-flow]{stroke-dasharray:2 6}
+.iso-wire-end{fill:var(--anatomy-paper);stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight)}
+.iso-wire[data-tone="hi"] .iso-wire-end{stroke:var(--anatomy-hi)}
+.iso-wire[data-tone="mid"] .iso-wire-end{stroke:var(--anatomy-mid)}
+.iso-wire[data-tone="faint"] .iso-wire-end{stroke:var(--anatomy-faint)}
+.iso-wire[data-tone="lit"] .iso-wire-end{stroke:var(--anatomy-lit)}
+.iso-dots circle{fill:var(--anatomy-dot);stroke:none;opacity:.32}
+.iso-dots[data-tone="hi"] circle{opacity:.85}
+.iso-dots[data-tone="mid"] circle{opacity:.45}
+.iso-dots[data-tone="lo"] circle{opacity:.22}
+.iso-dots[data-tone="faint"] circle{opacity:.12}
+.iso-face-text{fill:var(--anatomy-mid);font-family:var(--anatomy-mono);letter-spacing:.04em}
+.iso-face-text[data-tone="hi"]{fill:var(--anatomy-hi)}
+.iso-face-text[data-tone="lo"]{fill:var(--anatomy-lo)}
+.iso-face-text[data-tone="faint"]{fill:var(--anatomy-faint)}
+.tb-body{fill:var(--anatomy-shade-2);stroke:none}
+.tb-shine{fill:var(--anatomy-top);stroke:none}
+.tb-shade{fill:var(--anatomy-shade-0);stroke:none}
+.tb-ring{fill:none;stroke:var(--anatomy-lo);stroke-width:.45;stroke-linecap:butt;stroke-linejoin:round}
+.tb-ring[data-tone="mid"]{stroke:var(--anatomy-mid)}
+.tb-ring[data-tone="faint"]{stroke:var(--anatomy-faint)}
+.tb-ring[data-tone="hi"]{stroke:var(--anatomy-hi)}
+@keyframes iso-flow{to{stroke-dashoffset:-32}}
+@keyframes iso-pulse{0%,100%{opacity:.18}12%{opacity:1}40%{opacity:.18}}
+.iso-line[data-flow]{animation:iso-flow 1600ms linear infinite}
+.iso-dots circle[data-pulse]{animation:iso-pulse 1600ms steps(1,end) infinite;animation-delay:var(--pulse-at,0ms)}
+.iso-figure{margin:32px 0 36px}
+.iso-plate{position:relative;padding:52px 24px;border-radius:0;background:var(--anatomy-card);box-shadow:0 0 0 1px var(--anatomy-mid);--anatomy-paper:var(--anatomy-card)}
+.iso-plate-corners{position:absolute;inset:18px 20px;pointer-events:none}
+.iso-plate-corner{position:absolute;color:var(--anatomy-muted);font-family:var(--anatomy-mono);font-size:10.5px;line-height:1;letter-spacing:.04em;white-space:nowrap}
+.iso-plate-corner[data-corner="fig"]{top:0;left:0;color:var(--anatomy-text)}
+.iso-plate-corner[data-corner="title"]{top:0;right:0;text-transform:uppercase;letter-spacing:.1em}
+.iso-plate-corner[data-corner="hint"]{bottom:0;left:0;text-transform:uppercase;letter-spacing:.1em}
+.iso-plate-corner[data-corner="readout"]{right:0;bottom:0;color:var(--anatomy-text);font-variant-numeric:tabular-nums}
+.iso-plate .iso-svg{margin:0 auto}
+.iso-legend{display:grid;gap:8px;margin-top:12px;color:var(--anatomy-muted);font-size:13px;line-height:1.55}
+.iso-keys{display:flex;flex-wrap:wrap;gap:6px 18px}
+.iso-key{display:inline-flex;align-items:center;gap:7px}
+.iso-swatch{width:16px;height:10px;flex:none;overflow:visible}
+.iso-swatch path{fill:none;stroke:var(--anatomy-hi);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.iso-swatch[data-mark="raised"] path,.iso-swatch[data-mark="flat"] path{stroke:var(--anatomy-mid)}
+.iso-swatch[data-mark="lit"] path{stroke:var(--anatomy-lit)}
+.iso-swatch[data-mark="dim"] path{stroke:var(--anatomy-lo)}
+.iso-swatch[data-mark="dotted"] path{stroke-dasharray:.01 3;stroke-width:1.4}
+.iso-swatch[data-mark="dashed"] path{stroke-dasharray:3 2.5}
+.iso-swatch[data-mark="red"] path{stroke:var(--anatomy-red)}
+.iso-swatch[data-mark="green"] path{stroke:var(--anatomy-green)}
+.iso-swatch[data-mark="blue"] path{stroke:var(--anatomy-blue)}
+.iso-swatch-crease{stroke:var(--anatomy-lo)!important}
+@media (max-width:560px){.iso-plate{padding:48px 12px 70px}.iso-plate-corner[data-corner="hint"]{bottom:18px}}
+@media (prefers-reduced-motion:reduce){.iso-line[data-flow],.iso-dots circle[data-pulse]{animation:none}}
+
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body[data-theme="light"]{color-scheme:light}
+body{margin:0;background:var(--anatomy-page);color:var(--anatomy-text);font:14px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.iso-page{width:min(1030px,100% - 32px);margin:64px auto 96px}
+</style></head><body class="iso" data-theme="dark"><main class="iso-page"><style>
+.bio-blob-base,.bio-membrane-base{fill:var(--anatomy-shade-2)}
+.bio-blob-shade{fill:var(--anatomy-shade-0);opacity:.58}
+.bio-blob-highlight{fill:var(--anatomy-top);opacity:.62}
+.bio-blob-edge{fill:none}
+.bio-membrane-base{fill-rule:evenodd}
+.bio-bond{fill:none;stroke:var(--anatomy-mid);stroke-linecap:round}
+.bio-atom circle:first-child{fill:var(--anatomy-paper);stroke:var(--anatomy-hi);stroke-width:.6}
+.bio-atom .bio-atom-highlight{fill:var(--anatomy-lit);stroke:none;opacity:.65}
+.bio-helix-rung{stroke-width:.65}
+.bio-ribbon{fill:var(--anatomy-shade-2);stroke:var(--anatomy-hi);stroke-width:.55;stroke-linejoin:round}
+
+.iso-page{width:min(var(--page-w,1000px),100% - 24px);margin:16px auto 64px}
+.iso-figure{margin:0 0 14px}
+.iso-plate{padding:46px 20px 42px;overflow-x:auto;overflow-y:hidden}
+.iso-plate .iso-svg{min-width:var(--fig-min,680px)}
+.an-fig{display:block;width:100%;height:auto}
+.an-halo{fill:var(--anatomy-halo);opacity:var(--anatomy-halo-opacity);filter:blur(12px)}
+.an-cell{fill:var(--anatomy-shade-3);stroke:var(--anatomy-mid);stroke-width:.8}
+.an-memband{fill:var(--anatomy-shade-1)}
+.an-memedge{fill:none;stroke:var(--anatomy-mid);stroke-width:.7}
+.an-head{fill:var(--anatomy-paper);stroke:var(--anatomy-mid);stroke-width:.7}
+.an-tail{fill:none;stroke:var(--anatomy-lo);stroke-width:.7;stroke-linecap:round}
+.an-label{fill:var(--anatomy-text);font:11.5px var(--anatomy-mono);letter-spacing:.01em}
+.an-label.an-name{fill:var(--anatomy-strong);font-size:12px}
+.an-muted{fill:var(--anatomy-muted)}
+.an-title-t{fill:var(--anatomy-strong);font:600 13.5px var(--anatomy-mono)}
+.an-step{fill:var(--anatomy-strong);font:11.5px var(--anatomy-mono)}
+.an-prot{fill:var(--anatomy-strong);font:600 11.5px var(--anatomy-mono);pointer-events:none}
+.an-sub{font-size:8.5px}
+.an-leader{fill:none;stroke:var(--anatomy-mid);stroke-width:.7}
+.an-dot{fill:var(--anatomy-dot)}
+.an-green{fill:var(--anatomy-green)}.an-red{fill:var(--anatomy-red)}.an-blue{fill:var(--anatomy-blue)}
+.an-hx{fill:var(--anatomy-shade-2);stroke:var(--anatomy-hi);stroke-width:.9;transition:stroke .25s}
+.an-hx-hi{fill:none;stroke:var(--anatomy-top);stroke-width:1.2;stroke-linecap:round;opacity:.6}
+.an-bond{fill:none;stroke:var(--anatomy-hi);stroke-width:1.5;stroke-linecap:round}
+.an-atom-bg{fill:var(--anatomy-card)}
+.an-atom{fill:var(--anatomy-strong);font:600 11px var(--anatomy-mono)}
+.an-chip rect{fill:var(--anatomy-paper);stroke:var(--anatomy-mid);stroke-width:.9}
+.an-chip text{fill:var(--anatomy-strong);font:600 11px var(--anatomy-mono)}
+.an-gtp rect{fill:var(--anatomy-lit);stroke:var(--anatomy-lit)}
+.an-gtp text{fill:var(--anatomy-paper)}
+.an-key,.an-particle{pointer-events:none}
+.hot{cursor:help;outline:none}
+.hot.is-hot{filter:drop-shadow(0 0 3px var(--anatomy-lit))}
+.hot:focus-visible{outline:2px solid var(--anatomy-lit);outline-offset:3px}
+.an-controls{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;margin:12px 2px 6px;font:12.5px var(--anatomy-mono);color:var(--anatomy-text)}
+.an-controls button{border:1px solid var(--anatomy-faint);background:transparent;color:var(--anatomy-text);font:inherit;padding:6px 10px;cursor:pointer}
+.an-controls .an-pause{margin-left:auto}
+.an-controls input[type=checkbox]{accent-color:var(--anatomy-lit);margin-right:6px}
+.an-range{display:flex;flex-direction:column;gap:2px}
+.an-range input{accent-color:var(--anatomy-lit);width:200px;max-width:46vw}
+.an-ticks{display:flex;justify-content:space-between;color:var(--anatomy-muted);font-size:11px}
+.an-ticks i{font-style:normal}
+.an-controls :focus-visible{outline:2px solid var(--anatomy-lit);outline-offset:3px}
+.an-status{font:12px/1.5 var(--anatomy-mono);color:var(--anatomy-text);margin:6px 2px}
+.an-info{min-height:4.4em;font:12.5px/1.55 var(--anatomy-mono);color:var(--anatomy-strong);margin:8px 2px;border-left:2px solid var(--anatomy-faint);padding-left:10px}
+.bio-sources{margin:18px 2px;color:var(--anatomy-muted);font-size:12.5px;line-height:1.65}
+.bio-sources h2{font:600 13px var(--anatomy-mono);color:var(--anatomy-text);margin:0 0 8px}
+.bio-sources ul{padding-left:18px}.bio-sources li{margin:6px 0}
+.bio-sources a{color:var(--anatomy-text);text-underline-offset:2px}
+.an-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:640px){
+.iso-plate{padding:68px 12px 88px}
+.iso-plate-corners{inset:14px 14px}
+.iso-plate-corner{white-space:normal;line-height:1.35}
+.iso-plate-corner[data-corner="title"]{top:19px;left:0;right:auto}
+.iso-plate-corner[data-corner="hint"]{bottom:30px}
+.iso-plate-corner[data-corner="readout"]{left:0;right:auto;bottom:0}
+}
+@media (prefers-reduced-motion:reduce){.an-hx{transition:none}}
+.iso-page{--page-w:1030px}.iso-plate .iso-svg{--fig-min:700px}
+.dv-envelope{fill:var(--anatomy-shade-1)}
+.dv-env-line{fill:none;stroke:var(--anatomy-hi);stroke-width:1}
+.dv-capsid{fill:var(--anatomy-shade-3)}
+.dv-env-inner{fill:none;stroke:var(--anatomy-mid);stroke-width:.8}
+.dv-er-edge{fill:none;stroke:var(--anatomy-mid);stroke-width:.9}
+.dv-rna{fill:none;stroke:var(--anatomy-lit);stroke-width:1.5;stroke-linecap:round;opacity:.85}
+.dv-e-dimer rect{fill:var(--anatomy-shade-2);stroke:var(--anatomy-hi);stroke-width:.9}
+.dv-e-seam{fill:none;stroke:var(--anatomy-mid);stroke-width:.7}
+.dv-e-trimer rect{fill:var(--anatomy-shade-2);stroke:var(--anatomy-red);stroke-width:.9}
+.dv-recep rect{fill:var(--anatomy-shade-2);stroke:var(--anatomy-blue);stroke-width:.9}
+.dv-recep path{fill:none;stroke:var(--anatomy-blue);stroke-width:1.5;stroke-linecap:round}
+.dv-recep circle{fill:var(--anatomy-paper);stroke:var(--anatomy-blue);stroke-width:1.3}
+.dv-hs{stroke-width:1.1!important;opacity:.8}
+.dv-endo{transition:opacity .5s}
+.dv-endo .bio-blob-base{fill:var(--anatomy-shade-0)}
+.dv-pump-stalk{fill:var(--anatomy-shade-2);stroke:var(--anatomy-green);stroke-width:.9}
+.dv-pump-head{fill:var(--anatomy-paper);stroke:var(--anatomy-green);stroke-width:1.3}
+.dv-pump-line{fill:none;stroke:var(--anatomy-green);stroke-width:1.1;stroke-linecap:round}
+.dv-proton{fill:var(--anatomy-green);font:10px var(--anatomy-mono)}
+.dv-pore{fill:none;stroke:var(--anatomy-lit);stroke-width:2.2;stroke-linecap:round}
+.dv-rna-out{fill:none;stroke:var(--anatomy-lit);stroke-width:2;stroke-linecap:round;stroke-dasharray:3 4}
+.dv-poly{fill:none;stroke:var(--anatomy-hi);stroke-width:2.6;stroke-linecap:round}
+.dv-er{fill:var(--anatomy-shade-2)}
+.dv-ribo{fill:var(--anatomy-shade-0);stroke:var(--anatomy-mid);stroke-width:.9}
+.dv-ribo-sub{fill:var(--anatomy-shade-1);stroke:var(--anatomy-mid);stroke-width:.9}
+.dv-tri path{fill:none;stroke:var(--anatomy-mid);stroke-width:1.4;stroke-linecap:round}
+.dv-rule{fill:var(--anatomy-shade-2);stroke:var(--anatomy-mid);stroke-width:.7}
+.dv-tick{fill:none;stroke:var(--anatomy-lo);stroke-width:.8}
+.dv-tick-major{stroke:var(--anatomy-mid)}
+.dv-needle{fill:none;stroke:var(--anatomy-lit);stroke-width:1.4}
+.dv-needle-head{fill:var(--anatomy-lit)}
+.dv-needle-read{fill:var(--anatomy-strong);font:600 12px var(--anatomy-mono)}
+.dv-pit path{transition:none}
+#pm-band,#pm-fill{transition:opacity .2s}
+.an-controls button[aria-pressed="true"]{border-color:var(--anatomy-hi)}
+</style><figure class="iso-figure"><div class="iso-plate"><div class="iso-plate-corners" aria-hidden="true"><span class="iso-plate-corner" data-corner="fig">Fig 1</span><span class="iso-plate-corner" data-corner="title">Dengue virus · cell entry</span><span class="iso-plate-corner" data-corner="hint">drag the step slider · hover a part · space: pause</span><span class="iso-plate-corner" data-corner="readout" data-readout>step 1/6 · attach · endosome pH 7.4</span></div><div class="an-stage"><svg xmlns="http://www.w3.org/2000/svg" class="iso-svg an-fig" viewBox="0 0 980 650" role="img" aria-label="A dengue virus particle, 50 nm across, sticks to attachment factors on a cell's surface; the membrane bends inward under a clathrin basket and pinches off; a proton pump acidifies the vesicle; the virus's E proteins stand up as trimers and fuse the two membranes; the core falls into the cytoplasm and its RNA is read by ribosomes on the endoplasmic reticulum. A pH rule on the left tracks the acidity."><defs><pattern id="pm" x="0" y="150" width="9" height="9.599999999999994" patternUnits="userSpaceOnUse">
+<circle class="an-head" cx="4.5" cy="4" r="3"/><circle class="an-head" cx="4.5" cy="5.599999999999994" r="3"/>
+<path class="an-tail" d="M3.6 7V4.799999999999997M5.4 7V4.799999999999997M3.6 2.5999999999999943V4.799999999999997M5.4 2.5999999999999943V4.799999999999997"/></pattern></defs><ellipse class="an-halo" cx="490" cy="630" rx="440" ry="14"/><text class="an-label an-muted" x="30" y="40">OUTSIDE THE CELL</text><g class="hot" tabindex="0" data-info="The cell's cytoplasm. Everything in this figure is drawn at one scale: 1 micrometre is 2400 drawing units, so the virus is 50 nm across and the membrane is 4 nm thick."><path class="an-cell" d="M24 150H956V614Q956 634 936 634H44Q24 634 24 614Z"/></g><g class="hot" tabindex="0" data-info="Plasma membrane: a lipid bilayer about 4 nm thick, drawn at the same scale as everything else."><path id="pm-band" class="an-memband" d="M24 150H956V159.6H24Z"/><path id="pm-fill" d="M24 150H956V159.6H24Z" fill="url(#pm)"/><path class="an-memedge" d="M24 150H956M24 159.6H956"/></g><g id="pit" class="dv-pit"><path id="pit-band" class="an-memband"/><path class="an-memedge" id="pit-edge"/></g><g class="hot" tabindex="0" data-info="Clathrin. Three-legged triskelions lock together into a basket under the membrane and hold the pocket in its curve while it closes. The coat comes off again once the vesicle is free."><g id="coat" opacity="0"><g class="dv-tri" transform="translate(385.6 203.5) rotate(-243.7)"><path d="M0 0V-13M0 0l11 7M0 0l-11 7"/></g><g class="dv-tri" transform="translate(409 169.1) rotate(-227.7)"><path d="M0 0V-13M0 0l11 7M0 0l-11 7"/></g><g class="dv-tri" transform="translate(440.9 142.6) rotate(-211.8)"><path d="M0 0V-13M0 0l11 7M0 0l-11 7"/></g><g class="dv-tri" transform="translate(478.9 125.7) rotate(-195.9)"><path d="M0 0V-13M0 0l11 7M0 0l-11 7"/></g><g class="dv-tri" transform="translate(520 120) rotate(-180)"><path d="M0 0V-13M0 0l11 7M0 0l-11 7"/></g><g class="dv-tri" transform="translate(561.1 125.7) rotate(-164.1)"><path d="M0 0V-13M0 0l11 7M0 0l-11 7"/></g><g class="dv-tri" transform="translate(599.1 142.6) rotate(-148.2)"><path d="M0 0V-13M0 0l11 7M0 0l-11 7"/></g><g class="dv-tri" transform="translate(631 169.1) rotate(-132.3)"><path d="M0 0V-13M0 0l11 7M0 0l-11 7"/></g><g class="dv-tri" transform="translate(654.4 203.5) rotate(-116.3)"><path d="M0 0V-13M0 0l11 7M0 0l-11 7"/></g></g></g><g class="hot" tabindex="0" data-info="Attachment factors on the cell surface. Dengue virus sticks to several of them, including heparan sulfate and the lectin DC-SIGN on dendritic cells; no single receptor explains entry into every cell type."><g class="dv-recep" transform="translate(300 150)"><rect x="-4" y="-2" width="8" height="13.6" rx="3"/><path d="M0 -2v-16"/><circle cx="0" cy="-22" r="5.5"/></g></g><g class="hot" tabindex="0" data-info="Attachment factors on the cell surface. Dengue virus sticks to several of them, including heparan sulfate and the lectin DC-SIGN on dendritic cells; no single receptor explains entry into every cell type."><g class="dv-recep" transform="translate(392 150)"><rect x="-4" y="-2" width="8" height="13.6" rx="3"/><path d="M0 -2v-16"/><circle cx="0" cy="-22" r="5.5"/><path class="dv-hs" d="M0 -27q7 -6 2 -13t3 -12"/></g></g><g class="hot" tabindex="0" data-info="Attachment factors on the cell surface. Dengue virus sticks to several of them, including heparan sulfate and the lectin DC-SIGN on dendritic cells; no single receptor explains entry into every cell type."><g class="dv-recep" transform="translate(452 150)"><rect x="-4" y="-2" width="8" height="13.6" rx="3"/><path d="M0 -2v-16"/><circle cx="0" cy="-22" r="5.5"/></g></g><g class="hot" tabindex="0" data-info="Attachment factors on the cell surface. Dengue virus sticks to several of them, including heparan sulfate and the lectin DC-SIGN on dendritic cells; no single receptor explains entry into every cell type."><g class="dv-recep" transform="translate(596 150)"><rect x="-4" y="-2" width="8" height="13.6" rx="3"/><path d="M0 -2v-16"/><circle cx="0" cy="-22" r="5.5"/><path class="dv-hs" d="M0 -27q7 -6 2 -13t3 -12"/></g></g><g class="hot" tabindex="0" data-info="Attachment factors on the cell surface. Dengue virus sticks to several of them, including heparan sulfate and the lectin DC-SIGN on dendritic cells; no single receptor explains entry into every cell type."><g class="dv-recep" transform="translate(664 150)"><rect x="-4" y="-2" width="8" height="13.6" rx="3"/><path d="M0 -2v-16"/><circle cx="0" cy="-22" r="5.5"/></g></g><g class="hot" tabindex="0" data-info="Attachment factors on the cell surface. Dengue virus sticks to several of them, including heparan sulfate and the lectin DC-SIGN on dendritic cells; no single receptor explains entry into every cell type."><g class="dv-recep" transform="translate(760 150)"><rect x="-4" y="-2" width="8" height="13.6" rx="3"/><path d="M0 -2v-16"/><circle cx="0" cy="-22" r="5.5"/><path class="dv-hs" d="M0 -27q7 -6 2 -13t3 -12"/></g></g><g id="endosome-g" class="dv-endo"><g class="bio-blob" data-tone="lo"><path class="bio-blob-base" d="M636.6 404C636.8 409.5 636.6 415.2 635.9 420.7C635.2 426.2 633.9 431.7 632.3 437C630.7 442.3 628.5 447.5 626 452.4C623.5 457.3 620.6 462.1 617.4 466.6C614.2 471.1 610.7 475.3 607 479.3C603.2 483.3 599.2 487.1 595 490.6C590.8 494.1 586.4 497.3 581.8 500.2C577.3 503.1 572.5 505.8 567.5 508.1C562.6 510.3 557.5 512.3 552.3 513.8C547 515.4 541.7 516.6 536.3 517.3C530.9 518.1 525.4 518.5 520 518.4C514.6 518.4 509.1 518 503.7 517.2C498.3 516.5 493 515.3 487.7 513.9C482.5 512.4 477.3 510.7 472.3 508.5C467.2 506.4 462.2 504 457.5 501.2C452.8 498.5 448.1 495.4 443.8 491.9C439.5 488.5 435.3 484.7 431.6 480.6C427.9 476.5 424.5 472 421.5 467.3C418.5 462.6 415.9 457.6 413.8 452.5C411.7 447.4 410.1 442 408.8 436.6C407.6 431.3 406.8 425.8 406.4 420.3C405.9 414.9 405.9 409.4 406.2 404C406.4 398.6 407 393.2 407.8 387.9C408.7 382.5 409.8 377.3 411.2 372.1C412.7 366.9 414.4 361.7 416.4 356.7C418.5 351.7 420.8 346.7 423.6 342C426.3 337.3 429.4 332.7 432.8 328.5C436.3 324.2 440.1 320.1 444.1 316.5C448.2 312.8 452.7 309.4 457.3 306.4C461.9 303.4 466.8 300.8 471.8 298.5C476.8 296.2 482.1 294.3 487.3 292.8C492.6 291.2 498.1 290.1 503.5 289.3C508.9 288.5 514.5 288.1 520 288C525.5 288 531.1 288.4 536.5 289.2C541.9 290 547.4 291.2 552.6 292.8C557.9 294.5 563.1 296.5 568 299C572.9 301.4 577.6 304.3 582.1 307.4C586.5 310.6 590.7 314.1 594.7 317.8C598.6 321.5 602.3 325.5 605.7 329.7C609.2 333.9 612.4 338.2 615.3 342.7C618.3 347.3 621 351.9 623.4 356.8C625.8 361.6 628.1 366.6 629.9 371.7C631.7 376.9 633.3 382.2 634.4 387.5C635.5 392.9 636.3 398.5 636.6 404Z"/><path class="bio-blob-shade" d="M636.6 404C636.8 409.5 636.6 415.2 635.9 420.7C635.2 426.2 633.9 431.7 632.3 437C630.7 442.3 628.5 447.5 626 452.4C623.5 457.3 620.6 462.1 617.4 466.6C614.2 471.1 610.7 475.3 607 479.3C603.2 483.3 599.2 487.1 595 490.6C590.8 494.1 586.4 497.3 581.8 500.2C577.3 503.1 572.5 505.8 567.5 508.1C562.6 510.3 557.5 512.3 552.3 513.8C547 515.4 541.7 516.6 536.3 517.3C530.9 518.1 525.4 518.5 520 518.4C514.6 518.4 509.1 518 503.7 517.2C498.3 516.5 493 515.3 487.7 513.9C482.5 512.4 477.3 510.7 472.3 508.5C467.2 506.4 462.2 504 457.5 501.2C452.8 498.5 448.1 495.4 443.8 491.9C439.5 488.5 435.3 484.7 431.6 480.6C427.9 476.5 424.5 472 421.5 467.3C418.5 462.6 415.9 457.6 413.8 452.5C411.7 447.4 410.1 442 408.8 436.6C407.6 431.3 406.8 425.8 406.4 420.3C405.9 414.9 405.9 409.4 406.2 404C406.4 398.6 407 393.2 407.8 387.9C408.7 382.5 409.8 377.3 411.2 372.1C412.7 366.9 414.4 361.7 416.4 356.7C418.5 351.7 420.8 346.7 423.6 342C426.3 337.3 429.4 332.7 432.8 328.5C436.3 324.2 440.1 320.1 444.1 316.5C448.2 312.8 452.7 309.4 457.3 306.4C461.9 303.4 466.8 300.8 471.8 298.5C476.8 296.2 482.1 294.3 487.3 292.8C492.6 291.2 498.1 290.1 503.5 289.3C508.9 288.5 514.5 288.1 520 288C525.5 288 531.1 288.4 536.5 289.2C541.9 290 547.4 291.2 552.6 292.8C557.9 294.5 563.1 296.5 568 299C572.9 301.4 577.6 304.3 582.1 307.4C586.5 310.6 590.7 314.1 594.7 317.8C598.6 321.5 602.3 325.5 605.7 329.7C609.2 333.9 612.4 338.2 615.3 342.7C618.3 347.3 621 351.9 623.4 356.8C625.8 361.6 628.1 366.6 629.9 371.7C631.7 376.9 633.3 382.2 634.4 387.5C635.5 392.9 636.3 398.5 636.6 404Z"/><path class="bio-blob-highlight" d="M636.6 404C636.8 409.5 636.6 415.2 635.9 420.7C635.2 426.2 633.9 431.7 632.3 437C630.7 442.3 628.5 447.5 626 452.4C623.5 457.3 620.6 462.1 617.4 466.6C614.2 471.1 610.7 475.3 607 479.3C603.2 483.3 599.2 487.1 595 490.6C590.8 494.1 586.4 497.3 581.8 500.2C577.3 503.1 572.5 505.8 567.5 508.1C562.6 510.3 557.5 512.3 552.3 513.8C547 515.4 541.7 516.6 536.3 517.3C530.9 518.1 525.4 518.5 520 518.4C514.6 518.4 509.1 518 503.7 517.2C498.3 516.5 493 515.3 487.7 513.9C482.5 512.4 477.3 510.7 472.3 508.5C467.2 506.4 462.2 504 457.5 501.2C452.8 498.5 448.1 495.4 443.8 491.9C439.5 488.5 435.3 484.7 431.6 480.6C427.9 476.5 424.5 472 421.5 467.3C418.5 462.6 415.9 457.6 413.8 452.5C411.7 447.4 410.1 442 408.8 436.6C407.6 431.3 406.8 425.8 406.4 420.3C405.9 414.9 405.9 409.4 406.2 404C406.4 398.6 407 393.2 407.8 387.9C408.7 382.5 409.8 377.3 411.2 372.1C412.7 366.9 414.4 361.7 416.4 356.7C418.5 351.7 420.8 346.7 423.6 342C426.3 337.3 429.4 332.7 432.8 328.5C436.3 324.2 440.1 320.1 444.1 316.5C448.2 312.8 452.7 309.4 457.3 306.4C461.9 303.4 466.8 300.8 471.8 298.5C476.8 296.2 482.1 294.3 487.3 292.8C492.6 291.2 498.1 290.1 503.5 289.3C508.9 288.5 514.5 288.1 520 288C525.5 288 531.1 288.4 536.5 289.2C541.9 290 547.4 291.2 552.6 292.8C557.9 294.5 563.1 296.5 568 299C572.9 301.4 577.6 304.3 582.1 307.4C586.5 310.6 590.7 314.1 594.7 317.8C598.6 321.5 602.3 325.5 605.7 329.7C609.2 333.9 612.4 338.2 615.3 342.7C618.3 347.3 621 351.9 623.4 356.8C625.8 361.6 628.1 366.6 629.9 371.7C631.7 376.9 633.3 382.2 634.4 387.5C635.5 392.9 636.3 398.5 636.6 404Z"/><path class="iso-line bio-blob-edge" data-tone="lo" d="M636.6 404C636.8 409.5 636.6 415.2 635.9 420.7C635.2 426.2 633.9 431.7 632.3 437C630.7 442.3 628.5 447.5 626 452.4C623.5 457.3 620.6 462.1 617.4 466.6C614.2 471.1 610.7 475.3 607 479.3C603.2 483.3 599.2 487.1 595 490.6C590.8 494.1 586.4 497.3 581.8 500.2C577.3 503.1 572.5 505.8 567.5 508.1C562.6 510.3 557.5 512.3 552.3 513.8C547 515.4 541.7 516.6 536.3 517.3C530.9 518.1 525.4 518.5 520 518.4C514.6 518.4 509.1 518 503.7 517.2C498.3 516.5 493 515.3 487.7 513.9C482.5 512.4 477.3 510.7 472.3 508.5C467.2 506.4 462.2 504 457.5 501.2C452.8 498.5 448.1 495.4 443.8 491.9C439.5 488.5 435.3 484.7 431.6 480.6C427.9 476.5 424.5 472 421.5 467.3C418.5 462.6 415.9 457.6 413.8 452.5C411.7 447.4 410.1 442 408.8 436.6C407.6 431.3 406.8 425.8 406.4 420.3C405.9 414.9 405.9 409.4 406.2 404C406.4 398.6 407 393.2 407.8 387.9C408.7 382.5 409.8 377.3 411.2 372.1C412.7 366.9 414.4 361.7 416.4 356.7C418.5 351.7 420.8 346.7 423.6 342C426.3 337.3 429.4 332.7 432.8 328.5C436.3 324.2 440.1 320.1 444.1 316.5C448.2 312.8 452.7 309.4 457.3 306.4C461.9 303.4 466.8 300.8 471.8 298.5C476.8 296.2 482.1 294.3 487.3 292.8C492.6 291.2 498.1 290.1 503.5 289.3C508.9 288.5 514.5 288.1 520 288C525.5 288 531.1 288.4 536.5 289.2C541.9 290 547.4 291.2 552.6 292.8C557.9 294.5 563.1 296.5 568 299C572.9 301.4 577.6 304.3 582.1 307.4C586.5 310.6 590.7 314.1 594.7 317.8C598.6 321.5 602.3 325.5 605.7 329.7C609.2 333.9 612.4 338.2 615.3 342.7C618.3 347.3 621 351.9 623.4 356.8C625.8 361.6 628.1 366.6 629.9 371.7C631.7 376.9 633.3 382.2 634.4 387.5C635.5 392.9 636.3 398.5 636.6 404Z"/></g><g class="bio-membrane" data-tone="mid"><path class="bio-membrane-base" fill-rule="evenodd" d="M646.3 404C646.5 410 646.3 416.1 645.5 422C644.8 428 643.4 434 641.7 439.7C639.9 445.5 637.5 451.1 634.8 456.4C632.1 461.8 629 466.9 625.5 471.8C622.1 476.7 618.2 481.3 614.2 485.6C610.2 490 605.8 494 601.3 497.8C596.7 501.6 592 505.1 587 508.2C582 511.4 576.8 514.3 571.5 516.7C566.1 519.2 560.6 521.3 554.9 523C549.3 524.7 543.5 526 537.7 526.8C531.8 527.6 525.9 528 520 528C514.1 528 508.2 527.5 502.4 526.7C496.5 525.9 490.7 524.6 485 523.1C479.4 521.5 473.7 519.5 468.3 517.3C462.8 515 457.4 512.4 452.3 509.4C447.2 506.4 442.1 503 437.5 499.3C432.8 495.5 428.3 491.4 424.3 487C420.2 482.5 416.5 477.7 413.3 472.6C410.1 467.5 407.3 462.1 405 456.5C402.7 451 400.9 445.2 399.6 439.4C398.2 433.6 397.4 427.6 396.9 421.7C396.4 415.8 396.4 409.9 396.7 404C396.9 398.1 397.6 392.3 398.5 386.5C399.4 380.8 400.6 375 402.2 369.4C403.7 363.8 405.6 358.2 407.8 352.8C410 347.3 412.6 342 415.5 336.9C418.5 331.8 421.9 326.8 425.6 322.2C429.3 317.6 433.4 313.2 437.8 309.2C442.2 305.2 447.1 301.5 452 298.3C457 295 462.4 292.1 467.8 289.7C473.2 287.2 478.9 285.2 484.6 283.5C490.3 281.8 496.2 280.6 502.1 279.7C508 278.9 514 278.4 520 278.4C526 278.4 532 278.8 537.9 279.6C543.8 280.5 549.7 281.8 555.4 283.6C561 285.3 566.6 287.6 572 290.2C577.3 292.9 582.4 296 587.2 299.4C592.1 302.8 596.6 306.6 600.9 310.6C605.2 314.7 609.2 319 612.9 323.5C616.6 328 620.1 332.8 623.3 337.6C626.4 342.5 629.4 347.6 632 352.8C634.7 358.1 637.1 363.5 639.1 369C641.1 374.6 642.8 380.3 644 386.2C645.2 392 646 398 646.3 404ZM636.6 404C636.8 409.5 636.6 415.2 635.9 420.7C635.2 426.2 633.9 431.7 632.3 437C630.7 442.3 628.5 447.5 626 452.4C623.5 457.3 620.6 462.1 617.4 466.6C614.2 471.1 610.7 475.3 607 479.3C603.2 483.3 599.2 487.1 595 490.6C590.8 494.1 586.4 497.3 581.8 500.2C577.3 503.1 572.5 505.8 567.5 508.1C562.6 510.3 557.5 512.3 552.3 513.8C547 515.4 541.7 516.6 536.3 517.3C530.9 518.1 525.4 518.5 520 518.4C514.6 518.4 509.1 518 503.7 517.2C498.3 516.5 493 515.3 487.7 513.9C482.5 512.4 477.3 510.7 472.3 508.5C467.2 506.4 462.2 504 457.5 501.2C452.8 498.5 448.1 495.4 443.8 491.9C439.5 488.5 435.3 484.7 431.6 480.6C427.9 476.5 424.5 472 421.5 467.3C418.5 462.6 415.9 457.6 413.8 452.5C411.7 447.4 410.1 442 408.8 436.6C407.6 431.3 406.8 425.8 406.4 420.3C405.9 414.9 405.9 409.4 406.2 404C406.4 398.6 407 393.2 407.8 387.9C408.7 382.5 409.8 377.3 411.2 372.1C412.7 366.9 414.4 361.7 416.4 356.7C418.5 351.7 420.8 346.7 423.6 342C426.3 337.3 429.4 332.7 432.8 328.5C436.3 324.2 440.1 320.1 444.1 316.5C448.2 312.8 452.7 309.4 457.3 306.4C461.9 303.4 466.8 300.8 471.8 298.5C476.8 296.2 482.1 294.3 487.3 292.8C492.6 291.2 498.1 290.1 503.5 289.3C508.9 288.5 514.5 288.1 520 288C525.5 288 531.1 288.4 536.5 289.2C541.9 290 547.4 291.2 552.6 292.8C557.9 294.5 563.1 296.5 568 299C572.9 301.4 577.6 304.3 582.1 307.4C586.5 310.6 590.7 314.1 594.7 317.8C598.6 321.5 602.3 325.5 605.7 329.7C609.2 333.9 612.4 338.2 615.3 342.7C618.3 347.3 621 351.9 623.4 356.8C625.8 361.6 628.1 366.6 629.9 371.7C631.7 376.9 633.3 382.2 634.4 387.5C635.5 392.9 636.3 398.5 636.6 404Z"/><path class="iso-line" data-tone="mid" d="M646.3 404C646.5 410 646.3 416.1 645.5 422C644.8 428 643.4 434 641.7 439.7C639.9 445.5 637.5 451.1 634.8 456.4C632.1 461.8 629 466.9 625.5 471.8C622.1 476.7 618.2 481.3 614.2 485.6C610.2 490 605.8 494 601.3 497.8C596.7 501.6 592 505.1 587 508.2C582 511.4 576.8 514.3 571.5 516.7C566.1 519.2 560.6 521.3 554.9 523C549.3 524.7 543.5 526 537.7 526.8C531.8 527.6 525.9 528 520 528C514.1 528 508.2 527.5 502.4 526.7C496.5 525.9 490.7 524.6 485 523.1C479.4 521.5 473.7 519.5 468.3 517.3C462.8 515 457.4 512.4 452.3 509.4C447.2 506.4 442.1 503 437.5 499.3C432.8 495.5 428.3 491.4 424.3 487C420.2 482.5 416.5 477.7 413.3 472.6C410.1 467.5 407.3 462.1 405 456.5C402.7 451 400.9 445.2 399.6 439.4C398.2 433.6 397.4 427.6 396.9 421.7C396.4 415.8 396.4 409.9 396.7 404C396.9 398.1 397.6 392.3 398.5 386.5C399.4 380.8 400.6 375 402.2 369.4C403.7 363.8 405.6 358.2 407.8 352.8C410 347.3 412.6 342 415.5 336.9C418.5 331.8 421.9 326.8 425.6 322.2C429.3 317.6 433.4 313.2 437.8 309.2C442.2 305.2 447.1 301.5 452 298.3C457 295 462.4 292.1 467.8 289.7C473.2 287.2 478.9 285.2 484.6 283.5C490.3 281.8 496.2 280.6 502.1 279.7C508 278.9 514 278.4 520 278.4C526 278.4 532 278.8 537.9 279.6C543.8 280.5 549.7 281.8 555.4 283.6C561 285.3 566.6 287.6 572 290.2C577.3 292.9 582.4 296 587.2 299.4C592.1 302.8 596.6 306.6 600.9 310.6C605.2 314.7 609.2 319 612.9 323.5C616.6 328 620.1 332.8 623.3 337.6C626.4 342.5 629.4 347.6 632 352.8C634.7 358.1 637.1 363.5 639.1 369C641.1 374.6 642.8 380.3 644 386.2C645.2 392 646 398 646.3 404ZM636.6 404C636.8 409.5 636.6 415.2 635.9 420.7C635.2 426.2 633.9 431.7 632.3 437C630.7 442.3 628.5 447.5 626 452.4C623.5 457.3 620.6 462.1 617.4 466.6C614.2 471.1 610.7 475.3 607 479.3C603.2 483.3 599.2 487.1 595 490.6C590.8 494.1 586.4 497.3 581.8 500.2C577.3 503.1 572.5 505.8 567.5 508.1C562.6 510.3 557.5 512.3 552.3 513.8C547 515.4 541.7 516.6 536.3 517.3C530.9 518.1 525.4 518.5 520 518.4C514.6 518.4 509.1 518 503.7 517.2C498.3 516.5 493 515.3 487.7 513.9C482.5 512.4 477.3 510.7 472.3 508.5C467.2 506.4 462.2 504 457.5 501.2C452.8 498.5 448.1 495.4 443.8 491.9C439.5 488.5 435.3 484.7 431.6 480.6C427.9 476.5 424.5 472 421.5 467.3C418.5 462.6 415.9 457.6 413.8 452.5C411.7 447.4 410.1 442 408.8 436.6C407.6 431.3 406.8 425.8 406.4 420.3C405.9 414.9 405.9 409.4 406.2 404C406.4 398.6 407 393.2 407.8 387.9C408.7 382.5 409.8 377.3 411.2 372.1C412.7 366.9 414.4 361.7 416.4 356.7C418.5 351.7 420.8 346.7 423.6 342C426.3 337.3 429.4 332.7 432.8 328.5C436.3 324.2 440.1 320.1 444.1 316.5C448.2 312.8 452.7 309.4 457.3 306.4C461.9 303.4 466.8 300.8 471.8 298.5C476.8 296.2 482.1 294.3 487.3 292.8C492.6 291.2 498.1 290.1 503.5 289.3C508.9 288.5 514.5 288.1 520 288C525.5 288 531.1 288.4 536.5 289.2C541.9 290 547.4 291.2 552.6 292.8C557.9 294.5 563.1 296.5 568 299C572.9 301.4 577.6 304.3 582.1 307.4C586.5 310.6 590.7 314.1 594.7 317.8C598.6 321.5 602.3 325.5 605.7 329.7C609.2 333.9 612.4 338.2 615.3 342.7C618.3 347.3 621 351.9 623.4 356.8C625.8 361.6 628.1 366.6 629.9 371.7C631.7 376.9 633.3 382.2 634.4 387.5C635.5 392.9 636.3 398.5 636.6 404Z"/></g></g><g class="hot" tabindex="0" data-info="V-ATPase: the proton pump that acidifies the endosome. It uses ATP to push H+ into the lumen, and the pH falls as the endosome matures."><g id="vatpase" transform="translate(421.7 335.2) rotate(305)"><rect class="dv-pump-stalk" x="-7" y="-9.6" width="14" height="23" rx="3"/><circle class="dv-pump-head" cx="0" cy="-17" r="11"/><path class="dv-pump-line" d="M0 -17l9.5 -5.5M0 -17l-9.5 -5.5M0 -17v11"/></g></g><g id="protons"></g><g id="virus" transform="translate(520 62)"><g id="v"><circle class="dv-envelope" r="60"/><circle class="dv-env-line" r="60"/><circle class="dv-env-inner" r="41"/><circle class="dv-capsid" r="38"/><path class="dv-rna" d="M6 0L5.6 2.7L3.5 5L0.2 6.1L-3.4 5.7L-6.6 3.7L-8.2 0.5L-7.8 -3.2L-5.2 -6.3L-1 -8L3.9 -7.6L8 -5.2L10.3 -1.2L10.1 3.4L7.1 7.5L2 9.8L-4 9.7L-9.3 6.9L-12.4 2.2L-12.4 -3.4L-9.1 -8.4L-3.3 -11.5L3.8 -11.7L10.3 -8.8L14.3 -3.5L14.8 3.1L11.4 9.2L4.8 13.1L-3.3 13.8L-11 10.8L-16.1 4.9L-17.2 -2.6L-13.8 -9.7L-6.7 -14.6L2.5 -15.8L11.4 -13L17.7 -6.6L19.6 1.7L16.4 9.9L8.8 15.9L-1.4 17.8L-11.6 15.2L-19.1 8.5L-21.9 -0.6L-19 -9.9L-11.1 -17"/><g id="v-dimers"><g class="dv-e-dimer" transform="translate(46.2 8.4) rotate(87.3)"><rect x="-10.8" y="-2.4" width="21.6" height="4.8" rx="2.4"/><path class="dv-e-seam" d="M0 -2.4V2.4"/></g><g class="dv-e-dimer" transform="translate(41.4 22.3) rotate(131.3)"><rect x="-10.8" y="-2.4" width="21.6" height="4.8" rx="2.4"/><path class="dv-e-seam" d="M0 -2.4V2.4"/></g><g class="dv-e-dimer" transform="translate(32.5 34) rotate(123.3)"><rect x="-10.8" y="-2.4" width="21.6" height="4.8" rx="2.4"/><path class="dv-e-seam" d="M0 -2.4V2.4"/></g><g class="dv-e-dimer" transform="translate(20.4 42.4) rotate(167.3)"><rect x="-10.8" y="-2.4" width="21.6" height="4.8" rx="2.4"/><path class="dv-e-seam" d="M0 -2.4V2.4"/></g><g class="dv-e-dimer" transform="translate(6.3 46.6) rotate(159.3)"><rect x="-10.8" y="-2.4" width="21.6" height="4.8" rx="2.4"/><path class="dv-e-seam" d="M0 -2.4V2.4"/></g><g class="dv-e-dimer" transform="translate(-8.4 46.2) rotate(203.3)"><rect x="-10.8" y="-2.4" width="21.6" height="4.8" rx="2.4"/><path class="dv-e-seam" d="M0 -2.4V2.4"/></g><g class="dv-e-dimer" transform="translate(-22.3 41.4) rotate(195.3)"><rect x="-10.8" y="-2.4" width="21.6" height="4.8" rx="2.4"/><path class="dv-e-seam" d="M0 -2.4V2.4"/></g><g class="dv-e-dimer" transform="translate(-34 32.5) rotate(239.3)"><rect x="-10.8" y="-2.4" width="21.6" height="4.8" rx="2.4"/><path class="dv-e-seam" d="M0 -2.4V2.4"/></g><g class="dv-e-dimer" transform="translate(-42.4 20.4) rotate(231.3)"><rect x="-10.8" y="-2.4" width="21.6" height="4.8" rx="2.4"/><path class="dv-e-seam" d="M0 -2.4V2.4"/></g><g class="dv-e-dimer" transform="translate(-46.6 6.3) rotate(275.3)"><rect x="-10.8" y="-2.4" width="21.6" height="4.8" rx="2.4"/><path class="dv-e-seam" d="M0 -2.4V2.4"/></g><g class="dv-e-dimer" transform="translate(-46.2 -8.4) rotate(267.3)"><rect x="-10.8" y="-2.4" width="21.6" height="4.8" rx="2.4"/><path class="dv-e-seam" d="M0 -2.4V2.4"/></g><g class="dv-e-dimer" transform="translate(-41.4 -22.3) rotate(311.3)"><rect x="-10.8" y="-2.4" width="21.6" height="4.8" rx="2.4"/><path class="dv-e-seam" d="M0 -2.4V2.4"/></g><g class="dv-e-dimer" transform="translate(-32.5 -34) rotate(303.3)"><rect x="-10.8" y="-2.4" width="21.6" height="4.8" rx="2.4"/><path class="dv-e-seam" d="M0 -2.4V2.4"/></g><g class="dv-e-dimer" transform="translate(-20.4 -42.4) rotate(347.3)"><rect x="-10.8" y="-2.4" width="21.6" height="4.8" rx="2.4"/><path class="dv-e-seam" d="M0 -2.4V2.4"/></g><g class="dv-e-dimer" transform="translate(-6.3 -46.6) rotate(339.3)"><rect x="-10.8" y="-2.4" width="21.6" height="4.8" rx="2.4"/><path class="dv-e-seam" d="M0 -2.4V2.4"/></g><g class="dv-e-dimer" transform="translate(8.4 -46.2) rotate(383.3)"><rect x="-10.8" y="-2.4" width="21.6" height="4.8" rx="2.4"/><path class="dv-e-seam" d="M0 -2.4V2.4"/></g><g class="dv-e-dimer" transform="translate(22.3 -41.4) rotate(375.3)"><rect x="-10.8" y="-2.4" width="21.6" height="4.8" rx="2.4"/><path class="dv-e-seam" d="M0 -2.4V2.4"/></g><g class="dv-e-dimer" transform="translate(34 -32.5) rotate(419.3)"><rect x="-10.8" y="-2.4" width="21.6" height="4.8" rx="2.4"/><path class="dv-e-seam" d="M0 -2.4V2.4"/></g><g class="dv-e-dimer" transform="translate(42.4 -20.4) rotate(411.3)"><rect x="-10.8" y="-2.4" width="21.6" height="4.8" rx="2.4"/><path class="dv-e-seam" d="M0 -2.4V2.4"/></g><g class="dv-e-dimer" transform="translate(46.6 -6.3) rotate(455.3)"><rect x="-10.8" y="-2.4" width="21.6" height="4.8" rx="2.4"/><path class="dv-e-seam" d="M0 -2.4V2.4"/></g></g><g id="v-trimers"><g class="dv-e-trimer" transform="translate(44.2 18.7) rotate(22.9)"><rect x="0" y="-6.3" width="26.4" height="3.8" rx="1.9"/><rect x="0" y="-1.9" width="26.4" height="3.8" rx="1.9"/><rect x="0" y="2.5" width="26.4" height="3.8" rx="1.9"/></g><g class="dv-e-trimer" transform="translate(18 44.5) rotate(67.9)"><rect x="0" y="-6.3" width="26.4" height="3.8" rx="1.9"/><rect x="0" y="-1.9" width="26.4" height="3.8" rx="1.9"/><rect x="0" y="2.5" width="26.4" height="3.8" rx="1.9"/></g><g class="dv-e-trimer" transform="translate(-18.7 44.2) rotate(112.9)"><rect x="0" y="-6.3" width="26.4" height="3.8" rx="1.9"/><rect x="0" y="-1.9" width="26.4" height="3.8" rx="1.9"/><rect x="0" y="2.5" width="26.4" height="3.8" rx="1.9"/></g><g class="dv-e-trimer" transform="translate(-44.5 18) rotate(157.9)"><rect x="0" y="-6.3" width="26.4" height="3.8" rx="1.9"/><rect x="0" y="-1.9" width="26.4" height="3.8" rx="1.9"/><rect x="0" y="2.5" width="26.4" height="3.8" rx="1.9"/></g><g class="dv-e-trimer" transform="translate(-44.2 -18.7) rotate(202.9)"><rect x="0" y="-6.3" width="26.4" height="3.8" rx="1.9"/><rect x="0" y="-1.9" width="26.4" height="3.8" rx="1.9"/><rect x="0" y="2.5" width="26.4" height="3.8" rx="1.9"/></g><g class="dv-e-trimer" transform="translate(-18 -44.5) rotate(247.9)"><rect x="0" y="-6.3" width="26.4" height="3.8" rx="1.9"/><rect x="0" y="-1.9" width="26.4" height="3.8" rx="1.9"/><rect x="0" y="2.5" width="26.4" height="3.8" rx="1.9"/></g><g class="dv-e-trimer" transform="translate(18.7 -44.2) rotate(292.9)"><rect x="0" y="-6.3" width="26.4" height="3.8" rx="1.9"/><rect x="0" y="-1.9" width="26.4" height="3.8" rx="1.9"/><rect x="0" y="2.5" width="26.4" height="3.8" rx="1.9"/></g><g class="dv-e-trimer" transform="translate(44.5 -18) rotate(337.9)"><rect x="0" y="-6.3" width="26.4" height="3.8" rx="1.9"/><rect x="0" y="-1.9" width="26.4" height="3.8" rx="1.9"/><rect x="0" y="2.5" width="26.4" height="3.8" rx="1.9"/></g></g><g id="v-label"><path class="an-leader" d="M112 -62L46 -26"/><circle class="an-dot" cx="46" cy="-26" r="1.7"/><text class="an-label " x="116" y="-58" text-anchor="start">dengue virus · 50 nm across</text></g></g></g><g id="fusion"><path id="pore" class="dv-pore"/></g><g id="capsid-out" opacity="0"><circle class="dv-capsid" r="34"/><circle class="dv-env-inner" r="34"/><path class="dv-rna" d="M5 0L4.6 2.4L2.7 4.3L-0.3 5.2L-3.5 4.7L-6.1 2.6L-7.2 -0.5L-6.2 -3.8L-3.2 -6.3L1 -7.1L5.3 -5.9L8.4 -2.8L9.3 1.3L7.5 5.4L3.3 8.3L-2.2 8.9L-7.4 6.9L-10.8 2.8L-11.3 -2.5L-8.5 -7.3L-3 -10.3L3.6 -10.5L9.6 -7.6L13.2 -2.4L13.1 3.9L9.2 9.3L2.4 12.4L-5.4 12L-12.1 8.1L-15.6 1.7L-14.7 -5.5L-9.5 -11.5L-1.4 -14.4L7.5 -13.3L14.7 -8.2L17.9 -0.6L16.1 7.5L9.5 13.8"/></g><path id="rna-out" class="dv-rna-out"/><g class="hot" tabindex="0" data-info="Rough endoplasmic reticulum. The cell's own ribosomes sit on it. They read the viral RNA exactly as they would read one of the cell's own messages, and make a single long polyprotein that is then cut into ten pieces: three that build new virus particles and seven that run the copying."><path class="dv-er" d="M736 424H902q30 0 30 60t-30 60H736q-30 0 -30 -60t30 -60Z"/><path class="dv-er-edge" d="M736 424H902q30 0 30 60t-30 60H736q-30 0 -30 -60t30 -60Z"/><circle class="dv-ribo" cx="772" cy="565.6" r="21.6"/><circle class="dv-ribo-sub" cx="772" cy="592.6" r="15"/><circle class="dv-ribo" cx="828" cy="565.6" r="21.6"/><circle class="dv-ribo-sub" cx="828" cy="592.6" r="15"/><circle class="dv-ribo" cx="884" cy="565.6" r="21.6"/><circle class="dv-ribo-sub" cx="884" cy="592.6" r="15"/><circle class="dv-ribo" cx="940" cy="565.6" r="21.6"/><circle class="dv-ribo-sub" cx="940" cy="592.6" r="15"/><circle class="dv-ribo" cx="746" cy="402.4" r="21.6"/><circle class="dv-ribo-sub" cx="746" cy="375.4" r="15"/><circle class="dv-ribo" cx="802" cy="402.4" r="21.6"/><circle class="dv-ribo-sub" cx="802" cy="375.4" r="15"/><circle class="dv-ribo" cx="858" cy="402.4" r="21.6"/><circle class="dv-ribo-sub" cx="858" cy="375.4" r="15"/><circle class="dv-ribo" cx="914" cy="402.4" r="21.6"/><circle class="dv-ribo-sub" cx="914" cy="375.4" r="15"/><circle class="dv-ribo" cx="970" cy="402.4" r="21.6"/><circle class="dv-ribo-sub" cx="970" cy="375.4" r="15"/></g><path id="polyprotein" class="dv-poly"/><g class="hot" tabindex="0" data-info="How acidic the inside of the endosome is. Endosomes start near the pH of the outside world and are pumped down as they mature: roughly pH 6.5 to 6.0 in an early endosome and 6.0 to 5.0 in a late one. The acid is what triggers the virus's fusion machinery." id="gauge"><rect class="dv-rule" x="108" y="266" width="13" height="270" rx="2"/><path class="dv-tick dv-tick-major" d="M121 282H135"/><text class="an-label an-muted" x="141" y="286">7.4</text><path class="dv-tick" d="M121 301.8H129"/><path class="dv-tick" d="M121 321.7H129"/><path class="dv-tick dv-tick-major" d="M121 341.5H135"/><text class="an-label an-muted" x="141" y="345.5">6.8</text><path class="dv-tick" d="M121 361.3H129"/><path class="dv-tick" d="M121 381.2H129"/><path class="dv-tick dv-tick-major" d="M121 401H135"/><text class="an-label an-muted" x="141" y="405">6.2</text><path class="dv-tick" d="M121 420.8H129"/><path class="dv-tick" d="M121 440.7H129"/><path class="dv-tick dv-tick-major" d="M121 460.5H135"/><text class="an-label an-muted" x="141" y="464.5">5.6</text><path class="dv-tick" d="M121 480.3H129"/><path class="dv-tick" d="M121 500.2H129"/><path class="dv-tick dv-tick-major" d="M121 520H135"/><text class="an-label an-muted" x="141" y="524">5.0</text><text class="an-label an-name" x="114" y="256" text-anchor="middle">pH</text><g id="needle"><path class="dv-needle" d="M82 0H119"/><path class="dv-needle-head" d="M120 0l-9 -5v10z"/><text id="ph-read" class="dv-needle-read" x="78" y="4" text-anchor="end"></text></g></g><path class="an-leader" d="M36 124L120 150"/><circle class="an-dot" cx="120" cy="150" r="1.7"/><text class="an-label " x="40" y="128" text-anchor="start">plasma membrane · 4 nm</text><path class="an-leader" d="M674 288L632 340"/><circle class="an-dot" cx="632" cy="340" r="1.7"/><text class="an-label " x="678" y="292" text-anchor="start">endosome</text><path class="an-leader" d="M694 388L746 367"/><circle class="an-dot" cx="746" cy="367" r="1.7"/><text class="an-label " x="690" y="392" text-anchor="end">ribosomes on the ER</text><text id="step-note" class="an-step" x="430" y="630" text-anchor="middle"></text><text class="an-label an-muted" x="30" y="598">one scale · 1 µm = 2400 units</text></svg></div></div><figcaption class="iso-legend"><span class="iso-caption">Drawn at one scale: 1 µm = 2400 units, so the virus is 50 nm across, the membranes are 4 nm thick and the ribosomes are 25 nm. Positions and timings are illustrative. The pH dial shows where endosomes go as they mature; no fusion threshold is claimed for this virus.</span></figcaption></figure>
+<div class="an-controls">
+  <label class="an-range"><span>Step</span><input id="step" type="range" min="0" max="5" step="1" value="0" aria-valuetext="step 1 of 6, attach"><span class="an-ticks"><i>attach</i><i>pinch off</i><i>fuse</i><i>read</i></span></label>
+  <button id="auto" type="button" aria-pressed="true">Stop the tour</button>
+  <button id="pause" class="an-pause" type="button" aria-pressed="false">Pause motion</button>
+</div>
+<p id="status" class="an-status" aria-live="polite"></p>
+<p id="info" class="an-info" aria-live="polite">Hover or focus a labelled part for a one-line explanation.</p><footer class="bio-sources">
+<h2>What the figure shows, and how sure we are</h2>
+<ul>
+<li><strong>The route in (well established).</strong> "Flaviviruses, such as dengue virus and West Nile virus, are enveloped viruses that infect cells through receptor-mediated endocytosis and fusion from within acidic endosomes. The cell entry process of flaviviruses is mediated by the viral E glycoprotein" (<a href="https://doi.org/10.3390/v3020160">Smit, Moesker, Rodenhuis-Zybert &amp; Wilschut 2011, Viruses 3:160–171</a>, open access). Watching single particles in living cells showed dengue entering through clathrin-coated pits and fusing with endosomal membranes (<a href="https://doi.org/10.1371/journal.ppat.1000244">van der Schaar et al. 2008, PLoS Pathog 4:e1000244</a>, open access).</li>
+<li><strong>The particle (structure).</strong> Cryo-electron microscopy of dengue virus showed a virus core inside a lipid bilayer, under "an external, icosahedral scaffold of 90 glycoprotein E dimers" (<a href="https://doi.org/10.1016/S0092-8674(02)00660-8">Kuhn et al. 2002, Cell 108:717–725</a>). The mature particle is about 50 nm across; the herringbone of E dimers here is a simplified drawing of that shell, not the structure itself.</li>
+<li><strong>What the acid does (structure).</strong> "Dengue virus enters a host cell when the viral envelope glycoprotein, E, binds to a receptor and responds by conformational rearrangement to the reduced pH of an endosome. The conformational change induces fusion of viral and host-cell membranes" — the structure of E after fusion is a trimeric hairpin (<a href="https://doi.org/10.1038/nature02165">Modis, Ogata, Clements &amp; Harrison 2004, Nature 427:313–319</a>).</li>
+<li><strong>Endosome pH.</strong> Endosomes are acidified by the V-ATPase as they mature, from near-neutral to roughly pH 6.5–6.0 in early endosomes and lower still in late endosomes (<a href="https://doi.org/10.1038/emboj.2011.286">Huotari &amp; Helenius 2011, EMBO J 30:3481–3500</a>, open access). The dial shows that range. It is not a measured fusion threshold for dengue, which varies with strain, cell and assay.</li>
+<li><strong>Attachment.</strong> Dengue uses several attachment factors rather than one receptor, among them heparan sulfate and the lectin DC-SIGN on dendritic cells (<a href="https://doi.org/10.1093/femsre/fuu004">Cruz-Oliveira et al. 2015, FEMS Microbiol Rev 39:155–170</a>). The two drawn here stand for that group.</li>
+<li><strong>Reading the genome.</strong> The genome is one strand of positive-sense RNA, so the cell's own ribosomes translate it directly into a single polyprotein that is cut into three structural and seven non-structural proteins (Cruz-Oliveira et al. 2015, as above).</li>
+</ul>
+<p><strong>What was simplified.</strong> One particle, one vesicle and one stretch of ER stand for a crowded cell. The clathrin coat is drawn as a few triskelions rather than a full lattice, and the coat proteins, dynamin, Rab switches, the actin that helps pinch the vesicle, prM and the maturation of new particles are all left out. The E shell is drawn with 14 dimers instead of 90, and the trimers are cartoons, not structures. Antibody-dependent enhancement, which matters a great deal in a second dengue infection, is not shown at all. Timings are illustrative; a real particle may spend minutes in the endosome before it fuses, and many particles never fuse.</p>
+<p>For education only. This figure is not medical advice. If you have a fever after mosquito bites where dengue is common, see a doctor.</p>
+</footer></main><script type="module">
+const model = function model(step, t) {
+  const PH = [7.4, 7.4, 7.0, 6.2, 5.6, 5.6];
+  const ph = PH[step];
+  const inside = step >= 2;
+  const coat = step === 1 ? t : step === 2 ? Math.max(0, 1 - t * 1.6) : 0;   // clathrin lattice
+  const trimer = step === 3 ? t : step >= 4 ? 1 : 0;                          // E dimers -> trimers
+  const pore = step === 4 ? t : step >= 5 ? 1 : 0;
+  const rna = step === 5 ? t : 0;
+  const names = ["attach", "bend the membrane", "pinch off", "acidify", "fuse", "read the RNA"];
+  const readout = `step ${step + 1}/6 · ${names[step]} · endosome pH ${ph.toFixed(1)}`;
+  return { step, ph, inside, coat, trimer, pore, rna, name: names[step], readout };
+};
+const D = {"PITX":520,"MEM":{"y0":150,"y1":159.6},"ENDO":{"cx":520,"cy":404},"R_VIRUS":60,"R_ENDO":120,"MEMT":9.6,"ER":{"x0":706,"x1":902,"y":424},"GAUGE":{"x":108,"y0":282,"y1":520}};
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.querySelector(".an-fig");
+const $ = (id) => svg.querySelector("#" + id);
+const readout = document.querySelector("[data-readout]");
+const stepBox = document.getElementById("step");
+const autoBtn = document.getElementById("auto");
+const pauseBtn = document.getElementById("pause");
+const info = document.getElementById("info");
+const statusEl = document.getElementById("status");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const clamp = (v) => Math.max(0, Math.min(1, v));
+const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+const mk = (n, a, p) => { const el = document.createElementNS(NS, n); for (const k in a) el.setAttribute(k, a[k]); p.appendChild(el); return el; };
+const lerp = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+
+const STEP_MS = 4200;
+let step = 0, t = 0, tour = !reduce.matches, playing = !reduce.matches, visible = true, sim = 0, last = 0, frame = 0;
+let M = model(step, 1);
+const sm = { x: D.PITX, y: 62, ph: 7.4, trimer: 0, coat: 0, pore: 0 };
+
+const virus = $("virus"), dimers = $("v-dimers"), trimers = $("v-trimers");
+const pitBand = $("pit-band"), pitEdge = $("pit-edge"), pm = $("pm-band"), pmFill = $("pm-fill");
+const needle = $("needle"), phRead = $("ph-read"), pore = $("pore"), capsid = $("capsid-out");
+const coat = $("coat"), rnaOut = $("rna-out"), poly = $("polyprotein"), stepNote = $("step-note"), protonG = $("protons"), endoG = $("endosome-g");
+const protons = Array.from({ length: 10 }, () => mk("text", { class: "dv-proton", "text-anchor": "middle" }, protonG));
+protons.forEach((p) => (p.textContent = "H\u207A"));
+
+const PATH = [[D.PITX, 62], [D.PITX, 198], [D.PITX, D.ENDO.cy - 34], [D.ENDO.cx, D.ENDO.cy - 18], [D.ENDO.cx + 26, D.ENDO.cy + 44], [D.ENDO.cx + 26, D.ENDO.cy + 44]];
+
+function pitShape(depth) {
+  const w = 150, x0 = D.PITX - w, x1 = D.PITX + w, d = depth * 150;
+  const top = "M24 " + D.MEM.y0 + "H" + x0 + "C" + (x0 + 40) + " " + D.MEM.y0 + " " + (D.PITX - 86) + " " + (D.MEM.y0 + d) + " " + D.PITX + " " + (D.MEM.y0 + d) +
+    "C" + (D.PITX + 86) + " " + (D.MEM.y0 + d) + " " + (x1 - 40) + " " + D.MEM.y0 + " " + x1 + " " + D.MEM.y0 + "H956";
+  const bot = "V" + (D.MEM.y0 + D.MEMT) + "H" + x1 + "C" + (x1 - 40) + " " + (D.MEM.y0 + D.MEMT) + " " + (D.PITX + 86) + " " + (D.MEM.y0 + D.MEMT + d) + " " + D.PITX + " " + (D.MEM.y0 + D.MEMT + d) +
+    "C" + (D.PITX - 86) + " " + (D.MEM.y0 + D.MEMT + d) + " " + (x0 + 40) + " " + (D.MEM.y0 + D.MEMT) + " " + x0 + " " + (D.MEM.y0 + D.MEMT) + "H24Z";
+  return top + bot;
+}
+
+function draw(dt) {
+  if (tour && playing) {
+    sim += dt;
+    const total = sim / STEP_MS;
+    step = Math.floor(total) % 6;
+    t = total - Math.floor(total);
+    if (+stepBox.value !== step) { stepBox.value = step; publish(true); }
+  }
+  const tt = tour && playing ? t : 1;
+  M = model(step, tt);
+  const k = dt >= 1000 ? 1 : 1 - Math.exp(-dt / 420);
+  // the virus moves along its route
+  const target = PATH[M.step];
+  sm.x += (target[0] - sm.x) * k; sm.y += (target[1] - sm.y) * k;
+  sm.ph += (M.ph - sm.ph) * (dt >= 1000 ? 1 : 1 - Math.exp(-dt / 900));
+  sm.trimer += (M.trimer - sm.trimer) * k;
+  sm.coat += (M.coat - sm.coat) * k;
+  sm.pore += (M.pore - sm.pore) * k;
+  virus.setAttribute("transform", "translate(" + sm.x.toFixed(1) + " " + sm.y.toFixed(1) + ")");
+  virus.style.opacity = M.step >= 5 ? "0" : "1";
+  dimers.style.opacity = (1 - sm.trimer).toFixed(2);
+  trimers.style.opacity = sm.trimer.toFixed(2);
+  // the membrane dips and closes
+  const depth = M.step === 1 ? 0.18 + ease(tt) * 0.62 : 0;
+  pm.style.opacity = depth > 0.02 ? "0" : "1"; pmFill.style.opacity = depth > 0.02 ? "0" : "1";
+  if (depth > 0.02) { pitBand.setAttribute("d", pitShape(depth)); pitEdge.setAttribute("d", pitShape(depth)); pitBand.style.opacity = "1"; pitEdge.style.opacity = "1"; }
+  else { pitBand.style.opacity = "0"; pitEdge.style.opacity = "0"; }
+  // endosome appears once the vesicle has pinched off
+  endoG.style.opacity = M.step >= 2 ? "1" : "0.12";
+  coat.style.opacity = sm.coat.toFixed(2);
+  coat.setAttribute("transform", "translate(0 " + (depth * 120 - 48).toFixed(1) + ")");
+  // protons
+  protons.forEach((p, i) => {
+    const on = M.step >= 2 && i < (M.step >= 3 ? 10 : 4);
+    if (!on) { p.style.opacity = 0; return; }
+    const a = (i / 10) * Math.PI * 2 + sim / 2600;
+    const r = (D.R_ENDO - 18) * (0.35 + 0.6 * ((i * 0.37 + sim / 5200) % 1));
+    p.setAttribute("x", (D.ENDO.cx + Math.cos(a) * r).toFixed(1));
+    p.setAttribute("y", (D.ENDO.cy + Math.sin(a) * r).toFixed(1));
+    p.style.opacity = (0.35 + 0.5 * Math.sin(i + sim / 900) ** 2).toFixed(2);
+  });
+  // the needle on the pH rule
+  const u = clamp((7.4 - sm.ph) / 2.4);
+  needle.setAttribute("transform", "translate(0 " + (D.GAUGE.y0 + u * (D.GAUGE.y1 - D.GAUGE.y0)).toFixed(1) + ")");
+  phRead.textContent = "pH " + sm.ph.toFixed(1);
+  // fusion pore and what comes out
+  if (sm.pore > 0.02) {
+    const px = sm.x + 26, py = sm.y + 44;
+    pore.setAttribute("d", "M" + (px - 22) + " " + py + "q22 " + (18 * sm.pore) + " 44 0");
+    pore.style.opacity = sm.pore.toFixed(2);
+  } else pore.style.opacity = 0;
+  capsid.setAttribute("transform", "translate(" + (sm.x + 54 * sm.pore).toFixed(1) + " " + (sm.y + 96 * sm.pore).toFixed(1) + ")");
+  capsid.style.opacity = (M.step >= 4 ? sm.pore : 0).toFixed(2);
+  // RNA out to the ER, then a polyprotein along it
+  if (M.step >= 5) {
+    const x0 = D.ENDO.cx + 80, y0 = D.ENDO.cy + 140;
+    const d = "M" + x0 + " " + y0 + "C" + (x0 + 70) + " " + (y0 + 30) + " " + (D.ER.x0 - 30) + " " + (D.ER.y - 90) + " " + (D.ER.x0 + 36) + " " + (D.ER.y - 62);
+    rnaOut.setAttribute("d", d);
+    rnaOut.style.opacity = "1";
+    const n = clamp((M.step >= 5 ? Math.max(tt, 0.25) : 0) * 1.3);
+    poly.setAttribute("d", "M" + (D.ER.x0 + 40) + " " + (D.ER.y - 54) + "q" + (26 * n) + " -24 " + (52 * n) + " 2 t" + (52 * n) + " -4 t" + (44 * n) + " 6");
+    poly.style.opacity = n.toFixed(2);
+  } else { rnaOut.style.opacity = "0"; poly.style.opacity = "0"; }
+}
+
+const NOTES = [
+  "A mosquito's saliva puts virus into the skin. The particle sticks to molecules on a cell's surface.",
+  "The cell pulls that patch of membrane inward and a clathrin basket builds under it.",
+  "The pocket pinches off. The virus is inside a vesicle, still wrapped in its own membrane.",
+  "Proton pumps acidify the vesicle. The acid makes the E proteins let go of each other and stand up as trimers.",
+  "The trimers hook into the vesicle wall and pull the two membranes together until they fuse. The core drops into the cytoplasm.",
+  "The RNA is read by the cell's own ribosomes into one long protein, which is cut into ten pieces that copy the genome and build new particles.",
+];
+
+function publish(fromTour) {
+  M = model(step, 1);
+  if (M.readout !== readout.textContent) readout.textContent = M.readout;
+  stepBox.setAttribute("aria-valuetext", "step " + (step + 1) + " of 6, " + M.name);
+  stepNote.textContent = NOTES[step];
+  statusEl.textContent = "Step " + (step + 1) + " of 6 · " + M.name + " · " + NOTES[step] + " Endosome pH " + M.ph.toFixed(1) + ".";
+  if (!fromTour) { tour = false; autoBtn.textContent = "Play the tour"; autoBtn.setAttribute("aria-pressed", "false"); }
+}
+
+stepBox.addEventListener("input", () => { step = +stepBox.value; publish(false); if (!playing) still(); });
+autoBtn.addEventListener("click", () => {
+  tour = !tour;
+  autoBtn.textContent = tour ? "Stop the tour" : "Play the tour";
+  autoBtn.setAttribute("aria-pressed", String(tour));
+  if (tour) { sim = step * STEP_MS; if (!playing) setPlaying(true); }
+});
+
+function tick(now) {
+  frame = 0;
+  if (!playing || !visible) return;
+  const dt = Math.min(64, now - (last || now));
+  last = now; sim += dt;
+  draw(dt);
+  frame = requestAnimationFrame(tick);
+}
+function still() { draw(1000); }
+function start() { if (playing && visible && !frame) { last = 0; frame = requestAnimationFrame(tick); } }
+function stop() { if (frame) cancelAnimationFrame(frame); frame = 0; }
+function setPlaying(v) {
+  playing = v;
+  pauseBtn.textContent = v ? "Pause motion" : "Play motion";
+  pauseBtn.setAttribute("aria-pressed", String(!v));
+  if (v) start(); else { stop(); still(); }
+}
+pauseBtn.addEventListener("click", () => setPlaying(!playing));
+document.addEventListener("keydown", (e) => {
+  if (e.code !== "Space" || e.target.closest("button, a, input, textarea, select")) return;
+  e.preventDefault(); setPlaying(!playing);
+});
+reduce.addEventListener("change", () => setPlaying(!reduce.matches));
+const idleInfo = info.textContent;
+svg.querySelectorAll(".hot").forEach((el) => {
+  const on = () => { info.textContent = el.dataset.info; el.classList.add("is-hot"); };
+  const off = () => { info.textContent = idleInfo; el.classList.remove("is-hot"); };
+  el.addEventListener("pointerenter", on); el.addEventListener("pointerleave", off);
+  el.addEventListener("focus", on); el.addEventListener("blur", off);
+});
+new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; if (visible) start(); else stop(); }, { rootMargin: "120px 0px" }).observe(svg);
+if (reduce.matches) { playing = false; pauseBtn.textContent = "Play motion"; pauseBtn.setAttribute("aria-pressed", "true"); }
+publish();
+still();
+start();
+
+</script></body></html>

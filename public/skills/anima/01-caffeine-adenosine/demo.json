@@ -1,0 +1,37 @@
+{
+  "skill": "anima",
+  "id": "01-caffeine-adenosine",
+  "title": "What the caffeine in a teh tarik does in your brain",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Show what the caffeine in a cup of teh tarik does in your brain.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A warm single-page explainer: an SVG synapse that toggles between 'no tea' and 'after teh tarik', a five-step list, three stat boxes and a slider that walks a caffeine curve through the evening."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "A framed figure card: a nerve terminal and the cell below it, with adenosine building up on A1 (the brake on transmitter release) and on A2A (the alert line through adenylyl cyclase, cAMP and PKA), caffeine competing in both pockets, CD73 making adenosine from ATP outside, and the two molecules drawn as correct skeletal formulae. One slider runs the clock from 07:00; a checkbox pours the tea at 17:00."
+  },
+  "difference": "Plain Claude drew a two-state cartoon with a separate curve; the skill built one live figure in which a single competitive-binding and one-compartment model drives the receptors, the G proteins, the cAMP cascade and the readout, with every number sourced under the card.",
+  "interaction": "Drag 'hours awake' to move the clock, tick 'teh tarik at 17:00' to add the drink, hover or tab to any labelled part for a one-line explanation, Space pauses the motion. The live readout names the time, the adenosine level, the caffeine level and how hard the brake is on.",
+  "credits": [
+    {
+      "what": "anima skill: isometric SVG figure kit (blob, iso-kit), bio-audit and capture/line checks",
+      "source": "https://github.com/Garinmckayl/anima",
+      "license": "MIT"
+    },
+    {
+      "what": "Adenosine skeletal formula, drawn by hand from the PubChem record (CID 60961)",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/60961",
+      "license": "PubChem data: public domain (US National Library of Medicine)"
+    },
+    {
+      "what": "Caffeine skeletal formula, drawn by hand from the PubChem record (CID 2519)",
+      "source": "https://pubchem.ncbi.nlm.nih.gov/compound/2519",
+      "license": "PubChem data: public domain (US National Library of Medicine)"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "skill": "anima",
+  "id": "05-f1-driver-heat",
+  "title": "A Formula One driver's body in 35 °C heat",
+  "kind": "html",
+  "aspect": "16:10",
+  "prompt": "Show how an F1 driver's body copes with a race in 35 °C heat and high humidity.",
+  "without": {
+    "file": "without/index.html",
+    "thumb": "without/thumb.jpg",
+    "note": "A dark page with a body figure, four stat boxes, humidity and lap sliders driving an illustrative strain index, and six mechanism cards."
+  },
+  "with": {
+    "file": "with/index.html",
+    "thumb": "with/thumb.jpg",
+    "note": "A generic single-seater cockpit in section with the driver inside: red arrows for the heat arriving from the hot cockpit, blue vapour leaving through the layers of the suit, and three instruments - the water-vapour pressure of wet skin against that of the air with the gap between them, the heat that must be shed split into the part evaporation carries away and the part that is stored, and the resulting core temperature, fluid loss and heart rate."
+  },
+  "difference": "Plain Claude listed the stresses and moved an invented index; the skill put the real psychrometrics on the page - saturation vapour pressure from the Magnus form - so you can watch the same 35 °C air stop being survivable as the humidity climbs, with every assumption in the heat balance named in the caption.",
+  "interaction": "Move air temperature, humidity and the lap counter, and tick the driver cooling vest. The vapour bars, the heat balance, the thermometer, the sweat total and the pulse all answer together. Hover or tab to a part for a one-line explanation; Space pauses.",
+  "credits": [
+    {
+      "what": "anima skill: isometric SVG figure kit (blob, iso-kit), bio-audit and capture/line checks",
+      "source": "https://github.com/Garinmckayl/anima",
+      "license": "MIT"
+    }
+  ]
+}
