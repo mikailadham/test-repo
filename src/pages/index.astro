@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import FloralScramble from '../components/floral-scramble/FloralScramble';
-import { componentHref, components } from '../data/components';
+import { alreadyBuilt, componentHref, components } from '../data/components';
+import { lawHref, laws } from '../data/laws';
 import { demosFor, skillHref, skillsInSet } from '../data/skills';
 import { tools } from '../data/tools';
 
@@ -25,6 +26,21 @@ const sets = [
   },
 ];
 
+const laterSets = [
+  {
+    title: 'Set 6 · website effects',
+    note: '“10 website effects AI won’t add unless you ASK” (@charles.unemployed): the five the lab didn’t have',
+    also: alreadyBuilt[6],
+    items: components.filter((c) => c.set === 6),
+  },
+  {
+    title: 'Set 7 · motion design',
+    note: '“20 Motion Design Effects You Should Know” (@charles.unemployed): the twelve the lab didn’t have',
+    also: alreadyBuilt[7],
+    items: components.filter((c) => c.set === 7),
+  },
+];
+
 const skillSets = [
   {
     title: 'Set 4 · Claude skills',
@@ -40,6 +56,26 @@ const skillSets = [
     tools,
   },
 ].map((set) => ({ ...set, rows: set.rows.map((s) => ({ ...s, demos: demosFor(s.slug).length })) }));
+
+type Also = (typeof alreadyBuilt)[6];
+type Block =
+  | ({ kind: 'components'; id?: string; link?: { href: string; text: string }; also?: Also } & (typeof sets)[number])
+  | ({ kind: 'skills'; id?: string; also?: Also } & (typeof skillSets)[number])
+  | { kind: 'laws'; id?: string; title: string; note: string; link: { href: string; text: string }; also?: Also };
+
+// In reading order: sets 1–3, the skills (4 and 5), the two newer effect sets, then the design laws.
+const blocks: Block[] = [
+  ...sets.map((s) => ({ kind: 'components' as const, ...s })),
+  ...skillSets.map((s) => ({ kind: 'skills' as const, ...s })),
+  ...laterSets.map((s) => ({ kind: 'components' as const, ...s })),
+  {
+    kind: 'laws',
+    id: 'laws',
+    title: 'Set 8 · design laws',
+    note: '“20 Design Laws to Give Claude” (@charles.unemployed): each one as the same screen twice, breaking it and following it',
+    link: { href: '/laws', text: 'See all, and give Claude the file →' },
+  },
+];
 ---
 
 <Base title="Portfolio components lab">
@@ -56,10 +92,10 @@ const skillSets = [
       colors={['#ff5c39', '#ffd166', '#e86a92', '#f1ede6']}
     />
     <p class="intro">
-      Forty-two components: ten from the reel “10 portfolio components that hit different”, ten effects from live sites,
-      and 22 backgrounds from “22 Backgrounds to Make Designs Less Flat”. Each one is built and tested here on its own,
-      then moved into real projects. Sets 4 and 5 try eleven Claude skills, before and after, each with a download, and
-      three libraries for the web.
+      Components from reels and live sites: ten from “10 portfolio components that hit different”, ten effects from live
+      sites, 22 backgrounds, and seventeen more effects from two newer reels. Each one is built and tested here on its
+      own, then moved into real projects. Sets 4 and 5 try eleven Claude skills, before and after, with three libraries
+      for the web, and Set 8 shows twenty design laws, broken and followed.
     </p>
     <p class="sound-note label">
       Everything has sound, off until you tap the speaker button. <a href="/sounds">Sound credits</a>
@@ -67,87 +103,101 @@ const skillSets = [
   </header>
 
   <main class="wrap">
-    {sets.map((set) => (
-      <section class="set">
-        <h2 class="set-title label">{set.title}</h2>
+    {blocks.map((block) => (
+      <section class="set" id={block.id}>
+        <h2 class="set-title label">{block.title}</h2>
         <p class="set-note">
-          {set.note}
-          {set.link && (
+          {block.note}
+          {block.link && (
             <>
               {' · '}
-              <a class="set-link" href={set.link.href}>
-                {set.link.text}
+              <a class="set-link" href={block.link.href}>
+                {block.link.text}
               </a>
             </>
           )}
         </p>
-        <ol class="list">
-          {set.items.map((c) => {
-            const num = String(c.number).padStart(2, '0');
-            const inner = (
+        {block.also && (
+          <p class="also">
+            Already in the lab, so not built again:{' '}
+            {block.also.map((a, i) => (
               <>
-                <span class="num label">{num}</span>
-                <span class="name serif">{c.name}</span>
-                <span class="desc">
-                  {c.summary}
-                  {c.source && <span class="source label">From {c.source}</span>}
-                </span>
-                <span class={`status label ${c.status}`}>{c.status === 'built' ? 'Open →' : 'Planned'}</span>
+                {i > 0 && ' · '}
+                {a.name} (<a href={a.href}>{a.via}</a>)
               </>
-            );
-            return (
-              <li>
-                {c.status === 'built' ? (
-                  <a class="row" href={componentHref(c)}>
-                    {inner}
-                  </a>
-                ) : (
-                  <div class="row is-planned">{inner}</div>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-    ))}
-    {skillSets.map((set) => (
-      <section class="set">
-        <h2 class="set-title label">{set.title}</h2>
-        <p class="set-note">
-          {set.note} ·{' '}
-          <a class="set-link" href={set.link.href}>
-            {set.link.text}
-          </a>
-        </p>
+            ))}
+          </p>
+        )}
         <ol class="list">
-          {set.rows.map((s) => (
-            <li>
-              <a class="row" href={skillHref(s)}>
-                <span class="num label">S{s.rank}</span>
-                <span class="name serif">{s.name}</span>
-                <span class="desc">
-                  {s.summary}
-                  <span class="source label">{s.repo}</span>
-                </span>
-                <span class={`status label ${s.demos ? 'built' : ''}`}>
-                  {s.demos ? `${s.demos} demos →` : 'Planned'}
-                </span>
-              </a>
-            </li>
-          ))}
-          {set.tools?.map((t, n) => (
-            <li>
-              <a class="row" href={`/tools/${t.slug}`}>
-                <span class="num label">L{n + 1}</span>
-                <span class="name serif">{t.name}</span>
-                <span class="desc">
-                  {t.summary}
-                  <span class="source label">{t.repo}</span>
-                </span>
-                <span class="status label built">Live →</span>
-              </a>
-            </li>
-          ))}
+          {block.kind === 'components' &&
+            block.items.map((c) => {
+              const num = String(c.number).padStart(2, '0');
+              const inner = (
+                <>
+                  <span class="num label">{num}</span>
+                  <span class="name serif">{c.name}</span>
+                  <span class="desc">
+                    {c.summary}
+                    {c.source && <span class="source label">From {c.source}</span>}
+                  </span>
+                  <span class={`status label ${c.status}`}>{c.status === 'built' ? 'Open →' : 'Planned'}</span>
+                </>
+              );
+              return (
+                <li>
+                  {c.status === 'built' ? (
+                    <a class="row" href={componentHref(c)}>
+                      {inner}
+                    </a>
+                  ) : (
+                    <div class="row is-planned">{inner}</div>
+                  )}
+                </li>
+              );
+            })}
+          {block.kind === 'skills' && (
+            <>
+              {block.rows.map((s) => (
+                <li>
+                  <a class="row" href={skillHref(s)}>
+                    <span class="num label">S{s.rank}</span>
+                    <span class="name serif">{s.name}</span>
+                    <span class="desc">
+                      {s.summary}
+                      <span class="source label">{s.repo}</span>
+                    </span>
+                    <span class={`status label ${s.demos ? 'built' : ''}`}>
+                      {s.demos ? `${s.demos} demos →` : 'Planned'}
+                    </span>
+                  </a>
+                </li>
+              ))}
+              {block.tools?.map((t, n) => (
+                <li>
+                  <a class="row" href={`/tools/${t.slug}`}>
+                    <span class="num label">L{n + 1}</span>
+                    <span class="name serif">{t.name}</span>
+                    <span class="desc">
+                      {t.summary}
+                      <span class="source label">{t.repo}</span>
+                    </span>
+                    <span class="status label built">Live →</span>
+                  </a>
+                </li>
+              ))}
+            </>
+          )}
+          {block.kind === 'laws' &&
+            laws.map((law) => (
+              <li>
+                <a class="row" href={lawHref(law)}>
+                  <span class="num label">D{law.number}</span>
+                  <span class="name serif">{law.name}</span>
+                  <span class="desc">{law.principle}</span>
+                  <span class="status label built">Open →</span>
+                </a>
+              </li>
+            ))}
         </ol>
       </section>
     ))}
@@ -191,6 +241,21 @@ const skillSets = [
 
   .set-link {
     color: var(--fg);
+  }
+
+  .also {
+    margin: -0.5rem 0 1.25rem;
+    max-width: 62rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .also a {
+    color: var(--fg);
+  }
+
+  .also a:hover {
+    color: var(--accent);
   }
 
   .set-link:hover {

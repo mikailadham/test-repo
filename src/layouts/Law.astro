@@ -1,0 +1,208 @@
+---
+/**
+ * A design law's page: what it says, then the same small screen twice, side by side: one version that breaks
+ * the law and one that follows it. Put each version in its slot:
+ *
+ *   <Law slug="proximity">
+ *     <Fragment slot="breaks">…</Fragment>
+ *     <Fragment slot="follows">…</Fragment>
+ *   </Law>
+ *
+ * Each slot is a light "screen" 360px wide or less on desktop, side by side, and stacked on phones.
+ */
+import Base from './Base.astro';
+import Cmd from '../components/skills/Cmd.astro';
+import { getLaw, lawHref, laws } from '../data/laws';
+
+interface Props {
+  slug: string;
+}
+
+const law = getLaw(Astro.props.slug);
+const num = String(law.number).padStart(2, '0');
+const prev = laws[law.number - 2];
+const next = laws[law.number];
+---
+
+<Base title={`${num} ${law.name} · Design laws · Components lab`} description={law.principle}>
+  <header class="law-head wrap">
+    <nav class="crumbs label">
+      <a href="/">Components lab</a> / <a href="/laws">Design laws</a>
+    </nav>
+    <p class="label">
+      Law {num} / {laws.length}
+    </p>
+    <h1 class="serif">{law.name}</h1>
+    <p class="principle">{law.principle}</p>
+  </header>
+
+  <main class="wrap">
+    <div class="pair">
+      <section class="side breaks" aria-labelledby="breaks-title">
+        <h2 id="breaks-title" class="label side-title">
+          <span class="mark" aria-hidden="true">
+            ✕
+          </span>{' '}
+          Breaks it
+        </h2>
+        <p class="side-note">{law.breaks}</p>
+        <div class="screen" data-law-side="breaks">
+          <slot name="breaks" />
+        </div>
+      </section>
+      <section class="side follows" aria-labelledby="follows-title">
+        <h2 id="follows-title" class="label side-title">
+          <span class="mark" aria-hidden="true">
+            ✓
+          </span>{' '}
+          Follows it
+        </h2>
+        <p class="side-note">{law.follows}</p>
+        <div class="screen" data-law-side="follows">
+          <slot name="follows" />
+        </div>
+      </section>
+    </div>
+
+    <section class="rule" aria-labelledby="rule-title">
+      <h2 id="rule-title" class="label">
+        The rule to give Claude
+      </h2>
+      <Cmd text={law.rule} label={`the ${law.name} rule`} />
+      <p class="label all">
+        All twenty as one file: <a href="/laws#give-claude">give Claude the laws →</a>
+      </p>
+    </section>
+
+    <nav class="pager label" aria-label="Other laws">
+      {prev ? <a href={lawHref(prev)}>← {prev.name}</a> : <a href="/laws">← All laws</a>}
+      {next ? <a href={lawHref(next)}>{next.name} →</a> : <a href="/laws">All laws →</a>}
+    </nav>
+  </main>
+</Base>
+
+<style>
+  .law-head {
+    padding-top: clamp(1.5rem, 4vw, 3rem);
+    padding-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .crumbs {
+    margin-bottom: 2.5rem;
+  }
+
+  .crumbs a {
+    text-decoration: none;
+  }
+
+  h1 {
+    font-size: clamp(2.6rem, 8vw, 6rem);
+    line-height: 0.98;
+    margin: 0.25em 0 0.3em;
+  }
+
+  .principle {
+    max-width: 38rem;
+    font-size: 1.25rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1rem, 3vw, 2.5rem);
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .side-title {
+    margin: 0;
+    color: var(--fg);
+  }
+
+  .mark {
+    display: inline-grid;
+    place-items: center;
+    width: 1.4em;
+    height: 1.4em;
+    margin-right: 0.3em;
+    border-radius: 50%;
+    font-size: 0.85em;
+  }
+
+  .breaks .mark {
+    background: #3a2320;
+    color: #ff8a70;
+  }
+
+  .follows .mark {
+    background: #1e3326;
+    color: #8be0a4;
+  }
+
+  .side-note {
+    margin: 0.5rem 0 1rem;
+    color: var(--muted);
+    min-height: 3em;
+  }
+
+  /* A light screen for the example UI. Its contents style themselves. */
+  .screen {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 520px;
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #e9e6df;
+    color: #1d1c1a;
+    overflow: hidden;
+  }
+
+  .rule {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+    max-width: 46rem;
+  }
+
+  .rule h2 {
+    margin: 0 0 0.75rem;
+    color: var(--fg);
+  }
+
+  .all {
+    text-transform: none;
+  }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 4rem 0 5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .pager a {
+    text-decoration: none;
+  }
+
+  .pager a:hover {
+    color: var(--accent);
+  }
+
+  @media (max-width: 760px) {
+    .pair {
+      grid-template-columns: 1fr;
+    }
+
+    .side-note {
+      min-height: 0;
+    }
+
+    .screen {
+      min-height: 440px;
+    }
+  }
+</style>
