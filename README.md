@@ -221,7 +221,7 @@ tests/                 Playwright
 
 ## What's tested, and what isn't yet
 
-Automated (`npm test`: 778 tests at desktop and phone size, of which 533 run because some are mouse-only, touch-only or keyboard-only, or only need running once; Chromium with software WebGL; about 17 minutes):
+Automated (`npm test`: 1,408 tests at desktop and phone size, of which 1,075 run because some are mouse-only, touch-only or keyboard-only, or only need running once; Chromium with software WebGL; about 27 minutes):
 
 - every demo page loads and scrolls through with no console errors, and no content is left hidden
 - each page's real content is in the server HTML
@@ -239,7 +239,7 @@ Automated (`npm test`: 778 tests at desktop and phone size, of which 533 run bec
 - sound: every file in `public/sound/lib` has a credit and every credit has its file, with an accepted licence, an OpenGameArt source page, an author where the licence needs one, under 1 MB each and 40 MB in all, and no brand names; `/sounds` lists them all; every live demo has sound on both sides; and every demo page, component page, background page and library page loads no sound file before the speaker is tapped, then plays with no missing files and no errors; the Sound button under a live demo switches the page inside the frame; a page with nothing to play shows no speaker
 - sets 6 and 7: each of the 17 effects has its own spec in `tests/effects/` covering what it does with mouse, touch and keyboard, that it settles and stops its loop when idle or off screen, its fallback (no WebGL, or no JavaScript where it has one), reduced motion, and that leaving the page with ClientRouter leaves nothing behind. A few specifics: the glitch never bursts more than three times a second; count-up's final numbers are in the server HTML and its odometer wheels land on exact digits; the critically damped overshoot card never goes past its spot; the burst canvas is removed when idle; the liquid and shape menus trap focus and give it back on Escape; the shape page transition grows, shrinks back on browser Back and grows again on Forward; the season tabs still switch without JavaScript
 - set 8, the design laws: `/laws` lists all twenty and offers `SKILL.md`, which has the right front matter and every law and rule; every law page shows both apps working, and its copy button holds the rule; each app's own behaviour is tested on both sides in `tests/laws/`
-- 80 page visits (each component mounted and destroyed 4 times) don't leak: the heap grew about 1.35 MB over the last 60 visits in the last run (the test fails above 4 MB), and Chrome never warned about too many WebGL contexts
+- 148 page visits (each component mounted and destroyed 4 times) don't leak: the heap grew about 2.3 MB over the last 111 visits in the last run (the test fails above 4 MB), and Chrome never warned about too many WebGL contexts
 
 Not checked yet:
 
