@@ -10,6 +10,7 @@ The test repo for portfolio components. Each one is built and tested here on its
 - **Set 6** (43–47): the effects from the reel “10 website effects AI won't add unless you ASK” (@charles.unemployed) that the lab didn't have yet. The other five were already here.
 - **Set 7** (48–59): the same for the reel “20 Motion Design Effects You Should Know”: twelve new, eight already here.
 - **Set 8**: the reel “20 Design Laws to Give Claude”. Each law has a page at `/laws/<law>` with the same small app built twice, once breaking the law and once following it, and `/laws/SKILL.md` puts all twenty in one Claude skill file.
+- **Prompt builder** at `/build`: tick the effects you want and it writes a prompt for Claude and packs a kit with their code, sounds and the design-laws skill. Details below.
 
 ## Run it
 
@@ -180,6 +181,16 @@ src/
 tests/                 Playwright
 ```
 
+## Prompt builder
+
+`/build` turns the lab into a starting point for a real site. Tick effects (all 59, by set, with search), say what the site is for, pick what it's built into (a new Astro + React site, an existing project, or plain HTML), and choose whether Claude follows the design-laws skill (and which laws to lean on), whether to keep sound, and whether you'll use Claude Code or the Claude app. It gives you:
+
+- **the prompt**, live as you choose, with **Copy prompt**. It names each effect and where its code is, how to set up, and what to keep (reduced motion, touch and keyboard, fallbacks, sound off until tapped). Every prompt ends with "Ask me what you need to put for each prompt and kit.", so Claude asks you what to put in before it builds.
+- **Download kit (.zip)**: `PROMPT.md`, each effect's code with every helper it imports (byte for byte as in this repo), the lab's demo pages for reference, the videos and images they need, the sounds they play with credits, a README with pinned install lines and the base-layout steps, and the skill at `.claude/skills/design-laws/SKILL.md` where Claude Code finds it. The zip is packed in the browser from `/kit/files/…`, so the site stays static.
+- **Copy link**: the choices live in the address, so a link brings them back.
+
+Unzip the kit in the folder where you'll build, open Claude Code there and paste the prompt; or attach the zip in the Claude app and paste the prompt. How it's made: [`src/components/prompt-builder/`](src/components/prompt-builder/README.md).
+
 ## Moving a component into a project
 
 1. Install what it uses: `npm i gsap lenis` (plus `@astrojs/react`, `react`, `react-dom` if the project doesn't have them). The components marked WebGL in the table also need `npm i three` (and `npm i -D @types/three`).
@@ -239,6 +250,7 @@ Automated (`npm test`: 1,408 tests at desktop and phone size, of which 1,075 run
 - sound: every file in `public/sound/lib` has a credit and every credit has its file, with an accepted licence, an OpenGameArt source page, an author where the licence needs one, under 1 MB each and 40 MB in all, and no brand names; `/sounds` lists them all; every live demo has sound on both sides; and every demo page, component page, background page and library page loads no sound file before the speaker is tapped, then plays with no missing files and no errors; the Sound button under a live demo switches the page inside the frame; a page with nothing to play shows no speaker
 - sets 6 and 7: each of the 17 effects has its own spec in `tests/effects/` covering what it does with mouse, touch and keyboard, that it settles and stops its loop when idle or off screen, its fallback (no WebGL, or no JavaScript where it has one), reduced motion, and that leaving the page with ClientRouter leaves nothing behind. A few specifics: the glitch never bursts more than three times a second; count-up's final numbers are in the server HTML and its odometer wheels land on exact digits; the critically damped overshoot card never goes past its spot; the burst canvas is removed when idle; the liquid and shape menus trap focus and give it back on Escape; the shape page transition grows, shrinks back on browser Back and grows again on Forward; the season tabs still switch without JavaScript
 - set 8, the design laws: `/laws` lists all twenty and offers `SKILL.md`, which has the right front matter and every law and rule; every law page shows both apps working, and its copy button holds the rule; each app's own behaviour is tested on both sides in `tests/laws/`
+- the prompt builder: `/build` lists all 59 effects in their five sets and search filters them; picking effects writes the prompt, which always ends with "Ask me what you need to put for each prompt and kit."; the prompt follows the target, skill, laws and app choices; the link brings choices back; Copy prompt copies exactly what's shown; the downloaded zip is valid (every checksum checked) and holds the prompt, every code file identical to the repo, the assets, the sounds with a credit each, and the skill; every kit file is served; and every one of the 59 kits, copied alone into an empty folder, bundles with nothing missing
 - 148 page visits (each component mounted and destroyed 4 times) don't leak: the heap grew about 2.3 MB over the last 111 visits in the last run (the test fails above 4 MB), and Chrome never warned about too many WebGL contexts
 
 Not checked yet:
@@ -249,3 +261,4 @@ Not checked yet:
 - a pass with a real screen reader
 - sets 6 and 7 against the reels: the reels only show a name and a few seconds of each effect, so each page is a reading of the name and is marked as one
 - the video ribbon on Safari (pausing the video while it's off screen), and the glitch and galaxy on a real GPU
+- a whole site built by Claude from a prompt-builder kit: the kits are checked to be complete, but nobody has run one through Claude end to end yet
