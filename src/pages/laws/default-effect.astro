@@ -1,0 +1,13 @@
+---
+import Law from '../../layouts/Law.astro';
+import Defaults from '../../components/laws/default-effect/Defaults.astro';
+---
+
+<Law slug="default-effect">
+  <Fragment slot="breaks">
+    <Defaults side="breaks" />
+  </Fragment>
+  <Fragment slot="follows">
+    <Defaults side="follows" />
+  </Fragment>
+</Law>

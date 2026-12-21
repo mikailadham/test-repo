@@ -1,0 +1,198 @@
+.mt {
+  --mt-color: #ffb347;
+  --mt-height: min(72svh, 34rem);
+  --mt-stage-bg: #0b0b0a;
+  --mt-radius: 14px;
+  position: relative;
+}
+
+.mt-stage {
+  position: relative;
+  height: var(--mt-height);
+  border-radius: var(--mt-radius);
+  background: var(--mt-stage-bg);
+  overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Comet and paint follow a finger, so the stage keeps it (the page scrolls from outside it). */
+.mt--comet .mt-stage,
+.mt--paint .mt-stage {
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.mt--onion .mt-stage {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.mt-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.mt-copy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  text-align: center;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.mt-title {
+  margin: 0;
+  font-size: clamp(2.5rem, 8vw, 6rem);
+  line-height: 0.95;
+  color: rgba(241, 237, 230, 0.16);
+  max-width: 14ch;
+}
+
+.mt-hint {
+  margin: 0;
+}
+
+.mt-hint-touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .mt-hint-hover {
+    display: none;
+  }
+
+  .mt-hint-touch {
+    display: inline;
+  }
+}
+
+.mt-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+/* With reduced motion there is no loop to fly or paint. */
+.mt[data-tier='static'] .mt-play {
+  display: none;
+}
+
+/* ---- Onion: the button sits over the canvas ball (and is the ball, without JS) ---------- */
+
+.mt-ball {
+  --mt-ball: clamp(32px, 7vw, 72px);
+  position: absolute;
+  left: calc(50% - var(--mt-ball) / 2);
+  bottom: clamp(28px, 12%, 64px);
+  width: var(--mt-ball);
+  height: var(--mt-ball);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mt-color);
+  cursor: grab;
+  touch-action: none;
+  z-index: 2;
+}
+
+.mt-ball-face {
+  position: absolute;
+  inset: 40% 0;
+  background: #f6f1e7;
+  pointer-events: none;
+}
+
+.mt-ball:active {
+  cursor: grabbing;
+}
+
+.mt--onion[data-mounted] .mt-ball {
+  left: 0;
+  top: 0;
+  bottom: auto;
+  background: transparent;
+  overflow: hidden;
+}
+
+.mt--onion[data-mounted] .mt-ball-face {
+  display: none;
+}
+
+.mt-ball:focus-visible {
+  outline: 2px solid var(--accent, #ff5c39);
+  outline-offset: 4px;
+}
+
+/* ---- Echo: the thing and its copies stack in the middle of the stage ---------------------- */
+
+.mt--echo .mt-stage {
+  display: grid;
+  place-items: center;
+}
+
+.mt-echoes {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.mt-echo {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+.mt-thing {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mt-thing[data-dragging] {
+  cursor: grabbing;
+}
+
+.mt-thing:focus-visible {
+  outline: 2px solid var(--accent, #ff5c39);
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+
+.mt-thing > *,
+.mt-echo > * {
+  pointer-events: none;
+}
+
+/* On a phone the drawing stages are shorter, so there's room beside them to scroll the page. */
+@media (max-width: 40rem) {
+  .mt--comet,
+  .mt--paint {
+    --mt-height: min(56svh, 26rem);
+  }
+}

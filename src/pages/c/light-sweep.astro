@@ -1,0 +1,129 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import LightSweep from '../../components/light-sweep/LightSweep';
+import { getCovers } from '../../data/demo-images';
+
+const covers = await getCovers(600);
+
+const ticket = {
+  kicker: 'Admit one · Kestrel Yard',
+  title: 'Open Studio Day',
+  rows: [
+    ['Date', 'Sat 14 June'],
+    ['Doors', '10:00'],
+    ['Room', 'Hall B'],
+    ['Guest', 'Plus one'],
+  ] as [string, string][],
+  number: 'No. 0417',
+};
+
+const stories = [
+  {
+    title: 'The kiln that stayed lit',
+    meta: 'Studio notes · 6 min',
+    text: 'Three potters, one wood-fired kiln and a very long weekend.',
+    image: covers[0],
+  },
+  {
+    title: 'Maps for walking slowly',
+    meta: 'Field guide · 4 min',
+    text: 'Hand-drawn routes through the quiet edges of the city.',
+    image: covers[4],
+  },
+  {
+    title: 'A room tuned for listening',
+    meta: 'Sound · 5 min',
+    text: 'How a small hall learned to carry a whisper to the back row.',
+    image: covers[8],
+  },
+];
+---
+
+<Demo slug="light-sweep">
+  <section class="block wrap">
+    <p class="label">
+      Holographic ticket · it tilts towards the pointer, and the sheen and the rainbow foil follow the angle. On a
+      phone, drag a finger across it, or tap it for a sweep on its own. It sweeps once when it comes into view.
+    </p>
+    <LightSweep client:visible kind="card" ticket={ticket} />
+  </section>
+
+  <section class="block wrap" id="visit">
+    <p class="label">
+      Heading and buttons · a highlight runs through the letters of the heading (background-clip: text) every 6 s. The
+      buttons shine every 4 s, and when you point at them, tab to them or tap them.
+    </p>
+    <LightSweep
+      client:visible
+      kind="heading"
+      as="h2"
+      text="Light catches the edges"
+      interval={6}
+      duration={1.6}
+      className="gold"
+    />
+    <div class="buttons">
+      <LightSweep client:visible kind="button" text="Plan your visit" href="#visit" interval={4} />
+      <LightSweep
+        client:visible
+        kind="button"
+        text="See the programme"
+        interval={4}
+        strength={0.35}
+        className="ls--glass"
+      />
+    </div>
+  </section>
+
+  <section class="block wrap">
+    <p class="label">
+      Brushed-metal plaque · a soft upright streak of light follows the pointer across the metal, with a small tilt. Tap
+      it for one slow sweep.
+    </p>
+    <LightSweep
+      client:visible
+      kind="plaque"
+      plaque={['Hall B', 'The Long Room', 'Opened in spring 2019 by the people who built it']}
+      tilt={4}
+      strength={0.8}
+      duration={1.4}
+    />
+  </section>
+
+  <section class="block wrap">
+    <p class="label">
+      Loading skeleton · grey placeholders shimmer while the stories “load” (2.4 s here), then the real content fades
+      in. Load it again to see it once more.
+    </p>
+    <LightSweep client:visible kind="skeleton" stories={stories} />
+  </section>
+</Demo>
+
+<style>
+  .block {
+    padding-block: clamp(3rem, 7vw, 5rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .block > .label {
+    margin: 0 0 clamp(1.5rem, 4vw, 2.5rem);
+    max-width: 52rem;
+  }
+
+  .block :global(.gold) {
+    margin: 0 0 clamp(1.5rem, 4vw, 2.5rem);
+    font-family: var(--font-serif);
+    font-size: clamp(3rem, 10vw, 8rem);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    max-width: 12ch;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+  }
+</style>

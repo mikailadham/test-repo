@@ -1,0 +1,99 @@
+---
+import Base from '../../../layouts/Base.astro';
+---
+
+<Base title="Grown from a link · Shape transition · Components lab" description="The page that grows out of a link.">
+  <main class="grown">
+    <div class="content wrap">
+      <p class="label">55 · Shape transition</p>
+      <h1 class="serif">Grown from a link</h1>
+      <p>
+        This page grew out of the link you pressed. Go back with the browser's back button or the link below, and it
+        shrinks back into it.
+      </p>
+      <a class="btn" href="/c/shape-transition#pages" data-shape-link="circle" data-shape-back>
+        ← Shrink it back
+      </a>
+    </div>
+    <svg class="rings" viewBox="0 0 400 400" aria-hidden="true">
+      <circle cx="200" cy="200" r="190"></circle>
+      <circle cx="200" cy="200" r="140"></circle>
+      <circle cx="200" cy="200" r="90"></circle>
+    </svg>
+  </main>
+</Base>
+
+<script>
+  import { enableShapePageTransitions } from '../../../components/shape-transition/shape-page';
+  enableShapePageTransitions();
+
+  // "Shrink it back" goes back in history when it can, so the page shrinks into the link it
+  // came from. Capture phase, so this runs before ClientRouter's own click handling.
+  window.addEventListener(
+    'click',
+    (e) => {
+      const link = (e.target as Element | null)?.closest?.('[data-shape-back]');
+      if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const state = history.state as { index?: number } | null;
+      if (!state || !state.index) return; // nothing to go back to: follow the link (it grows instead)
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      history.back();
+    },
+    true,
+  );
+</script>
+
+<style>
+  .grown {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    align-items: center;
+    overflow: hidden;
+    background: #ffd166;
+    color: #1d1405;
+  }
+
+  .content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    padding-block: clamp(3rem, 10vw, 7rem);
+  }
+
+  .content .label {
+    color: #5a4413;
+  }
+
+  h1 {
+    font-size: clamp(3.5rem, 12vw, 9rem);
+    font-weight: 400;
+    line-height: 0.9;
+    margin: 0.2em 0 0.3em;
+    max-width: 10ch;
+  }
+
+  .content p:not(.label) {
+    max-width: 32rem;
+    margin: 0 0 1.75rem;
+    color: #3d2d0b;
+  }
+
+  .content .btn {
+    background: #1d1405;
+    color: #ffd166;
+    border-color: #1d1405;
+  }
+
+  .rings {
+    position: absolute;
+    right: -12vmin;
+    bottom: -12vmin;
+    width: min(70vmin, 36rem);
+    fill: none;
+    stroke: #1d1405;
+    stroke-width: 2;
+    opacity: 0.18;
+  }
+</style>

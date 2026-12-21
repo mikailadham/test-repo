@@ -1,0 +1,203 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import VideoRibbon, { type RibbonVideo } from '../../components/video-ribbon/VideoRibbon';
+
+// A 10-second loop made with ffmpeg from the lab's own artwork (see the component's README).
+const reel: RibbonVideo = {
+  webm: '/media/video-ribbon/reel.webm',
+  mp4: '/media/video-ribbon/reel.mp4',
+  poster: '/media/video-ribbon/poster.webp',
+  width: 1600,
+  height: 400,
+};
+---
+
+<Demo slug="video-ribbon">
+  <section class="intro wrap">
+    <p class="label">
+      Hero · the ribbon flows behind the headline. Scroll and it flows with the page and twists tighter; point at it (or
+      hold a finger on it) and it bends towards you. The video only plays while it's on screen.
+    </p>
+  </section>
+  <VideoRibbon client:visible video={reel} shape="wave" width={0.22} dim={0.88} className="hero">
+    <div class="wrap hero-copy">
+      <p class="label">Tidewater Films</p>
+      <h2 class="serif">Stories that move like water.</h2>
+      <p class="sub">
+        A small studio making short films about the coast, the night, and the people who keep odd hours.
+      </p>
+    </div>
+  </VideoRibbon>
+
+  <section class="intro wrap">
+    <p class="label">
+      Film · the same video cut into four frames, so the strip carries four different shots, with sprocket holes you can
+      see through. Scrolling runs the film through and curls it.
+    </p>
+  </section>
+  <VideoRibbon
+    client:visible
+    video={reel}
+    shape="film"
+    width={0.3}
+    twist={0.7}
+    scrollTwist={0.8}
+    flow={0.5}
+    scrollFlow={1.4}
+    className="film"
+  >
+    <div class="wrap film-copy">
+      <p class="label">Showreel 2026</p>
+      <h2 class="serif">Four short films, one strip.</h2>
+      <ol>
+        <li>
+          Slow Tide <span>· 6 min</span>
+        </li>
+        <li>
+          Salt Flats <span>· 9 min</span>
+        </li>
+        <li>
+          Dusk Shift <span>· 4 min</span>
+        </li>
+        <li>
+          Night Swim <span>· 11 min</span>
+        </li>
+      </ol>
+    </div>
+  </VideoRibbon>
+
+  <section class="intro wrap">
+    <p class="label">
+      Ticker · a ring of video round a heading, passing in front of it at the bottom and behind it at the top. It runs
+      on its own like a news ticker; scrolling speeds it up and tips the ring.
+    </p>
+  </section>
+  <VideoRibbon
+    client:visible
+    video={reel}
+    shape="ring"
+    width={0.13}
+    twist={0.25}
+    scrollTwist={0}
+    flow={0.9}
+    scrollFlow={0.6}
+    target=".ticker-copy"
+    className="ticker"
+  >
+    <div class="wrap ticker-copy">
+      <h2 class="serif">Now showing</h2>
+      <p class="label">Four new shorts · every evening this week</p>
+    </div>
+  </VideoRibbon>
+
+  <section class="intro wrap">
+    <p class="label">
+      Divider · a thin ribbon between sections that lies flat and still. It only moves when you scroll: down twists it
+      up, back up unwinds it (flow 0, twist 0, scroll twist 3).
+    </p>
+  </section>
+  <VideoRibbon
+    client:visible
+    video={reel}
+    shape="wave"
+    width={0.42}
+    twist={0}
+    scrollTwist={3}
+    flow={0}
+    scrollFlow={1}
+    bend={0.4}
+    className="divider"
+  />
+  <section class="outro wrap">
+    <p class="label">The end. Scroll back up to unwind the divider.</p>
+  </section>
+</Demo>
+
+<style>
+  .intro {
+    padding-top: 3rem;
+    padding-bottom: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .outro {
+    padding-block: 3rem 30vh;
+    border-top: 1px solid var(--line);
+  }
+
+  .hero-copy,
+  .film-copy,
+  .ticker-copy {
+    width: 100%;
+    text-shadow: 0 1px 18px rgb(0 0 0 / 0.6);
+  }
+
+  .hero-copy h2 {
+    max-width: 11ch;
+    margin: 0.4rem 0 1.25rem;
+    font-size: clamp(3rem, 9vw, 7.5rem);
+    line-height: 0.95;
+  }
+
+  .hero-copy .sub {
+    max-width: 30rem;
+    margin: 0;
+    font-size: 1.125rem;
+  }
+
+  .hero-copy .label,
+  .film-copy .label,
+  .ticker-copy .label {
+    color: var(--fg);
+  }
+
+  :global(.vr.film) {
+    --vr-height: min(92svh, 54rem);
+    align-items: end;
+  }
+
+  .film-copy {
+    padding-bottom: clamp(4rem, 9vw, 6rem);
+  }
+
+  .film-copy h2 {
+    max-width: 12ch;
+    margin: 0.4rem 0 1rem;
+    font-size: clamp(2.25rem, 5.5vw, 4.25rem);
+    line-height: 1;
+  }
+
+  .film-copy ol {
+    margin: 0;
+    padding-left: 1.4rem;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+
+  .film-copy li span {
+    color: var(--muted);
+  }
+
+  :global(.vr.ticker) {
+    --vr-height: min(78svh, 40rem);
+  }
+
+  .ticker-copy {
+    text-align: center;
+  }
+
+  .ticker-copy .label {
+    max-width: 17rem;
+    margin: 0 auto;
+  }
+
+  .ticker-copy h2 {
+    margin: 0 auto 0.75rem;
+    font-size: clamp(3.25rem, 11vw, 9rem);
+    line-height: 0.95;
+  }
+
+  :global(.vr.divider) {
+    --vr-height: clamp(9rem, 22vw, 15rem);
+  }
+</style>

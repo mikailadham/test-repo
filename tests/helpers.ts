@@ -49,6 +49,23 @@ export const builtPages = [
   { slug: 'click-momentum', serverText: 'Knock them about' },
   { slug: 'particle-disintegration', serverText: 'Everything solid is temporary.' },
   { slug: 'product-flip', serverText: 'Tea that went to the seaside.' },
+  { slug: 'liquid-transition', serverText: 'Tide line' },
+  { slug: 'shape-transition', serverText: 'Halden Ferries' },
+  { slug: 'pop-in', serverText: 'Halden Ferries' },
+  { slug: 'count-up', serverText: '48,212 km' },
+  { slug: 'burst', serverText: 'Spring poster, third draft' },
+  { slug: 'overshoot', serverText: 'Lake loop' },
+  { slug: 'kinetic-typography', serverText: 'Coming this autumn' },
+  { slug: 'glitch', serverText: 'Signal and noise' },
+  { slug: 'light-sweep', serverText: 'Open Studio Day' },
+  { slug: 'video-ribbon', serverText: 'Stories that move like water.' },
+  { slug: 'pixel-animals', serverText: 'Tidepool Studio' },
+  { slug: 'motion-trail', serverText: 'Follow the light' },
+  { slug: 'parallax', serverText: 'Into the valley' },
+  { slug: 'impact-shake', serverText: 'Check your phone' },
+  { slug: 'galaxy-hover-reveal', serverText: 'Northlight Radio' },
+  { slug: 'follow-eyes', serverText: 'Pim looked everywhere for this page.' },
+  { slug: 'season-swap', serverText: 'Garden diary' },
 ] as const;
 
 /** Make the browser report no WebGL, to test the fallbacks. Call before page.goto. */

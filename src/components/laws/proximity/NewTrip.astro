@@ -1,0 +1,364 @@
+---
+/**
+ * Law 2, proximity: a trip planner's "New trip" form. Both sides are the same markup, fields, checks and
+ * messages; only the spacing differs. "breaks" lays every heading, label, field, hint and error out with one
+ * even gap (a single `gap: 14px` column, as many forms ship), so a label sits as close to the field above it
+ * as to its own, and an error floats between two fields. "follows" pulls each label onto its field, keeps
+ * hints and errors tight underneath, and leaves more room between the three groups than inside them.
+ */
+import Screen from '../a/Screen.astro';
+import { appIcons } from '../a/icons';
+
+interface Props {
+  side: 'breaks' | 'follows';
+}
+
+const { side } = Astro.props;
+const id = (k: string) => `px-${side}-${k}`;
+---
+
+<Screen
+  law="proximity"
+  side={side}
+  task="Plan a trip for two adults and one child."
+  app="Trips"
+  accent="#0f6f8c"
+  icon={appIcons.pin}
+>
+  <form class:list={['lwa-px la-main', side === 'breaks' ? 'lwa-px--even' : 'lwa-px--grouped']} data-form novalidate>
+    <div class="lwa-px-head">
+      <h3 class="la-h">New trip</h3>
+      <p class="la-sub">We’ll build a plan you can share.</p>
+    </div>
+
+    <div class="lwa-px-group" role="group" aria-labelledby={id('g1')}>
+      <h4 class="lwa-px-gh" id={id('g1')}>
+        Where
+      </h4>
+      <div class="lwa-px-field">
+        <label class="la-label" for={id('name')}>
+          Trip name
+        </label>
+        <input class="la-input" id={id('name')} name="name" placeholder="Spring break" autocomplete="off" />
+        <p class="la-err" data-err="name" hidden></p>
+      </div>
+      <div class="lwa-px-field">
+        <label class="la-label" for={id('dest')}>
+          Destination
+        </label>
+        <input
+          class="la-input"
+          id={id('dest')}
+          name="dest"
+          placeholder="Saltmere"
+          autocomplete="off"
+          aria-describedby={id('dest-hint')}
+        />
+        <p class="la-hint" id={id('dest-hint')}>
+          A town or a region.
+        </p>
+        <p class="la-err" data-err="dest" hidden></p>
+      </div>
+    </div>
+
+    <div class="lwa-px-group" role="group" aria-labelledby={id('g2')}>
+      <h4 class="lwa-px-gh" id={id('g2')}>
+        When
+      </h4>
+      <div class="lwa-px-field">
+        <label class="la-label" for={id('leave')}>
+          Leave on
+        </label>
+        <input class="la-input" id={id('leave')} name="leave" type="date" />
+        <p class="la-err" data-err="leave" hidden></p>
+      </div>
+      <div class="lwa-px-field">
+        <label class="la-label" for={id('back')}>
+          Back on
+        </label>
+        <input class="la-input" id={id('back')} name="back" type="date" />
+        <p class="la-err" data-err="back" hidden></p>
+      </div>
+    </div>
+
+    <div class="lwa-px-group" role="group" aria-labelledby={id('g3')}>
+      <h4 class="lwa-px-gh" id={id('g3')}>
+        Who
+      </h4>
+      <div class="lwa-px-field lwa-px-field--row">
+        <span class="la-label" id={id('adults-l')}>
+          Adults
+        </span>
+        <div class="lwa-px-stepper" role="group" aria-labelledby={id('adults-l')}>
+          <button type="button" data-act="step" data-for="adults" data-by="-1" aria-label="Fewer adults">
+            −
+          </button>
+          <output name="adults" aria-live="polite">
+            1
+          </output>
+          <button type="button" data-act="step" data-for="adults" data-by="1" aria-label="More adults">
+            +
+          </button>
+        </div>
+      </div>
+      <div class="lwa-px-field lwa-px-field--row">
+        <span class="la-label" id={id('kids-l')}>
+          Children
+        </span>
+        <div class="lwa-px-stepper" role="group" aria-labelledby={id('kids-l')}>
+          <button type="button" data-act="step" data-for="kids" data-by="-1" aria-label="Fewer children">
+            −
+          </button>
+          <output name="kids" aria-live="polite">
+            0
+          </output>
+          <button type="button" data-act="step" data-for="kids" data-by="1" aria-label="More children">
+            +
+          </button>
+        </div>
+        <p class="la-hint lwa-px-wide">Under 12 on the day you leave.</p>
+      </div>
+    </div>
+
+    <button class="la-btn la-btn--block lwa-px-submit" type="submit">
+      Create trip
+    </button>
+  </form>
+
+  <div class="lwa-px-summary la-main" data-summary hidden>
+    <p class="la-kicker">Trip created</p>
+    <h3 class="la-h" tabindex="-1" data-out="name">
+      Spring break
+    </h3>
+    <dl>
+      <div>
+        <dt>Destination</dt>
+        <dd data-out="dest"></dd>
+      </div>
+      <div>
+        <dt>Dates</dt>
+        <dd data-out="dates"></dd>
+      </div>
+      <div>
+        <dt>Travellers</dt>
+        <dd data-out="who"></dd>
+      </div>
+    </dl>
+    <button class="la-btn la-btn--ghost la-btn--block" type="button" data-act="edit">
+      Edit trip
+    </button>
+  </div>
+</Screen>
+
+<script>
+  import { fieldError, screens } from '../a/screen';
+
+  const LIMITS: Record<string, [number, number]> = { adults: [1, 9], kids: [0, 9] };
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  const day = (iso: string) =>
+    new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  screens('proximity', (ctx) => {
+    const form = ctx.$<HTMLFormElement>('[data-form]');
+    const summary = ctx.$('[data-summary]');
+    const input = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+    const count = (name: string) => form.elements.namedItem(name) as HTMLOutputElement;
+
+    const syncSteppers = () => {
+      for (const [name, [min, max]] of Object.entries(LIMITS)) {
+        const n = Number(count(name).value);
+        ctx.$<HTMLButtonElement>(`[data-for="${name}"][data-by="-1"]`).disabled = n <= min;
+        ctx.$<HTMLButtonElement>(`[data-for="${name}"][data-by="1"]`).disabled = n >= max;
+      }
+    };
+    syncSteppers();
+
+    ctx.act({
+      step: (el) => {
+        const name = el.dataset.for!;
+        const [min, max] = LIMITS[name];
+        const out = count(name);
+        out.value = String(Math.min(max, Math.max(min, Number(out.value) + Number(el.dataset.by))));
+        syncSteppers();
+        // A button that just became disabled drops focus: keep it on the stepper.
+        if ((el as HTMLButtonElement).disabled)
+          el.parentElement?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+      },
+      edit: () => {
+        summary.hidden = true;
+        form.hidden = false;
+        input('name').focus();
+      },
+    });
+
+    ctx.on(form, 'submit', (event) => {
+      event.preventDefault();
+      const name = input('name').value.trim();
+      const dest = input('dest').value.trim();
+      const leave = input('leave').value;
+      const back = input('back').value;
+      const rules: [string, string][] = [
+        ['name', name ? '' : 'Give the trip a name.'],
+        ['dest', dest ? '' : 'Where are you going?'],
+        ['leave', leave ? '' : 'Pick the day you leave.'],
+        [
+          'back',
+          !back ? 'Pick the day you come back.' : leave && back < leave ? 'Must be after the day you leave.' : '',
+        ],
+      ];
+      rules.forEach(([field, message]) => fieldError(ctx, field, message));
+      const bad = rules.find(([, message]) => message);
+      if (bad) {
+        ctx.sfx.error();
+        input(bad[0]).focus();
+        ctx.say('Some fields need fixing.');
+        return;
+      }
+      const adults = Number(count('adults').value);
+      const kids = Number(count('kids').value);
+      ctx.$('[data-out="name"]').textContent = name;
+      ctx.$('[data-out="dest"]').textContent = dest;
+      ctx.$('[data-out="dates"]').textContent = `${day(leave)} to ${day(back)}`;
+      ctx.$('[data-out="who"]').textContent =
+        plural(adults, 'adult', 'adults') + (kids ? `, ${plural(kids, 'child', 'children')}` : '');
+      form.hidden = true;
+      summary.hidden = false;
+      ctx.$('[data-out="name"]').focus();
+      ctx.sfx.page();
+      if (adults === 2 && kids === 1) ctx.complete();
+      else ctx.say('Trip created. The task asks for two adults and one child: edit the trip to change it.');
+    });
+  });
+</script>
+
+<style is:global>
+  .lwa-px .la-h {
+    margin-bottom: 2px;
+  }
+
+  .lwa-px-gh {
+    margin: 0;
+    color: var(--la-muted);
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .lwa-px-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    border: 1px solid var(--la-field);
+    border-radius: 12px;
+    background: #fff;
+  }
+
+  .lwa-px-stepper button {
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--la-soft);
+    color: var(--la-ink);
+    font-size: 19px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .lwa-px-stepper button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .lwa-px-stepper output {
+    min-width: 2ch;
+    font-size: 16px;
+    font-weight: 650;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* breaks: one even gap between everything. The groups and fields are flattened into the form's column. */
+  .lwa-px--even {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .lwa-px--even .lwa-px-group,
+  .lwa-px--even .lwa-px-field {
+    display: contents;
+  }
+
+  .lwa-px--even .lwa-px-stepper {
+    align-self: flex-start;
+  }
+
+  .lwa-px--even .lwa-px-submit {
+    margin-top: 0;
+  }
+
+  /* follows: label on its field (6px), fields apart (14px), groups further apart (28px). */
+  .lwa-px--grouped {
+    display: grid;
+    gap: 28px;
+  }
+
+  .lwa-px--grouped .lwa-px-group {
+    display: grid;
+    gap: 14px;
+  }
+
+  .lwa-px--grouped .lwa-px-gh {
+    margin-bottom: -4px;
+  }
+
+  .lwa-px--grouped .lwa-px-field {
+    display: grid;
+    gap: 6px;
+  }
+
+  .lwa-px--grouped .lwa-px-field .la-hint,
+  .lwa-px--grouped .lwa-px-field .la-err {
+    margin-top: -2px;
+  }
+
+  .lwa-px--grouped .lwa-px-field--row {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+
+  .lwa-px--grouped .lwa-px-wide {
+    grid-column: 1 / -1;
+  }
+
+  .lwa-px-summary dl {
+    display: grid;
+    gap: 10px;
+    margin: 18px 0 22px;
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--la-soft);
+  }
+
+  .lwa-px-summary dl div {
+    display: grid;
+    gap: 1px;
+  }
+
+  .lwa-px-summary dt {
+    color: var(--la-muted);
+    font-size: 12.5px;
+  }
+
+  .lwa-px-summary dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .lwa-px-summary .la-h:focus {
+    outline: none;
+  }
+</style>

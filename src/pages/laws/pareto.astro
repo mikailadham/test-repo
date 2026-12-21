@@ -1,0 +1,13 @@
+---
+import Law from '../../layouts/Law.astro';
+import Pareto from '../../components/laws/pareto/Pareto.astro';
+---
+
+<Law slug="pareto">
+  <Fragment slot="breaks">
+    <Pareto side="breaks" />
+  </Fragment>
+  <Fragment slot="follows">
+    <Pareto side="follows" />
+  </Fragment>
+</Law>

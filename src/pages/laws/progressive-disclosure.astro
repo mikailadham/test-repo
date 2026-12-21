@@ -1,0 +1,13 @@
+---
+import Law from '../../layouts/Law.astro';
+import Export from '../../components/laws/progressive-disclosure/Export.astro';
+---
+
+<Law slug="progressive-disclosure">
+  <Fragment slot="breaks">
+    <Export side="breaks" />
+  </Fragment>
+  <Fragment slot="follows">
+    <Export side="follows" />
+  </Fragment>
+</Law>

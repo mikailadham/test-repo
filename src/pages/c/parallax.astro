@@ -1,0 +1,249 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import Parallax from '../../components/parallax/Parallax';
+import { getCovers } from '../../data/demo-images';
+
+const covers = await getCovers(320);
+const pics = [covers[0], covers[4], covers[7], covers[2], covers[10]];
+---
+
+<Demo slug="parallax">
+  <section class="intro wrap">
+    <p class="label">
+      Scroll-driven hero · a valley drawn as eight SVG layers · the scene holds still for 2.4 screens while the near
+      hills rise faster than the far ones, the birds cross and the trees close over it
+    </p>
+  </section>
+  <Parallax
+    client:visible
+    kind="scroll"
+    scene="valley"
+    label="A valley at dawn: a pale sun, pink mountains, hills of pines and a dark bank of trees in front."
+  >
+    <p class="hero-kicker label">Field notes · No. 4</p>
+    <h2 class="hero-title serif">Into the valley</h2>
+    <p class="hero-sub">Scroll slowly. The near hills climb past the far ones.</p>
+  </Parallax>
+
+  <section class="block wrap">
+    <p class="label">
+      Pointer · the card tilts toward the cursor and its six layers slide by depth, the title closest of all · on a
+      phone, drag sideways across it · arrow keys tilt it too
+    </p>
+    <div class="card-row">
+      <Parallax
+        client:visible
+        kind="pointer"
+        scene="lake"
+        label="Postcard of Hollow Lake at night. Point at it, drag across it, or use the arrow keys to tilt it."
+      >
+        <p class="card-kicker label">Postcard · two nights, no signal</p>
+        <p class="card-title serif">Hollow Lake</p>
+      </Parallax>
+      <div class="card-copy">
+        <p>
+          Stars, moon, mountains, the lake, the far shore with its cabin, and the pines in front: each is its own layer,
+          moved by how near it is. The card turns a few degrees; the layers do the rest.
+        </p>
+        <p class="label">Strength 22 px · tilt 9°</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap words-block">
+    <p class="label">
+      Speeds · big words and small pictures at their own speeds · below 1 they lag behind the page, above 1 they run
+      ahead, and some drift sideways
+    </p>
+    <Parallax client:visible kind="speeds" className="words">
+      <h2 class="words-title serif">
+        <span class="w" data-speed="1.1" data-drift="-0.22">
+          Near things
+        </span>
+        <span class="w w-indent" data-speed="1.04" data-drift="0.08">
+          move fast,
+        </span>
+        <span class="w" data-speed="0.96" data-drift="-0.06">
+          far things
+        </span>
+        <span class="w w-indent" data-speed="0.9" data-drift="0.16">
+          take their time.
+        </span>
+      </h2>
+      {pics.map((p, i) => (
+        <img
+          class={`pic pic-${i + 1}`}
+          data-speed={[1.4, 0.7, 1.25, 0.6, 1.55][i]}
+          src={p.src}
+          alt={p.alt}
+          width={p.width}
+          height={p.height}
+          loading="lazy"
+          decoding="async"
+        />
+      ))}
+    </Parallax>
+  </section>
+
+  <section class="block wrap">
+    <p class="label">
+      Horizontal strip · the view from a train window slides sideways as you scroll down · the poles pass fastest, the
+      islands barely move
+    </p>
+    <Parallax
+      client:visible
+      kind="strip"
+      scene="coast"
+      label="The view from a train window: a calm sea with islands, a headland with houses and a lighthouse, bushes and telegraph poles."
+    />
+  </section>
+</Demo>
+
+<style>
+  .intro {
+    padding-top: 3rem;
+    padding-bottom: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .block {
+    padding-block: clamp(3rem, 7vw, 5rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .block > .label,
+  .intro > .label {
+    margin: 0 0 1.5rem;
+    max-width: 60rem;
+  }
+
+  /* The hero's text. */
+  .hero-kicker {
+    margin: 0 0 0.75rem;
+    color: rgba(255, 240, 220, 0.75);
+  }
+
+  .hero-title {
+    margin: 0;
+    font-size: clamp(3.25rem, 11vw, 9rem);
+    line-height: 0.92;
+    color: #fff4e0;
+    text-shadow: 0 2px 30px rgba(70, 20, 60, 0.35);
+  }
+
+  .hero-sub {
+    margin: 1rem auto 0;
+    max-width: 26rem;
+    color: rgba(255, 244, 224, 0.86);
+  }
+
+  /* The tilt card. */
+  .card-row {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  @media (min-width: 52rem) {
+    .card-row {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    }
+  }
+
+  .card-copy {
+    max-width: 30rem;
+    color: var(--muted);
+  }
+
+  .card-kicker {
+    margin: 0 0 0.35rem;
+    color: rgba(230, 235, 255, 0.75);
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: clamp(2.5rem, 8vw, 3.5rem);
+    line-height: 1;
+    color: #f4efda;
+  }
+
+  /* Big words and small pictures. */
+  /* Words drifting sideways are cut off at the edge of the screen, not the column. */
+  .words-block {
+    overflow-x: clip;
+  }
+
+  :global(.px.words) {
+    position: relative;
+    padding-block: clamp(4rem, 14vw, 10rem);
+  }
+
+  .words-title {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    font-size: clamp(3rem, 11vw, 9rem);
+    line-height: 1.12;
+  }
+
+  .w {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+  }
+
+  .w-indent {
+    margin-left: clamp(1.5rem, 12vw, 12rem);
+  }
+
+  /* Pictures sit behind the words, except the two nearest, which pass in front at the edge. */
+  .pic {
+    position: absolute;
+    z-index: 0;
+    width: clamp(4.5rem, 13vw, 10rem);
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.7);
+  }
+
+  .pic-1 {
+    top: 22%;
+    right: 3%;
+    z-index: 2;
+  }
+
+  .pic-2 {
+    top: 30%;
+    right: 20%;
+    width: clamp(3.5rem, 8vw, 6.5rem);
+    opacity: 0.75;
+  }
+
+  .pic-3 {
+    top: 54%;
+    right: 6%;
+    z-index: 2;
+  }
+
+  .pic-4 {
+    bottom: 22%;
+    right: 30%;
+    width: clamp(3rem, 7vw, 5.5rem);
+    opacity: 0.7;
+  }
+
+  .pic-5 {
+    top: 36%;
+    right: 34%;
+    width: clamp(4rem, 10vw, 8rem);
+    opacity: 0.9;
+  }
+
+  /* On a phone the words fill the width, so every picture goes behind them, dimmer. */
+  @media (max-width: 40rem) {
+    .pic {
+      z-index: 0;
+      opacity: 0.5;
+    }
+  }
+</style>

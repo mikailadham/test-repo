@@ -1,0 +1,425 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import PopIn from '../../components/pop-in/PopIn';
+import PopToasts from '../../components/pop-in/PopToasts';
+import type { ToastMessage } from '../../components/pop-in/toasts';
+import { getCovers, getHero } from '../../data/demo-images';
+import { PROJECT_TITLES } from '../../data/demo-projects';
+
+const covers = await getCovers(480);
+const KINDS = ['Identity', 'Packaging', 'Website', 'Editorial', 'Type', 'Exhibition'];
+const cards = covers.map((c, i) => ({
+  ...c,
+  title: PROJECT_TITLES[i],
+  meta: `${KINDS[i % KINDS.length]} · 202${4 + (i % 3)}`,
+}));
+
+const chat: { from: 'them' | 'me'; text: string }[] = [
+  { from: 'them', text: 'Still on for the lake loop on Saturday?' },
+  { from: 'me', text: 'Yes! 8 am at the old bridge?' },
+  { from: 'them', text: 'Perfect. I’ll bring a spare tube this time.' },
+  { from: 'them', text: 'Forecast says sun until noon.' },
+  { from: 'me', text: 'Then breakfast at the boathouse after' },
+  { from: 'them', text: 'Deal. See you there' },
+];
+
+const messages: ToastMessage[] = [
+  { title: 'Backup finished', text: '1,204 photos are safe.', badge: '✓', color: '#2f9e6b' },
+  { title: 'Mira commented', text: '“Love the blue on this one.”', badge: 'M', color: '#d9480f' },
+  { title: 'Upload complete', text: 'Kiln Week is now live.', badge: '↑', color: '#3b6fd8' },
+  { title: 'Reminder', text: 'Studio crit at 3 pm in room 2.', badge: '!', color: '#a1408f' },
+  { title: 'Tomas joined', text: 'He can now edit Fieldnotes.', badge: 'T', color: '#8a6d1d' },
+  { title: 'Battery low', text: '10% left. Plug in soon.', badge: '%', color: '#5d5a54' },
+];
+const wallpaper = await getHero('mesh', 1200);
+const dunes = await getHero('dunes', 1200);
+
+// Simple glyphs, drawn here: no real app's icon.
+const dock = [
+  {
+    name: 'Photos',
+    c1: '#ffb347',
+    c2: '#ff5c39',
+    d: 'M4 17l4.5-5 3.5 3.5 2.5-2.5L20 17H4zM16 7.5a1.8 1.8 0 1 0 0 .01',
+  },
+  { name: 'Notes', c1: '#ffe27a', c2: '#f2b705', d: 'M6 7h12M6 11h12M6 15h8' },
+  {
+    name: 'Music',
+    c1: '#ff7aa8',
+    c2: '#d6336c',
+    d: 'M10 17.5V6l8-1.5V15M10 17.5a2 2 0 1 1-2-2 2 2 0 0 1 2 2zM18 15a2 2 0 1 1-2-2 2 2 0 0 1 2 2z',
+  },
+  {
+    name: 'Maps',
+    c1: '#8ce99a',
+    c2: '#2f9e44',
+    d: 'M12 20s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  },
+  { name: 'Mail', c1: '#74c0fc', c2: '#1c7ed6', d: 'M4 7h16v10H4zM4 7l8 6 8-6' },
+  {
+    name: 'Weather',
+    c1: '#91a7ff',
+    c2: '#4263eb',
+    d: 'M8 15h9a3 3 0 0 0 0-6 4.5 4.5 0 0 0-8.6 1.2A2.5 2.5 0 0 0 8 15zM6 6.5l1 1M10 4v1.5M3.5 10H5',
+  },
+  { name: 'Calendar', c1: '#f1f3f5', c2: '#ced4da', d: 'M5 7h14v12H5zM5 10.5h14M9 5v3M15 5v3', dark: true },
+  {
+    name: 'Camera',
+    c1: '#495057',
+    c2: '#212529',
+    d: 'M4 8h3l1.5-2h7L17 8h3v10H4zM12 15.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  },
+];
+---
+
+<Demo slug="pop-in">
+  <section class="block wrap">
+    <p class="label">
+      Cards · each pops in as it scrolls into view, in a wave from the origin (stagger 0.05 s, order "distance"). Pick
+      where they grow from: from a corner each card grows out of that corner; with Pointer, click or tap the grid and
+      they ripple out from there.
+    </p>
+    <PopIn
+      client:visible
+      stagger={0.05}
+      order="distance"
+      origins={['center', 'top-left', 'bottom-right', 'pointer']}
+      showReplay
+    >
+      <ul class="cards">
+        {cards.map((c) => (
+          <li class="card" data-pop>
+            <img src={c.src} alt={c.alt} width={c.width} height={c.height} loading="lazy" decoding="async" />
+            <p class="card-title">{c.title}</p>
+            <p class="card-meta label">{c.meta}</p>
+          </li>
+        ))}
+      </ul>
+    </PopIn>
+  </section>
+
+  <section class="block wrap">
+    <p class="label">
+      Chat · bubbles arrive one by one, each growing out of its own bottom corner (stagger 0.8 s, a stiffer spring with
+      less bounce, a slight tilt that straightens).
+    </p>
+    <PopIn client:visible stagger={0.8} stiffness={520} damping={24} rotate={-6} threshold={0.6} showReplay>
+      <div class="phone">
+        <p class="phone-head">
+          <span class="avatar" aria-hidden="true">
+            M
+          </span>{' '}
+          Mira
+        </p>
+        <ol class="chat" aria-label="Messages with Mira">
+          {chat.map((m) => (
+            <li class={`bubble ${m.from}`} data-pop data-pop-origin={m.from === 'me' ? 'bottom-right' : 'bottom-left'}>
+              <span class="visually-hidden">{m.from === 'me' ? 'You:' : 'Mira:'}</span> {m.text}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </PopIn>
+  </section>
+
+  <section class="block wrap">
+    <p class="label">
+      Toasts · on demand. Each one pops in at the corner and pops out again after five seconds (paused while you point
+      at or focus them). Older ones slide up on a spring to make room. Dismiss one with ×.
+    </p>
+    <PopToasts client:visible messages={messages} corner="bottom-right" timeout={5} max={3}>
+      <img
+        class="wallpaper"
+        src={wallpaper.src}
+        alt=""
+        width={wallpaper.width}
+        height={wallpaper.height}
+        loading="lazy"
+        decoding="async"
+      />
+      <p class="stage-time" aria-hidden="true">
+        09:41
+      </p>
+    </PopToasts>
+  </section>
+
+  <section class="block wrap">
+    <p class="label">
+      A dock · the icons pop up from the bottom, from the middle outward, on a bouncier spring (damping 10). Click or
+      tap one and it pops again.
+    </p>
+    <div class="desk">
+      <img
+        class="wallpaper"
+        src={dunes.src}
+        alt=""
+        width={dunes.width}
+        height={dunes.height}
+        loading="lazy"
+        decoding="async"
+      />
+      <PopIn
+        client:visible
+        origin="bottom"
+        order="distance"
+        stagger={0.07}
+        stiffness={300}
+        damping={10}
+        threshold={0.9}
+        repopOnClick
+        showReplay
+        className="dock-pop"
+      >
+        <ul class="dock" aria-label="Apps">
+          {dock.map((app) => (
+            <li data-pop class="dock-item">
+              <button
+                type="button"
+                class:list={['dock-icon', { dark: app.dark }]}
+                style={`--c1:${app.c1};--c2:${app.c2}`}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={app.d} />
+                </svg>
+                <span class="dock-tip">{app.name}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </PopIn>
+    </div>
+  </section>
+</Demo>
+
+<style>
+  .block {
+    padding-block: clamp(3rem, 7vw, 5rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .block > .label {
+    margin: 0 0 1.75rem;
+    max-width: 52rem;
+  }
+
+  /* ---- cards ---- */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    padding: 0.6rem 0.6rem 0.9rem;
+    border-radius: calc(var(--radius) + 4px);
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+  }
+
+  .card img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+
+  .card-title {
+    margin: 0.75rem 0.2rem 0.1rem;
+    font-size: 1rem;
+  }
+
+  .card-meta {
+    margin: 0 0.2rem;
+  }
+
+  @media (max-width: 760px) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* ---- chat ---- */
+  .phone {
+    max-width: 24rem;
+    margin-inline: auto;
+    padding: 1rem 1rem 1.5rem;
+    border-radius: 28px;
+    background: #f3f0e8;
+    color: #1a1917;
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+  }
+
+  .phone-head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 1rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid #ddd8cc;
+    font-weight: 600;
+  }
+
+  .avatar {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: #d9480f;
+    color: #fff;
+    font-size: 0.9rem;
+  }
+
+  .chat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .bubble {
+    max-width: 78%;
+    padding: 0.55rem 0.85rem;
+    border-radius: 18px;
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+
+  .bubble.them {
+    align-self: flex-start;
+    background: #e2ddd1;
+    border-bottom-left-radius: 6px;
+  }
+
+  .bubble.me {
+    align-self: flex-end;
+    background: #c2410c;
+    color: #fff;
+    border-bottom-right-radius: 6px;
+  }
+
+  .bubble.them + .bubble.me,
+  .bubble.me + .bubble.them {
+    margin-top: 0.45rem;
+  }
+
+  /* ---- toasts and dock stages ---- */
+  .wallpaper {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -1;
+  }
+
+  .block :global(.pt-stage) {
+    min-height: clamp(24rem, 50vw, 30rem);
+  }
+
+  .stage-time {
+    position: absolute;
+    top: 1.25rem;
+    left: 1.5rem;
+    margin: 0;
+    font-size: clamp(2.5rem, 7vw, 4.5rem);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 2px 20px rgba(0, 0, 0, 0.25);
+  }
+
+  .desk {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: clamp(20rem, 44vw, 28rem);
+    padding: 1rem;
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .desk :global(.dock-pop) {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .desk :global(.pi-controls) {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    margin: 0;
+  }
+
+  .dock {
+    display: flex;
+    gap: clamp(0.3rem, 1.2vw, 0.7rem);
+    margin: 0;
+    padding: clamp(0.35rem, 1vw, 0.6rem);
+    list-style: none;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .dock-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: clamp(1.85rem, 8.2vw, 3.6rem);
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 24%;
+    background: linear-gradient(160deg, var(--c1), var(--c2));
+    box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    color: #fff;
+  }
+
+  .dock-icon.dark {
+    color: #c92a2a;
+  }
+
+  .dock-icon svg {
+    width: 58%;
+    height: 58%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .dock-tip {
+    position: absolute;
+    bottom: calc(100% + 0.6rem);
+    left: 50%;
+    translate: -50% 0;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    background: rgba(20, 20, 18, 0.85);
+    color: #fff;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+
+  .dock-icon:hover .dock-tip,
+  .dock-icon:focus-visible .dock-tip {
+    opacity: 1;
+  }
+</style>

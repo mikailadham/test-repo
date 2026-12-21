@@ -93,7 +93,9 @@
     "changes": "cut 0s to 1.6s, mono, levelled, MP3",
     "usedIn": [
       "/skills/antialgorithm/05-train-times-app/with/",
-      "/skills/antialgorithm/05-train-times-app/without/"
+      "/skills/antialgorithm/05-train-times-app/without/",
+      "/laws/serial-position",
+      "/c/count-up"
     ],
     "bytes": 20107
   },

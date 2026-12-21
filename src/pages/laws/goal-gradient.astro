@@ -1,0 +1,13 @@
+---
+import Law from '../../layouts/Law.astro';
+import Challenge from '../../components/laws/goal-gradient/Challenge.astro';
+---
+
+<Law slug="goal-gradient">
+  <Fragment slot="breaks">
+    <Challenge side="breaks" />
+  </Fragment>
+  <Fragment slot="follows">
+    <Challenge side="follows" />
+  </Fragment>
+</Law>

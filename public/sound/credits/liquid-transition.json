@@ -1,0 +1,28 @@
+[
+  {
+    "file": "liquid-transition/drain.mp3",
+    "what": "water gurgling away down a drain",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 0s to 1.8s, mono, speed x0.8, levelled, MP3",
+    "usedIn": [
+      "/c/liquid-transition"
+    ],
+    "bytes": 27943
+  },
+  {
+    "file": "liquid-transition/pour.mp3",
+    "what": "a wash of water pouring in",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/liquid-transition"
+    ],
+    "bytes": 16031
+  }
+]

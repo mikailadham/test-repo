@@ -1,0 +1,13 @@
+---
+import Law from '../../layouts/Law.astro';
+import Address from '../../components/laws/tesler/Address.astro';
+---
+
+<Law slug="tesler">
+  <Fragment slot="breaks">
+    <Address side="breaks" />
+  </Fragment>
+  <Fragment slot="follows">
+    <Address side="follows" />
+  </Fragment>
+</Law>

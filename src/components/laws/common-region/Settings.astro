@@ -1,0 +1,211 @@
+---
+/**
+ * Law 9, common region: a podcast app's settings. Both sides are the same markup, eleven rows in three groups,
+ * with the same section headings and the same switches; only the regions differ. "breaks" is one long list on a
+ * plain background, every row and heading separated by the same hairline, as many settings screens ship.
+ * "follows" puts each group's rows on their own panel. Two rows are both called "New episodes" (one downloads
+ * them, one notifies you), so which region a row sits in decides what it does.
+ */
+import Screen from '../a/Screen.astro';
+import { appIcons } from '../a/icons';
+
+interface Props {
+  side: 'breaks' | 'follows';
+}
+
+const { side } = Astro.props;
+const id = (k: string) => `cr-${side}-${k}`;
+
+type Row =
+  | { key: string; label: string; kind: 'switch'; on: boolean }
+  | { key: string; label: string; kind: 'select'; options: string[]; value: string };
+const groups: { key: string; title: string; rows: Row[] }[] = [
+  {
+    key: 'play',
+    title: 'Playback',
+    rows: [
+      { key: 'fwd', label: 'Skip forward', kind: 'select', options: ['10 s', '15 s', '30 s', '45 s'], value: '30 s' },
+      { key: 'rew', label: 'Skip back', kind: 'select', options: ['10 s', '15 s', '30 s'], value: '15 s' },
+      { key: 'speed', label: 'Speed', kind: 'select', options: ['1×', '1.2×', '1.5×', '2×'], value: '1×' },
+      { key: 'cont', label: 'Play the next episode', kind: 'switch', on: true },
+    ],
+  },
+  {
+    key: 'dl',
+    title: 'Downloads',
+    rows: [
+      { key: 'dl-new', label: 'New episodes', kind: 'switch', on: true },
+      { key: 'dl-mobile', label: 'Use mobile data', kind: 'switch', on: false },
+      { key: 'dl-keep', label: 'Keep', kind: 'select', options: ['Latest 3', 'Latest 10', 'All'], value: 'Latest 3' },
+      { key: 'dl-delete', label: 'Delete after playing', kind: 'switch', on: true },
+    ],
+  },
+  {
+    key: 'note',
+    title: 'Notifications',
+    rows: [
+      { key: 'n-new', label: 'New episodes', kind: 'switch', on: true },
+      { key: 'n-weekly', label: 'Weekly picks', kind: 'switch', on: false },
+      { key: 'n-done', label: 'Download finished', kind: 'switch', on: true },
+    ],
+  },
+];
+---
+
+<Screen
+  law="common-region"
+  side={side}
+  task="Stop the notifications for new episodes."
+  app="Podcasts"
+  accent="#a8326e"
+  icon={appIcons.mic}
+>
+  <div class:list={['lwa-cr', side === 'breaks' ? 'lwa-cr--flat' : 'lwa-cr--panels']}>
+    <h3 class="la-h lwa-cr-title">Settings</h3>
+    {groups.map((g) => (
+      <section class="lwa-cr-group" aria-labelledby={id(g.key)}>
+        <h4 class="lwa-cr-gh" id={id(g.key)}>
+          {g.title}
+        </h4>
+        <ul class="lwa-cr-rows">
+          {g.rows.map((r) => (
+            <li class="lwa-cr-row">
+              <label class="lwa-cr-l" for={id(r.key)}>
+                {r.label}
+              </label>
+              {r.kind === 'switch' ? (
+                <input type="checkbox" role="switch" class="la-switch" id={id(r.key)} name={r.key} checked={r.on} />
+              ) : (
+                <select class="lwa-cr-sel" id={id(r.key)} name={r.key}>
+                  {r.options.map((o) => (
+                    <option selected={o === r.value}>{o}</option>
+                  ))}
+                </select>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Screen>
+
+<script>
+  import { screens } from '../a/screen';
+
+  screens('common-region', (ctx) => {
+    const notify = ctx.$<HTMLInputElement>('[name="n-new"]');
+    const download = ctx.$<HTMLInputElement>('[name="dl-new"]');
+    ctx.on(ctx.app, 'change', (event) => {
+      const t = event.target as HTMLInputElement;
+      if (t.getAttribute('role') === 'switch') {
+        const group = t.closest('section')?.querySelector('h4')?.textContent?.trim();
+        ctx.say(`${group}: ${t.labels?.[0]?.textContent?.trim()} ${t.checked ? 'on' : 'off'}`);
+      }
+      if (!notify.checked && !ctx.isDone()) {
+        ctx.complete(download.checked ? undefined : 'and new episodes stopped downloading too');
+      }
+    });
+  });
+</script>
+
+<style is:global>
+  .lwa-cr {
+    padding: 18px 16px 20px;
+  }
+
+  .lwa-cr-title {
+    margin-bottom: 12px;
+  }
+
+  .lwa-cr-group {
+    margin: 0;
+  }
+
+  .lwa-cr-gh {
+    margin: 0;
+    color: var(--la-muted);
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .lwa-cr-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lwa-cr-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 46px;
+  }
+
+  .lwa-cr-l {
+    flex: 1;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .lwa-cr-sel {
+    appearance: none;
+    min-height: 32px;
+    padding: 0 26px 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--la-soft)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23625e56' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")
+      no-repeat right 9px center / 10px 7px;
+    color: var(--la-ink);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  /* breaks: one list, one background, the same hairline under every row and every heading. */
+  .lwa-cr--flat .lwa-cr-gh {
+    display: flex;
+    align-items: flex-end;
+    min-height: 46px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--la-line);
+  }
+
+  .lwa-cr--flat .lwa-cr-row {
+    border-bottom: 1px solid var(--la-line);
+  }
+
+  /* follows: each group on its own panel. */
+  .lwa-cr--panels {
+    display: grid;
+    gap: 18px;
+    background: var(--la-soft);
+  }
+
+  .lwa-cr--panels .lwa-cr-title {
+    margin-bottom: -4px;
+  }
+
+  .lwa-cr--panels .lwa-cr-gh {
+    margin: 0 0 7px 4px;
+  }
+
+  .lwa-cr--panels .lwa-cr-rows {
+    padding: 0 14px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgba(29, 28, 26, 0.05);
+  }
+
+  .lwa-cr--panels .lwa-cr-row + .lwa-cr-row {
+    border-top: 1px solid var(--la-line);
+  }
+
+  .lwa-cr--panels .lwa-cr-sel {
+    background-color: #f6f4ef;
+  }
+</style>

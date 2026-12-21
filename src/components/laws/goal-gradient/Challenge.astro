@@ -1,0 +1,417 @@
+---
+/**
+ * Law 10, goal gradient: a reading app's winter challenge (six books by the end of February). Same books, same
+ * logging, same numbers on both sides. "breaks" counts only books finished after you join, so it starts at
+ * "Books read: 0" with nothing to show how far is left. "follows" counts the book you already finished this
+ * winter (honestly: it's inside the challenge's dates), shows six stops to a finish flag, and says how many
+ * pages are left to the next stop, which shrinks as you log.
+ */
+import Screen from '../a/Screen.astro';
+import { appIcons } from '../a/icons';
+
+interface Props {
+  side: 'breaks' | 'follows';
+}
+
+const { side } = Astro.props;
+const id = (k: string) => `gg-${side}-${k}`;
+const follows = side === 'follows';
+---
+
+<Screen
+  law="goal-gradient"
+  side={side}
+  task="Log tonight’s reading: you read to the end of your book."
+  app="Reading"
+  accent="#6b3fa0"
+  icon={appIcons.book}
+>
+  <div class:list={['lwa-gg la-main', `lwa-gg--${side}`]}>
+    <section class="lwa-gg-card" aria-labelledby={id('ch')}>
+      <p class="la-kicker">1 Dec – 28 Feb</p>
+      <h3 class="la-h" id={id('ch')}>
+        Winter reading challenge
+      </h3>
+      <p class="la-sub">Read six books before spring.</p>
+      {follows ? (
+        <>
+          <p class="lwa-gg-big" data-books>
+            <b>1</b> of 6 books
+          </p>
+          <ol class="lwa-gg-track" data-track aria-label="Your six books">
+            {Array.from({ length: 6 }, (_, i) => (
+              <li
+                class:list={['lwa-gg-stop', i === 0 && 'is-done', i === 1 && 'is-now']}
+                style={i === 1 ? '--p:0.75' : undefined}
+              >
+                <span class="la-sr">
+                  {i === 0 ? 'Book 1: finished' : i === 1 ? 'Book 2: reading' : `Book ${i + 1}`}
+                </span>
+              </li>
+            ))}
+            <li class="lwa-gg-flag" aria-hidden="true">
+              <svg viewBox="0 0 16 16">
+                <path d="M3.5 14.5V2M3.5 2.5h8.5l-2 3 2 3H3.5" />
+              </svg>
+            </li>
+          </ol>
+          <p class="lwa-gg-next" data-next>
+            <span data-left>60 pages</span> to the next stop.{' '}
+            <span class="lwa-gg-counts">The Salt Road counts: you finished it on 3 December.</span>
+          </p>
+        </>
+      ) : (
+        <>
+          <p class="lwa-gg-big" data-books>
+            Books read: <b>0</b>
+          </p>
+          <p class="lwa-gg-next lwa-gg-next--plain">Books you finish from today count towards the challenge.</p>
+        </>
+      )}
+    </section>
+
+    <section class="lwa-gg-reading" aria-labelledby={id('now')}>
+      <h4 class="lwa-gg-h" id={id('now')}>
+        Reading now
+      </h4>
+      <div class="lwa-gg-book">
+        <span class="lwa-gg-cover" data-cover aria-hidden="true"></span>
+        <div class="lwa-gg-book-t">
+          <b data-title>The Glass Orchard</b>
+          <small data-author>Ines Marlow</small>
+          <span class="lwa-gg-page" data-page>
+            Page 180 of 240
+          </span>
+          <span class="lwa-gg-pbar" aria-hidden="true">
+            <span data-pbar style="transform: scaleX(0.75)"></span>
+          </span>
+        </div>
+      </div>
+      <form class="lwa-gg-log" data-log novalidate>
+        <label class="la-label" for={id('pages')}>
+          Pages read tonight
+        </label>
+        <div class="lwa-gg-logrow">
+          <input
+            class="la-input"
+            id={id('pages')}
+            name="pages"
+            type="number"
+            min="1"
+            max="999"
+            inputmode="numeric"
+            placeholder="20"
+          />
+          <button class="la-btn" type="submit">
+            Log
+          </button>
+        </div>
+        <div class="lwa-gg-quick" role="group" aria-label="Quick add">
+          <button type="button" class="la-btn la-btn--soft la-btn--small" data-act="quick" data-n="10">
+            +10
+          </button>
+          <button type="button" class="la-btn la-btn--soft la-btn--small" data-act="quick" data-n="20">
+            +20
+          </button>
+          <button type="button" class="la-btn la-btn--soft la-btn--small" data-act="quick" data-n="30">
+            +30
+          </button>
+        </div>
+        <p class="la-err" data-err="pages" hidden></p>
+        <p class="lwa-gg-msg" data-msg aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="lwa-gg-shelf" aria-labelledby={id('shelf')}>
+      <h4 class="lwa-gg-h" id={id('shelf')}>
+        Finished this winter
+      </h4>
+      <ul data-finished>
+        <li>
+          <b>The Salt Road</b> <small>3 Dec</small>
+        </li>
+      </ul>
+    </section>
+  </div>
+</Screen>
+
+<script>
+  import { screens } from '../a/screen';
+
+  const shelf = [
+    { title: 'The Glass Orchard', author: 'Ines Marlow', pages: 240, at: 180, a: '#6b3fa0', b: '#e0b8f2' },
+    { title: 'Winter Light', author: 'Oskar Dunne', pages: 180, at: 0, a: '#2f6f9f', b: '#bfe0ef' },
+    { title: 'A Map of Small Rivers', author: 'Rhea Calder', pages: 310, at: 0, a: '#3b7a3a', b: '#cfe6b8' },
+  ];
+  const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+  screens('goal-gradient', (ctx) => {
+    const books = shelf.map((b) => ({ ...b }));
+    let current = 0;
+    // breaks counts from zero; follows counts The Salt Road, finished inside the challenge's dates.
+    let finished = ctx.side === 'follows' ? 1 : 0;
+    const follows = ctx.side === 'follows';
+    const input = ctx.$<HTMLInputElement>('[name="pages"]');
+    const msg = ctx.$('[data-msg]');
+
+    const draw = () => {
+      const b = books[current];
+      ctx.$('[data-title]').textContent = b.title;
+      ctx.$('[data-author]').textContent = b.author;
+      ctx.$('[data-page]').textContent = `Page ${b.at} of ${b.pages}`;
+      ctx.$('[data-pbar]').style.transform = `scaleX(${b.at / b.pages})`;
+      ctx.$('[data-cover]').style.cssText = `--a:${b.a};--b:${b.b}`;
+      if (follows) {
+        ctx.$('[data-books] b').textContent = String(finished);
+        ctx.$$('.lwa-gg-stop').forEach((stop, i) => {
+          stop.classList.toggle('is-done', i < finished);
+          stop.classList.toggle('is-now', i === finished);
+          stop.style.setProperty('--p', i === finished ? String(b.at / b.pages) : i < finished ? '1' : '0');
+          stop.querySelector('.la-sr')!.textContent =
+            `Book ${i + 1}: ${i < finished ? 'finished' : i === finished ? 'reading' : 'to come'}`;
+        });
+        const left = b.pages - b.at;
+        ctx.$('[data-left]').textContent = plural(left, 'page');
+      } else {
+        ctx.$('[data-books] b').textContent = String(finished);
+      }
+    };
+
+    const log = (n: number) => {
+      if (!Number.isFinite(n) || n < 1) {
+        const err = ctx.$('[data-err="pages"]');
+        err.textContent = 'Enter how many pages you read.';
+        err.hidden = false;
+        input.setAttribute('aria-invalid', 'true');
+        ctx.sfx.error();
+        input.focus();
+        return;
+      }
+      const b = books[current];
+      const before = b.at;
+      b.at = Math.min(b.pages, b.at + Math.round(n));
+      const read = b.at - before;
+      input.value = '';
+      ctx.sfx.page();
+      if (b.at >= b.pages) {
+        finished++;
+        const li = document.createElement('li');
+        li.innerHTML = '<b></b> <small>Tonight</small>';
+        li.querySelector('b')!.textContent = b.title;
+        ctx.$('[data-finished]').prepend(li);
+        ctx.later(() => ctx.sfx.bookClose(), 160);
+        msg.textContent = follows
+          ? `Finished ${b.title}. ${finished} of 6: ${plural(6 - finished, 'book')} to go.`
+          : `Finished ${b.title}. Books read: ${finished}.`;
+        current = Math.min(current + 1, books.length - 1);
+        draw();
+        ctx.complete(follows ? `${finished} of 6 books` : `books read: ${finished}`);
+        return;
+      }
+      const left = b.pages - b.at;
+      msg.textContent = follows
+        ? `${read} pages closer: ${plural(left, 'page')} to the next stop.`
+        : `Logged ${plural(read, 'page')}.`;
+      draw();
+    };
+
+    ctx.on(ctx.$('[data-log]'), 'submit', (event) => {
+      event.preventDefault();
+      log(Number(input.value));
+    });
+    ctx.act({ quick: (el) => log(Number(el.dataset.n)) });
+    draw();
+  });
+</script>
+
+<style is:global>
+  .lwa-gg {
+    display: grid;
+    gap: 18px;
+  }
+
+  .lwa-gg-card {
+    display: grid;
+    gap: 2px;
+    padding: 16px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--la-accent) 8%, #fff);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--la-accent) 16%, transparent);
+  }
+
+  .lwa-gg-big {
+    margin: 10px 0 2px;
+    font-size: 15px;
+  }
+
+  .lwa-gg-big b {
+    font-size: 30px;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lwa-gg-next {
+    margin: 4px 0 0;
+    color: var(--la-muted);
+    font-size: 13.5px;
+  }
+
+  .lwa-gg-next [data-left] {
+    color: var(--la-ink);
+    font-weight: 650;
+  }
+
+  .lwa-gg-counts {
+    display: block;
+    margin-top: 2px;
+    font-size: 12.5px;
+  }
+
+  .lwa-gg-track {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 10px 0 6px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lwa-gg-stop {
+    --p: 0;
+    position: relative;
+    flex: 1;
+    height: 10px;
+    overflow: hidden;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--la-accent) 16%, #fff);
+  }
+
+  .lwa-gg-stop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--la-accent);
+    transform: scaleX(var(--p));
+    transform-origin: left;
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .lwa-gg-stop.is-done::after {
+    transform: scaleX(1);
+  }
+
+  .lwa-gg-stop.is-now {
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 0 3.5px var(--la-accent);
+  }
+
+  .lwa-gg-flag svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--la-ink);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .lwa-gg-h {
+    margin: 0 0 10px;
+    color: var(--la-muted);
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .lwa-gg-book {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .lwa-gg-cover {
+    flex: none;
+    width: 46px;
+    height: 66px;
+    border-radius: 3px 6px 6px 3px;
+    background:
+      linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0 3px, transparent 3px),
+      radial-gradient(circle at 70% 30%, var(--b, #e0b8f2) 0 22%, transparent 23%), var(--a, #6b3fa0);
+    box-shadow: 0 3px 8px -3px rgba(0, 0, 0, 0.4);
+  }
+
+  .lwa-gg-book-t {
+    display: grid;
+    flex: 1;
+    gap: 1px;
+  }
+
+  .lwa-gg-book-t small {
+    color: var(--la-muted);
+    font-size: 13px;
+  }
+
+  .lwa-gg-page {
+    margin-top: 4px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lwa-gg-pbar {
+    display: block;
+    height: 4px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--la-soft);
+  }
+
+  .lwa-gg-pbar span {
+    display: block;
+    height: 100%;
+    background: #8a857b;
+    transform-origin: left;
+    transition: transform 0.4s ease-out;
+  }
+
+  .lwa-gg-log {
+    display: grid;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .lwa-gg-logrow {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+
+  .lwa-gg-quick {
+    display: flex;
+    gap: 6px;
+  }
+
+  .lwa-gg-msg {
+    min-height: 1.4em;
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 550;
+  }
+
+  .lwa-gg-shelf ul {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+  }
+
+  .lwa-gg-shelf small {
+    margin-left: 6px;
+    color: var(--la-muted);
+  }
+</style>

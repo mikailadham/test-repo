@@ -1,0 +1,169 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import Overshoot from '../../components/overshoot/Overshoot';
+
+const toggles = [
+  { label: 'Do not disturb', note: 'Silence alerts until 7 am' },
+  { label: 'Dark mode', note: 'Easier on the eyes at night', on: true },
+  { label: 'Download photos', note: 'Only on Wi-Fi' },
+];
+
+const tabs = [
+  { label: 'Overview', title: 'Lake loop', text: '42 km, mostly flat, one short climb after the old bridge.' },
+  {
+    label: 'Route',
+    title: 'Turn by turn',
+    text: 'Bridge, boathouse, the long straight by the reeds, back through the park.',
+  },
+  { label: 'Weather', title: 'Saturday', text: 'Sun until noon, a light breeze from the west, 18°.' },
+  { label: 'Riders', title: 'Four going', text: 'Mira, Tomas, Ana and you. Mira brings the spare tube.' },
+];
+
+const menu = ['Reading now', 'Want to read', 'Finished', 'Notes', 'Settings'];
+const rows = [
+  { title: 'The Salt Road', meta: 'Chapter 9 of 22', progress: 41 },
+  { title: 'Small Rooms', meta: 'Chapter 3 of 12', progress: 25 },
+  { title: 'A Year of Rivers', meta: 'Chapter 18 of 20', progress: 90 },
+  { title: 'Night Ferry', meta: 'Not started', progress: 2 },
+];
+
+const cards = [
+  { title: 'Bouncy', note: 'stiffness 180 · damping 8', stiffness: 180, damping: 8, color: '#ffb347' },
+  { title: 'Springy', note: 'stiffness 320 · damping 18', stiffness: 320, damping: 18, color: '#8ce99a' },
+  { title: 'No overshoot', note: 'stiffness 320 · damping 36', stiffness: 320, damping: 36, color: '#91a7ff' },
+];
+---
+
+<Demo slug="overshoot">
+  <section class="block wrap">
+    <p class="label">
+      Feel the spring · the curve is where something is over time on its way to 1. The solid line goes past and springs
+      back; the dotted one is the same stiffness critically damped, the fastest it can go without going past. Move the
+      sliders (it plays when you let go) and watch the two balls race.
+    </p>
+    <div class="lab">
+      <Overshoot client:visible kind="graph" name="lab" stiffness={180} damping={9} />
+    </div>
+  </section>
+
+  <section class="block wrap">
+    <p class="label">
+      Switches and tabs · the knob runs past the end and springs back, squashing while it's fast (stiffness 520, damping
+      20). The underline's leading edge springs ahead and the trailing edge follows on a softer spring, so it stretches,
+      overshoots and settles. Arrow keys move between tabs.
+    </p>
+    <div class="pair">
+      <div class="screen">
+        <p class="screen-title">Settings</p>
+        <Overshoot
+          client:visible
+          kind="toggle"
+          name="settings"
+          label="Settings"
+          toggles={toggles}
+          stiffness={520}
+          damping={20}
+        />
+      </div>
+      <div class="screen">
+        <p class="screen-title">Saturday ride</p>
+        <Overshoot
+          client:visible
+          kind="tabs"
+          name="ride"
+          label="Ride details"
+          tabs={tabs}
+          stiffness={420}
+          damping={21}
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap">
+    <p class="label">
+      A drawer · the menu slides in a little past its resting place and settles back, and its items follow one by one,
+      each with its own small overshoot (a gentler spring: stiffness 260, damping 19). Escape, the scrim or × closes it.
+    </p>
+    <Overshoot
+      client:visible
+      kind="drawer"
+      name="shelf"
+      app="Shelf"
+      menu={menu}
+      rows={rows}
+      stiffness={260}
+      damping={19}
+      className="phone"
+    />
+  </section>
+
+  <section class="block wrap">
+    <p class="label">
+      Drag and let go · each card springs back to its spot, past it and back, with the speed you threw it at. Three
+      springs side by side: bouncy, springy, and critically damped (no overshoot). Tab to one and press an arrow key to
+      throw it.
+    </p>
+    <Overshoot client:visible kind="drag" name="cards" cards={cards} className="throw" />
+  </section>
+</Demo>
+
+<style>
+  .block {
+    padding-block: clamp(3rem, 7vw, 5rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .block > .label {
+    margin: 0 0 2rem;
+    max-width: 52rem;
+  }
+
+  .lab {
+    max-width: 56rem;
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--bg-raised);
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: clamp(1rem, 3vw, 2rem);
+    max-width: 60rem;
+  }
+
+  .screen {
+    padding: 1.25rem 1.5rem 1.5rem;
+    border-radius: 22px;
+    background: #efebe3;
+    color: #1a1917;
+  }
+
+  .screen-title {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-serif);
+    font-size: 2rem;
+    line-height: 1.1;
+  }
+
+  .screen :global(.os) {
+    --os-accent: #d9480f;
+  }
+
+  .block :global(.phone) {
+    max-width: 23rem;
+    height: 36rem;
+    margin-inline: auto;
+    border-radius: 32px;
+    background: #f3f0e8;
+    color: #1a1917;
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+    --os-accent: #d9480f;
+  }
+
+  .block :global(.throw) {
+    max-width: 52rem;
+  }
+</style>

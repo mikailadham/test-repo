@@ -8,7 +8,9 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "mono, levelled, MP3",
     "usedIn": [
-      "/skills/anima/01-caffeine-adenosine/"
+      "/skills/anima/01-caffeine-adenosine/",
+      "/c/pixel-animals",
+      "/c/follow-eyes"
     ],
     "bytes": 3179
   },
@@ -127,7 +129,8 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "mono, levelled, MP3",
     "usedIn": [
-      "/skills/anima/02-dengue-entry/"
+      "/skills/anima/02-dengue-entry/",
+      "/c/pixel-animals"
     ],
     "bytes": 1298
   },
@@ -141,7 +144,8 @@
     "changes": "mono, levelled, MP3",
     "usedIn": [
       "/skills/anima/01-caffeine-adenosine/",
-      "/skills/anima/03-chilli-heat/"
+      "/skills/anima/03-chilli-heat/",
+      "/c/follow-eyes"
     ],
     "bytes": 985
   }

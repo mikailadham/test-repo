@@ -21,7 +21,8 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "cut 0.3s to 5.3s, looped with a 0.8s crossfade, mono, levelled, MP3",
     "usedIn": [
-      "/tools/vanta"
+      "/tools/vanta",
+      "/c/pixel-animals"
     ],
     "bytes": 60858
   },
@@ -34,7 +35,8 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
     "changes": "cut 0s to 7s, looped with a 1s crossfade, mono, levelled, MP3",
     "usedIn": [
-      "/tools/vanta"
+      "/tools/vanta",
+      "/c/galaxy-hover-reveal"
     ],
     "bytes": 84681
   },
@@ -73,7 +75,10 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
     "changes": "reversed, slowed to 0.6x, mono, filtered, levelled, MP3",
     "usedIn": [
-      "/tools/gsap"
+      "/tools/gsap",
+      "/laws/peak-end",
+      "/c/light-sweep",
+      "/c/galaxy-hover-reveal"
     ],
     "bytes": 15091
   },
@@ -151,7 +156,8 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "cut 0s to 1.9s, mono, speed x0.85, levelled, MP3",
     "usedIn": [
-      "/tools/lenis"
+      "/tools/lenis",
+      "/c/galaxy-hover-reveal"
     ],
     "bytes": 27630
   }

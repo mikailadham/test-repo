@@ -1,0 +1,399 @@
+---
+/**
+ * Law 1, aesthetic-usability: a bird-logging app's two-step sign-up. Both sides have the same fields, steps,
+ * checks and messages. "breaks" is the form as the browser draws it with no design pass: default controls and
+ * fonts, labels sometimes beside and sometimes above their fields, uneven gaps, four text sizes. "follows" is
+ * the same form with one spacing scale, one type scale, aligned fields and calm colour.
+ */
+import Screen from '../a/Screen.astro';
+import { appIcons } from '../a/icons';
+
+interface Props {
+  side: 'breaks' | 'follows';
+}
+
+const { side } = Astro.props;
+const id = (k: string) => `au-${side}-${k}`;
+const task = 'Sign up, with any name and email.';
+---
+
+<Screen
+  law="aesthetic-usability"
+  side={side}
+  task={task}
+  app="Bird log"
+  accent="#2e6b4f"
+  icon={appIcons.bird}
+  raw={side === 'breaks'}
+>
+  {side === 'breaks' ? (
+    <form class="lwa-aur" data-form novalidate>
+      <div data-step="1">
+        <small>Step 1 of 2</small>
+        <h3 tabindex="-1">Create your account</h3>
+        <p class="lwa-aur-intro">Log every bird you see, and share your lists.</p>
+        <p>
+          <label for={id('name')}>Name</label> <input id={id('name')} name="name" autocomplete="off" />
+          <br />
+          <span class="lwa-aur-err" data-err="name" hidden />
+        </p>
+        <label for={id('email')}>Email</label>
+        <br />
+        <input id={id('email')} name="email" type="email" size="30" autocomplete="off" />
+        <span class="lwa-aur-err" data-err="email" hidden />
+        <br />
+        <br />
+        <label for={id('password')}>Password</label>
+        <input id={id('password')} name="password" type="password" autocomplete="new-password" />
+        <br />
+        <small class="lwa-aur-tiny">8 or more characters</small>
+        <span class="lwa-aur-err" data-err="password" hidden />
+        <div class="lwa-aur-show">
+          <input type="checkbox" id={id('show')} data-show />
+          <label for={id('show')}>Show password</label>
+        </div>
+        <button type="submit">Continue</button>
+      </div>
+      <div data-step="2" hidden>
+        <small>Step 2 of 2</small>
+        <h3 tabindex="-1">Your birding</h3>
+        <label for={id('patch')}>Where do you watch birds most?</label>
+        <input id={id('patch')} name="patch" placeholder="Fenby Marsh" autocomplete="off" />
+        <br />
+        <small class="lwa-aur-tiny">A town, park or reserve.</small>
+        <span class="lwa-aur-err" data-err="patch" hidden />
+        <fieldset>
+          <legend>How long have you been birding?</legend>
+          <input type="radio" name="years" id={id('y1')} value="new" checked />
+          <label for={id('y1')}>Just starting</label>
+          <br />
+          <input type="radio" name="years" id={id('y2')} value="few" />
+          <label for={id('y2')}>A few years</label>
+          <br />
+          <input type="radio" name="years" id={id('y3')} value="many" />
+          <label for={id('y3')}>Many years</label>
+        </fieldset>
+        <p class="lwa-aur-email">
+          <input type="checkbox" id={id('weekly')} name="weekly" />
+          <label for={id('weekly')}>Email me the week’s sightings near me</label>
+        </p>
+        <button type="button" data-act="back">
+          Back
+        </button>
+        <button type="submit">Create account</button>
+      </div>
+      <div data-step="3" hidden>
+        <h3 tabindex="-1" data-welcome>
+          Welcome
+        </h3>
+        <p>
+          Your account is ready. Your first list, <b data-patch-out>Fenby Marsh</b>, is waiting for its first bird.
+        </p>
+      </div>
+    </form>
+  ) : (
+    <form class="lwa-au la-main" data-form novalidate>
+      <div class="lwa-au-step" data-step="1">
+        <p class="la-kicker">Step 1 of 2</p>
+        <h3 class="la-h" tabindex="-1">
+          Create your account
+        </h3>
+        <p class="la-sub">Log every bird you see, and share your lists.</p>
+        <div class="lwa-au-fields">
+          <div class="la-field">
+            <label class="la-label" for={id('name')}>
+              Name
+            </label>
+            <input class="la-input" id={id('name')} name="name" autocomplete="off" />
+            <p class="la-err" data-err="name" hidden />
+          </div>
+          <div class="la-field">
+            <label class="la-label" for={id('email')}>
+              Email
+            </label>
+            <input class="la-input" id={id('email')} name="email" type="email" autocomplete="off" />
+            <p class="la-err" data-err="email" hidden />
+          </div>
+          <div class="la-field">
+            <label class="la-label" for={id('password')}>
+              Password
+            </label>
+            <input
+              class="la-input"
+              id={id('password')}
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              aria-describedby={id('pw-hint')}
+            />
+            <p class="la-hint" id={id('pw-hint')}>
+              8 or more characters
+            </p>
+            <p class="la-err" data-err="password" hidden />
+            <label class="lwa-au-check">
+              <input type="checkbox" data-show />
+              <span>Show password</span>
+            </label>
+          </div>
+        </div>
+        <button class="la-btn la-btn--block" type="submit">
+          Continue
+        </button>
+      </div>
+      <div class="lwa-au-step" data-step="2" hidden>
+        <p class="la-kicker">Step 2 of 2</p>
+        <h3 class="la-h" tabindex="-1">
+          Your birding
+        </h3>
+        <div class="lwa-au-fields">
+          <div class="la-field">
+            <label class="la-label" for={id('patch')}>
+              Where do you watch birds most?
+            </label>
+            <input
+              class="la-input"
+              id={id('patch')}
+              name="patch"
+              placeholder="Fenby Marsh"
+              autocomplete="off"
+              aria-describedby={id('patch-hint')}
+            />
+            <p class="la-hint" id={id('patch-hint')}>
+              A town, park or reserve.
+            </p>
+            <p class="la-err" data-err="patch" hidden />
+          </div>
+          <fieldset class="lwa-au-radios">
+            <legend class="la-label">How long have you been birding?</legend>
+            <label class="lwa-au-radio">
+              <input type="radio" name="years" value="new" checked />
+              <span>Just starting</span>
+            </label>
+            <label class="lwa-au-radio">
+              <input type="radio" name="years" value="few" />
+              <span>A few years</span>
+            </label>
+            <label class="lwa-au-radio">
+              <input type="radio" name="years" value="many" />
+              <span>Many years</span>
+            </label>
+          </fieldset>
+          <label class="lwa-au-check">
+            <input type="checkbox" name="weekly" />
+            <span>Email me the week’s sightings near me</span>
+          </label>
+        </div>
+        <div class="lwa-au-row">
+          <button class="la-btn la-btn--ghost" type="button" data-act="back">
+            Back
+          </button>
+          <button class="la-btn" type="submit">
+            Create account
+          </button>
+        </div>
+      </div>
+      <div class="lwa-au-step lwa-au-done" data-step="3" hidden>
+        <span class="lwa-au-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d={appIcons.bird} />
+          </svg>
+        </span>
+        <h3 class="la-h" tabindex="-1" data-welcome>
+          Welcome
+        </h3>
+        <p class="la-sub">
+          Your account is ready. Your first list, <b data-patch-out>Fenby Marsh</b>, is waiting for its first bird.
+        </p>
+      </div>
+    </form>
+  )}
+</Screen>
+
+<script>
+  import { fieldError, screens } from '../a/screen';
+
+  screens('aesthetic-usability', (ctx) => {
+    const form = ctx.$<HTMLFormElement>('[data-form]');
+    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+    let step = 1;
+
+    const show = (n: number) => {
+      step = n;
+      ctx.$$('[data-step]').forEach((el) => (el.hidden = el.dataset.step !== String(n)));
+      ctx.$(`[data-step="${n}"] h3`).focus();
+    };
+
+    const check = (rules: [string, boolean, string][]) => {
+      let first: HTMLInputElement | null = null;
+      for (const [name, ok, message] of rules) {
+        fieldError(ctx, name, ok ? '' : message);
+        if (!ok && !first) first = field(name);
+      }
+      if (first) {
+        ctx.sfx.error();
+        first.focus();
+        ctx.say('Please fix the fields marked with an error.');
+        return false;
+      }
+      return true;
+    };
+
+    ctx.on(form, 'submit', (event) => {
+      event.preventDefault();
+      if (step === 1) {
+        const ok = check([
+          ['name', field('name').value.trim() !== '', 'Enter your name.'],
+          [
+            'email',
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field('email').value.trim()),
+            'Enter an email like sam@mail.com.',
+          ],
+          ['password', field('password').value.length >= 8, 'Use 8 or more characters.'],
+        ]);
+        if (!ok) return;
+        ctx.sfx.page();
+        show(2);
+      } else if (step === 2) {
+        if (!check([['patch', field('patch').value.trim() !== '', 'Enter a place, even a rough one.']])) return;
+        const name = field('name').value.trim().split(/\s+/)[0];
+        ctx.$('[data-welcome]').textContent = `Welcome, ${name}`;
+        ctx.$('[data-patch-out]').textContent = field('patch').value.trim();
+        show(3);
+        ctx.complete();
+      }
+    });
+
+    ctx.on(form, 'change', (event) => {
+      const t = event.target as HTMLInputElement;
+      if (t.matches('[data-show]')) field('password').type = t.checked ? 'text' : 'password';
+    });
+
+    ctx.act({
+      back: () => {
+        ctx.sfx.page();
+        show(1);
+      },
+    });
+  });
+</script>
+
+<style is:global>
+  /* Browser defaults, as shipped: only the gaps someone nudged by hand. */
+  .lwa-aur {
+    padding: 10px 14px 22px 9px;
+  }
+
+  .lwa-aur h3 {
+    margin: 4px 0 6px;
+  }
+
+  .lwa-aur-intro {
+    margin: 0 0 18px;
+    font-size: 14px;
+  }
+
+  .lwa-aur p {
+    margin-top: 0;
+  }
+
+  .lwa-aur-tiny {
+    font-size: 11px;
+  }
+
+  .lwa-aur-err {
+    color: red;
+    font-size: 12px;
+  }
+
+  .lwa-aur-show {
+    margin: 9px 0 26px 2px;
+  }
+
+  .lwa-aur fieldset {
+    margin: 14px 0 6px;
+  }
+
+  .lwa-aur-email {
+    margin: 4px 0 30px;
+    font-size: 13px;
+  }
+
+  /* The designed version: 4 / 8 / 16 / 24 spacing, three text sizes, one radius. */
+  .lwa-au-step {
+    display: grid;
+  }
+
+  .lwa-au-step .la-h {
+    margin-bottom: 4px;
+  }
+
+  .lwa-au-fields {
+    display: grid;
+    gap: 16px;
+    margin: 20px 0 24px;
+  }
+
+  .lwa-au-check,
+  .lwa-au-radio {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .lwa-au-check input,
+  .lwa-au-radio input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--la-accent);
+  }
+
+  .lwa-au-radios {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .lwa-au-radios legend {
+    margin-bottom: 6px;
+    padding: 0;
+  }
+
+  .lwa-au-row {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 8px;
+  }
+
+  .lwa-au-done {
+    justify-items: start;
+    gap: 6px;
+    padding: 24px 0 8px;
+  }
+
+  .lwa-au-badge {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 8px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--la-accent) 14%, #fff);
+  }
+
+  .lwa-au-badge svg {
+    width: 28px;
+    height: 28px;
+    fill: var(--la-accent);
+  }
+
+  .lwa-au h3:focus,
+  .lwa-aur h3:focus {
+    outline: none;
+  }
+</style>

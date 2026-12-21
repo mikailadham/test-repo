@@ -181,7 +181,8 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "mono, levelled, MP3",
     "usedIn": [
-      "/skills/tinycharts/02-ceiling-fan-regulator/"
+      "/skills/tinycharts/02-ceiling-fan-regulator/",
+      "/c/burst"
     ],
     "bytes": 10076
   },
@@ -259,7 +260,23 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "mono, levelled, MP3",
     "usedIn": [
-      "/skills/tinycharts/05-live-demo-lifecycle/"
+      "/skills/tinycharts/05-live-demo-lifecycle/",
+      "/laws/recognition-over-recall",
+      "/laws/occams-razor",
+      "/laws/parkinsons-law",
+      "/laws/active-user",
+      "/laws/cognitive-load",
+      "/laws/peak-end",
+      "/laws/aesthetic-usability",
+      "/laws/proximity",
+      "/laws/von-restorff",
+      "/laws/zeigarnik",
+      "/laws/tesler",
+      "/laws/pragnanz",
+      "/laws/serial-position",
+      "/laws/progressive-disclosure",
+      "/laws/common-region",
+      "/laws/goal-gradient"
     ],
     "bytes": 3493
   },
@@ -285,7 +302,14 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "mono, levelled, MP3",
     "usedIn": [
-      "/skills/tinycharts/05-live-demo-lifecycle/"
+      "/skills/tinycharts/05-live-demo-lifecycle/",
+      "/laws/aesthetic-usability",
+      "/laws/zeigarnik",
+      "/laws/tesler",
+      "/laws/pragnanz",
+      "/laws/progressive-disclosure",
+      "/laws/common-region",
+      "/c/overshoot"
     ],
     "bytes": 4120
   },
@@ -298,7 +322,8 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "mono, levelled, MP3",
     "usedIn": [
-      "/skills/tinycharts/05-live-demo-lifecycle/"
+      "/skills/tinycharts/05-live-demo-lifecycle/",
+      "/c/overshoot"
     ],
     "bytes": 985
   },

@@ -1,0 +1,292 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import Burst from '../../components/burst/Burst';
+import { LikeButton, SendButton, TaskList } from '../../components/burst/BurstButtons';
+import { getCovers } from '../../data/demo-images';
+
+const [, , cover] = await getCovers(720);
+const tasks = [
+  'Water the balcony plants',
+  'Return the library books',
+  'Pump up the bike tyres',
+  'Call Grandad about Sunday',
+  'Sketch three cover ideas',
+];
+// A skyline drawn as blocks: [x, width, height] in a 1000-wide box.
+const towers = [
+  [0, 70, 90],
+  [64, 50, 150],
+  [110, 80, 110],
+  [186, 40, 210],
+  [222, 90, 130],
+  [306, 60, 170],
+  [360, 110, 95],
+  [466, 46, 240],
+  [508, 80, 140],
+  [584, 64, 185],
+  [644, 100, 105],
+  [740, 52, 200],
+  [788, 86, 125],
+  [870, 60, 165],
+  [926, 74, 100],
+];
+---
+
+<Demo slug="burst">
+  <section class="block wrap">
+    <p class="label">
+      Like and favourite · liking bursts hearts (or stars), dots and sparks out of the icon with a ring, and the icon
+      pops on a spring. Unliking only pops it. Space or Enter does the same from the keyboard.
+    </p>
+    <article class="post">
+      <img src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} loading="lazy" decoding="async" />
+      <div class="post-body">
+        <p class="post-title">Spring poster, third draft</p>
+        <p class="post-meta">Posted by Ana · 2 h ago</p>
+        <div class="post-actions">
+          <LikeButton client:visible count={128} />
+          <LikeButton
+            client:visible
+            kind="star"
+            count={36}
+            label="Save to favourites"
+            unit="saves"
+            color="#f2b705"
+            colors={['#ffd166', '#f2b705', '#fff3bf', '#ff922b']}
+          />
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="block wrap">
+    <p class="label">
+      A checklist · ticking a task bursts a little confetti out of its box (small and quick: 18 pieces, ring 28 px).
+      Tick the last one and the whole list bursts.
+    </p>
+    <div class="tasks-card">
+      <TaskList client:visible tasks={tasks} done={[1]} />
+    </div>
+  </section>
+
+  <section class="block wrap">
+    <p class="label">
+      Fireworks · click or tap anywhere in the sky. Glowing sparks (light adds up where they cross) with slow gravity
+      and drag, two rings, one or two colours a shell, twinkling as they burn out. Drawn inside the panel, clipped to
+      it. The button launches one from the keyboard.
+    </p>
+    <Burst
+      client:visible
+      clip
+      glow
+      pulse={false}
+      sound="firework"
+      shapes={['spark', 'spark', 'dot']}
+      colors={['#ffd166', '#ff5c39', '#f72585', '#4cc9f0', '#b2f2bb', '#ffffff']}
+      mix={2}
+      count={84}
+      speed={440}
+      gravity={220}
+      drag={1.4}
+      life={1.9}
+      size={6}
+      ringSize={46}
+      className="sky"
+    >
+      <p class="sky-hint" aria-hidden="true">
+        Click anywhere
+      </p>
+      <svg class="skyline" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
+        {towers.map(([x, w, h]) => (
+          <rect x={x} y={240 - h} width={w} height={h} />
+        ))}
+      </svg>
+      <button type="button" class="btn launch" data-burst-random>
+        Launch one
+      </button>
+    </Burst>
+  </section>
+
+  <section class="block wrap">
+    <p class="label">
+      Send · the button bursts into paper bits that fly up and to the right, flip over and flutter down (a cone of 140°,
+      extra drag on paper), and the plane flies off.
+    </p>
+    <div class="compose-card">
+      <SendButton client:visible message="See you at the old bridge at 8. I’ll bring the spare tube." />
+    </div>
+  </section>
+</Demo>
+
+<style>
+  .block {
+    padding-block: clamp(3rem, 7vw, 5rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .block > .label {
+    margin: 0 0 2rem;
+    max-width: 52rem;
+  }
+
+  /* ---- post ---- */
+  .post {
+    display: grid;
+    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+    align-items: end;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    max-width: 44rem;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--bg-raised);
+  }
+
+  .post img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+
+  .post-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    line-height: 1.1;
+  }
+
+  .post-meta {
+    margin: 0.4rem 0 1.5rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .post-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  @media (max-width: 600px) {
+    .post {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ---- tasks ---- */
+  .tasks-card {
+    max-width: 30rem;
+    padding: 1.5rem 1.5rem 1rem;
+    border-radius: 20px;
+    background: #efebe3;
+    color: #1a1917;
+  }
+
+  .tasks-card :global(.bu-list-head) {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.5rem;
+  }
+
+  .tasks-card :global(.bu-list-title) {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 2rem;
+  }
+
+  .tasks-card :global(.bu-progress) {
+    margin: 0;
+    color: #6b675f;
+    font-size: 0.875rem;
+  }
+
+  /* ---- fireworks ---- */
+  .block :global(.sky) {
+    position: relative;
+    height: clamp(22rem, 50vw, 32rem);
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: crosshair;
+    background:
+      radial-gradient(1px 1px at 12% 18%, #fff8, transparent), radial-gradient(1px 1px at 33% 9%, #fff6, transparent),
+      radial-gradient(1.5px 1.5px at 58% 22%, #fff9, transparent),
+      radial-gradient(1px 1px at 72% 12%, #fff7, transparent), radial-gradient(1px 1px at 88% 30%, #fff6, transparent),
+      radial-gradient(1px 1px at 46% 38%, #fff5, transparent), linear-gradient(#070a1c, #141a3a 60%, #2a2346);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .sky-hint {
+    position: absolute;
+    top: 1.25rem;
+    left: 1.5rem;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  .skyline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 34%;
+    fill: #05060f;
+    z-index: 2;
+  }
+
+  .launch {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 2;
+  }
+
+  /* ---- send ---- */
+  .compose-card {
+    max-width: 30rem;
+    padding: 1.25rem;
+    border-radius: 20px;
+    background: #efebe3;
+    color: #1a1917;
+  }
+
+  .compose-card :global(.bu-compose-label) {
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .compose-card :global(textarea) {
+    width: 100%;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid #d6d0c4;
+    border-radius: 12px;
+    background: #fff;
+    color: #1a1917;
+    font: inherit;
+    font-weight: 400;
+    resize: vertical;
+  }
+
+  .compose-card :global(.bu-compose-row) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .compose-card :global(.bu-status) {
+    margin: 0;
+    color: #6b675f;
+    font-size: 0.875rem;
+  }
+</style>

@@ -1,0 +1,30 @@
+[
+  {
+    "file": "shape-transition/grow.mp3",
+    "what": "a short burst of air that dies away",
+    "author": "Luke.RUSTLTD",
+    "source": "https://opengameart.org/content/wind1",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 21s to 22s, mono, speed x1.4, levelled, MP3",
+    "usedIn": [
+      "/c/shape-transition",
+      "/c/shape-transition/next"
+    ],
+    "bytes": 9449
+  },
+  {
+    "file": "shape-transition/shrink.mp3",
+    "what": "a rush of air swelling in, cut off at the end",
+    "author": "Luke.RUSTLTD",
+    "source": "https://opengameart.org/content/wind1",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 10s to 10.9s, mono, speed x1.5, levelled, MP3",
+    "usedIn": [
+      "/c/shape-transition",
+      "/c/shape-transition/next"
+    ],
+    "bytes": 7881
+  }
+]

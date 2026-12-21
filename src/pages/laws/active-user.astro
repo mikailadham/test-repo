@@ -1,0 +1,13 @@
+---
+import Law from '../../layouts/Law.astro';
+import ActiveUser from '../../components/laws/active-user/ActiveUser.astro';
+---
+
+<Law slug="active-user">
+  <Fragment slot="breaks">
+    <ActiveUser side="breaks" />
+  </Fragment>
+  <Fragment slot="follows">
+    <ActiveUser side="follows" />
+  </Fragment>
+</Law>

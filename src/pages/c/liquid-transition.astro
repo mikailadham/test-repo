@@ -1,0 +1,253 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import LiquidTransition from '../../components/liquid-transition/LiquidTransition';
+import LiquidMenu from '../../components/liquid-transition/LiquidMenu';
+import LiquidTheme from '../../components/liquid-transition/LiquidTheme';
+import { getHero } from '../../data/demo-images';
+
+const [ocean, mesh, dunes, landscape] = await Promise.all([
+  getHero('ocean'),
+  getHero('mesh'),
+  getHero('dunes'),
+  getHero('landscape'),
+]);
+
+const artworks = [
+  {
+    kicker: 'Room one',
+    title: 'Tide line',
+    text: 'The next artwork floods in as a wave. Use the buttons, the arrow keys, or swipe.',
+    image: ocean,
+  },
+  {
+    kicker: 'Room two',
+    title: 'Colour field',
+    text: 'Going back drains it out the way it came, and the drops it leaves dry up.',
+    image: mesh,
+  },
+  {
+    kicker: 'Room three',
+    title: 'Noon dunes',
+    text: 'The liquid is made of the next picture, so its edge and its drips bend the light.',
+    image: dunes,
+  },
+  {
+    kicker: 'Room four',
+    title: 'First light',
+    text: 'After the last room comes the first again.',
+    image: landscape,
+  },
+];
+
+const steps = [
+  {
+    kicker: 'Step 1 of 4',
+    title: 'Water less, worry less',
+    text: 'Screens of plain colour rise from the bottom, slower, with more wobble and more drips.',
+    color: '#2f5bd3',
+    ink: '#ffffff',
+  },
+  {
+    kicker: 'Step 2 of 4',
+    title: 'Every plant gets a plan',
+    text: 'Tell us what grows on your sill and we work out how often each one wants a drink.',
+    color: '#f2a541',
+    ink: '#1b1206',
+  },
+  {
+    kicker: 'Step 3 of 4',
+    title: 'A nudge, not a nag',
+    text: 'One quiet reminder on the morning it matters. Nothing on the days it doesn’t.',
+    color: '#1f7a55',
+    ink: '#ffffff',
+  },
+  {
+    kicker: 'Step 4 of 4',
+    title: 'Ready when you are',
+    text: 'Back drains each screen down again, leaving a few drops behind.',
+    color: '#d9466f',
+    ink: '#ffffff',
+  },
+];
+
+const links = [
+  { href: '#artworks', label: 'Artworks', note: 'The slideshow at the top of this page' },
+  { href: '#theme', label: 'Theme switch', note: 'A panel that pours its new theme down' },
+  { href: '#colours', label: 'Colour screens', note: 'Plain colour rising from below' },
+  { href: '/', label: 'All components', note: 'Back to the lab' },
+];
+---
+
+<Demo slug="liquid-transition">
+  <section class="block wrap" id="artworks">
+    <p class="label">Artworks · each one floods in from the right · buttons, arrow keys or swipe</p>
+    <LiquidTransition client:visible screens={artworks} label="Four artworks" />
+  </section>
+
+  <section class="block wrap" id="menu">
+    <p class="label">Menu button · pours colour down the screen into a full-screen menu · Escape or Close drains it</p>
+    <div class="site">
+      <div class="site-bar">
+        <span class="site-name serif">Harbour Studio</span>
+        <LiquidMenu
+          client:visible
+          links={links}
+          title="Harbour Studio"
+          footer="Closing drains the colour back up. Tab stays inside the menu while it’s open."
+          color="#ff5c39"
+          textColor="#1a0c07"
+        />
+      </div>
+      <div class="site-hero">
+        <h2 class="serif">Boats, signs and small books.</h2>
+        <p>Open the menu: the colour pours down from the top and the links in it are real from the first frame.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap" id="theme">
+    <p class="label">Theme switch · dark pours down the panel · switching back drains it away</p>
+    <div class="theme-row">
+      <LiquidTheme client:visible title="Field notes" switchLabel="Dark mode" className="reader">
+        <article>
+          <p class="note-meta">Day 12 · Shore walk · 6 min read</p>
+          <h3>The tide pools at dusk</h3>
+          <p>
+            By seven the water had pulled back far enough to show the second shelf. Crabs the size of a thumbnail,
+            anemones shut tight, and one starfish missing an arm, already growing it back.
+          </p>
+          <p>
+            The light goes quickly here. Ten minutes after the sun drops behind the point, the pools turn the colour of
+            slate and you find your way back by the sound of the surf.
+          </p>
+          <ul class="note-facts">
+            <li>
+              <strong>Low tide</strong> 18:42
+            </li>
+            <li>
+              <strong>Sunset</strong> 19:05
+            </li>
+            <li>
+              <strong>Pools found</strong> 7
+            </li>
+          </ul>
+        </article>
+      </LiquidTheme>
+      <p class="theme-note">
+        The switch changes the real panel at once, so focus and its state are right straight away. A copy of the old
+        theme sits on top while the new one pours through it.
+      </p>
+    </div>
+  </section>
+
+  <section class="block wrap" id="colours">
+    <p class="label">Colour screens · rise from the bottom · slower, more wobble, more drips</p>
+    <LiquidTransition
+      client:visible
+      screens={steps}
+      label="Getting started"
+      from="bottom"
+      duration={1.6}
+      wobble={1.6}
+      drips={1.8}
+      loop={false}
+      className="steps"
+    />
+  </section>
+</Demo>
+
+<style>
+  .block {
+    padding-block: clamp(3rem, 7vw, 5rem);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 1rem;
+  }
+
+  .block > .label {
+    margin: 0 0 1.5rem;
+  }
+
+  .site {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: #14120f;
+  }
+
+  .site-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem clamp(1rem, 3vw, 2rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .site-name {
+    font-size: 1.6rem;
+  }
+
+  .site-hero {
+    padding: clamp(2.5rem, 8vw, 6rem) clamp(1rem, 3vw, 2rem);
+  }
+
+  .site-hero h2 {
+    font-size: clamp(2.5rem, 7vw, 5rem);
+    line-height: 1;
+    margin: 0 0 1rem;
+    max-width: 14ch;
+  }
+
+  .site-hero p {
+    max-width: 34rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .theme-row {
+    display: grid;
+    grid-template-columns: minmax(0, 34rem) minmax(0, 22rem);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: end;
+  }
+
+  .theme-note {
+    color: var(--muted);
+    margin: 0;
+  }
+
+  @media (max-width: 760px) {
+    .theme-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .theme-row :global(.reader .lqt-panel) {
+    min-height: 32rem;
+  }
+
+  .theme-row :global(.note-meta) {
+    font-size: 0.8rem;
+    margin: 0;
+  }
+
+  .theme-row :global(.note-facts) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+  }
+
+  .theme-row :global(.note-facts li) {
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    background: var(--lqt-card);
+    font-size: 0.85rem;
+  }
+
+  .block :global(.steps) {
+    --lq-height: min(70svh, 36rem);
+  }
+</style>

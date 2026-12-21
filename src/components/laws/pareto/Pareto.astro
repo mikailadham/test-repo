@@ -1,0 +1,527 @@
+---
+/**
+ * Law 13, Pareto: the toolbar of a photo editor. Breaks: sixteen tools in one grid of equal buttons, so the three
+ * most people reach for (Crop, Light, Filters) are hidden among the rest. Follows: those three up front and big,
+ * the other thirteen behind More. Every tool works the same on both sides and edits the photo.
+ */
+import App from '../b/App.astro';
+import { getHero } from '../../../data/demo-images';
+import { TOOLS, PRIMARY } from './tools';
+
+interface Props {
+  side: 'breaks' | 'follows';
+}
+
+const { side } = Astro.props;
+const breaks = side === 'breaks';
+const id = `pareto-${side}`;
+const photo = await getHero('dunes', 800);
+const primary = TOOLS.filter((t) => PRIMARY.includes(t.id));
+const rest = TOOLS.filter((t) => !PRIMARY.includes(t.id));
+const icon = (inner: string) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${inner}</svg>`;
+---
+
+<App law="pareto" side={side} name="Sunprint" glyph="sun" accent="#7c2d91">
+  <button type="button" slot="bar" class="lb-link revert" data-revert disabled>
+    Revert
+  </button>
+  <div class="editor">
+    <div class="stage">
+      <div class="frame" data-frame>
+        <img src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} data-img />
+        <div class="vignette" data-vignette aria-hidden="true"></div>
+        <div class="grain" data-grain aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="panel" data-panel>
+      <p class="hint lb-small" data-hint>
+        Pick a tool to edit the photo.
+      </p>
+      <div class="ctl" data-ctl-slider hidden>
+        <label class="ctl-label" for={`${id}-range`} data-slider-label>
+          Light
+        </label>
+        <input id={`${id}-range`} class="range" type="range" min="-100" max="100" step="1" value="0" data-range />
+        <output class="ctl-value" for={`${id}-range`} data-value>
+          0
+        </output>
+      </div>
+      <div class="ctl" data-ctl-choice hidden>
+        <span class="ctl-label" data-choice-label id={`${id}-choice`}>
+          Crop
+        </span>
+        <div class="lb-chips choices" role="group" aria-labelledby={`${id}-choice`} data-choices></div>
+      </div>
+      <div class="ctl" data-ctl-action hidden>
+        <span class="ctl-label" data-action-label>
+          Rotate
+        </span>
+        <button type="button" class="lb-btn lb-btn--quiet" data-action>
+          Rotate 90°
+        </button>
+      </div>
+    </div>
+
+    {breaks ? (
+      <div class="tools grid16" role="group" aria-label="Tools">
+        {TOOLS.map((t) => (
+          <button type="button" class="tool" data-tool={t.id} aria-pressed="false">
+            <Fragment set:html={icon(t.icon)} />
+            <span>{t.name}</span>
+          </button>
+        ))}
+      </div>
+    ) : (
+      <div class="tools three" role="group" aria-label="Tools">
+        {primary.map((t) => (
+          <button type="button" class="tool big" data-tool={t.id} aria-pressed="false">
+            <Fragment set:html={icon(t.icon)} />
+            <span>{t.name}</span>
+          </button>
+        ))}
+        <button type="button" class="tool big more-btn" aria-expanded="false" aria-controls={`${id}-more`} data-more>
+          <Fragment
+            set:html={icon(
+              '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+            )}
+          />
+          <span data-more-label>More</span>
+        </button>
+        <div class="more" id={`${id}-more`} role="group" aria-label="More tools" data-more-sheet hidden>
+          {rest.map((t) => (
+            <button type="button" class="tool" data-tool={t.id} aria-pressed="false">
+              <Fragment set:html={icon(t.icon)} />
+              <span>{t.name}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    )}
+  </div>
+</App>
+
+<script>
+  import { wire } from '../b/wire';
+  import { TOOLS, PRIMARY, FILTERS, CROPS, type Tool } from './tools';
+
+  wire('pareto', ({ root, play, signal, $, $$ }) => {
+    const img = $<HTMLImageElement>('[data-img]');
+    const frame = $('[data-frame]');
+    const vignette = $('[data-vignette]');
+    const grain = $('[data-grain]');
+    const hint = $('[data-hint]');
+    const sliderCtl = $('[data-ctl-slider]');
+    const choiceCtl = $('[data-ctl-choice]');
+    const actionCtl = $('[data-ctl-action]');
+    const range = $<HTMLInputElement>('[data-range]');
+    const valueOut = $('[data-value]');
+    const sliderLabel = $('[data-slider-label]');
+    const choiceLabel = $('[data-choice-label]');
+    const choices = $('[data-choices]');
+    const actionLabel = $('[data-action-label]');
+    const action = $<HTMLButtonElement>('[data-action]');
+    const revert = $<HTMLButtonElement>('[data-revert]');
+    const moreBtn = root.querySelector<HTMLButtonElement>('[data-more]');
+    const moreSheet = root.querySelector<HTMLElement>('[data-more-sheet]');
+    const moreLabel = root.querySelector<HTMLElement>('[data-more-label]');
+
+    const values: Record<string, number> = {};
+    let crop = 'original';
+    let filter = 'none';
+    let turns = 0;
+    let flipped = false;
+    let active: Tool | null = null;
+
+    const v = (id: string) => values[id] ?? 0;
+    const apply = () => {
+      const warmth = v('warmth');
+      const parts = [
+        `brightness(${(1 + v('light') / 250 + v('highlights') / 700 + v('shadows') / 600).toFixed(3)})`,
+        `contrast(${(1 + v('contrast') / 200 - v('highlights') / 600 - v('shadows') / 500 + v('sharpen') / 500).toFixed(3)})`,
+        `saturate(${(1 + v('saturation') / 100 + v('vibrance') / 250).toFixed(3)})`,
+        `sepia(${(Math.max(0, warmth) / 160).toFixed(3)})`,
+        `hue-rotate(${(v('tint') / 3 - Math.min(0, warmth) / 6).toFixed(1)}deg)`,
+        FILTERS.find((f) => f.id === filter)!.css,
+      ];
+      img.style.filter = parts.join(' ');
+      const straighten = v('straighten') / 5;
+      const scale = (turns % 2 ? 1.6 : 1) * (1 + Math.abs(straighten) / 25);
+      img.style.transform = `rotate(${turns * 90 + straighten}deg) scale(${scale.toFixed(3)}) scaleX(${flipped ? -1 : 1})`;
+      vignette.style.opacity = String(v('vignette') / 100);
+      grain.style.opacity = String(v('grain') / 170);
+      frame.style.setProperty('--r', String(CROPS.find((c) => c.id === crop)!.ratio));
+      frame.dataset.crop = crop;
+      const edited =
+        Object.values(values).some((x) => x !== 0) ||
+        crop !== 'original' ||
+        filter !== 'none' ||
+        turns % 4 !== 0 ||
+        flipped;
+      revert.disabled = !edited;
+      root.dataset.edited = String(edited);
+    };
+
+    const select = (tool: Tool) => {
+      active = tool;
+      for (const b of $$('[data-tool]')) b.setAttribute('aria-pressed', String(b.dataset.tool === tool.id));
+      if (moreLabel) {
+        const hidden = !PRIMARY.includes(tool.id);
+        moreLabel.textContent = hidden ? tool.name : 'More';
+        moreBtn!.classList.toggle('has-active', hidden);
+      }
+      hint.hidden = true;
+      sliderCtl.hidden = tool.kind !== 'slider';
+      choiceCtl.hidden = tool.kind !== 'choice';
+      actionCtl.hidden = tool.kind !== 'action';
+      if (tool.kind === 'slider') {
+        sliderLabel.textContent = tool.name;
+        range.min = String(tool.min ?? -100);
+        range.max = '100';
+        range.value = String(v(tool.id));
+        valueOut.textContent = String(v(tool.id));
+      } else if (tool.kind === 'choice') {
+        choiceLabel.textContent = tool.name;
+        const list = tool.id === 'crop' ? CROPS : FILTERS;
+        const current = tool.id === 'crop' ? crop : filter;
+        choices.innerHTML = list
+          .map(
+            (c) =>
+              `<button type="button" class="lb-chip" data-choice="${c.id}" aria-pressed="${c.id === current}">${c.name}</button>`,
+          )
+          .join('');
+      } else {
+        actionLabel.textContent = tool.name;
+        action.textContent = tool.id === 'rotate' ? 'Rotate 90°' : 'Flip left to right';
+      }
+    };
+
+    const closeMore = (focus: boolean) => {
+      if (!moreSheet || moreSheet.hidden) return;
+      moreSheet.hidden = true;
+      moreBtn!.setAttribute('aria-expanded', 'false');
+      play('close');
+      if (focus) moreBtn!.focus({ preventScroll: true });
+    };
+
+    root.addEventListener(
+      'click',
+      (e) => {
+        const target = e.target as Element;
+        const toolBtn = target.closest<HTMLButtonElement>('[data-tool]');
+        if (toolBtn) {
+          play('click');
+          select(TOOLS.find((t) => t.id === toolBtn.dataset.tool)!);
+          if (moreSheet && !moreSheet.hidden && moreSheet.contains(toolBtn)) {
+            moreSheet.hidden = true;
+            moreBtn!.setAttribute('aria-expanded', 'false');
+            moreBtn!.focus({ preventScroll: true });
+          }
+          return;
+        }
+        const choice = target.closest<HTMLButtonElement>('[data-choice]');
+        if (choice && active) {
+          play('tick');
+          if (active.id === 'crop') crop = choice.dataset.choice!;
+          else filter = choice.dataset.choice!;
+          for (const c of choices.querySelectorAll('[data-choice]'))
+            c.setAttribute('aria-pressed', String(c === choice));
+          apply();
+          return;
+        }
+        if (moreBtn && target.closest('[data-more]')) {
+          const open = moreSheet!.hidden;
+          if (open) {
+            moreSheet!.hidden = false;
+            moreBtn.setAttribute('aria-expanded', 'true');
+            play('open');
+            moreSheet!.querySelector<HTMLButtonElement>('[data-tool]')?.focus({ preventScroll: true });
+          } else closeMore(false);
+          return;
+        }
+        if (moreSheet && !moreSheet.hidden && !moreSheet.contains(target)) closeMore(false);
+      },
+      { signal },
+    );
+    root.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'Escape' && moreSheet && !moreSheet.hidden) {
+          e.preventDefault();
+          closeMore(true);
+        }
+      },
+      { signal },
+    );
+    root.addEventListener(
+      'focusout',
+      (e) => {
+        if (!moreSheet || moreSheet.hidden) return;
+        const next = (e as FocusEvent).relatedTarget as Node | null;
+        if (next && root.contains(next) && !moreSheet.contains(next) && next !== moreBtn) closeMore(false);
+      },
+      { signal },
+    );
+
+    range.addEventListener(
+      'input',
+      () => {
+        if (!active) return;
+        values[active.id] = Number(range.value);
+        valueOut.textContent = range.value;
+        play('detent', { rate: 0.9 + (Number(range.value) + 100) / 500 });
+        apply();
+      },
+      { signal },
+    );
+    action.addEventListener(
+      'click',
+      () => {
+        play('click');
+        if (active?.id === 'rotate') turns += 1;
+        else flipped = !flipped;
+        apply();
+      },
+      { signal },
+    );
+    revert.addEventListener(
+      'click',
+      () => {
+        play('step', { rate: 0.9 });
+        for (const k of Object.keys(values)) delete values[k];
+        crop = 'original';
+        filter = 'none';
+        turns = 0;
+        flipped = false;
+        if (active) select(active);
+        apply();
+      },
+      { signal },
+    );
+    apply();
+  });
+</script>
+
+<style>
+  .editor {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .revert {
+    font-size: 0.8125rem;
+  }
+
+  .revert:disabled {
+    color: #8d877d;
+    text-decoration: none;
+    cursor: default;
+  }
+
+  /* The photo is cropped to a ratio and fitted inside a stage of fixed height. */
+  .stage {
+    --h: min(230px, 62cqi);
+    display: grid;
+    place-items: center;
+    height: var(--h);
+  }
+
+  .frame {
+    --r: 1.5;
+    position: relative;
+    width: min(100%, calc(var(--h) * var(--r)));
+    aspect-ratio: var(--r);
+    overflow: hidden;
+    border-radius: 10px;
+    background: #2a2622;
+    transition: width 0.3s ease;
+  }
+
+  .frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition:
+      transform 0.35s ease,
+      filter 0.12s linear;
+  }
+
+  .vignette,
+  .grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .vignette {
+    background: radial-gradient(ellipse at center, transparent 42%, rgb(0 0 0 / 0.85) 100%);
+  }
+
+  .grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
+
+  .panel {
+    min-height: 64px;
+    display: grid;
+    align-items: center;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--lb-line);
+    border-radius: 10px;
+    background: #fff;
+  }
+
+  .hint {
+    text-align: center;
+  }
+
+  .ctl {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+  }
+
+  .ctl-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .ctl-value {
+    min-width: 2.5em;
+    text-align: right;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--lb-muted);
+  }
+
+  .range {
+    width: 100%;
+    accent-color: var(--lb-accent);
+  }
+
+  .choices {
+    grid-column: 2 / -1;
+  }
+
+  .choices :global(.lb-chip) {
+    min-height: 32px;
+    padding: 0.3em 0.7em;
+    font-size: 0.8125rem;
+  }
+
+  [data-ctl-action] .lb-btn {
+    grid-column: 2 / -1;
+    justify-self: start;
+    min-height: 36px;
+  }
+
+  .tools {
+    position: relative;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .tool {
+    appearance: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    min-width: 0;
+    min-height: 54px;
+    padding: 0.35rem 0.15rem;
+    border: 1px solid var(--lb-line);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--lb-ink);
+    font: inherit;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.15;
+    cursor: pointer;
+  }
+
+  .tool :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+
+  .tool:hover {
+    background: var(--lb-soft);
+  }
+
+  .tool[aria-pressed='true'] {
+    border-color: var(--lb-accent);
+    background: var(--lb-accent-soft);
+    color: var(--lb-accent-dark);
+    font-weight: 700;
+  }
+
+  .grid16 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .three {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: auto;
+  }
+
+  .big {
+    min-height: 68px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .big :global(svg) {
+    width: 24px;
+    height: 24px;
+  }
+
+  .more-btn {
+    background: var(--lb-soft);
+  }
+
+  .more-btn[aria-expanded='true'] {
+    border-color: var(--lb-ink);
+  }
+
+  .more-btn.has-active {
+    border-color: var(--lb-accent);
+    background: var(--lb-accent-soft);
+    color: var(--lb-accent-dark);
+    font-weight: 700;
+  }
+
+  .more {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 0.5rem);
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.35rem;
+    padding: 0.6rem;
+    border: 1px solid var(--lb-line-strong);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 14px 30px -12px rgb(40 30 20 / 0.35);
+    animation: sheet-in 0.18s ease-out;
+  }
+
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+</style>

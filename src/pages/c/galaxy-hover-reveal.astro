@@ -1,0 +1,338 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import GalaxyReveal from '../../components/galaxy-hover-reveal/GalaxyReveal';
+
+type Palette = [string, string, string];
+// Made-up studio work. Each card has its own galaxy.
+const cards: {
+  title: string;
+  kicker: string;
+  text: string;
+  palette: Palette;
+  nebula: string;
+  arms: number;
+  twist: number;
+  roll: number;
+}[] = [
+  {
+    title: 'Low Orbit',
+    kicker: 'Radio identity · 2026',
+    text: 'A station that only broadcasts after midnight.',
+    palette: ['#fff1d6', '#ff8fd8', '#6d6bff'],
+    nebula: '#8b5cf6',
+    arms: 2,
+    twist: 0.6,
+    roll: -18,
+  },
+  {
+    title: 'Blue Hour',
+    kicker: 'Photo book · 2025',
+    text: 'Forty evenings on one hill, shot as the light went.',
+    palette: ['#f2fbff', '#7fd6ff', '#2f5bff'],
+    nebula: '#1e9bd7',
+    arms: 3,
+    twist: 0.5,
+    roll: 14,
+  },
+  {
+    title: 'Signal Hill',
+    kicker: 'Wayfinding · 2026',
+    text: 'Signs for an observatory you walk up to in the dark.',
+    palette: ['#fff4d1', '#ffb15c', '#ff4f6d'],
+    nebula: '#ff6b3d',
+    arms: 4,
+    twist: 0.42,
+    roll: -30,
+  },
+  {
+    title: 'Paper Moon Press',
+    kicker: 'Type family · 2024',
+    text: 'A serif drawn for star charts and small print.',
+    palette: ['#f1ffe9', '#7dffb2', '#14b8a6'],
+    nebula: '#10b981',
+    arms: 5,
+    twist: 0.36,
+    roll: 8,
+  },
+  {
+    title: 'Night Shift',
+    kicker: 'Festival · 2025',
+    text: 'Posters for a city festival that opens after dark.',
+    palette: ['#fff0e0', '#ff7847', '#b8144a'],
+    nebula: '#e11d48',
+    arms: 2,
+    twist: 0.85,
+    roll: 24,
+  },
+  {
+    title: 'Northlight Radio',
+    kicker: 'On-air graphics · 2026',
+    text: 'Idents that drift like the aurora between the songs.',
+    palette: ['#ffffff', '#ffe08a', '#d97706'],
+    nebula: '#f59e0b',
+    arms: 6,
+    twist: 0.32,
+    roll: -8,
+  },
+];
+---
+
+<Demo slug="galaxy-hover-reveal">
+  <section class="intro wrap">
+    <p class="label">
+      Project cards · move over a card and a galaxy opens under the cursor, trailing it a little, growing the longer you
+      stay. Each card has its own colours and number of arms. On a phone, press and hold to look through at your finger,
+      or tap to open the whole card (tap again to follow the link). Tab to a card to open it from the keyboard.
+    </p>
+  </section>
+  <div class="wrap">
+    <ul class="grid" id="galaxy-cards">
+      {cards.map((c, i) => (
+        <li>
+          <GalaxyReveal
+            client:visible
+            as="a"
+            href={`#galaxy-cards`}
+            className="card"
+            palette={c.palette}
+            nebula={c.nebula}
+            arms={c.arms}
+            twist={c.twist}
+            roll={c.roll}
+            center={[0.62, 0.42]}
+            size={0.7}
+          >
+            <span class="card-num label">{String(i + 1).padStart(2, '0')}</span>
+            <span class="card-body">
+              <span class="card-kicker label">{c.kicker}</span>
+              <span class="card-title serif">{c.title}</span>
+              <span class="card-text">{c.text}</span>
+            </span>
+            <span class="card-arrow" aria-hidden="true">
+              →
+            </span>
+          </GalaxyReveal>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <section class="intro wrap">
+    <p class="label">
+      Headline · the galaxy shows through the letters only (through="text"), with a brighter sky and more stars. On a
+      phone, tap the words to open them all.
+    </p>
+  </section>
+  <div class="wrap">
+    <GalaxyReveal
+      client:visible
+      as="h2"
+      className="headline serif"
+      through="text"
+      space="#3a2a78"
+      nebula="#c084fc"
+      palette={['#ffffff', '#ffd0f0', '#8fb8ff']}
+      arms={3}
+      twist={0.7}
+      stars={14000}
+      size={0.5}
+      tilt={60}
+      roll={-12}
+      radius={0.55}
+      grow={1.8}
+      edge={0.8}
+    >
+      Look up. There is more out there.
+    </GalaxyReveal>
+  </div>
+
+  <section class="intro wrap">
+    <p class="label">
+      Button · a small window that fills the button as you hover, then bursts open when you press it. A slow teal galaxy
+      (spin 0.4) with a calm edge (edge 0.3).
+    </p>
+  </section>
+  <div class="wrap button-row">
+    <GalaxyReveal
+      client:visible
+      as="button"
+      className="sky-button"
+      palette={['#c8fff3', '#5fd4c0', '#2563eb']}
+      nebula="#0f9b8e"
+      space="#020b10"
+      arms={2}
+      twist={0.9}
+      spin={0.4}
+      size={1.1}
+      center={[0.8, 0.55]}
+      tilt={66}
+      radius={1.1}
+      grow={2.4}
+      growTime={1.4}
+      edge={0.3}
+      stars={4000}
+    >
+      <span class="sky-button-text">Get the night-sky letter</span>
+    </GalaxyReveal>
+    <p class="sky-status" aria-live="polite"></p>
+  </div>
+</Demo>
+
+<script>
+  // The button is a plain toggle: it says what it did. The galaxy is layered on top.
+  let stop: (() => void) | null = null;
+  document.addEventListener('astro:page-load', () => {
+    const status = document.querySelector<HTMLElement>('.sky-status');
+    if (!status) return;
+    const onClick = (e: Event) => {
+      const button = (e.target as Element).closest<HTMLButtonElement>('.sky-button');
+      if (!button) return;
+      const on = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed', String(on));
+      const text = button.querySelector('.sky-button-text');
+      if (text) text.textContent = on ? 'You’re on the list' : 'Get the night-sky letter';
+      status.textContent = on ? 'One letter a month, on the night of the new moon.' : 'Taken off the list.';
+    };
+    document.addEventListener('click', onClick);
+    stop = () => document.removeEventListener('click', onClick);
+  });
+  document.addEventListener('astro:before-swap', () => {
+    stop?.();
+    stop = null;
+  });
+</script>
+
+<style>
+  .intro {
+    padding-top: 3rem;
+    padding-bottom: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .intro .label {
+    max-width: 52rem;
+    margin: 0;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: clamp(0.75rem, 2vw, 1.25rem);
+    margin: 0 0 clamp(4rem, 10vw, 7rem);
+    padding: 0;
+    list-style: none;
+  }
+
+  .grid :global(.card) {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    aspect-ratio: 4 / 3.4;
+    padding: clamp(1.1rem, 2.5vw, 1.5rem);
+    border: 1px solid #22212b;
+    border-radius: 14px;
+    background: #0a0a10;
+    color: var(--fg);
+    text-decoration: none;
+    transition: border-color 0.3s;
+  }
+
+  .grid :global(.card:hover),
+  .grid :global(.card[data-reveal='full']) {
+    border-color: #3a3850;
+  }
+
+  .grid :global(.card:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  .card-num {
+    color: #77748a;
+  }
+
+  .card-body {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .card-kicker {
+    color: #a3a0b8;
+  }
+
+  .card-title {
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    line-height: 1;
+    text-shadow: 0 1px 16px rgb(0 0 0 / 0.6);
+  }
+
+  .card-text {
+    max-width: 22rem;
+    color: #c9c6d6;
+    font-size: 0.95rem;
+    text-shadow: 0 1px 10px rgb(0 0 0 / 0.8);
+  }
+
+  .card-arrow {
+    position: absolute;
+    top: clamp(1.1rem, 2.5vw, 1.5rem);
+    right: clamp(1.1rem, 2.5vw, 1.5rem);
+    font-size: 1.25rem;
+    transition: transform 0.3s;
+  }
+
+  .grid :global(.card:hover) .card-arrow {
+    transform: translateX(4px);
+  }
+
+  .wrap :global(.headline) {
+    margin: 0 0 clamp(4rem, 10vw, 7rem);
+    padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 2rem);
+    border-radius: 14px;
+    /* Dark behind the letters: the galaxy is multiplied over them, so it only shows in the text. */
+    background: #000;
+    color: #f4f0ff;
+    font-size: clamp(3.25rem, 11vw, 9.5rem);
+    line-height: 0.95;
+    cursor: crosshair;
+  }
+
+  .button-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    padding-bottom: clamp(4rem, 10vw, 7rem);
+  }
+
+  .button-row :global(.sky-button) {
+    padding: 1.1rem 2rem;
+    border: 1px solid #1d3a3d;
+    border-radius: 999px;
+    background: #03090c;
+    color: #ecfffb;
+    font-size: 1.05rem;
+    cursor: pointer;
+  }
+
+  .button-row :global(.sky-button[aria-pressed='true']) {
+    border-color: #2dd4bf;
+  }
+
+  .button-row :global(.sky-button:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  .sky-button-text {
+    position: relative;
+    text-shadow:
+      0 0 6px rgb(0 0 0 / 0.9),
+      0 1px 14px rgb(0 0 0 / 0.8);
+  }
+
+  .sky-status {
+    margin: 0;
+    color: var(--muted);
+  }
+</style>

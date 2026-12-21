@@ -1,0 +1,13 @@
+---
+import Law from '../../layouts/Law.astro';
+import Occam from '../../components/laws/occams-razor/Occam.astro';
+---
+
+<Law slug="occams-razor">
+  <Fragment slot="breaks">
+    <Occam side="breaks" />
+  </Fragment>
+  <Fragment slot="follows">
+    <Occam side="follows" />
+  </Fragment>
+</Law>

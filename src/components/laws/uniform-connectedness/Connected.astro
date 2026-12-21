@@ -1,0 +1,313 @@
+---
+/**
+ * Law 16, uniform connectedness: the method of a recipe. Breaks: the six steps are separate cards in a two-column
+ * grid, so nothing says which comes after which. Follows: the same six steps on one line, numbered, and the line
+ * fills in as you tick them off. Both tick off the same way and count what's done.
+ */
+import App from '../b/App.astro';
+
+interface Props {
+  side: 'breaks' | 'follows';
+}
+
+const { side } = Astro.props;
+const breaks = side === 'breaks';
+const steps = [
+  { title: 'Mix', text: 'Stir the flour, water, yeast and salt until no dry bits are left.', time: '5 min' },
+  { title: 'Rest', text: 'Cover and leave it.', time: '30 min' },
+  { title: 'Fold', text: 'Stretch and fold the dough four times, 15 minutes apart.', time: '1 hr' },
+  { title: 'Rise', text: 'Tip into an oiled tin and leave until puffy and doubled in size.', time: '2 hr' },
+  { title: 'Dimple', text: 'Press your fingertips in all over; add oil and salt.', time: '2 min' },
+  { title: 'Bake', text: 'Bake until golden.', time: '25 min' },
+];
+---
+
+<App law="uniform-connectedness" side={side} name="Crumb" glyph="bread" accent="#a4521a">
+  <button type="button" slot="bar" class="lb-link reset" data-reset hidden>
+    Start again
+  </button>
+  <div class="head">
+    <h2 class="lb-title">Weekend focaccia</h2>
+    <p class="lb-sub">Serves 6 · about 4 hours, mostly waiting</p>
+    <p class="count" aria-live="polite">
+      <strong data-done>0</strong> of {steps.length} steps done
+    </p>
+  </div>
+
+  {breaks ? (
+    <ul class="cards" aria-label="Method">
+      {steps.map((s) => (
+        <li class="card">
+          <label>
+            <span class="top">
+              <input type="checkbox" class="lb-check" data-step />
+              <span class="t">{s.title}</span>
+            </span>
+            <span class="d">{s.text}</span>
+            <span class="time lb-small">{s.time}</span>
+          </label>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <ol class="line" aria-label="Method">
+      {steps.map((s, i) => (
+        <li class="step">
+          <label>
+            <span class="node">
+              <input type="checkbox" class="lb-check" data-step />
+              <span class="num" aria-hidden="true">
+                {i + 1}
+              </span>
+            </span>
+            <span class="body">
+              <span class="t">
+                {s.title}
+                <span class="next-tag">Next</span>
+              </span>
+              <span class="d">{s.text}</span>
+              <span class="time lb-small">{s.time}</span>
+            </span>
+          </label>
+        </li>
+      ))}
+    </ol>
+  )}
+
+  <p class="finished" role="status" data-finished hidden>
+    Done. Let it cool for ten minutes, then tear it up.
+  </p>
+</App>
+
+<script>
+  import { wire } from '../b/wire';
+
+  wire('uniform-connectedness', ({ root, play, signal, $, $$ }) => {
+    const boxes = $$<HTMLInputElement>('[data-step]');
+    const done = $('[data-done]');
+    const finished = $('[data-finished]');
+    const reset = $<HTMLButtonElement>('[data-reset]');
+
+    const render = () => {
+      const n = boxes.filter((b) => b.checked).length;
+      done.textContent = String(n);
+      root.dataset.done = String(n);
+      finished.hidden = n < boxes.length;
+      reset.hidden = n === 0;
+      // The next step is the first one not ticked yet.
+      const next = boxes.findIndex((b) => !b.checked);
+      boxes.forEach((b, i) => {
+        const item = b.closest('li')!;
+        item.classList.toggle('is-done', b.checked);
+        item.classList.toggle('is-next', i === next);
+      });
+    };
+
+    for (const box of boxes) {
+      box.addEventListener(
+        'change',
+        () => {
+          const all = boxes.every((b) => b.checked);
+          play(box.checked ? 'tick' : 'untick');
+          if (all) play('confirm', { delay: 0.12 });
+          render();
+        },
+        { signal },
+      );
+    }
+    reset.addEventListener(
+      'click',
+      () => {
+        play('step', { rate: 0.9 });
+        for (const b of boxes) b.checked = false;
+        render();
+        boxes[0].focus({ preventScroll: true });
+      },
+      { signal },
+    );
+    render();
+  });
+</script>
+
+<style>
+  .reset {
+    font-size: 0.8125rem;
+  }
+
+  .head {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .count {
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+  }
+
+  .t {
+    font-weight: 650;
+  }
+
+  .d {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #3d3934;
+  }
+
+  .is-done .t,
+  .is-done .d {
+    color: var(--lb-muted);
+  }
+
+  .is-done .t {
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+  }
+
+  /* Breaks: cards in two columns, flowing down then across. */
+  .cards {
+    columns: 2;
+    column-gap: 0.6rem;
+  }
+
+  .card {
+    break-inside: avoid;
+    margin-bottom: 0.6rem;
+  }
+
+  .card label {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.7rem;
+    border: 1px solid var(--lb-line);
+    border-radius: 12px;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  .card .top {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .card.is-done label {
+    background: var(--lb-soft);
+  }
+
+  /* Follows: one line through numbered nodes; each segment fills when its step is done. */
+  .line {
+    display: grid;
+  }
+
+  .step {
+    position: relative;
+  }
+
+  .step label {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    gap: 0.75rem;
+    padding-bottom: 0.85rem;
+    cursor: pointer;
+  }
+
+  .step::before,
+  .step::after {
+    content: '';
+    position: absolute;
+    left: 14px;
+    top: 32px;
+    bottom: 2px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--lb-line);
+  }
+
+  .step::after {
+    background: var(--lb-accent);
+    transform-origin: top;
+    transform: scaleY(0);
+    transition: transform 0.45s ease;
+  }
+
+  .step.is-done::after {
+    transform: scaleY(1);
+  }
+
+  .step:last-child::before,
+  .step:last-child::after {
+    display: none;
+  }
+
+  .node {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+  }
+
+  .node .lb-check {
+    width: 30px;
+    height: 30px;
+  }
+
+  .num {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--lb-muted);
+    pointer-events: none;
+  }
+
+  .is-done .num {
+    display: none;
+  }
+
+  .is-next .node .lb-check {
+    border-color: var(--lb-accent);
+    box-shadow: 0 0 0 4px var(--lb-accent-soft);
+  }
+
+  .is-next .num {
+    color: var(--lb-accent-dark);
+  }
+
+  .body {
+    display: grid;
+    gap: 0.15rem;
+    padding-top: 0.25rem;
+  }
+
+  .next-tag {
+    display: none;
+    margin-left: 0.4rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: 999px;
+    background: var(--lb-accent-soft);
+    color: var(--lb-accent-dark);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    vertical-align: 0.1em;
+  }
+
+  .is-next .next-tag {
+    display: inline-block;
+  }
+
+  .finished {
+    margin-top: auto;
+    padding: 0.6rem 0.75rem;
+    border-radius: 10px;
+    background: var(--lb-accent-soft);
+    color: var(--lb-accent-dark);
+    font-weight: 600;
+    font-size: 0.875rem;
+  }
+</style>

@@ -33,7 +33,7 @@ export const laws: Law[] = [
     name: 'Law of proximity',
     principle: 'Things that sit close together are seen as a group.',
     rule: 'Put related items close together and leave more space between groups than inside them. Reach for space before lines and boxes.',
-    breaks: 'Every label, field and heading spaced evenly, so nothing seems to belong to anything.',
+    breaks: 'Every heading, label, field, hint and error spaced evenly, so nothing seems to belong to anything.',
     follows: 'Labels hug their fields and each group has room around it.',
   },
   {
@@ -51,8 +51,9 @@ export const laws: Law[] = [
     name: 'Zeigarnik effect',
     principle: 'People remember unfinished tasks better than finished ones, and want to complete them.',
     rule: 'Show what is done and what is left (a checklist or a progress bar), so people want to come back and finish.',
-    breaks: 'A profile setup that gives no sign of how much is left.',
-    follows: 'A short checklist with the steps still to do, ticking off as you go.',
+    breaks:
+      'A profile setup that asks one thing at a time, never says how much is left, and vanishes when you skip it.',
+    follows: "A short checklist of what's left, ticking off as you go, that stays as a reminder if you leave.",
   },
   {
     number: 5,
@@ -61,7 +62,7 @@ export const laws: Law[] = [
     principle: 'Every task has some complexity that cannot be removed; the only question is who carries it.',
     rule: 'Move unavoidable complexity from the person into the system: detect, infer and fill in what you can, and let people correct it.',
     breaks: 'The person types every part of an address and picks their own time zone.',
-    follows: 'A postcode fills in the rest and the time zone is detected, with a way to change both.',
+    follows: 'A postcode finds the street and the time zone comes from the device, with a way to change both.',
   },
   {
     number: 6,
@@ -78,8 +79,8 @@ export const laws: Law[] = [
     name: 'Serial position effect',
     principle: 'People remember the first and last items in a series best, and the middle least.',
     rule: 'Put the most important items at the start and end of lists and navigation. The middle is where things get forgotten.',
-    breaks: 'The two things people use most are buried in the middle of the menu.',
-    follows: 'They sit at the start and the end, where they are easiest to find and remember.',
+    breaks: 'The two buttons people press most sit in the middle of the toolbar.',
+    follows: 'They sit at the two ends, where they are easiest to find and remember.',
   },
   {
     number: 8,
@@ -142,7 +143,7 @@ export const laws: Law[] = [
     principle: 'Of two designs that both work, the simpler one is better.',
     rule: 'Remove every element, step and option that does not earn its place. Prefer the simplest design that does the job.',
     breaks: 'A sign-in screen with extra fields, options and banners.',
-    follows: 'Email, password and one button.',
+    follows: 'Email, password and one button, with a way back in if you forget.',
   },
   {
     number: 15,
@@ -159,7 +160,7 @@ export const laws: Law[] = [
     name: 'Uniform connectedness',
     principle: 'Things joined by a line or a shared colour are seen as related, more strongly than by closeness alone.',
     rule: 'Connect related steps or items visually, with a line or a shared background, to show they belong together.',
-    breaks: 'The steps of a process floating apart, with no sense of order.',
+    breaks: 'The steps as separate cards in a grid, with nothing to show which comes after which.',
     follows: 'The same steps joined by a line that fills in as you go.',
   },
   {

@@ -1,0 +1,444 @@
+/* ---- Shared: the layer the liquid's edge is drawn on ---------------------------------- */
+
+.lq-fx,
+.lqt-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.lq-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  visibility: hidden;
+}
+
+.lq-svg-shadow {
+  fill: none;
+  stroke: rgb(0 0 0 / 0.32);
+  stroke-width: 10;
+}
+
+.lq-svg-shine {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.55);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- Screens you step through ----------------------------------------------------------- */
+
+.lq {
+  --lq-height: min(78svh, 46rem);
+  position: relative;
+}
+
+.lq-stage {
+  position: relative;
+  height: var(--lq-height);
+  overflow: hidden;
+  border-radius: var(--radius, 10px);
+  background: #000;
+  touch-action: pan-y;
+  isolation: isolate;
+}
+
+.lq-screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg-raised, #181816);
+  outline: none;
+}
+
+.lq-screen:focus-visible {
+  outline: 2px solid var(--accent, #ff5c39);
+  outline-offset: -4px;
+}
+
+/* Before the script runs only the first screen shows; after, the current one (and, during a
+   change, the one coming in or going out). */
+.lq:not(.lq--ready) .lq-screen:not(:first-child),
+.lq--ready .lq-screen:not([data-current]):not([data-moving]) {
+  visibility: hidden;
+}
+
+.lq-screen[data-moving='under'] {
+  z-index: 1;
+}
+
+.lq-screen[data-moving='top'] {
+  z-index: 2;
+}
+
+.lq-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The liquid matches this scrim (the `scrim` option), so keep the two in step. */
+.lq-screen--media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0) 65%);
+  pointer-events: none;
+}
+
+.lq-body {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 1;
+  max-width: 42rem;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  color: var(--lq-ink, #fff);
+}
+
+.lq-kicker {
+  margin: 0;
+  color: color-mix(in srgb, var(--lq-ink, #fff) 78%, transparent);
+}
+
+.lq-title {
+  margin: 0.2em 0 0.3em;
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  font-weight: 400;
+  line-height: 0.95;
+}
+
+.lq-text {
+  max-width: 32rem;
+  margin: 0 0 1.25rem;
+  color: color-mix(in srgb, var(--lq-ink, #fff) 86%, transparent);
+}
+
+.lq-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.lq-controls .btn {
+  white-space: nowrap;
+}
+
+.lq-status {
+  margin: 0;
+  text-align: center;
+}
+
+/* Without JS the screens are a column of sections. */
+@media (scripting: none) {
+  .lq-stage {
+    height: auto;
+    display: grid;
+    gap: 1rem;
+    background: none;
+  }
+
+  .lq-screen {
+    position: relative;
+    height: var(--lq-height);
+    visibility: visible !important;
+  }
+
+  .lq-controls {
+    display: none;
+  }
+}
+
+/* ---- Full-screen menu --------------------------------------------------------------------- */
+
+.lqm {
+  --lqm-bg: #ff5c39;
+  --lqm-fg: #1a0c07;
+  position: relative;
+}
+
+.lqm-open {
+  font-size: 1rem;
+  padding: 0.75em 1.3em;
+}
+
+.lqm-burger {
+  position: relative;
+  width: 1.1em;
+  height: 0.7em;
+  border-block: 2px solid currentColor;
+}
+
+.lqm-burger::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 2px solid currentColor;
+  transform: translateY(-50%);
+}
+
+.lqm-menu {
+  background: var(--lqm-bg);
+  color: var(--lqm-fg);
+}
+
+/* Until the script is ready the menu stays out of the way; without JS it's a plain list. */
+.lqm:not(.lqm--ready) .lqm-menu {
+  display: none;
+}
+
+.lqm--ready .lqm-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: auto;
+  overscroll-behavior: contain;
+  visibility: hidden;
+}
+
+.lqm--ready .lqm-menu[data-open] {
+  visibility: visible;
+}
+
+.lqm-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  pointer-events: none;
+}
+
+html.lq-locked {
+  overflow: hidden;
+}
+
+.lqm-inner {
+  min-height: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  /* Room at the bottom for the site's speaker button. */
+  padding: clamp(1.25rem, 4vw, 3rem) var(--page-pad, 1.5rem) max(4.5rem, 4vw);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 2rem;
+}
+
+.lqm-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.lqm-title {
+  margin: 0;
+  color: inherit;
+  opacity: 0.75;
+}
+
+.lqm-close {
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
+}
+
+.lqm-menu :focus-visible {
+  outline-color: currentColor;
+}
+
+.lqm-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  align-self: center;
+}
+
+.lqm-links a {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  text-decoration: none;
+}
+
+.lqm-num {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.8rem;
+  opacity: 0.65;
+}
+
+.lqm-label {
+  font-size: clamp(2.4rem, 8vw, 5.5rem);
+  line-height: 1.05;
+}
+
+.lqm-links a:hover .lqm-label {
+  font-style: italic;
+}
+
+.lqm-note {
+  grid-column: 2;
+  font-size: 0.9rem;
+  opacity: 0.75;
+  padding-bottom: 0.25rem;
+}
+
+.lqm-foot {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+@media (scripting: none) {
+  .lqm-open,
+  .lqm-close {
+    display: none;
+  }
+
+  .lqm .lqm-menu {
+    display: block;
+    border-radius: var(--radius, 10px);
+  }
+}
+
+/* ---- Theme switch -------------------------------------------------------------------------- */
+
+.lqt,
+.lqt-ghost {
+  --lqt-bg: #f3ede2;
+  --lqt-fg: #1d1a16;
+  --lqt-muted: #645d53;
+  --lqt-card: #e6dccb;
+  --lqt-accent: #b4410f;
+}
+
+.lqt[data-theme='dark'],
+.lqt-ghost[data-theme='dark'] {
+  --lqt-bg: #13161d;
+  --lqt-fg: #ebe6dc;
+  --lqt-muted: #a29c91;
+  --lqt-card: #1e232d;
+  --lqt-accent: #f2a541;
+}
+
+.lqt {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+.lqt-panel {
+  min-height: 100%;
+  background: var(--lqt-bg);
+  color: var(--lqt-fg);
+  padding: clamp(1.25rem, 4vw, 2rem);
+}
+
+.lqt-ghost {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.lqt-ghost > .lqt-panel {
+  height: 100%;
+}
+
+.lqt-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--lqt-fg) 14%, transparent);
+}
+
+.lqt-name {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.lqt-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.25rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.lqt-switch:disabled {
+  cursor: default;
+}
+
+.lqt-switch:focus-visible {
+  outline: 2px solid var(--lqt-accent);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+.lqt-track {
+  position: relative;
+  width: 2.75rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: var(--lqt-card);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lqt-fg) 22%, transparent);
+}
+
+.lqt-thumb {
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: var(--lqt-fg);
+  transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.lqt-switch[aria-checked='true'] .lqt-thumb {
+  transform: translateX(1.25rem);
+  background: var(--lqt-accent);
+}
+
+.lqt-content :where(h2, h3) {
+  font-family: var(--font-serif, Georgia, serif);
+  font-weight: 400;
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1;
+  margin: 0.2em 0 0.4em;
+}
+
+.lqt-content :where(p) {
+  color: var(--lqt-muted);
+}
+
+.lqt-content :where(a) {
+  color: var(--lqt-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lqt-thumb {
+    transition: none;
+  }
+}

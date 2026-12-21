@@ -41,6 +41,11 @@ const groupNames: Record<string, string> = {
   tinycharts: 'TinyCharts',
   seecode: 'SeeCode',
   anima: 'Anima',
+  'follow-eyes': 'Eyes that follow you (set 6)',
+  'liquid-transition': 'Liquid transition (set 7)',
+  glitch: 'Glitch (set 7)',
+  burst: 'Burst (set 7)',
+  'shape-transition': 'Shape transition (set 7)',
 };
 
 export function groupName(group: string): string {

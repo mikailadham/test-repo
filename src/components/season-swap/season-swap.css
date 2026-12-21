@@ -1,0 +1,331 @@
+.ss {
+  position: relative;
+}
+
+.ss-stage {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+  background: #9cc6e4;
+}
+
+.ss-scene,
+.ss-particles {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ss-particles {
+  pointer-events: none;
+}
+
+.ss-canopy {
+  transform-box: fill-box;
+  transform-origin: 50% 75%;
+}
+
+/* Gentle life in the scene: drifting clouds, bobbing birds, rising smoke. */
+.ss-cloud {
+  animation: ss-drift 18s ease-in-out infinite alternate;
+}
+
+.ss-cloud--slow {
+  animation-duration: 26s;
+  animation-direction: alternate-reverse;
+}
+
+.ss-birds {
+  animation: ss-bob 3s ease-in-out infinite;
+}
+
+.ss-smoke circle {
+  animation: ss-smoke 4.5s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ss-smoke circle:nth-child(2) {
+  animation-delay: -1.5s;
+}
+
+.ss-smoke circle:nth-child(3) {
+  animation-delay: -3s;
+}
+
+@keyframes ss-drift {
+  to {
+    translate: 26px 0;
+  }
+}
+
+@keyframes ss-bob {
+  50% {
+    translate: 6px -5px;
+  }
+}
+
+@keyframes ss-smoke {
+  0% {
+    opacity: 0;
+    translate: 0 14px;
+    scale: 0.6;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    translate: 10px -26px;
+    scale: 1.4;
+  }
+}
+
+/* Only the line for the season showing (the radios switch it without JavaScript). */
+.ss .ss-for {
+  display: none;
+}
+
+.ss[data-season='spring'] .ss-for[data-for='spring'],
+.ss[data-season='summer'] .ss-for[data-for='summer'],
+.ss[data-season='autumn'] .ss-for[data-for='autumn'],
+.ss[data-season='winter'] .ss-for[data-for='winter'] {
+  display: block;
+}
+
+.ss--tabs:has(input[value='spring']:checked) .ss-for:not([data-for='spring']),
+.ss--tabs:has(input[value='summer']:checked) .ss-for:not([data-for='summer']),
+.ss--tabs:has(input[value='autumn']:checked) .ss-for:not([data-for='autumn']),
+.ss--tabs:has(input[value='winter']:checked) .ss-for:not([data-for='winter']) {
+  display: none;
+}
+
+.ss--tabs:has(input[value='spring']:checked) .ss-for[data-for='spring'],
+.ss--tabs:has(input[value='summer']:checked) .ss-for[data-for='summer'],
+.ss--tabs:has(input[value='autumn']:checked) .ss-for[data-for='autumn'],
+.ss--tabs:has(input[value='winter']:checked) .ss-for[data-for='winter'] {
+  display: block;
+}
+
+/* ---- Tabs ---- */
+.ss-tabs {
+  display: flex;
+  max-width: 100%;
+  gap: 0.25rem;
+  width: fit-content;
+  margin: 1rem 0 0;
+  padding: 0.3rem;
+  border: 1px solid var(--line, #2a2926);
+  border-radius: 999px;
+  background: var(--bg-raised, #181816);
+}
+
+.ss-tab {
+  position: relative;
+  cursor: pointer;
+}
+
+.ss-tab input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ss-tab span {
+  display: block;
+  padding: 0.5rem clamp(0.7rem, 2.5vw, 1.1rem);
+  border-radius: 999px;
+  font-size: 0.9rem;
+  color: var(--muted, #8f8a82);
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+
+.ss-tab input:checked + span {
+  background: var(--fg, #f1ede6);
+  color: var(--bg, #0f0f0e);
+}
+
+.ss-tab input:focus-visible + span {
+  outline: 2px solid var(--accent, #ff5c39);
+  outline-offset: 2px;
+}
+
+.ss-captions {
+  min-height: 3em;
+  margin-top: 0.9rem;
+}
+
+.ss-caption {
+  max-width: 40rem;
+  margin: 0;
+  color: var(--muted, #8f8a82);
+}
+
+/* ---- Scroll: a sticky scene with the chapters passing over it ---- */
+.ss-track {
+  position: relative;
+  height: 420vh;
+}
+
+.ss-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.ss--scroll .ss-stage {
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+
+.ss-hud {
+  position: absolute;
+  top: clamp(1rem, 3vw, 2rem);
+  right: clamp(1rem, 3vw, 2rem);
+  display: grid;
+  gap: 0.5rem;
+  justify-items: end;
+  padding: 0.6rem 0.9rem;
+  border-radius: 12px;
+  background: rgb(15 15 14 / 0.55);
+  backdrop-filter: blur(6px);
+  color: #fff;
+}
+
+.ss-month {
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  line-height: 1;
+}
+
+.ss-year {
+  display: block;
+  width: 7rem;
+  height: 3px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.25);
+  overflow: hidden;
+}
+
+.ss-year-fill {
+  display: block;
+  height: 100%;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.ss-chapters {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.ss-chapter {
+  position: absolute;
+  left: clamp(1rem, 4vw, 3rem);
+  width: min(24rem, calc(100% - 2rem));
+  padding: 1rem 1.25rem;
+  border-radius: 14px;
+  background: rgb(15 15 14 / 0.72);
+  backdrop-filter: blur(6px);
+  color: #f6f3ee;
+  pointer-events: auto;
+}
+
+.ss-chapter:nth-child(1) {
+  top: 30vh;
+}
+
+.ss-chapter:nth-child(2) {
+  top: 130vh;
+}
+
+.ss-chapter:nth-child(3) {
+  top: 230vh;
+}
+
+.ss-chapter:nth-child(4) {
+  top: 330vh;
+}
+
+.ss-chapter h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+
+.ss-chapter p {
+  margin: 0;
+  color: #d8d4cc;
+}
+
+/* ---- Card ---- */
+.ss-card {
+  display: grid;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--line, #2a2926);
+  border-radius: 18px;
+  background: var(--bg-raised, #181816);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.25s;
+}
+
+.ss-card:hover {
+  border-color: #4a4843;
+}
+
+.ss-card:focus-visible {
+  outline: 2px solid var(--accent, #ff5c39);
+  outline-offset: 3px;
+}
+
+.ss--card .ss-stage {
+  border-radius: 0;
+}
+
+.ss-card-body {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem 1.1rem 1.15rem;
+}
+
+.ss-card-big {
+  display: block;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+.ss-card-small {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--muted, #8f8a82);
+  font-size: 0.9rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-cloud,
+  .ss-birds,
+  .ss-smoke circle {
+    animation: none;
+  }
+}

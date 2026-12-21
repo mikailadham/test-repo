@@ -1,0 +1,41 @@
+[
+  {
+    "file": "follow-eyes/breath.mp3",
+    "what": "small creature breathing in",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/80-cc0-creature-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/follow-eyes"
+    ],
+    "bytes": 8822
+  },
+  {
+    "file": "follow-eyes/hm.mp3",
+    "what": "small cute creature chirp",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/80-cc0-creature-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/follow-eyes"
+    ],
+    "bytes": 4433
+  },
+  {
+    "file": "follow-eyes/snore.mp3",
+    "what": "small creature snoring once",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/80-cc0-creature-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/follow-eyes"
+    ],
+    "bytes": 6000
+  }
+]

@@ -330,7 +330,7 @@ const reelEffects: ComponentInfo[] = (
   name,
   summary,
   needsCheck: true,
-  status: 'planned' as Status,
+  status: 'built' as Status,
   set,
 }));
 

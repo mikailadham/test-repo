@@ -1,0 +1,618 @@
+---
+/**
+ * Law 18, cognitive load: asking a neighbour to look after your pet. Breaks: one dense page asks for everything at
+ * once, with no defaults, and lists every mistake at the top when you send it. Follows: the same questions in four
+ * short steps, with the dates and visits filled in, and the medicine details only if there is medicine.
+ */
+import App from '../b/App.astro';
+
+interface Props {
+  side: 'breaks' | 'follows';
+}
+
+const { side } = Astro.props;
+const breaks = side === 'breaks';
+const id = `cl-${side}`;
+const kinds = ['Cat', 'Dog', 'Rabbit', 'Other'];
+const keys = ['Meet in person', 'Key safe by the door', 'A neighbour has a spare'];
+const steps = ['Your pet', 'When', 'Care', 'Keys and contact'];
+---
+
+<App law="cognitive-load" side={side} name="Neighbour Paws" glyph="paw" accent="#1f63b8">
+  <div class="lb-view" data-view="form">
+    {breaks ? (
+      <form class="dense" novalidate data-form>
+        <div class="dense-head">
+          <h2 class="lb-title">Request a pet sitter</h2>
+          <p class="lb-small">All fields marked * are required.</p>
+        </div>
+        <div class="summary" role="alert" data-summary hidden>
+          <strong data-summary-title />
+          <ul data-summary-list />
+        </div>
+        <div class="row">
+          <div class="f">
+            <label for={`${id}-pet`}>Pet’s name *</label>
+            <input id={`${id}-pet`} name="pet" class="lb-input" type="text" autocomplete="off" />
+          </div>
+          <div class="f">
+            <label for={`${id}-kind`}>Type of pet *</label>
+            <select id={`${id}-kind`} name="kind" class="lb-input">
+              <option value="">Select…</option>
+              {kinds.map((k) => (
+                <option>{k}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="f">
+            <label for={`${id}-from`}>From *</label>
+            <input id={`${id}-from`} name="from" class="lb-input" type="date" />
+          </div>
+          <div class="f">
+            <label for={`${id}-to`}>To *</label>
+            <input id={`${id}-to`} name="to" class="lb-input" type="date" />
+          </div>
+        </div>
+        <div class="row">
+          <div class="f">
+            <label for={`${id}-visits`}>Visits per day *</label>
+            <select id={`${id}-visits`} name="visits" class="lb-input">
+              <option value="">Select…</option>
+              <option>1</option>
+              <option>2</option>
+              <option>3</option>
+            </select>
+          </div>
+          <div class="f">
+            <label for={`${id}-med`}>Needs medicine? *</label>
+            <select id={`${id}-med`} name="medicine" class="lb-input">
+              <option value="">Select…</option>
+              <option>No</option>
+              <option>Yes</option>
+            </select>
+          </div>
+        </div>
+        <div class="f">
+          <label for={`${id}-meddetail`}>If yes: which medicine, how much and when</label>
+          <input id={`${id}-meddetail`} name="medicineDetail" class="lb-input" type="text" />
+        </div>
+        <div class="f">
+          <label for={`${id}-feed`}>Feeding instructions *</label>
+          <textarea id={`${id}-feed`} name="feeding" class="lb-input" rows="2" />
+        </div>
+        <div class="row">
+          <div class="f">
+            <label for={`${id}-keys`}>Key handover *</label>
+            <select id={`${id}-keys`} name="keys" class="lb-input">
+              <option value="">Select…</option>
+              {keys.map((k) => (
+                <option>{k}</option>
+              ))}
+            </select>
+          </div>
+          <div class="f">
+            <label for={`${id}-phone`}>Your phone number *</label>
+            <input id={`${id}-phone`} name="phone" class="lb-input" type="tel" autocomplete="off" />
+          </div>
+        </div>
+        <div class="f">
+          <label for={`${id}-notes`}>Anything else the sitter should know?</label>
+          <textarea id={`${id}-notes`} name="notes" class="lb-input" rows="2" />
+        </div>
+        <button type="submit" class="lb-btn lb-btn--block">
+          Send request
+        </button>
+      </form>
+    ) : (
+      <form class="steps" novalidate data-form>
+        {steps.map((title, i) => (
+          <div class="step" role="group" aria-labelledby={`${id}-s${i}`} data-step={i} hidden={i > 0}>
+            <h2 class="lb-title" id={`${id}-s${i}`} data-focus tabindex="-1">
+              {['Who’s staying home?', 'When are you away?', 'How do you look after them?', 'Keys and contact'][i]}
+            </h2>
+            <div class="progress">
+              <span class="lb-small">
+                Step {i + 1} of {steps.length} · {title}
+              </span>
+              <span class="bar" aria-hidden="true">
+                <span style={`--p:${(i + 1) / steps.length}`} />
+              </span>
+            </div>
+
+            {i === 0 && (
+              <>
+                <div class="lb-field">
+                  <label class="lb-label" for={`${id}-pet`}>
+                    Pet’s name
+                  </label>
+                  <input id={`${id}-pet`} name="pet" class="lb-input" type="text" autocomplete="off" />
+                  <p class="lb-error" data-err="pet" hidden />
+                </div>
+                <fieldset class="lb-field">
+                  <legend class="lb-label">Type of pet</legend>
+                  <div class="lb-chips">
+                    {kinds.map((k) => (
+                      <label class="lb-chip">
+                        <input class="lb-sr" type="radio" name="kind" value={k} />
+                        {k}
+                      </label>
+                    ))}
+                  </div>
+                  <p class="lb-error" data-err="kind" hidden />
+                </fieldset>
+              </>
+            )}
+
+            {i === 1 && (
+              <>
+                <div class="two">
+                  <div class="lb-field">
+                    <label class="lb-label" for={`${id}-from`}>
+                      From
+                    </label>
+                    <input id={`${id}-from`} name="from" class="lb-input" type="date" data-default="from" />
+                  </div>
+                  <div class="lb-field">
+                    <label class="lb-label" for={`${id}-to`}>
+                      To
+                    </label>
+                    <input id={`${id}-to`} name="to" class="lb-input" type="date" data-default="to" />
+                  </div>
+                </div>
+                <p class="lb-error" data-err="to" hidden />
+                <fieldset class="lb-field">
+                  <legend class="lb-label">Visits a day</legend>
+                  <div class="lb-chips">
+                    {['1', '2', '3'].map((v) => (
+                      <label class="lb-chip">
+                        <input class="lb-sr" type="radio" name="visits" value={v} checked={v === '1'} />
+                        {v === '1' ? 'Once' : v === '2' ? 'Twice' : 'Three times'}
+                      </label>
+                    ))}
+                  </div>
+                  <p class="lb-small">Once a day suits most cats; dogs usually need two or three.</p>
+                </fieldset>
+              </>
+            )}
+
+            {i === 2 && (
+              <>
+                <div class="lb-field">
+                  <label class="lb-label" for={`${id}-feed`}>
+                    Feeding
+                  </label>
+                  <textarea
+                    id={`${id}-feed`}
+                    name="feeding"
+                    class="lb-input"
+                    rows="2"
+                    placeholder="What they eat, how much and when"
+                  />
+                  <p class="lb-error" data-err="feeding" hidden />
+                </div>
+                <fieldset class="lb-field">
+                  <legend class="lb-label">Any medicine?</legend>
+                  <div class="lb-chips">
+                    <label class="lb-chip">
+                      <input class="lb-sr" type="radio" name="medicine" value="No" checked />
+                      No
+                    </label>
+                    <label class="lb-chip">
+                      <input class="lb-sr" type="radio" name="medicine" value="Yes" />
+                      Yes
+                    </label>
+                  </div>
+                </fieldset>
+                <div class="lb-field" data-med-detail hidden>
+                  <label class="lb-label" for={`${id}-meddetail`}>
+                    Which, how much and when
+                  </label>
+                  <input id={`${id}-meddetail`} name="medicineDetail" class="lb-input" type="text" />
+                  <p class="lb-error" data-err="medicineDetail" hidden />
+                </div>
+              </>
+            )}
+
+            {i === 3 && (
+              <>
+                <fieldset class="lb-field">
+                  <legend class="lb-label">How will the sitter get in?</legend>
+                  <div class="lb-chips">
+                    {keys.map((k, n) => (
+                      <label class="lb-chip">
+                        <input class="lb-sr" type="radio" name="keys" value={k} checked={n === 0} />
+                        {k}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <div class="lb-field">
+                  <label class="lb-label" for={`${id}-phone`}>
+                    Your phone number
+                  </label>
+                  <input id={`${id}-phone`} name="phone" class="lb-input" type="tel" autocomplete="off" />
+                  <p class="lb-error" data-err="phone" hidden />
+                </div>
+              </>
+            )}
+
+            <div class="lb-foot nav">
+              {i > 0 && (
+                <button type="button" class="lb-btn lb-btn--quiet" data-back>
+                  Back
+                </button>
+              )}
+              <button type="submit" class="lb-btn">
+                {i === steps.length - 1 ? 'Send request' : 'Next'}
+              </button>
+            </div>
+          </div>
+        ))}
+      </form>
+    )}
+  </div>
+
+  <div class="lb-view sent" data-view="sent" hidden>
+    <h2 class="lb-title">Request sent</h2>
+    <p class="lb-card" data-sent-summary></p>
+    <p class="lb-sub">Three sitters near you can see it. You’ll usually hear back within a day.</p>
+    <div class="lb-foot">
+      <button type="button" class="lb-btn lb-btn--quiet" data-again>
+        Start over
+      </button>
+    </div>
+  </div>
+</App>
+
+<script>
+  import { showView, typingSound, wire } from '../b/wire';
+
+  const iso = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const nice = (v: string) =>
+    new Date(`${v}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+
+  /** What each question needs, in page order. */
+  const RULES: {
+    name: string;
+    message: string;
+    when?: (f: FormData) => boolean;
+    check?: (v: string, f: FormData) => boolean;
+  }[] = [
+    { name: 'pet', message: 'Enter your pet’s name.' },
+    { name: 'kind', message: 'Choose the type of pet.' },
+    { name: 'from', message: 'Choose the first day.' },
+    { name: 'to', message: 'Choose the last day.' },
+    {
+      name: 'to',
+      message: 'The last day can’t be before the first.',
+      check: (v, f) => !f.get('from') || v >= String(f.get('from')),
+    },
+    { name: 'visits', message: 'Choose how many visits a day.' },
+    { name: 'medicine', message: 'Say whether your pet needs medicine.' },
+    {
+      name: 'medicineDetail',
+      message: 'Say which medicine, how much and when.',
+      when: (f) => f.get('medicine') === 'Yes',
+    },
+    { name: 'feeding', message: 'Say what and when to feed.' },
+    { name: 'keys', message: 'Choose how the sitter gets the keys.' },
+    { name: 'phone', message: 'Enter a phone number.' },
+    {
+      name: 'phone',
+      message: 'That phone number looks too short.',
+      check: (v) => v.replace(/\D/g, '').length >= 7,
+    },
+  ];
+
+  const problems = (form: HTMLFormElement, only?: string[]) => {
+    const data = new FormData(form);
+    const out: { name: string; message: string }[] = [];
+    for (const rule of RULES) {
+      if (only && !only.includes(rule.name)) continue;
+      if (out.some((p) => p.name === rule.name)) continue;
+      if (rule.when && !rule.when(data)) continue;
+      const v = String(data.get(rule.name) ?? '').trim();
+      if (!rule.check ? !v : v && !rule.check(v, data)) out.push(rule);
+    }
+    return out;
+  };
+
+  wire('cognitive-load', ({ root, side, play, signal, $, $$ }) => {
+    const form = $<HTMLFormElement>('[data-form]');
+    for (const t of $$<HTMLInputElement>('input[type="text"], input[type="tel"], textarea'))
+      typingSound(t, play, signal);
+
+    const fillDefaults = () => {
+      const from = new Date();
+      from.setDate(from.getDate() + 1);
+      const to = new Date(from);
+      to.setDate(to.getDate() + 3);
+      const f = root.querySelector<HTMLInputElement>('[data-default="from"]');
+      const t = root.querySelector<HTMLInputElement>('[data-default="to"]');
+      if (f) f.value = iso(from);
+      if (t) t.value = iso(to);
+    };
+    fillDefaults();
+
+    const sent = () => {
+      const d = new FormData(form);
+      const visits = Number(d.get('visits'));
+      $('[data-sent-summary]').textContent =
+        `${d.get('pet')} (${String(d.get('kind')).toLowerCase()}), ${nice(String(d.get('from')))} to ${nice(String(d.get('to')))}, ` +
+        `${visits === 1 ? 'one visit' : visits === 2 ? 'two visits' : 'three visits'} a day.`;
+      play('confirm');
+      showView(root, 'sent');
+    };
+
+    const mark = (name: string, on: boolean) => {
+      for (const el of form.querySelectorAll<HTMLElement>(`[name="${name}"]`)) {
+        if (el.matches('[type="radio"]')) continue;
+        if (on) el.setAttribute('aria-invalid', 'true');
+        else el.removeAttribute('aria-invalid');
+      }
+    };
+
+    // Clear a field's error as soon as it changes.
+    form.addEventListener(
+      'input',
+      (e) => {
+        const name = (e.target as HTMLInputElement).name;
+        if (!name) return;
+        mark(name, false);
+        const err = root.querySelector<HTMLElement>(`[data-err="${name}"]`);
+        if (err) err.hidden = true;
+      },
+      { signal },
+    );
+    form.addEventListener(
+      'change',
+      (e) => {
+        const el = e.target as HTMLInputElement;
+        if (el.type === 'radio') play('tick');
+        else if (el.tagName === 'SELECT' || el.type === 'date') play('tick', { gain: 0.35 });
+        if (el.name === 'medicine' && side === 'follows') {
+          $('[data-med-detail]').hidden = el.value !== 'Yes';
+        }
+      },
+      { signal },
+    );
+
+    if (side === 'breaks') {
+      const summary = $('[data-summary]');
+      form.addEventListener(
+        'submit',
+        (e) => {
+          e.preventDefault();
+          const found = problems(form);
+          for (const r of RULES) mark(r.name, false);
+          for (const p of found) mark(p.name, true);
+          if (!found.length) {
+            summary.hidden = true;
+            return sent();
+          }
+          play('nope');
+          $('[data-summary-title]').textContent =
+            `Fix ${found.length} problem${found.length > 1 ? 's' : ''} to send this:`;
+          $('[data-summary-list]').innerHTML = found.map((p) => `<li>${p.message}</li>`).join('');
+          summary.hidden = false;
+          summary.setAttribute('tabindex', '-1');
+          summary.focus();
+        },
+        { signal },
+      );
+    } else {
+      const steps = $$('[data-step]');
+      const fields = [
+        ['pet', 'kind'],
+        ['from', 'to', 'visits'],
+        ['feeding', 'medicine', 'medicineDetail'],
+        ['keys', 'phone'],
+      ];
+      let at = 0;
+      const show = (i: number) => {
+        at = i;
+        steps.forEach((s, k) => (s.hidden = k !== i));
+        root.dataset.step = String(i);
+        steps[i].querySelector<HTMLElement>('[data-focus]')?.focus({ preventScroll: true });
+      };
+      form.addEventListener(
+        'submit',
+        (e) => {
+          e.preventDefault();
+          const found = problems(form, fields[at]);
+          for (const err of steps[at].querySelectorAll<HTMLElement>('[data-err]')) err.hidden = true;
+          for (const n of fields[at]) mark(n, false);
+          for (const p of found) {
+            mark(p.name, true);
+            const err = root.querySelector<HTMLElement>(`[data-err="${p.name}"]`);
+            if (err) {
+              err.textContent = p.message;
+              err.hidden = false;
+            }
+          }
+          if (found.length) {
+            play('nope');
+            // Focus the first problem on the screen, in reading order.
+            (
+              steps[at].querySelector<HTMLElement>('[aria-invalid="true"]') ??
+              form.querySelector<HTMLElement>(`[name="${found[0].name}"]`)
+            )?.focus();
+            return;
+          }
+          if (at < steps.length - 1) {
+            play('step');
+            show(at + 1);
+          } else sent();
+        },
+        { signal },
+      );
+      form.addEventListener(
+        'click',
+        (e) => {
+          if (!(e.target as Element).closest('[data-back]')) return;
+          play('step', { rate: 0.9 });
+          show(at - 1);
+        },
+        { signal },
+      );
+      root.addEventListener(
+        'click',
+        (e) => {
+          if (!(e.target as Element).closest('[data-again]')) return;
+          at = 0;
+          steps.forEach((s, k) => (s.hidden = k !== 0));
+        },
+        { signal },
+      );
+    }
+
+    root.addEventListener(
+      'click',
+      (e) => {
+        if (!(e.target as Element).closest('[data-again]')) return;
+        play('click');
+        form.reset();
+        fillDefaults();
+        for (const err of $$('[data-err]')) err.hidden = true;
+        root.querySelector<HTMLElement>('[data-summary]')?.setAttribute('hidden', '');
+        root.querySelector<HTMLElement>('[data-med-detail]')?.setAttribute('hidden', '');
+        for (const r of RULES) mark(r.name, false);
+        delete root.dataset.step;
+        showView(root, 'form');
+      },
+      { signal },
+    );
+  });
+</script>
+
+<style>
+  /* Breaks: everything at once, small and tight. */
+  .dense {
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  .dense-head {
+    display: grid;
+    gap: 0.15rem;
+    margin-bottom: 0.15rem;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .f {
+    display: grid;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .f label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #3d3934;
+  }
+
+  .dense .lb-input {
+    min-height: 34px;
+    padding: 0.3em 0.5em;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+  }
+
+  .dense textarea.lb-input {
+    min-height: 52px;
+  }
+
+  .dense .lb-btn {
+    margin-top: 0.35rem;
+    min-height: 38px;
+  }
+
+  .summary {
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--lb-danger);
+    border-radius: 8px;
+    background: #fdf0ee;
+    color: #7a1a10;
+    font-size: 0.8125rem;
+  }
+
+  .summary:focus {
+    outline: none;
+  }
+
+  .summary ul {
+    margin-top: 0.25rem;
+    padding-left: 1.1rem;
+    list-style: disc;
+  }
+
+  /* Follows: one short step at a time. */
+  .steps {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .step .lb-field > legend {
+    padding: 0;
+    margin-bottom: 0.4rem;
+  }
+
+  .progress {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .bar {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--lb-line);
+    overflow: hidden;
+  }
+
+  .bar span {
+    display: block;
+    height: 100%;
+    background: var(--lb-accent);
+    transform-origin: left;
+    transform: scaleX(var(--p));
+  }
+
+  .two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .nav {
+    justify-content: flex-end;
+  }
+
+  .nav .lb-btn {
+    min-width: 6.5rem;
+  }
+
+  .sent {
+    justify-content: center;
+  }
+
+  .sent .lb-card {
+    border-left: 4px solid var(--lb-accent);
+  }
+</style>

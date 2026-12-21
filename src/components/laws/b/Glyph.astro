@@ -1,0 +1,84 @@
+---
+/** Small line icons for the laws 11–20 apps: the app glyph in the bar, and a few inside the screens. */
+export type GlyphName =
+  | 'music'
+  | 'train'
+  | 'sun'
+  | 'note'
+  | 'leaf'
+  | 'bread'
+  | 'check'
+  | 'paw'
+  | 'route'
+  | 'fork'
+  | 'play'
+  | 'pause'
+  | 'shuffle'
+  | 'heart'
+  | 'back'
+  | 'search'
+  | 'clock'
+  | 'more'
+  | 'close';
+
+interface Props {
+  name: GlyphName;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+---
+
+<svg
+  class={className}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  {name === 'music' && (
+    <path d="M9 18V5.5l10-2V16M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3Zm10-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3Z" />
+  )}
+  {name === 'train' && (
+    <path d="M7 3.5h10a2 2 0 0 1 2 2V15a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5.5a2 2 0 0 1 2-2ZM5 10.5h14M9 14.5h.01M15 14.5h.01M8 18l-2 3M16 18l2 3" />
+  )}
+  {name === 'sun' && (
+    <path d="M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM12 2v2M12 20v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2 12h2M20 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" />
+  )}
+  {name === 'note' && <path d="M6 3h9l4 4v14H6ZM14.5 3v4.5H19M9 12h7M9 16h5" />}
+  {name === 'leaf' && <path d="M5 19c0-9 5-14 15-15-0.5 10-6 15-15 15ZM5 19l7-7" />}
+  {name === 'bread' && (
+    <path d="M4 11a4 4 0 0 1 2-7h12a4 4 0 0 1 2 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1ZM9 9.5l2 2M13 8.5l2 2" />
+  )}
+  {name === 'check' && <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8 12.5l2.8 2.8L16.5 9.5" />}
+  {name === 'paw' && (
+    <>
+      <path d="M12 20.5c-3 0-5-1.5-5-3.5s2.5-4.5 5-4.5 5 2.5 5 4.5-2 3.5-5 3.5Z" />
+      <ellipse cx="5.5" cy="11" rx="1.7" ry="2.1" />
+      <ellipse cx="18.5" cy="11" rx="1.7" ry="2.1" />
+      <ellipse cx="9.3" cy="6.5" rx="1.7" ry="2.2" />
+      <ellipse cx="14.7" cy="6.5" rx="1.7" ry="2.2" />
+    </>
+  )}
+  {name === 'route' && (
+    <path d="M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM8 17h7.5a3 3 0 0 0 0-6h-7a3 3 0 0 1 0-6H16" />
+  )}
+  {name === 'fork' && <path d="M7 3v7a2 2 0 0 0 2 2M11 3v7a2 2 0 0 1-2 2v9M9 3v6M17 21V3c-2 1.5-3 4-3 7v3h3" />}
+  {name === 'play' && <path d="M7 4.5v15l12-7.5Z" fill="currentColor" />}
+  {name === 'pause' && <path d="M8 5v14M16 5v14" stroke-width="3.2" />}
+  {name === 'shuffle' && (
+    <path d="M3 7h3.5c4 0 6 10 10 10H21M3 17h3.5c1.6 0 2.8-1.6 3.9-3.6M13.6 9.6C14.7 8 15.6 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3" />
+  )}
+  {name === 'heart' && (
+    <path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z" />
+  )}
+  {name === 'back' && <path d="M15 5l-7 7 7 7" />}
+  {name === 'search' && <path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-4-4" />}
+  {name === 'clock' && <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2" />}
+  {name === 'more' && <path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4" />}
+  {name === 'close' && <path d="M6 6l12 12M18 6L6 18" />}
+</svg>

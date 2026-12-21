@@ -1,0 +1,499 @@
+---
+/**
+ * Law 11, similarity: an album page in a music app. Breaks: the artist link, the album details, the genre tags
+ * and the Play, Shuffle and Save buttons are all the same grey pill, so you can't tell which do something.
+ * Follows: buttons look like buttons, the link like a link, tags like quiet labels. Both work the same way:
+ * play, pause, shuffle, save, open the artist and come back.
+ */
+import App from '../b/App.astro';
+import Glyph from '../b/Glyph.astro';
+import { getCovers } from '../../../data/demo-images';
+
+interface Props {
+  side: 'breaks' | 'follows';
+}
+
+const { side } = Astro.props;
+const breaks = side === 'breaks';
+const [, cover] = await getCovers(200, 200);
+const tracks = [
+  { title: 'Harbour Lights', length: 192 },
+  { title: 'Salt on Glass', length: 247 },
+  { title: 'The Long Quiet', length: 305 },
+  { title: 'Four in the Morning', length: 218 },
+];
+const time = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const tags = ['Ambient', 'Piano', 'Late night'];
+---
+
+<App law="similarity" side={side} name="Tideline" glyph="music" accent="#0e6e64">
+  <div class:list={['sim', breaks ? 'is-breaks' : 'is-follows']}>
+    <div class="lb-view" data-view="album">
+      <div class="head">
+        <img class="cover" src={cover.src} width="92" height="92" alt="" />
+        <div class="meta">
+          {breaks ? <span class="pill">Album · 2025 · 9 songs</span> : <p class="kind">Album · 2025 · 9 songs</p>}
+          <h2 class="lb-title">Low Tide Hours</h2>
+          <button type="button" class={breaks ? 'pill' : 'artist'} data-artist>
+            Mara Lind
+          </button>
+        </div>
+      </div>
+
+      <ul class="tags" aria-label="Genres">
+        {tags.map((t) => (
+          <li class={breaks ? 'pill' : 'tag'}>{breaks ? t : `#${t.toLowerCase().replace(' ', '-')}`}</li>
+        ))}
+      </ul>
+
+      <div class="actions">
+        <button type="button" class={breaks ? 'pill' : 'lb-btn play'} data-play>
+          {!breaks && <Glyph name="play" class="i-play" />}
+          {!breaks && <Glyph name="pause" class="i-pause" />}
+          <span data-play-label>Play</span>
+        </button>
+        <button type="button" class={breaks ? 'pill' : 'lb-btn lb-btn--quiet'} data-shuffle aria-pressed="false">
+          {!breaks && <Glyph name="shuffle" />}
+          Shuffle
+        </button>
+        <button type="button" class={breaks ? 'pill' : 'lb-btn lb-btn--quiet'} data-save aria-pressed="false">
+          {!breaks && <Glyph name="heart" />}
+          <span data-save-label>Save</span>
+        </button>
+      </div>
+
+      <ol class="tracks" aria-label="Songs">
+        {tracks.map((t, i) => (
+          <li>
+            <button type="button" class="track" data-track={i} data-length={t.length}>
+              <span class="n" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span class="t">{t.title}</span>
+              <span class="d">{time(t.length)}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+
+      <div class="now" data-now hidden>
+        <div class="now-text">
+          <span class="now-title" data-now-title>
+            {tracks[0].title}
+          </span>
+          <span class="now-time">
+            <span data-now-time>0:00</span> / <span data-now-length>3:12</span>
+          </span>
+        </div>
+        <div class="bar" aria-hidden="true">
+          <span data-now-bar></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lb-view" data-view="artist" hidden>
+      <button type="button" class:list={['back', breaks ? 'pill' : 'lb-link']} data-back>
+        <Glyph name="back" /> Low Tide Hours
+      </button>
+      <h2 class="lb-title">Mara Lind</h2>
+      <p class="lb-sub">
+        A pianist from a small coastal town. She records at night, with the windows open and the tide coming in.
+      </p>
+      <p class="lb-small">3 albums · 41,200 listeners this month</p>
+      <div>
+        <button type="button" class={breaks ? 'pill' : 'lb-btn lb-btn--quiet'} data-follow aria-pressed="false">
+          <span data-follow-label>Follow</span>
+        </button>
+      </div>
+      <h3 class="sub-h">Albums</h3>
+      <ul class="albums">
+        <li>
+          <span>Low Tide Hours</span>
+          <span class="lb-small">2025</span>
+        </li>
+        <li>
+          <span>Paper Boats</span>
+          <span class="lb-small">2022</span>
+        </li>
+        <li>
+          <span>Quiet Rooms</span>
+          <span class="lb-small">2019</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</App>
+
+<script>
+  import { showView, wire } from '../b/wire';
+
+  const time = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
+
+  wire('similarity', ({ root, play, signal, onCleanup, $, $$ }) => {
+    const playBtn = $<HTMLButtonElement>('[data-play]');
+    const playLabel = $('[data-play-label]');
+    const now = $('[data-now]');
+    const nowTitle = $('[data-now-title]');
+    const nowTime = $('[data-now-time]');
+    const nowLength = $('[data-now-length]');
+    const nowBar = $('[data-now-bar]');
+    const trackBtns = $$<HTMLButtonElement>('[data-track]');
+    let current = 0;
+    let elapsed = 0;
+    let playing = false;
+    let interval = 0;
+
+    const length = () => Number(trackBtns[current].dataset.length);
+    const render = () => {
+      playLabel.textContent = playing ? 'Pause' : 'Play';
+      playBtn.dataset.playing = String(playing);
+      root.dataset.playing = String(playing);
+      trackBtns.forEach((b, i) => {
+        if (i === current && (playing || elapsed > 0)) b.setAttribute('aria-current', 'true');
+        else b.removeAttribute('aria-current');
+      });
+      nowTitle.textContent = trackBtns[current].querySelector('.t')!.textContent;
+      nowTime.textContent = time(elapsed);
+      nowLength.textContent = time(length());
+      nowBar.style.transform = `scaleX(${elapsed / length()})`;
+    };
+    const setPlaying = (on: boolean) => {
+      playing = on;
+      now.hidden = false;
+      clearInterval(interval);
+      if (on) {
+        interval = window.setInterval(() => {
+          elapsed += 1;
+          if (elapsed >= length()) {
+            elapsed = 0;
+            current = (current + 1) % trackBtns.length;
+          }
+          render();
+        }, 1000);
+      }
+      render();
+    };
+    onCleanup(() => clearInterval(interval));
+
+    playBtn.addEventListener(
+      'click',
+      () => {
+        play('click');
+        setPlaying(!playing);
+      },
+      { signal },
+    );
+    for (const btn of trackBtns) {
+      btn.addEventListener(
+        'click',
+        () => {
+          play('click');
+          const i = Number(btn.dataset.track);
+          if (i === current && playing) return;
+          current = i;
+          elapsed = 0;
+          setPlaying(true);
+        },
+        { signal },
+      );
+    }
+
+    const toggle = (btn: HTMLElement, label: HTMLElement, off: string, on: string) => {
+      btn.addEventListener(
+        'click',
+        () => {
+          const pressed = btn.getAttribute('aria-pressed') !== 'true';
+          btn.setAttribute('aria-pressed', String(pressed));
+          label.textContent = pressed ? on : off;
+          play(pressed ? 'tick' : 'untick');
+        },
+        { signal },
+      );
+    };
+    const shuffle = $('[data-shuffle]');
+    shuffle.addEventListener(
+      'click',
+      () => {
+        const pressed = shuffle.getAttribute('aria-pressed') !== 'true';
+        shuffle.setAttribute('aria-pressed', String(pressed));
+        play(pressed ? 'tick' : 'untick');
+      },
+      { signal },
+    );
+    toggle($('[data-save]'), $('[data-save-label]'), 'Save', 'Saved');
+    toggle($('[data-follow]'), $('[data-follow-label]'), 'Follow', 'Following');
+
+    const artist = $('[data-artist]');
+    artist.addEventListener(
+      'click',
+      () => {
+        play('step');
+        showView(root, 'artist');
+      },
+      { signal },
+    );
+    $('[data-back]').addEventListener(
+      'click',
+      () => {
+        play('step', { rate: 0.9 });
+        showView(root, 'album', false);
+        artist.focus({ preventScroll: true });
+      },
+      { signal },
+    );
+  });
+</script>
+
+<style>
+  .sim {
+    display: contents;
+  }
+
+  .head {
+    display: flex;
+    gap: 0.9rem;
+    align-items: center;
+  }
+
+  .cover {
+    flex: none;
+    width: 92px;
+    height: 92px;
+    border-radius: 10px;
+    object-fit: cover;
+    box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.5);
+  }
+
+  .meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    min-width: 0;
+  }
+
+  .kind {
+    font-size: 0.75rem;
+    color: var(--lb-muted);
+    letter-spacing: 0.02em;
+  }
+
+  .tags,
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  /* Breaks: one pill for everything, with the same hover, whether it does anything or not. */
+  .pill {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0.3em 0.85em;
+    border: 0;
+    border-radius: 999px;
+    background: #ebe8e1;
+    color: var(--lb-ink);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+
+  .pill:hover {
+    background: #dfdbd2;
+  }
+
+  .is-breaks .pill[aria-pressed='true'] {
+    background: #dfdbd2;
+  }
+
+  /* Follows: a link is underlined text, tags are quiet labels, actions are buttons. */
+  .artist {
+    appearance: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--lb-accent-dark);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .artist:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .tag {
+    font-size: 0.8125rem;
+    color: var(--lb-muted);
+  }
+
+  .is-follows .tags {
+    gap: 0.75rem;
+  }
+
+  .play {
+    min-width: 7.2rem;
+  }
+
+  @container lb-app (max-width: 360px) {
+    .is-follows .actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .is-follows .actions .lb-btn {
+      min-width: 0;
+      padding-inline: 0.4em;
+      font-size: 0.875rem;
+    }
+  }
+
+  .play :global(.i-pause),
+  .play[data-playing='true'] :global(.i-play) {
+    display: none;
+  }
+
+  .play[data-playing='true'] :global(.i-pause) {
+    display: block;
+  }
+
+  .tracks {
+    display: grid;
+    border-top: 1px solid var(--lb-line);
+  }
+
+  .track {
+    appearance: none;
+    display: grid;
+    grid-template-columns: 1.6rem 1fr auto;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.35rem 0.25rem;
+    border: 0;
+    border-bottom: 1px solid var(--lb-line);
+    background: none;
+    color: var(--lb-ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .track:hover {
+    background: var(--lb-soft);
+  }
+
+  .track .n,
+  .track .d {
+    color: var(--lb-muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .track[aria-current='true'] .t {
+    color: var(--lb-accent-dark);
+    font-weight: 600;
+  }
+
+  .track[aria-current='true'] .n {
+    color: var(--lb-accent-dark);
+  }
+
+  .track[aria-current='true'] .n::before {
+    content: '♪';
+  }
+
+  .track[aria-current='true'] .n {
+    font-size: 0;
+  }
+
+  .track[aria-current='true'] .n::before {
+    font-size: 0.9375rem;
+  }
+
+  .now {
+    margin-top: auto;
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.65rem 0.8rem;
+    border-radius: 10px;
+    background: var(--lb-ink);
+    color: #fff;
+  }
+
+  .now-text {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  .now-title {
+    font-weight: 600;
+  }
+
+  .now-time {
+    font-variant-numeric: tabular-nums;
+    color: #d8d3ca;
+  }
+
+  .bar {
+    height: 3px;
+    border-radius: 2px;
+    background: rgb(255 255 255 / 0.25);
+    overflow: hidden;
+  }
+
+  .bar span {
+    display: block;
+    height: 100%;
+    background: #fff;
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 1s linear;
+  }
+
+  .back {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+  }
+
+  .back :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+
+  .back.pill {
+    padding-left: 0.55em;
+  }
+
+  .sub-h {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    margin-top: 0.4rem;
+  }
+
+  .albums {
+    display: grid;
+    border-top: 1px solid var(--lb-line);
+  }
+
+  .albums li {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.55rem 0.25rem;
+    border-bottom: 1px solid var(--lb-line);
+  }
+</style>

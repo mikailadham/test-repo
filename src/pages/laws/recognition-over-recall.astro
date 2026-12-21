@@ -1,0 +1,13 @@
+---
+import Law from '../../layouts/Law.astro';
+import Recognition from '../../components/laws/recognition-over-recall/Recognition.astro';
+---
+
+<Law slug="recognition-over-recall">
+  <Fragment slot="breaks">
+    <Recognition side="breaks" />
+  </Fragment>
+  <Fragment slot="follows">
+    <Recognition side="follows" />
+  </Fragment>
+</Law>

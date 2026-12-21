@@ -1,0 +1,596 @@
+---
+/**
+ * Law 8, progressive disclosure: a sketching app's Export dialog. Both sides have the same fifteen settings,
+ * defaults, preview and result. "breaks" shows every setting at once, in the tidy technical sections a
+ * settings-minded team would choose (File, Image, Colour, Layers, Extras), in a dialog that scrolls. "follows"
+ * starts with the three most people need (format, size, background) and keeps the other twelve behind
+ * "More options", one tap away.
+ */
+import Screen from '../a/Screen.astro';
+import { appIcons } from '../a/icons';
+
+interface Props {
+  side: 'breaks' | 'follows';
+}
+
+const { side } = Astro.props;
+const id = (k: string) => `pd-${side}-${k}`;
+
+type Kind = 'seg' | 'select' | 'check' | 'text' | 'number' | 'range';
+interface Setting {
+  key: string;
+  label: string;
+  kind: Kind;
+  options?: [string, string][];
+  value?: string;
+  checked?: boolean;
+  hint?: string;
+}
+const S: Record<string, Setting> = {
+  format: {
+    key: 'format',
+    label: 'Format',
+    kind: 'seg',
+    options: [
+      ['png', 'PNG'],
+      ['jpg', 'JPG'],
+      ['pdf', 'PDF'],
+    ],
+    value: 'jpg',
+  },
+  size: {
+    key: 'size',
+    label: 'Size',
+    kind: 'seg',
+    options: [
+      ['1024', 'Small'],
+      ['2048', 'Medium'],
+      ['4096', 'Large'],
+    ],
+    value: '2048',
+  },
+  bg: { key: 'bg', label: 'Transparent background', kind: 'check', hint: 'Not for JPG.' },
+  name: { key: 'name', label: 'File name', kind: 'text', value: 'harbour-at-dusk' },
+  dpi: {
+    key: 'dpi',
+    label: 'Resolution',
+    kind: 'select',
+    options: [
+      ['72', '72 dpi'],
+      ['150', '150 dpi'],
+      ['300', '300 dpi'],
+    ],
+    value: '150',
+  },
+  aa: {
+    key: 'aa',
+    label: 'Edges',
+    kind: 'select',
+    options: [
+      ['smooth', 'Smooth'],
+      ['crisp', 'Crisp (pixel art)'],
+    ],
+    value: 'smooth',
+  },
+  quality: { key: 'quality', label: 'JPG quality', kind: 'range', value: '85' },
+  profile: {
+    key: 'profile',
+    label: 'Colour profile',
+    kind: 'select',
+    options: [
+      ['srgb', 'sRGB'],
+      ['p3', 'Display P3'],
+      ['adobe', 'Wide gamut RGB'],
+    ],
+    value: 'srgb',
+  },
+  space: {
+    key: 'space',
+    label: 'PDF colours',
+    kind: 'select',
+    options: [
+      ['rgb', 'RGB, for screens'],
+      ['cmyk', 'CMYK, for print'],
+    ],
+    value: 'rgb',
+  },
+  hidden: { key: 'hidden', label: 'Include hidden layers', kind: 'check' },
+  split: { key: 'split', label: 'Each layer as its own file', kind: 'check' },
+  crop: { key: 'crop', label: 'Crop to the drawing', kind: 'check' },
+  pad: { key: 'pad', label: 'Padding (px)', kind: 'number', value: '0' },
+  strokes: { key: 'strokes', label: 'Scale line widths with size', kind: 'check', checked: true },
+  meta: { key: 'meta', label: 'Remove location and device details', kind: 'check', checked: true },
+};
+const sections: { title: string; keys: string[] }[] = [
+  { title: 'File', keys: ['name', 'format'] },
+  { title: 'Image', keys: ['size', 'dpi', 'aa', 'quality'] },
+  { title: 'Colour', keys: ['profile', 'space', 'bg'] },
+  { title: 'Layers', keys: ['hidden', 'split', 'crop', 'pad'] },
+  { title: 'Extras', keys: ['strokes', 'meta'] },
+];
+const essentials = ['format', 'size', 'bg'];
+const rest = sections.map((s) => ({ ...s, keys: s.keys.filter((k) => !essentials.includes(k)) }));
+---
+
+<Screen
+  law="progressive-disclosure"
+  side={side}
+  task="Export the drawing as a PNG with a transparent background."
+  app="Sketchbook"
+  accent="#5a48c2"
+  icon={appIcons.nib}
+>
+  <form class:list={['lwa-pd', `lwa-pd--${side}`]} data-form novalidate>
+    <div class="lwa-pd-head">
+      <div class="lwa-pd-thumb" data-thumb aria-hidden="true">
+        <svg viewBox="0 0 120 90">
+          <g class="lwa-pd-sky">
+            <rect width="120" height="90" fill="#f3b38a" />
+            <rect y="40" width="120" height="50" fill="#e98c74" />
+          </g>
+          <circle cx="78" cy="40" r="13" fill="#ffe2a8" />
+          <path d="M0 58h120v32H0z" fill="#3c4f7a" />
+          <path d="M8 66h30M50 72h40M20 80h24M70 64h34" stroke="#7f93c4" stroke-width="1.6" stroke-linecap="round" />
+          <path d="M30 58l4-6h22l4 6z" fill="#1f2640" />
+          <path d="M44 52V30l12 20z" fill="#fff4e6" />
+          <path d="M44 52V34L35 50z" fill="#ffd9c7" />
+        </svg>
+      </div>
+      <div>
+        <h3 class="la-h">Export drawing</h3>
+        <p class="la-sub">Harbour at dusk</p>
+        <p class="lwa-pd-out" data-outline>
+          JPG · 2048 × 1536
+        </p>
+      </div>
+    </div>
+
+    <div class="lwa-pd-body" data-body>
+      {side === 'breaks'
+        ? sections.map((sec) => (
+            <fieldset class="lwa-pd-sec">
+              <legend>{sec.title}</legend>
+              {sec.keys.map((k) => (
+                <div class="lwa-pd-set" data-set={k} />
+              ))}
+            </fieldset>
+          ))
+        : [
+            <div class="lwa-pd-sec lwa-pd-sec--main">
+              {essentials.map((k) => (
+                <div class="lwa-pd-set" data-set={k} />
+              ))}
+            </div>,
+            <button type="button" class="lwa-pd-more" data-act="more" aria-expanded="false" aria-controls={id('more')}>
+              <span>More options</span>
+              <span class="lwa-pd-more-n">12</span>
+              <svg viewBox="0 0 12 8" aria-hidden="true">
+                <path d="M1 1.5 6 6.5 11 1.5" />
+              </svg>
+            </button>,
+            <div id={id('more')} class="lwa-pd-moreall" data-more hidden>
+              {rest.map((sec) => (
+                <fieldset class="lwa-pd-sec">
+                  <legend>{sec.title}</legend>
+                  {sec.keys.map((k) => (
+                    <div class="lwa-pd-set" data-set={k} />
+                  ))}
+                </fieldset>
+              ))}
+            </div>,
+          ]}
+    </div>
+
+    <template data-settings>
+      {Object.values(S).map((s) => (
+        <div data-for={s.key}>
+          {s.kind === 'seg' && (
+            <fieldset class="lwa-pd-seg">
+              <legend class="la-label">{s.label}</legend>
+              <div class="la-seg">
+                {s.options!.map(([v, l]) => (
+                  <label class="la-seg-opt">
+                    <input type="radio" name={s.key} value={v} checked={v === s.value} />
+                    <span>{l}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {s.kind === 'select' && (
+            <div class="lwa-pd-row">
+              <label class="lwa-pd-l" for={id(s.key)}>
+                {s.label}
+              </label>
+              <select class="la-input lwa-pd-small" id={id(s.key)} name={s.key}>
+                {s.options!.map(([v, l]) => (
+                  <option value={v} selected={v === s.value}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+          {s.kind === 'check' && (
+            <label class="lwa-pd-check">
+              <input type="checkbox" name={s.key} checked={s.checked} />
+              <span>
+                {s.label}
+                {s.hint && <small data-hint>{s.hint}</small>}
+              </span>
+            </label>
+          )}
+          {s.kind === 'text' && (
+            <div class="lwa-pd-row">
+              <label class="lwa-pd-l" for={id(s.key)}>
+                {s.label}
+              </label>
+              <input class="la-input lwa-pd-small" id={id(s.key)} name={s.key} value={s.value} autocomplete="off" />
+            </div>
+          )}
+          {s.kind === 'number' && (
+            <div class="lwa-pd-row">
+              <label class="lwa-pd-l" for={id(s.key)}>
+                {s.label}
+              </label>
+              <input
+                class="la-input lwa-pd-small lwa-pd-num"
+                id={id(s.key)}
+                name={s.key}
+                type="number"
+                min="0"
+                max="200"
+                value={s.value}
+              />
+            </div>
+          )}
+          {s.kind === 'range' && (
+            <div class="lwa-pd-row">
+              <label class="lwa-pd-l" for={id(s.key)}>
+                {s.label}
+              </label>
+              <span class="lwa-pd-range">
+                <input id={id(s.key)} name={s.key} type="range" min="50" max="100" step="5" value={s.value} />
+                <output data-q>{s.value}</output>
+              </span>
+            </div>
+          )}
+        </div>
+      ))}
+    </template>
+
+    <div class="lwa-pd-foot">
+      <button type="submit" class="la-btn la-btn--block" data-export>
+        Export
+      </button>
+    </div>
+  </form>
+
+  <div class="lwa-pd-result la-main" data-result hidden>
+    <p class="la-kicker">Exported</p>
+    <p class="lwa-pd-file" tabindex="-1" data-file>
+      harbour-at-dusk.png
+    </p>
+    <p class="la-sub" data-filemeta></p>
+    <button type="button" class="la-btn la-btn--ghost la-btn--block" data-act="again">
+      Export again
+    </button>
+  </div>
+</Screen>
+
+<script>
+  import { screens } from '../a/screen';
+
+  const RATIO = 0.75;
+
+  screens('progressive-disclosure', (ctx) => {
+    const form = ctx.$<HTMLFormElement>('[data-form]');
+    const tpl = ctx.$<HTMLTemplateElement>('[data-settings]');
+    // Put each setting in its place from the shared template.
+    for (const slot of ctx.$$('[data-set]')) {
+      if (slot.childElementCount) continue;
+      const src = tpl.content.querySelector(`[data-for="${slot.dataset.set}"]`)!;
+      slot.append(...src.cloneNode(true).childNodes);
+    }
+    const value = (name: string) => {
+      const el = form.elements.namedItem(name);
+      if (el instanceof RadioNodeList) return el.value;
+      return (el as HTMLInputElement).value;
+    };
+    const checked = (name: string) => (form.elements.namedItem(name) as HTMLInputElement).checked;
+    const bg = form.elements.namedItem('bg') as HTMLInputElement;
+    const quality = form.elements.namedItem('quality') as HTMLInputElement;
+    const space = form.elements.namedItem('space') as HTMLSelectElement;
+    const exportBtn = ctx.$<HTMLButtonElement>('[data-export]');
+
+    const sync = () => {
+      const fmt = value('format');
+      const w = Number(value('size'));
+      bg.disabled = fmt === 'jpg';
+      if (bg.disabled) bg.checked = false;
+      quality.disabled = fmt !== 'jpg';
+      space.disabled = fmt !== 'pdf';
+      ctx.$('[data-q]').textContent = quality.value;
+      const see = bg.checked ? 'transparent' : '';
+      ctx.$('[data-outline]').textContent =
+        `${fmt.toUpperCase()} · ${w} × ${Math.round(w * RATIO)}${see ? ' · ' + see : ''}`;
+      ctx.$('[data-thumb]').classList.toggle('is-clear', bg.checked);
+    };
+    ctx.on(form, 'input', sync);
+    ctx.on(form, 'change', sync);
+    sync();
+
+    ctx.act({
+      more: (el) => {
+        const open = el.getAttribute('aria-expanded') !== 'true';
+        el.setAttribute('aria-expanded', String(open));
+        ctx.$('[data-more]').hidden = !open;
+        el.querySelector('span')!.textContent = open ? 'Fewer options' : 'More options';
+        if (open) ctx.sfx.open();
+        else ctx.sfx.close();
+      },
+      again: () => {
+        ctx.$('[data-result]').hidden = true;
+        form.hidden = false;
+        exportBtn.focus();
+      },
+    });
+
+    ctx.on(form, 'submit', (event) => {
+      event.preventDefault();
+      if (exportBtn.disabled) return;
+      const fmt = value('format');
+      const w = Number(value('size'));
+      const name = (value('name').trim() || 'drawing').replace(/\s+/g, '-');
+      exportBtn.disabled = true;
+      exportBtn.textContent = 'Exporting…';
+      ctx.sfx.whoosh();
+      ctx.later(() => {
+        exportBtn.disabled = false;
+        exportBtn.textContent = 'Export';
+        form.hidden = true;
+        ctx.$('[data-result]').hidden = false;
+        ctx.$('[data-file]').textContent = `${name}.${fmt}`;
+        const extras = [
+          `${w} × ${Math.round(w * RATIO)}`,
+          `${value('dpi')} dpi`,
+          checked('bg') ? 'transparent background' : 'background included',
+        ];
+        ctx.$('[data-filemeta]').textContent = extras.join(' · ');
+        ctx.$('[data-file]').focus();
+        if (fmt === 'png' && checked('bg')) ctx.complete();
+        else {
+          ctx.sfx.confirm();
+          ctx.say(`Exported ${name}.${fmt}. The task asks for a PNG with a transparent background.`);
+        }
+      }, 700);
+    });
+  });
+</script>
+
+<style is:global>
+  .lwa-pd {
+    display: grid;
+  }
+
+  .lwa-pd-head {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 14px;
+    align-items: center;
+    padding: 16px 16px 14px;
+    border-bottom: 1px solid var(--la-line);
+  }
+
+  .lwa-pd-thumb {
+    overflow: hidden;
+    border-radius: 8px;
+    box-shadow: 0 0 0 1px var(--la-line);
+  }
+
+  .lwa-pd-thumb svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .lwa-pd-thumb.is-clear {
+    background: repeating-conic-gradient(#e6e2da 0 25%, #fff 0 50%) 0 0 / 12px 12px;
+  }
+
+  .lwa-pd-thumb.is-clear .lwa-pd-sky {
+    display: none;
+  }
+
+  .lwa-pd .la-h {
+    font-size: 18px;
+  }
+
+  .lwa-pd-out {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lwa-pd-body {
+    display: grid;
+    gap: 14px;
+    max-height: 330px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 14px 16px 16px;
+  }
+
+  .lwa-pd-sec {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .lwa-pd-sec > legend {
+    margin-bottom: 8px;
+    padding: 0;
+    color: var(--la-muted);
+    font-size: 11.5px;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .lwa-pd-sec--main {
+    gap: 14px;
+  }
+
+  .lwa-pd-seg {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .lwa-pd-seg legend {
+    margin-bottom: 6px;
+    padding: 0;
+  }
+
+  .lwa-pd-row {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 150px);
+    align-items: center;
+    gap: 10px;
+  }
+
+  .lwa-pd-l {
+    font-size: 14px;
+  }
+
+  .lwa-pd-small {
+    min-height: 36px;
+    font-size: 14px;
+  }
+
+  .lwa-pd-num {
+    padding-right: 6px;
+  }
+
+  .lwa-pd-range {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lwa-pd-range input {
+    width: 100%;
+    accent-color: var(--la-accent);
+  }
+
+  .lwa-pd-range input:disabled,
+  .lwa-pd-small:disabled {
+    opacity: 0.45;
+  }
+
+  .lwa-pd-range output {
+    min-width: 2.5ch;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lwa-pd-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .lwa-pd-check input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 1px 0 0;
+    accent-color: var(--la-accent);
+  }
+
+  .lwa-pd-check span {
+    display: grid;
+  }
+
+  .lwa-pd-check small {
+    color: var(--la-muted);
+    font-size: 12px;
+  }
+
+  .lwa-pd-check:has(input:disabled) {
+    color: var(--la-faint);
+    cursor: default;
+  }
+
+  .lwa-pd-more {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--la-soft);
+    color: var(--la-ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .lwa-pd-more-n {
+    padding: 0 7px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--la-muted);
+    font-size: 12px;
+  }
+
+  .lwa-pd-more svg {
+    width: 12px;
+    height: 8px;
+    margin-left: auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    transition: transform 0.2s;
+  }
+
+  .lwa-pd-more[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+
+  .lwa-pd-moreall {
+    display: grid;
+    gap: 16px;
+  }
+
+  .lwa-pd-foot {
+    padding: 12px 16px 16px;
+    border-top: 1px solid var(--la-line);
+  }
+
+  .lwa-pd-file {
+    margin: 0 0 2px;
+    font-size: 19px;
+    font-weight: 650;
+    word-break: break-all;
+  }
+
+  .lwa-pd-file:focus {
+    outline: none;
+  }
+
+  .lwa-pd-result .la-sub {
+    margin-bottom: 18px;
+  }
+</style>

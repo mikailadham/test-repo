@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
+import { laws } from '../src/data/laws';
 import { builtPages, watchErrors } from './helpers';
 
 /**
@@ -187,6 +188,8 @@ test('every live demo has sound', () => {
 // The site's own pages: the speaker shows once a component with sound has mounted.
 const sitePages = [
   ...builtPages.map((p) => `/c/${p.slug}`),
+  '/c/shape-transition/next',
+  ...laws.map((l) => `/laws/${l.slug}`),
   '/backgrounds',
   '/tools/lenis',
   '/tools/gsap',

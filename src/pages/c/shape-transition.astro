@@ -1,0 +1,275 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import ShapeTransition from '../../components/shape-transition/ShapeTransition';
+import ShapeMenu from '../../components/shape-transition/ShapeMenu';
+import ShapeTheme from '../../components/shape-transition/ShapeTheme';
+import { getCovers } from '../../data/demo-images';
+
+const covers = await getCovers(640);
+
+const cards = [
+  {
+    title: 'Halden Ferries',
+    meta: 'Identity · 2026',
+    shape: 'circle' as const,
+    image: covers[1],
+    color: '#2f5bd3',
+    ink: '#ffffff',
+    kicker: 'Circle',
+    text: 'Timetables, signs and tickets for a small ferry line. The circle grew out of the card and became this page.',
+    facts: ['Six routes', 'Two colours', 'One typeface'],
+  },
+  {
+    title: 'Northlight Radio',
+    meta: 'Website · 2025',
+    shape: 'rounded' as const,
+    image: covers[4],
+    color: '#f2a541',
+    ink: '#1b1206',
+    kicker: 'Rounded square',
+    text: 'A night-time station with a schedule you can read half asleep. Press Back or Escape to shrink it home.',
+    facts: ['Live player', 'Show pages', 'Dark by default'],
+  },
+  {
+    title: 'Kiln Week',
+    meta: 'Festival · 2026',
+    shape: 'star' as const,
+    image: covers[7],
+    color: '#d9466f',
+    ink: '#ffffff',
+    kicker: 'Star',
+    text: 'Posters and a programme for a week of open studios. The star turns a little as it grows.',
+    facts: ['40 studios', 'Map', 'Posters'],
+  },
+  {
+    title: 'Tidewater',
+    meta: 'Book · 2025',
+    shape: 'blob' as const,
+    image: covers[10],
+    color: '#1f7a55',
+    ink: '#ffffff',
+    kicker: 'Blob',
+    text: 'A field guide to the shore, in pocket size. The blob’s bumps drift while it grows and settle back as it lands.',
+    facts: ['212 pages', 'Hand-drawn maps', 'Water-resistant'],
+  },
+];
+
+const links = [
+  { href: '#cards', label: 'Cards' },
+  { href: '#theme', label: 'Theme switch' },
+  { href: '#pages', label: 'Between pages' },
+  { href: '/', label: 'All components' },
+];
+---
+
+<Demo slug="shape-transition">
+  <section class="block wrap" id="cards">
+    <p class="label">Cards · tap one and its shape grows into the detail · Back or Escape shrinks it home</p>
+    <ShapeTransition client:visible cards={cards} label="Four projects" idPrefix="project" />
+  </section>
+
+  <section class="block wrap" id="menu">
+    <p class="label">Menu button · a circle grows into a full-screen menu · close it halfway and it turns round</p>
+    <div class="app">
+      <div class="app-bar">
+        <span class="app-name serif">Orbit Notes</span>
+        <ShapeMenu
+          client:visible
+          links={links}
+          buttonLabel="Open the menu"
+          title="Orbit Notes"
+          footer="Escape or Close shrinks the circle back into the button."
+          color="#d9cefa"
+          textColor="#1c1530"
+        />
+      </div>
+      <div class="app-hero">
+        <h2 class="serif">Small notes, kept in orbit.</h2>
+        <p>
+          The round button grows into the menu. The links inside are real from the first frame, and focus goes back to
+          the button when it closes.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap" id="theme">
+    <p class="label">Theme switch · the new theme grows from the switch as a circle · switching back shrinks it in</p>
+    <div class="theme-row">
+      <ShapeTheme client:visible title="Night sky" switchLabel="Dark mode" className="sky">
+        <article>
+          <p class="sky-meta">Tonight · Clear after 22:00</p>
+          <h3>Three things to look for</h3>
+          <ol class="sky-list">
+            <li>
+              <strong>The crescent moon</strong>
+              <span>Low in the west until 23:40</span>
+            </li>
+            <li>
+              <strong>A bright planet</strong>
+              <span>High in the south, steady, not twinkling</span>
+            </li>
+            <li>
+              <strong>The long triangle</strong>
+              <span>Three bright stars overhead by midnight</span>
+            </li>
+          </ol>
+        </article>
+      </ShapeTheme>
+      <p class="theme-note">
+        The real panel changes as soon as you switch, so focus and its state are right at once. A copy of the old theme
+        lies on top with a hole that grows out of the switch.
+      </p>
+    </div>
+  </section>
+
+  <section class="block wrap pages" id="pages">
+    <p class="label">Between pages · Astro's ClientRouter and View Transitions</p>
+    <h2 class="serif">Grow into another page</h2>
+    <p>
+      Each link grows the next page out of itself. The browser's back button, or the link on the next page, shrinks it
+      back into the link you pressed.
+    </p>
+    <div class="page-links">
+      <a class="btn" href="/c/shape-transition/next" data-shape-link="circle">
+        Circle →
+      </a>
+      <a class="btn" href="/c/shape-transition/next" data-shape-link="star">
+        Star →
+      </a>
+      <a class="btn" href="/c/shape-transition/next" data-shape-link="blob">
+        Blob →
+      </a>
+    </div>
+  </section>
+</Demo>
+
+<script>
+  import { enableShapePageTransitions } from '../../components/shape-transition/shape-page';
+  enableShapePageTransitions();
+</script>
+
+<style>
+  .block {
+    padding-block: clamp(3rem, 7vw, 5rem);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 1rem;
+  }
+
+  .block > .label {
+    margin: 0 0 1.5rem;
+  }
+
+  .app {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: #121220;
+  }
+
+  .app-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem clamp(1rem, 3vw, 2rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .app-name {
+    font-size: 1.6rem;
+  }
+
+  .app-hero {
+    padding: clamp(2.5rem, 8vw, 6rem) clamp(1rem, 3vw, 2rem);
+  }
+
+  .app-hero h2 {
+    font-size: clamp(2.5rem, 7vw, 5rem);
+    line-height: 1;
+    margin: 0 0 1rem;
+    max-width: 13ch;
+  }
+
+  .app-hero p {
+    max-width: 34rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .theme-row {
+    display: grid;
+    grid-template-columns: minmax(0, 34rem) minmax(0, 22rem);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: end;
+  }
+
+  .theme-note {
+    color: var(--muted);
+    margin: 0;
+  }
+
+  @media (max-width: 760px) {
+    .theme-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .theme-row :global(.sky .sxt-panel) {
+    min-height: 28rem;
+  }
+
+  .theme-row :global(.sky-meta) {
+    font-size: 0.8rem;
+    margin: 0;
+  }
+
+  .theme-row :global(.sky-list) {
+    list-style: none;
+    counter-reset: sky;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .theme-row :global(.sky-list li) {
+    counter-increment: sky;
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    background: var(--sxt-card);
+  }
+
+  .theme-row :global(.sky-list li::before) {
+    content: counter(sky);
+    grid-row: span 2;
+    font-family: var(--font-mono);
+    color: var(--sxt-accent);
+  }
+
+  .theme-row :global(.sky-list span) {
+    color: var(--sxt-muted);
+    font-size: 0.9rem;
+  }
+
+  .pages h2 {
+    font-size: clamp(2.25rem, 6vw, 4rem);
+    font-weight: 400;
+    line-height: 1;
+    margin: 0 0 1rem;
+  }
+
+  .pages p:not(.label) {
+    max-width: 36rem;
+    color: var(--muted);
+    margin: 0 0 1.5rem;
+  }
+
+  .page-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

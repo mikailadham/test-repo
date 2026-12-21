@@ -1,0 +1,13 @@
+---
+import Law from '../../layouts/Law.astro';
+import PeakEnd from '../../components/laws/peak-end/PeakEnd.astro';
+---
+
+<Law slug="peak-end">
+  <Fragment slot="breaks">
+    <PeakEnd side="breaks" />
+  </Fragment>
+  <Fragment slot="follows">
+    <PeakEnd side="follows" />
+  </Fragment>
+</Law>

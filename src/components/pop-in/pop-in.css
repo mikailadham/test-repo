@@ -1,0 +1,155 @@
+.pi {
+  position: relative;
+}
+
+.pi-items {
+  position: relative;
+}
+
+/* Items pop from their own spot; make sure the browser keeps them on their own layer while they do. */
+.pi-items[data-mounted] [data-pop] {
+  backface-visibility: hidden;
+}
+
+.pi-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.pi-origins {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.pi-origins .label {
+  margin-right: 0.35rem;
+}
+
+.pi[data-origin='pointer'] .pi-items[data-mounted] {
+  cursor: crosshair;
+}
+
+/* ---- toasts ---- */
+
+.pt-stage {
+  position: relative;
+  min-height: 24rem;
+  border-radius: var(--radius, 10px);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.pt-stack {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: min(22rem, calc(100% - 2rem));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pt[data-corner='bottom-right'] .pt-stack {
+  right: 1rem;
+  bottom: 1rem;
+}
+
+.pt[data-corner='bottom-left'] .pt-stack {
+  left: 1rem;
+  bottom: 1rem;
+}
+
+.pt[data-corner='top-right'] .pt-stack {
+  right: 1rem;
+  top: 1rem;
+}
+
+.pt[data-corner='top-left'] .pt-stack {
+  left: 1rem;
+  top: 1rem;
+}
+
+.pt-toast {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.75rem;
+  padding: 0.8rem 0.6rem 0.8rem 0.85rem;
+  border-radius: 14px;
+  background: rgba(243, 240, 232, 0.96);
+  color: #1a1917;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 10px 30px -10px rgba(0, 0, 0, 0.55);
+}
+
+.pt-badge {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.pt-body {
+  min-width: 0;
+}
+
+.pt-title,
+.pt-text {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.pt-title {
+  font-weight: 600;
+}
+
+.pt-text {
+  color: #55524c;
+}
+
+.pt-close {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.2rem 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #6b675f;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pt-close:hover {
+  background: rgba(0, 0, 0, 0.07);
+  color: #1a1917;
+}
+
+.pt-close:focus-visible {
+  outline: 2px solid #c2410c;
+  outline-offset: 1px;
+}
+
+.pt-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}

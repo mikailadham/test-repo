@@ -266,7 +266,8 @@
     "usedIn": [
       "/skills/factory/03-frozen-roti-canai/",
       "/skills/factory/04-chip-test-plant/",
-      "/skills/factory/05-f1-composites-shop/"
+      "/skills/factory/05-f1-composites-shop/",
+      "/c/impact-shake"
     ],
     "bytes": 11643
   },
@@ -377,7 +378,8 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "four clock ticks pitched up 1.6x and placed about 14 a second into a seamless 2.4s loop, mono, levelled, MP3",
     "usedIn": [
-      "/skills/factory/04-chip-test-plant/"
+      "/skills/factory/04-chip-test-plant/",
+      "/c/count-up"
     ],
     "bytes": 29511
   },
@@ -431,7 +433,8 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
     "changes": "cut 5s to 5.35s, mono, filtered, levelled, MP3",
     "usedIn": [
-      "/skills/factory/04-chip-test-plant/"
+      "/skills/factory/04-chip-test-plant/",
+      "/c/impact-shake"
     ],
     "bytes": 5060
   }

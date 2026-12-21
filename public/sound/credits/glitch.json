@@ -1,0 +1,54 @@
+[
+  {
+    "file": "glitch/data-scramble.mp3",
+    "what": "short scramble of digital data blips",
+    "author": "Packsmithy (packsmithy.com)",
+    "source": "https://opengameart.org/content/packsmithy-sfx-sampler-30-synthesised-sound-effects-ui-retro-horror-sci-fi-glitch",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/glitch"
+    ],
+    "bytes": 4747
+  },
+  {
+    "file": "glitch/digital-tear.mp3",
+    "what": "short digital tear, a burst of broken data",
+    "author": "Packsmithy (packsmithy.com)",
+    "source": "https://opengameart.org/content/packsmithy-sfx-sampler-30-synthesised-sound-effects-ui-retro-horror-sci-fi-glitch",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/glitch"
+    ],
+    "bytes": 6000
+  },
+  {
+    "file": "glitch/glitch-hit.mp3",
+    "what": "very short digital glitch hit",
+    "author": "Packsmithy (packsmithy.com)",
+    "source": "https://opengameart.org/content/packsmithy-sfx-sampler-30-synthesised-sound-effects-ui-retro-horror-sci-fi-glitch",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "mono, levelled, MP3",
+    "usedIn": [
+      "/c/glitch"
+    ],
+    "bytes": 2239
+  },
+  {
+    "file": "glitch/static-loop.mp3",
+    "what": "untuned television static hiss, loop",
+    "author": "bretbernhoft",
+    "source": "https://opengameart.org/content/frequency-static-sound-effects",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "cut 30s to 33.5s, looped with a 0.5s crossfade, mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/c/glitch"
+    ],
+    "bytes": 42676
+  }
+]

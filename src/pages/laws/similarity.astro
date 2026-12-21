@@ -1,0 +1,13 @@
+---
+import Law from '../../layouts/Law.astro';
+import Similarity from '../../components/laws/similarity/Similarity.astro';
+---
+
+<Law slug="similarity">
+  <Fragment slot="breaks">
+    <Similarity side="breaks" />
+  </Fragment>
+  <Fragment slot="follows">
+    <Similarity side="follows" />
+  </Fragment>
+</Law>
