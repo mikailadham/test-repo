@@ -232,7 +232,7 @@ Unzip the kit in the folder where you'll build, open Claude Code there and paste
 
 ## What's tested, and what isn't yet
 
-Automated (`npm test`: 1,408 tests at desktop and phone size, of which 1,075 run because some are mouse-only, touch-only or keyboard-only, or only need running once; Chromium with software WebGL; about 27 minutes):
+Automated (`npm test`: 1,422 tests at desktop and phone size, of which 1,084 run because some are mouse-only, touch-only or keyboard-only, or only need running once; Chromium with software WebGL; about 29 minutes):
 
 - every demo page loads and scrolls through with no console errors, and no content is left hidden
 - each page's real content is in the server HTML
