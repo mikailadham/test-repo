@@ -50,7 +50,7 @@ Size and colour the headline with your own CSS: the glitch layers copy the eleme
 | `scramble`  | `true`  | Swap a few characters for wrong ones during a burst.                                                   |
 | `webgl`     | `true`  | `picture`: `false` uses the 2D canvas version.                                                         |
 
-The core is `mount(el, options)` in `glitch.ts` and returns `{ tier, glitch(), destroy() }`.
+The core is `mount(el, options)` in `glitch-core.ts` and returns `{ tier, glitch(), destroy() }`.
 
 ## How it works
 

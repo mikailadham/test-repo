@@ -36,7 +36,7 @@ import Parallax from '../components/parallax/Parallax';
 <Parallax client:visible kind="strip" scene="coast" label="The view from a train window…" />
 ```
 
-Without React, `mount(el, options)` from `parallax.ts` returns `{ kind, destroy }`; it reads the markup `Parallax.tsx` renders (`.px-stage` with `.px-layer[data-depth]` children).
+Without React, `mount(el, options)` from `parallax-core.ts` returns `{ kind, destroy }`; it reads the markup `Parallax.tsx` renders (`.px-stage` with `.px-layer[data-depth]` children).
 
 ## Props
 

@@ -42,6 +42,8 @@ test.describe('pop-in', () => {
     const cards = items.locator('[data-pop]');
     await expect(cards).toHaveCount(12);
     const card = cards.nth(1);
+    // Centring the whole grid can leave its first row above the screen, where it hasn't popped yet.
+    await card.evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await settled(card).toBe('none 1');
 
     const samples = sampleScale(card, 1_800);

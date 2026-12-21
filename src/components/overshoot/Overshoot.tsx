@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type JSX } from 'react';
 import { GRAPH, graphData, describe, gy } from './graph';
-import type { OvershootInstance, OvershootKind, OvershootOptions } from './overshoot';
+import type { OvershootInstance, OvershootKind, OvershootOptions } from './overshoot-core';
 import './overshoot.css';
 
 export interface ToggleItem {
@@ -274,7 +274,7 @@ export default function Overshoot(props: OvershootProps) {
     const options: Partial<OvershootOptions> = {};
     if (stiffness != null) options.stiffness = stiffness;
     if (damping != null) options.damping = damping;
-    import('./overshoot')
+    import('./overshoot-core')
       .then(({ mount }) => {
         if (!cancelled && ref.current) instance = mount(ref.current, options);
       })

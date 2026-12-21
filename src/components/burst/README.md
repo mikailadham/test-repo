@@ -28,7 +28,7 @@ import { LikeButton, TaskList, SendButton } from '../components/burst/BurstButto
 </Burst>
 ```
 
-On your own buttons, `useBurst(ref, options)` (in `Burst.tsx`) gives you the instance; call `burstFrom(node)` and `pulse(node)` from your click handler. Without React, `mount(el, options)` from `burst.ts` returns `{ burst(x, y, overrides?), burstFrom(node, overrides?), pulse(node?), destroy }` (points in viewport pixels).
+On your own buttons, `useBurst(ref, options)` (in `Burst.tsx`) gives you the instance; call `burstFrom(node)` and `pulse(node)` from your click handler. Without React, `mount(el, options)` from `burst-core.ts` returns `{ burst(x, y, overrides?), burstFrom(node, overrides?), pulse(node?), destroy }` (points in viewport pixels).
 
 ## Props
 

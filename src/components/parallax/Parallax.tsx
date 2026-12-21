@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import type { ParallaxInstance, ParallaxKind, ParallaxOptions } from './parallax';
+import type { ParallaxInstance, ParallaxKind, ParallaxOptions } from './parallax-core';
 import { getScene, type SceneName } from './scenes';
 import './parallax.css';
 
@@ -43,7 +43,7 @@ export default function Parallax({
   useEffect(() => {
     let cancelled = false;
     let instance: ParallaxInstance | null = null;
-    import('./parallax')
+    import('./parallax-core')
       .then(({ mount }) => {
         if (!cancelled && ref.current) instance = mount(ref.current, { ...options, kind });
       })

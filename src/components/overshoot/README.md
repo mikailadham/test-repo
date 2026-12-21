@@ -29,7 +29,7 @@ import Overshoot from '../components/overshoot/Overshoot';
 />
 ```
 
-Without React, `mount(el, options)` from `overshoot.ts` reads `el.dataset.kind` and wires up the markup `Overshoot.tsx` renders; it returns `{ destroy }`.
+Without React, `mount(el, options)` from `overshoot-core.ts` reads `el.dataset.kind` and wires up the markup `Overshoot.tsx` renders; it returns `{ destroy }`.
 
 **The spring solver** (`spring.ts`) is the one pop-in, count-up and burst use too: `solve` (closed form, under-, critically and over-damped), `settleTime`, `peakOvershoot`, `springEase` (a GSAP ease and duration from a spring, values above 1 while it overshoots), a `Spring` class to step a value toward a moving target keeping its velocity, and `drive`, a frame loop on the site's shared ticker that stops itself when the springs settle.
 

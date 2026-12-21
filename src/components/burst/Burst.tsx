@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import type { BurstInstance, BurstOptions } from './burst';
+import type { BurstInstance, BurstOptions } from './burst-core';
 import './burst.css';
 
 /**
@@ -10,7 +10,7 @@ export function useBurst(ref: RefObject<HTMLElement | null>, options: Partial<Bu
   const instance = useRef<BurstInstance | null>(null);
   useEffect(() => {
     let cancelled = false;
-    import('./burst')
+    import('./burst-core')
       .then(({ mount }) => {
         if (!cancelled && ref.current) instance.current = mount(ref.current, options);
       })

@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type ElementType, type RefObject } from 'react';
-import type { GlitchInstance, GlitchOptions } from './glitch';
+import type { GlitchInstance, GlitchOptions } from './glitch-core';
 import './glitch.css';
 
 export interface GlitchProps extends Partial<GlitchOptions> {
@@ -47,7 +47,7 @@ export default function Glitch({
   useEffect(() => {
     let cancelled = false;
     let instance: GlitchInstance | null = null;
-    import('./glitch')
+    import('./glitch-core')
       .then(({ mount }) => {
         if (!cancelled && ref.current) instance = mount(ref.current, options);
       })

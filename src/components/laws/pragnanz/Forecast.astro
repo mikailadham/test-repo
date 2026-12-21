@@ -199,7 +199,7 @@ const yP = (pc: number) => pBase - (pc / 100) * (pBase - pTop);
 </Screen>
 
 <script>
-  import { screens } from '../a/screen';
+  import { screens } from '../a/screens';
   import { skyWords, week } from './weather';
 
   const driest = week.reduce((a, b) => (b.chance < a.chance ? b : a));
