@@ -1,0 +1,103 @@
+---
+import Base from '../layouts/Base.astro';
+import PromptBuilder from '../components/prompt-builder/PromptBuilder';
+import type { KitData, PickItem } from '../components/prompt-builder/prompt';
+import { kitBase, kitItems, kitVersions, soundFiles } from '../data/kit';
+import { laws, lawsMarkdown } from '../data/laws';
+
+// Everything the page needs to write the prompt and pack the kit, worked out from the code at build time.
+const items = kitItems();
+const base = kitBase();
+const sizes: Record<string, number> = {};
+const groups: Record<string, string[]> = {};
+const picks: PickItem[] = items.map((i) => {
+  const key = i.set === 3 ? 'backdrop' : i.id;
+  groups[key] ??= i.code.map((f) => f.path);
+  for (const f of [...i.code, ...i.assets, ...(i.example ? [i.example] : [])]) sizes[f.path] = f.bytes;
+  for (const s of soundFiles(i.sounds)) sizes[`sound/${s.path.slice('public/sound/lib/'.length, -4)}`] = s.bytes;
+  return {
+    id: i.id,
+    number: i.number,
+    name: i.name,
+    summary: i.summary,
+    set: i.set,
+    href: i.href,
+    folder: i.folder,
+    webgl: i.webgl,
+    needsCheck: i.needsCheck,
+    npm: i.npm,
+    code: key,
+    example: i.example?.path,
+    assets: i.assets.map((a) => a.path),
+    sounds: i.sounds,
+    note: i.note,
+  };
+});
+for (const f of base.code) sizes[f.path] = f.bytes;
+sizes[base.soundKit.path] = base.soundKit.bytes;
+sizes.skill = new TextEncoder().encode(lawsMarkdown()).length;
+
+const versions = kitVersions();
+const used = new Set([...picks.flatMap((p) => p.npm), ...base.npm, 'react', 'react-dom', '@types/three']);
+const data: KitData = {
+  items: picks,
+  groups,
+  sizes,
+  base: base.code.map((f) => f.path),
+  baseNpm: base.npm,
+  versions: Object.fromEntries(Object.entries(versions).filter(([n]) => used.has(n))),
+  laws: laws.map((l) => ({ number: l.number, slug: l.slug, name: l.name })),
+};
+---
+
+<Base
+  title="Prompt builder · Components lab"
+  description="Pick effects from the lab, and get a prompt for Claude and a kit with their code to build them into a site."
+>
+  <header class="hero wrap">
+    <nav class="crumbs label">
+      <a href="/">Components lab</a>
+    </nav>
+    <p class="label">Prompt builder</p>
+    <h1 class="serif">Build with these</h1>
+    <p class="intro">
+      Pick the effects you want, say what you're making, and get two things: a prompt for Claude, and a kit with the
+      effects' working code, their sounds and the design-laws skill. Unzip the kit where you'll build, paste the prompt
+      into Claude Code (or attach the kit in the Claude app). Claude asks you what to put in, then builds it.
+    </p>
+  </header>
+
+  <main class="wrap">
+    <PromptBuilder client:load data={data} />
+  </main>
+</Base>
+
+<style>
+  .hero {
+    padding-block: clamp(2.5rem, 7vw, 5rem) 1.5rem;
+  }
+
+  .crumbs a {
+    text-decoration: none;
+  }
+
+  .crumbs a::before {
+    content: '← ';
+  }
+
+  h1 {
+    font-size: clamp(3rem, 9vw, 6.5rem);
+    line-height: 0.95;
+    margin: 0.6rem 0 1.2rem;
+  }
+
+  .intro {
+    max-width: 62ch;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  main {
+    padding-bottom: 6rem;
+  }
+</style>
