@@ -1,0 +1,13 @@
+---
+import Law from '../../layouts/Law.astro';
+import Settings from '../../components/laws/common-region/Settings.astro';
+---
+
+<Law slug="common-region">
+  <Fragment slot="breaks">
+    <Settings side="breaks" />
+  </Fragment>
+  <Fragment slot="follows">
+    <Settings side="follows" />
+  </Fragment>
+</Law>

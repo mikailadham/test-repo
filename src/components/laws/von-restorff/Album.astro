@@ -1,0 +1,471 @@
+---
+/**
+ * Law 3, Von Restorff: a photo app's album. Both sides have the same six buttons in the same order, the same
+ * badges and the same photos, and every button works. "breaks" gives every button and badge the same loud
+ * filled colour, as happens when each feature asks to be noticed. "follows" fills only the one action that
+ * matters now (Back up) and lets the rest step back.
+ */
+import Screen from '../a/Screen.astro';
+import { appIcons } from '../a/icons';
+
+interface Props {
+  side: 'breaks' | 'follows';
+}
+
+const { side } = Astro.props;
+
+// Our own little landscapes, drawn in CSS: sky top, sky bottom, sun, near hill, far hill.
+const photos = [
+  { name: 'Jetty at dawn', c: ['#f6c9a8', '#f3e3c8', '#fff4d6', '#5d7c86', '#9ab3b5'], isNew: true, fav: false },
+  { name: 'Pines by the water', c: ['#9cc7d8', '#dfeef0', '#fffbe8', '#2f5a45', '#6f9a83'], isNew: true, fav: true },
+  { name: 'Boathouse', c: ['#b9d4e6', '#eef3f1', '#ffffff', '#8a5a44', '#c7a58f'], isNew: true, fav: false },
+  { name: 'Lake at noon', c: ['#6fb1dd', '#cfe8f3', '#fff8d0', '#3f7a6c', '#88b8a8'], isNew: false, fav: false },
+  { name: 'Rain coming in', c: ['#7d8794', '#c3c8cd', '#e9ecee', '#4b5a58', '#8a9896'], isNew: false, fav: false },
+  { name: 'Campfire', c: ['#2c2a4a', '#7a4b6b', '#ffb067', '#1f2b2a', '#40504c'], isNew: false, fav: true },
+  { name: 'Ridge walk', c: ['#a9cde8', '#f1efe2', '#fff6cf', '#6b6f3a', '#a7ab72'], isNew: false, fav: false },
+  { name: 'Dusk on the bay', c: ['#5b5f97', '#f2a37a', '#ffd9a0', '#3a3f5c', '#6c6f94'], isNew: false, fav: false },
+  { name: 'Night sky', c: ['#101a33', '#2b3c66', '#f2f0d8', '#0c1322', '#1d2a44'], isNew: false, fav: false },
+];
+const art = (c: string[]) => `--s1:${c[0]};--s2:${c[1]};--sun:${c[2]};--h1:${c[3]};--h2:${c[4]}`;
+const buttons = [
+  { act: 'share', label: 'Share', icon: 'M12 3v11M7.5 7.5 12 3l4.5 4.5M5 13v6h14v-6' },
+  { act: 'sort', label: 'Newest first', icon: 'M7 4v16M3.5 16.5 7 20l3.5-3.5M14 6h7M14 11h5M14 16h3' },
+  {
+    act: 'backup',
+    label: 'Back up 3',
+    icon: 'M7 18a4.5 4.5 0 0 1-.6-8.96A5.5 5.5 0 0 1 17 9.5a4 4 0 0 1 .5 8M12 11v8M9 14l3-3 3 3',
+  },
+  { act: 'favs', label: 'Favourites', icon: 'm12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 9.7l5.4-.8z' },
+  { act: 'slides', label: 'Slideshow', icon: 'M5 4.5v15L19 12z' },
+  { act: 'add', label: 'Add photo', icon: 'M12 5v14M5 12h14' },
+];
+---
+
+<Screen
+  law="von-restorff"
+  side={side}
+  task="Back up the new photos."
+  app="Photos"
+  accent="#d9345a"
+  icon={appIcons.photo}
+>
+  <div class:list={['lwa-vr la-main', side === 'breaks' ? 'lwa-vr--loud' : 'lwa-vr--one']}>
+    <div class="lwa-vr-head">
+      <div>
+        <h3 class="la-h">Lake weekend</h3>
+        <p class="la-sub">
+          <span data-count>9</span> photos · 14–16 June
+        </p>
+      </div>
+      <div class="lwa-vr-badges">
+        <span class="lwa-vr-badge">Shared with 3</span>
+        <span class="lwa-vr-badge lwa-vr-badge--new" data-newbadge>
+          <span data-newcount>3</span> not backed up
+        </span>
+      </div>
+    </div>
+
+    <div class="lwa-vr-tools">
+      {buttons.map((b) => (
+        <button
+          type="button"
+          class:list={['lwa-vr-btn', b.act === 'backup' && 'lwa-vr-btn--primary']}
+          data-act={b.act}
+          aria-pressed={b.act === 'favs' ? 'false' : undefined}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={b.icon} />
+          </svg>
+          <span data-label>{b.label}</span>
+        </button>
+      ))}
+    </div>
+
+    <ul class="lwa-vr-grid" data-grid aria-label="Photos in Lake weekend">
+      {photos.map((p) => (
+        <li class="lwa-vr-tile" data-new={p.isNew ? '' : undefined} data-fav={p.fav ? '' : undefined}>
+          <span class="lwa-vr-art" role="img" aria-label={p.name} style={art(p.c)} />
+          {p.isNew && <span class="lwa-vr-flag">New</span>}
+          {p.fav && (
+            <span class="lwa-vr-star" role="img" aria-label="Favourite">
+              ★
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+
+    <div class="lwa-vr-show" role="dialog" aria-modal="true" aria-label="Slideshow" data-show hidden>
+      <span class="lwa-vr-art lwa-vr-art--big" role="img" data-show-art></span>
+      <p class="lwa-vr-cap">
+        <span data-show-name></span> · <span data-show-pos></span>
+      </p>
+      <div class="lwa-vr-show-btns">
+        <button type="button" class="la-btn la-btn--small la-btn--soft" data-act="prev">
+          Previous
+        </button>
+        <button type="button" class="la-btn la-btn--small la-btn--soft" data-act="next">
+          Next
+        </button>
+        <button type="button" class="la-btn la-btn--small la-btn--soft" data-act="close">
+          Close
+        </button>
+      </div>
+    </div>
+
+    <p class="la-toast" data-toast hidden></p>
+  </div>
+</Screen>
+
+<script>
+  import { screens } from '../a/screens';
+
+  const extra = [
+    { name: 'Morning swim', c: ['#8fd0e8', '#e6f4f2', '#fffbe0', '#2d6f7a', '#79aeb2'] },
+    { name: 'Picnic rug', c: ['#bfe0c9', '#f4f1e2', '#fff7d4', '#9a4d3a', '#d39d7d'] },
+    { name: 'Last light', c: ['#3e3a6e', '#e88d6a', '#ffcf8d', '#2b2c48', '#55587e'] },
+  ];
+
+  screens('von-restorff', (ctx) => {
+    const grid = ctx.$('[data-grid]');
+    const toast = ctx.$('[data-toast]');
+    const show = ctx.$('[data-show]');
+    const backup = ctx.$<HTMLButtonElement>('[data-act="backup"]');
+    let toastTimer = 0;
+    let added = 0;
+    let busy = false;
+    let at = 0;
+    let opener: HTMLElement | null = null;
+
+    const tiles = () => ctx.$$('.lwa-vr-tile').filter((t) => !t.hidden);
+    const pending = () => ctx.$$('.lwa-vr-tile[data-new]');
+
+    const say = (text: string) => {
+      toast.textContent = text;
+      toast.hidden = false;
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => (toast.hidden = true), 2200);
+      ctx.say(text);
+    };
+
+    const sync = () => {
+      const n = pending().length;
+      ctx.$('[data-count]').textContent = String(ctx.$$('.lwa-vr-tile').length);
+      ctx.$('[data-newcount]').textContent = String(n);
+      ctx.$('[data-newbadge]').hidden = n === 0;
+      if (!busy) {
+        backup.disabled = n === 0;
+        backup.querySelector('[data-label]')!.textContent = n ? `Back up ${n}` : 'Backed up';
+      }
+    };
+
+    const showAt = (i: number) => {
+      const list = tiles();
+      at = (i + list.length) % list.length;
+      const art = list[at].querySelector<HTMLElement>('.lwa-vr-art')!;
+      const big = ctx.$('[data-show-art]');
+      big.setAttribute('style', art.getAttribute('style') ?? '');
+      big.setAttribute('aria-label', art.getAttribute('aria-label') ?? '');
+      ctx.$('[data-show-name]').textContent = art.getAttribute('aria-label');
+      ctx.$('[data-show-pos]').textContent = `${at + 1} of ${list.length}`;
+    };
+
+    // While the slideshow is open, everything behind it is out of reach.
+    const behind = () => ctx.$$('.lwa-vr-head, .lwa-vr-tools, .lwa-vr-grid');
+    const closeShow = () => {
+      behind().forEach((el) => (el.inert = false));
+      show.hidden = true;
+      ctx.sfx.close();
+      opener?.focus();
+    };
+
+    ctx.act({
+      share: () => say('Share link ready for Lake weekend'),
+      sort: (el) => {
+        const items = ctx.$$('.lwa-vr-tile').reverse();
+        items.forEach((t) => grid.append(t));
+        const label = el.querySelector('[data-label]')!;
+        label.textContent = label.textContent === 'Newest first' ? 'Oldest first' : 'Newest first';
+        ctx.sfx.swish();
+        ctx.say(`Sorted: ${label.textContent}`);
+      },
+      favs: (el) => {
+        const on = el.getAttribute('aria-pressed') !== 'true';
+        el.setAttribute('aria-pressed', String(on));
+        ctx.$$('.lwa-vr-tile').forEach((t) => (t.hidden = on && !t.hasAttribute('data-fav')));
+        ctx.say(on ? `Showing ${tiles().length} favourites` : 'Showing all photos');
+      },
+      slides: (el) => {
+        opener = el;
+        showAt(0);
+        behind().forEach((el) => (el.inert = true));
+        show.hidden = false;
+        ctx.sfx.open();
+        ctx.$<HTMLButtonElement>('[data-act="next"]').focus();
+      },
+      prev: () => {
+        showAt(at - 1);
+        ctx.sfx.swish();
+      },
+      next: () => {
+        showAt(at + 1);
+        ctx.sfx.swish();
+      },
+      close: closeShow,
+      add: () => {
+        const p = extra[added % extra.length];
+        added++;
+        const li = document.createElement('li');
+        li.className = 'lwa-vr-tile';
+        li.dataset.new = '';
+        li.innerHTML = `<span class="lwa-vr-art" role="img"></span><span class="lwa-vr-flag">New</span>`;
+        const a = li.firstElementChild as HTMLElement;
+        a.setAttribute('aria-label', p.name);
+        a.setAttribute('style', `--s1:${p.c[0]};--s2:${p.c[1]};--sun:${p.c[2]};--h1:${p.c[3]};--h2:${p.c[4]}`);
+        const sortLabel = ctx.$('[data-act="sort"] [data-label]').textContent;
+        if (sortLabel === 'Newest first') grid.prepend(li);
+        else grid.append(li);
+        if (ctx.$('[data-act="favs"]').getAttribute('aria-pressed') === 'true') li.hidden = true;
+        sync();
+        say(`Added “${p.name}”`);
+      },
+      backup: () => {
+        const queue = pending();
+        if (!queue.length || busy) return;
+        busy = true;
+        backup.disabled = true;
+        const label = backup.querySelector('[data-label]')!;
+        let i = 0;
+        const stepOne = () => {
+          const tile = queue[i];
+          tile.removeAttribute('data-new');
+          tile.querySelector('.lwa-vr-flag')?.remove();
+          ctx.sfx.whoosh();
+          i++;
+          label.textContent = `Backing up ${Math.min(i + 1, queue.length)} of ${queue.length}`;
+          sync();
+          if (i < queue.length) ctx.later(stepOne, 520);
+          else {
+            busy = false;
+            sync();
+            say('All photos backed up');
+            ctx.complete();
+          }
+        };
+        label.textContent = `Backing up 1 of ${queue.length}`;
+        ctx.later(stepOne, 420);
+      },
+    });
+
+    ctx.on(show, 'keydown', (event) => {
+      const key = (event as KeyboardEvent).key;
+      if (key === 'Escape') closeShow();
+      else if (key === 'ArrowRight') showAt(at + 1);
+      else if (key === 'ArrowLeft') showAt(at - 1);
+    });
+
+    sync();
+    return () => window.clearTimeout(toastTimer);
+  });
+</script>
+
+<style is:global>
+  .lwa-vr {
+    position: relative;
+  }
+
+  .lwa-vr-head {
+    display: grid;
+    gap: 10px;
+  }
+
+  .lwa-vr-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .lwa-vr-badge {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .lwa-vr-tools {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 16px 0 14px;
+  }
+
+  .lwa-vr-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .lwa-vr-btn svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .lwa-vr-btn:disabled {
+    cursor: default;
+  }
+
+  @container (max-width: 370px) {
+    .lwa-vr-tools {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .lwa-vr-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lwa-vr-tile {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 6px;
+  }
+
+  .lwa-vr-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background:
+      radial-gradient(circle at 72% 30%, var(--sun) 0 9%, transparent 10%),
+      radial-gradient(ellipse 80% 55% at 22% 105%, var(--h1) 0 70%, transparent 71%),
+      radial-gradient(ellipse 90% 50% at 85% 100%, var(--h2) 0 70%, transparent 71%),
+      linear-gradient(var(--s1), var(--s2));
+  }
+
+  .lwa-vr-flag {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  .lwa-vr-star {
+    position: absolute;
+    right: 6px;
+    bottom: 4px;
+    color: #fff;
+    font-size: 14px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+
+  .lwa-vr-show {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: grid;
+    align-content: center;
+    gap: 12px;
+    padding: 16px;
+    background: #141412;
+    color: #f1ede6;
+  }
+
+  .lwa-vr-art--big {
+    aspect-ratio: 4 / 3;
+    height: auto;
+    border-radius: 10px;
+  }
+
+  .lwa-vr-cap {
+    margin: 0;
+    font-size: 14px;
+    text-align: center;
+  }
+
+  .lwa-vr-show-btns {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  /* breaks: everything shouts in the same colour. */
+  .lwa-vr--loud .lwa-vr-badge,
+  .lwa-vr--loud .lwa-vr-flag {
+    background: var(--la-accent);
+    color: #fff;
+  }
+
+  .lwa-vr--loud .lwa-vr-btn {
+    background: var(--la-accent);
+    color: #fff;
+    box-shadow: 0 2px 6px -2px color-mix(in srgb, var(--la-accent) 70%, transparent);
+  }
+
+  .lwa-vr--loud .lwa-vr-btn[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--la-accent) 70%, #000);
+  }
+
+  .lwa-vr--loud .lwa-vr-btn:disabled {
+    opacity: 0.55;
+  }
+
+  /* follows: one filled action; quiet buttons and neutral badges for the rest. */
+  .lwa-vr--one .lwa-vr-badge {
+    background: var(--la-soft);
+    color: var(--la-muted);
+  }
+
+  .lwa-vr--one .lwa-vr-flag {
+    background: rgba(255, 255, 255, 0.88);
+    color: #3b3833;
+  }
+
+  .lwa-vr--one .lwa-vr-btn {
+    background: transparent;
+    color: var(--la-ink);
+    box-shadow: inset 0 0 0 1px var(--la-line);
+    font-weight: 550;
+  }
+
+  .lwa-vr--one .lwa-vr-btn[aria-pressed='true'] {
+    background: var(--la-soft);
+    box-shadow: inset 0 0 0 1.5px var(--la-ink);
+  }
+
+  .lwa-vr--one .lwa-vr-btn--primary {
+    background: var(--la-accent);
+    color: #fff;
+    box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--la-accent) 80%, transparent);
+    font-weight: 650;
+  }
+
+  .lwa-vr--one .lwa-vr-btn--primary:disabled {
+    background: var(--la-soft);
+    color: var(--la-muted);
+    box-shadow: none;
+  }
+</style>

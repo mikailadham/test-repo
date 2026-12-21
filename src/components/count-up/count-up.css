@@ -1,0 +1,136 @@
+.cu {
+  --cu-ring-size: 9rem;
+  --cu-ring-color: var(--accent, #ff5c39);
+  --cu-ring-track: rgba(255, 255, 255, 0.1);
+  position: relative;
+}
+
+.cu-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: clamp(1.5rem, 4vw, 3rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cu-stat {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+/* The number reads first, the label under it (the label stays first in the markup, as <dl> wants). */
+.cu--band .cu-value {
+  order: -1;
+}
+
+.cu-value,
+.cu-note {
+  margin: 0;
+}
+
+.cu-num {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The final value stays in the flow: it sets the size and is what screen readers read. */
+.cu-final {
+  opacity: 0;
+}
+
+.cu-visual {
+  position: absolute;
+  inset: 0;
+  text-align: inherit;
+  white-space: nowrap;
+}
+
+/* ---- odometer wheels ---- */
+
+.cu--odometer .cu-num {
+  line-height: 1.15;
+}
+
+.cu-col,
+.cu-char {
+  display: inline-block;
+  height: 1.15em;
+  vertical-align: top;
+}
+
+.cu-char {
+  white-space: pre;
+}
+
+.cu-col {
+  overflow: hidden;
+  /* Fade the digits rolling in and out at the top and bottom of each wheel. */
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+}
+
+.cu-strip {
+  display: block;
+  width: 1ch;
+  white-space: normal;
+  word-break: break-all;
+  line-height: 1.15;
+  text-align: center;
+  will-change: transform;
+}
+
+/* ---- rings ---- */
+
+.cu--ring .cu-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  justify-items: center;
+  text-align: center;
+}
+
+.cu--ring .cu-stat {
+  align-items: center;
+}
+
+.cu-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--cu-ring-size);
+  aspect-ratio: 1;
+}
+
+.cu-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.cu-ring circle {
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.cu-ring-track {
+  stroke: var(--cu-ring-track);
+}
+
+.cu-ring-fill {
+  stroke: var(--cu-ring-color);
+  stroke-dasharray: 1;
+}
+
+.cu-replay {
+  margin-top: 2rem;
+}
+
+/* With reduced motion the numbers don't count, so there's nothing to replay. */
+.cu[data-reduced] .cu-replay {
+  display: none;
+}

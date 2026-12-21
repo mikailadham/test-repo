@@ -1,0 +1,431 @@
+---
+/**
+ * Law 17, the paradox of the active user: the first run of a habit tracker. Breaks: a five-screen tour to read
+ * before you can do anything. Follows: you start straight away, and a hint appears where you need it, one at a
+ * time: where to type, then where to tick, then what the streak means. The app behind both is the same.
+ */
+import App from '../b/App.astro';
+
+interface Props {
+  side: 'breaks' | 'follows';
+}
+
+const { side } = Astro.props;
+const breaks = side === 'breaks';
+const id = `au-${side}`;
+const tour = [
+  {
+    title: 'Welcome to Little Wins',
+    text: 'Small habits, one day at a time. Here’s how it works before you start.',
+    art: '<circle cx="40" cy="40" r="26"/><path d="M28 41l8 8 16-17"/>',
+  },
+  {
+    title: 'Add a habit',
+    text: 'Type something you want to do every day in the box at the top of the screen, then press Add.',
+    art: '<rect x="8" y="27" width="64" height="26" rx="6"/><path d="M58 34v12M52 40h12M16 40h22"/>',
+  },
+  {
+    title: 'Tick it off',
+    text: 'When you’ve done a habit today, tap the circle next to it. Tap again if you made a mistake.',
+    art: '<circle cx="22" cy="40" r="10"/><path d="M17 40l4 4 7-8M40 40h28"/>',
+  },
+  {
+    title: 'Keep your streak',
+    text: 'Every day in a row adds one to your streak. Miss a day and it starts again from zero.',
+    art: '<circle cx="12" cy="40" r="5" fill="currentColor"/><circle cx="26" cy="40" r="5" fill="currentColor"/><circle cx="40" cy="40" r="5" fill="currentColor"/><circle cx="54" cy="40" r="5"/><circle cx="68" cy="40" r="5"/>',
+  },
+  {
+    title: 'Get reminders',
+    text: 'Choose a time in Settings and we’ll nudge you if you haven’t ticked anything off yet.',
+    art: '<path d="M26 52V36a14 14 0 0 1 28 0v16l4 5H22ZM35 61a5 5 0 0 0 10 0"/>',
+  },
+];
+const svg = (inner: string) =>
+  `<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${inner}</svg>`;
+---
+
+<App law="active-user" side={side} name="Little Wins" glyph="check" accent="#b8255f">
+  {breaks && (
+    <div class="lb-view tour" data-view="tour">
+      {tour.map((t, i) => (
+        <div class="slide" data-slide={i} hidden={i > 0}>
+          <div class="art">
+            <Fragment set:html={svg(t.art)} />
+          </div>
+          <h2 class="lb-title" data-focus tabindex="-1">
+            {t.title}
+          </h2>
+          <p class="lb-sub">{t.text}</p>
+        </div>
+      ))}
+      <div class="tour-foot">
+        <p class="dots" aria-label="Page 1 of 5" data-dots>
+          {tour.map((_, i) => (
+            <span class:list={[i === 0 && 'on']} aria-hidden="true" />
+          ))}
+        </p>
+        <div class="tour-btns">
+          <button type="button" class="lb-btn lb-btn--quiet" data-prev hidden>
+            Back
+          </button>
+          <button type="button" class="lb-btn" data-next>
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  )}
+
+  <div class="lb-view home" data-view="app" hidden={breaks}>
+    <div class="head">
+      <h2 class="lb-title">Today</h2>
+      <p class="lb-sub" data-count>
+        Nothing to do yet
+      </p>
+    </div>
+    <form class="add" data-add>
+      <label class="lb-sr" for={`${id}-new`}>
+        New habit
+      </label>
+      <input
+        id={`${id}-new`}
+        class="lb-input"
+        type="text"
+        autocomplete="off"
+        maxlength="40"
+        placeholder="Add a habit, like ‘Drink water’"
+        data-new
+        aria-describedby={breaks ? undefined : `${id}-hint`}
+      />
+      <button type="submit" class="lb-btn">
+        Add
+      </button>
+    </form>
+    {!breaks && (
+      <div class="hint" id={`${id}-hint`} role="status" data-hint data-at="add">
+        <span data-hint-text>Start here: type something you’d like to do every day, then press Add.</span>
+        <button type="button" class="lb-link got" data-got hidden>
+          Got it
+        </button>
+      </div>
+    )}
+    <ul class="habits" data-habits aria-label="Habits"></ul>
+    <p class="empty lb-small" data-empty>
+      No habits yet.
+    </p>
+    <template data-habit-tpl>
+      <li class="habit">
+        <label>
+          <input type="checkbox" class="lb-check" data-tick />
+          <span class="name" data-name></span>
+        </label>
+        <span class="streak" data-streak>
+          No streak yet
+        </span>
+      </li>
+    </template>
+  </div>
+</App>
+
+<script>
+  import { showView, typingSound, wire } from '../b/wire';
+
+  wire('active-user', ({ root, side, play, signal, $, $$ }) => {
+    const input = $<HTMLInputElement>('[data-new]');
+    const list = $('[data-habits]');
+    const empty = $('[data-empty]');
+    const count = $('[data-count]');
+    const tpl = $<HTMLTemplateElement>('[data-habit-tpl]');
+    const hint = root.querySelector<HTMLElement>('[data-hint]');
+    const hintText = root.querySelector<HTMLElement>('[data-hint-text]');
+    const got = root.querySelector<HTMLButtonElement>('[data-got]');
+
+    // Breaks: the tour, five slides before the app.
+    if (side === 'breaks') {
+      const slides = $$('[data-slide]');
+      const dots = $('[data-dots]');
+      const prev = $<HTMLButtonElement>('[data-prev]');
+      const next = $<HTMLButtonElement>('[data-next]');
+      let at = 0;
+      const show = (i: number) => {
+        at = i;
+        slides.forEach((s, k) => (s.hidden = k !== i));
+        [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
+        dots.setAttribute('aria-label', `Page ${i + 1} of ${slides.length}`);
+        prev.hidden = i === 0;
+        next.textContent = i === slides.length - 1 ? 'Get started' : 'Next';
+        root.dataset.slide = String(i);
+      };
+      next.addEventListener(
+        'click',
+        () => {
+          if (at < slides.length - 1) {
+            play('step');
+            show(at + 1);
+            if (document.activeElement !== next) slides[at].querySelector<HTMLElement>('[data-focus]')?.focus();
+          } else {
+            play('click');
+            showView(root, 'app', false);
+            input.focus({ preventScroll: true });
+          }
+        },
+        { signal },
+      );
+      prev.addEventListener(
+        'click',
+        () => {
+          play('step', { rate: 0.9 });
+          show(at - 1);
+          if (at === 0) next.focus({ preventScroll: true });
+        },
+        { signal },
+      );
+    }
+
+    // Follows: one hint at a time, where it's needed.
+    const setHint = (at: 'add' | 'tick' | 'streak' | 'none', text = '') => {
+      if (!hint || !hintText || !got) return;
+      hint.dataset.at = at;
+      hint.hidden = at === 'none';
+      hintText.textContent = text;
+      got.hidden = at !== 'streak';
+      if (at === 'add') $('[data-add]').after(hint);
+      else list.after(hint);
+    };
+    let stage: 'add' | 'tick' | 'streak' | 'none' = 'add';
+
+    const render = () => {
+      const habits = $$('.habit');
+      const ticked = habits.filter((h) => h.querySelector<HTMLInputElement>('[data-tick]')!.checked).length;
+      empty.hidden = habits.length > 0;
+      count.textContent = habits.length ? `${ticked} of ${habits.length} done today` : 'Nothing to do yet';
+      root.dataset.habits = String(habits.length);
+    };
+
+    typingSound(input, play, signal);
+    $<HTMLFormElement>('[data-add]').addEventListener(
+      'submit',
+      (e) => {
+        e.preventDefault();
+        const name = input.value.trim();
+        if (!name) {
+          play('nope');
+          input.focus();
+          return;
+        }
+        play('click');
+        const item = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
+        item.querySelector('[data-name]')!.textContent = name;
+        list.append(item);
+        input.value = '';
+        if (stage === 'add') {
+          stage = 'tick';
+          setHint('tick', 'Done it today? Tap the circle next to it.');
+        }
+        render();
+      },
+      { signal },
+    );
+    list.addEventListener(
+      'change',
+      (e) => {
+        const box = (e.target as Element).closest<HTMLInputElement>('[data-tick]');
+        if (!box) return;
+        const item = box.closest('.habit')!;
+        const streak = item.querySelector('[data-streak]')!;
+        streak.textContent = box.checked ? '1-day streak' : 'No streak yet';
+        item.classList.toggle('is-done', box.checked);
+        play(box.checked ? 'tick' : 'untick');
+        if (box.checked) play('confirm', { gain: 0.35, delay: 0.1 });
+        if (box.checked && stage === 'tick') {
+          stage = 'streak';
+          setHint('streak', 'That’s a 1-day streak. Tick it again tomorrow to make it two.');
+        }
+        render();
+      },
+      { signal },
+    );
+    got?.addEventListener(
+      'click',
+      () => {
+        play('close');
+        stage = 'none';
+        setHint('none');
+        input.focus({ preventScroll: true });
+      },
+      { signal },
+    );
+    render();
+  });
+</script>
+
+<style>
+  .tour {
+    justify-content: space-between;
+    text-align: center;
+  }
+
+  .slide {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1rem 0.5rem 0;
+  }
+
+  .slide .lb-sub {
+    max-width: 26ch;
+    font-size: 0.9375rem;
+  }
+
+  .art {
+    display: grid;
+    place-items: center;
+    width: 112px;
+    height: 112px;
+    margin-bottom: 0.5rem;
+    border-radius: 28px;
+    background: var(--lb-accent-soft);
+    color: var(--lb-accent);
+  }
+
+  .art :global(svg) {
+    width: 72px;
+    height: 72px;
+  }
+
+  .tour-foot {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+
+  .dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid var(--lb-line-strong);
+  }
+
+  .dots span.on {
+    width: 22px;
+    border-radius: 4px;
+    border-color: var(--lb-accent);
+    background: var(--lb-accent);
+  }
+
+  .tour-btns {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .tour-btns .lb-btn {
+    flex: 1;
+  }
+
+  .head {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .add {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .add .lb-input {
+    min-width: 0;
+  }
+
+  .habits {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .habits:empty {
+    display: none;
+  }
+
+  .habits :global(.habit) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--lb-line);
+    border-radius: 12px;
+    background: #fff;
+  }
+
+  .habits :global(.habit label) {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .habits :global(.streak) {
+    flex: none;
+    font-size: 0.75rem;
+    color: var(--lb-muted);
+  }
+
+  .habits :global(.is-done .streak) {
+    color: var(--lb-accent-dark);
+    font-weight: 700;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 1.5rem 0;
+  }
+
+  /* A hint sits right under the thing it's about, with a notch pointing at it. */
+  .hint {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+    margin-top: -0.15rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 10px;
+    background: var(--lb-ink);
+    color: #fff;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    animation: hint-in 0.25s ease-out;
+  }
+
+  .hint::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 22px;
+    width: 12px;
+    height: 12px;
+    background: var(--lb-ink);
+    transform: rotate(45deg);
+  }
+
+  .got {
+    color: #fff;
+    font-weight: 600;
+  }
+
+  @keyframes hint-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+</style>

@@ -1,0 +1,108 @@
+.vr {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: var(--vr-height, min(86svh, 50rem));
+  display: grid;
+  align-items: center;
+}
+
+/* Behind the content: the WebGL canvas, or the flat strip. */
+.vr-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.vr-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* Ring: the half of the ring that passes in front of the heading. */
+.vr-front {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.vr-toggle {
+  position: absolute;
+  right: clamp(0.75rem, 2vw, 1.25rem);
+  bottom: clamp(0.75rem, 2vw, 1.25rem);
+  z-index: 3;
+  padding: 0.45em 0.95em;
+  font-size: 0.8125rem;
+}
+
+/* The flat strip: before the script runs, without WebGL, and its video feeds the ribbon's texture. */
+.vr-strip {
+  position: absolute;
+  left: -8%;
+  width: 116%;
+  top: var(--vr-strip-y, 50%);
+  height: var(--vr-strip, clamp(6rem, 24%, 12rem));
+  filter: brightness(var(--vr-strip-dim, 0.75));
+  overflow: hidden;
+  border-radius: 6px;
+  background: #1d1c1a;
+  box-shadow: 0 1.5rem 3rem -1rem rgb(0 0 0 / 0.6);
+  /* Gently skewed, and drifting sideways as the page scrolls (--vr-p: 0 entering, 1 leaving). */
+  transform: translateY(-50%) rotate(-4deg) skewX(-10deg) translateX(calc((0.5 - var(--vr-p, 0.5)) * 8%));
+}
+
+.vr-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* With WebGL the strip stays in the page (so the video keeps decoding) but isn't seen. */
+.vr--gl .vr-strip {
+  opacity: 0;
+  box-shadow: none;
+  filter: none;
+}
+
+/* Film without WebGL: a strip with sprocket holes along both edges. */
+.vr--film {
+  --vr-strip-y: 30%;
+}
+
+.vr--film .vr-strip {
+  padding-block: clamp(0.9rem, 2.4vw, 1.5rem);
+  background:
+    repeating-linear-gradient(90deg, #f1ede6 0 0.55rem, transparent 0.55rem 1.6rem) 0 0.35rem / 100% 0.5rem no-repeat,
+    repeating-linear-gradient(90deg, #f1ede6 0 0.55rem, transparent 0.55rem 1.6rem) 0 calc(100% - 0.35rem) / 100% 0.5rem
+      no-repeat,
+    #121110;
+}
+
+.vr--film .vr-strip .vr-video {
+  border-radius: 2px;
+}
+
+/* Ticker without WebGL: a thinner, darker band straight across the heading. */
+.vr--ring {
+  --vr-strip-dim: 0.55;
+}
+
+.vr--ring .vr-strip {
+  height: var(--vr-strip, clamp(4rem, 14%, 7rem));
+  transform: translateY(-50%) rotate(-5deg) translateX(calc((0.5 - var(--vr-p, 0.5)) * 10%));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vr-strip {
+    transform: translateY(-50%) rotate(-4deg) skewX(-10deg);
+  }
+
+  .vr--ring .vr-strip {
+    transform: translateY(-50%) rotate(-5deg);
+  }
+}

@@ -1,0 +1,197 @@
+---
+import Base from '../../layouts/Base.astro';
+import Cmd from '../../components/skills/Cmd.astro';
+import { lawHref, laws } from '../../data/laws';
+
+const install = [
+  'mkdir -p ~/.claude/skills/design-laws',
+  'mv ~/Downloads/SKILL.md ~/.claude/skills/design-laws/SKILL.md',
+].join('\n');
+const installWin = [
+  'New-Item -ItemType Directory -Force "$HOME\\.claude\\skills\\design-laws" | Out-Null',
+  'Move-Item -Force "$HOME\\Downloads\\SKILL.md" "$HOME\\.claude\\skills\\design-laws\\SKILL.md"',
+].join('\n');
+---
+
+<Base
+  title="Design laws · Components lab"
+  description="Twenty design laws, each shown as the same screen twice: once breaking it, once following it. And a file to give Claude."
+>
+  <header class="hero wrap">
+    <nav class="crumbs label">
+      <a href="/">Components lab</a>
+    </nav>
+    <p class="label">Set 8 · {laws.length} laws</p>
+    <h1 class="serif">Design laws</h1>
+    <p class="intro">
+      After the reel “20 Design Laws to Give Claude” (@charles.unemployed). Each law has its own page with the same
+      small screen built twice, one that breaks the law and one that follows it, so you can try both. The wording and
+      the examples are ours.
+    </p>
+  </header>
+
+  <main class="wrap">
+    <ol class="list">
+      {laws.map((law) => (
+        <li>
+          <a class="row" href={lawHref(law)}>
+            <span class="num label">{String(law.number).padStart(2, '0')}</span>
+            <span class="name serif">{law.name}</span>
+            <span class="desc">{law.principle}</span>
+            <span class="status label">Open →</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+
+    <section class="give" id="give-claude" aria-labelledby="give-title">
+      <h2 id="give-title" class="serif">
+        Give Claude the laws
+      </h2>
+      <p class="lede">
+        All twenty as one file, each written as an instruction: what people do, then what to do about it. It ends with a
+        checklist for reviewing a design.
+      </p>
+      <p>
+        <a class="button" href="/laws/SKILL.md" download="SKILL.md">
+          Download SKILL.md
+        </a>
+        <a class="label view" href="/laws/SKILL.md">
+          or read it first
+        </a>
+      </p>
+      <h3 class="label">In the Claude app</h3>
+      <p>Add the file to a project's knowledge, or attach it to a chat and ask Claude to follow it.</p>
+      <h3 class="label">In Claude Code, as a skill (macOS or Linux)</h3>
+      <Cmd text={install} label="install the design-laws skill" />
+      <h3 class="label">In Claude Code, as a skill (Windows PowerShell)</h3>
+      <Cmd text={installWin} label="install the design-laws skill on Windows" />
+      <p class="label note">
+        Claude Code then uses it whenever you build or review an interface. You can also paste it into a project's
+        CLAUDE.md.
+      </p>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .hero {
+    padding-top: clamp(1.5rem, 4vw, 3rem);
+    padding-bottom: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .crumbs {
+    margin-bottom: 2.5rem;
+  }
+
+  .crumbs a {
+    text-decoration: none;
+  }
+
+  h1 {
+    font-size: clamp(3rem, 9vw, 7.5rem);
+    line-height: 0.95;
+    margin: 0.25em 0 0.3em;
+  }
+
+  .intro {
+    max-width: 40rem;
+    font-size: 1.125rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .list {
+    list-style: none;
+    margin: 0 0 4rem;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 3rem minmax(10rem, 1fr) 2fr auto;
+    align-items: baseline;
+    gap: 1.5rem;
+    padding: 1.2rem 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    transition: padding 0.3s ease;
+  }
+
+  .row:hover {
+    padding-left: 0.75rem;
+  }
+
+  .row:hover .status {
+    color: var(--accent);
+  }
+
+  .name {
+    font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+    line-height: 1.1;
+  }
+
+  .desc {
+    color: var(--muted);
+  }
+
+  .status {
+    color: var(--fg);
+  }
+
+  .give {
+    max-width: 46rem;
+    margin-bottom: 5rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+  }
+
+  .give h2 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin: 0 0 0.5rem;
+  }
+
+  .give h3 {
+    margin: 1.75rem 0 0.6rem;
+    color: var(--fg);
+  }
+
+  .lede {
+    color: var(--muted);
+  }
+
+  .button {
+    display: inline-block;
+    padding: 0.7em 1.2em;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #111;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .view {
+    margin-left: 1rem;
+    text-transform: none;
+  }
+
+  .note {
+    text-transform: none;
+    margin-top: 1rem;
+  }
+
+  @media (max-width: 760px) {
+    .row {
+      grid-template-columns: 2.5rem 1fr auto;
+      gap: 0.25rem 1rem;
+    }
+
+    .desc {
+      grid-column: 2 / -1;
+      font-size: 0.9375rem;
+    }
+  }
+</style>

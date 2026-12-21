@@ -1,0 +1,13 @@
+---
+import Law from '../../layouts/Law.astro';
+import ProfileSetup from '../../components/laws/zeigarnik/ProfileSetup.astro';
+---
+
+<Law slug="zeigarnik">
+  <Fragment slot="breaks">
+    <ProfileSetup side="breaks" />
+  </Fragment>
+  <Fragment slot="follows">
+    <ProfileSetup side="follows" />
+  </Fragment>
+</Law>

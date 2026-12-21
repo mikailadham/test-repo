@@ -1,0 +1,13 @@
+---
+import Law from '../../layouts/Law.astro';
+import Album from '../../components/laws/von-restorff/Album.astro';
+---
+
+<Law slug="von-restorff">
+  <Fragment slot="breaks">
+    <Album side="breaks" />
+  </Fragment>
+  <Fragment slot="follows">
+    <Album side="follows" />
+  </Fragment>
+</Law>

@@ -1,0 +1,466 @@
+---
+/**
+ * Law 7, serial position: a recipe app's cooking mode, with a toolbar of seven equal buttons. Cooking means
+ * pressing Timer and Next at almost every step. Same buttons, looks, sizes and behaviour on both sides; only
+ * the order differs. "breaks" puts Timer and Next in the middle (3rd and 5th of 7), as a "keep the main
+ * controls central" layout does. "follows" puts Timer first and Next last, at the ends people find and
+ * remember. Every button works: ingredients you can tick off, servings that rescale them, running timers.
+ */
+import Screen from '../a/Screen.astro';
+import { appIcons } from '../a/icons';
+import { steps } from './recipe';
+
+interface Props {
+  side: 'breaks' | 'follows';
+}
+
+const { side } = Astro.props;
+
+const tools: Record<string, { label: string; icon: string; pressed?: boolean }> = {
+  list: { label: 'List', icon: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01' },
+  serves: {
+    label: 'Serves 4',
+    icon: 'M8 9a3 3 0 1 0 0-.01M16 9a3 3 0 1 0 0-.01M3 20c0-3 2.2-5 5-5s5 2 5 5M13.5 15.3c.8-.2 1.6-.3 2.5-.3 2.8 0 5 2 5 5',
+  },
+  timer: { label: 'Timer', icon: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M9.5 2.5h5' },
+  back: { label: 'Back', icon: 'M15 5l-7 7 7 7' },
+  next: { label: 'Next', icon: 'M9 5l7 7-7 7' },
+  notes: { label: 'Notes', icon: 'M6 3.5h9l3.5 3.5v13.5H6zM9 11h6.5M9 15h6.5' },
+  text: { label: 'Text', icon: 'M4 18 9 6l5 12M5.8 14h6.4M15 18l3-7.5 3 7.5M16 16h4', pressed: false },
+};
+const order =
+  side === 'breaks'
+    ? ['list', 'serves', 'timer', 'back', 'next', 'notes', 'text']
+    : ['timer', 'list', 'serves', 'notes', 'text', 'back', 'next'];
+---
+
+<Screen
+  law="serial-position"
+  side={side}
+  task="Cook the recipe through: start each step’s timer, then go on to the next step."
+  app="Recipes"
+  accent="#c4492b"
+  icon={appIcons.pot}
+>
+  <div class="lwa-sp">
+    <div class="lwa-sp-body">
+      <p class="la-kicker">
+        Sweetcorn chowder · serves <span data-serves-n>4</span>
+      </p>
+      <h3 class="lwa-sp-n" data-stepn>
+        Step 1 of {steps.length}
+      </h3>
+      <ul class="lwa-sp-timers" data-timers aria-label="Running timers"></ul>
+      <p class="lwa-sp-text" data-text>
+        {steps[0].text}
+      </p>
+      <p class="lwa-sp-tag" data-tag>
+        {steps[0].mins ? `Timer: ${steps[0].mins} min` : 'No timer for this step'}
+      </p>
+
+      <div class="lwa-sp-sheet" data-sheet="list" role="region" aria-label="Ingredients" hidden>
+        <div class="lwa-sp-sheet-h">
+          <h4>Ingredients</h4>
+          <button type="button" class="la-link" data-act="closesheet">
+            Close
+          </button>
+        </div>
+        <ul class="lwa-sp-ing" data-ing></ul>
+      </div>
+      <div class="lwa-sp-sheet" data-sheet="notes" role="region" aria-label="Notes" hidden>
+        <div class="lwa-sp-sheet-h">
+          <h4>Notes</h4>
+          <button type="button" class="la-link" data-act="closesheet">
+            Close
+          </button>
+        </div>
+        <p>Frozen sweetcorn works as well as fresh. For a thicker soup, blend two thirds instead of half.</p>
+        <p>Keeps for three days in the fridge.</p>
+      </div>
+      <div class="lwa-sp-done" data-finished hidden>
+        <p class="la-kicker">Finished</p>
+        <p class="lwa-sp-done-t" tabindex="-1">
+          Enjoy your chowder.
+        </p>
+      </div>
+    </div>
+
+    <div class="lwa-sp-bar" role="toolbar" aria-label="Cooking controls">
+      {order.map((k) => (
+        <button type="button" class="lwa-sp-tool" data-act={k} aria-pressed={k === 'text' ? 'false' : undefined}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={tools[k].icon} />
+          </svg>
+          <span data-label>{tools[k].label}</span>
+        </button>
+      ))}
+    </div>
+    <p class="la-toast" data-toast hidden></p>
+  </div>
+</Screen>
+
+<script>
+  import { screens } from '../a/screens';
+  import { ingredients, steps } from './recipe';
+
+  const fmt = (n: number) => {
+    const whole = Math.floor(n);
+    const half = n - whole >= 0.5 ? '½' : '';
+    return whole ? `${whole}${half}` : half || '0';
+  };
+  const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+  screens('serial-position', (ctx) => {
+    let at = 0;
+    let serves = 4;
+    let toastTimer = 0;
+    const started = new Set<number>();
+    const running = new Map<number, { left: number; el: HTMLElement }>();
+    const timers = ctx.$('[data-timers]');
+    const toast = ctx.$('[data-toast]');
+    const nextBtn = ctx.$<HTMLButtonElement>('[data-act="next"]');
+    const backBtn = ctx.$<HTMLButtonElement>('[data-act="back"]');
+
+    const say = (text: string) => {
+      toast.textContent = text;
+      toast.hidden = false;
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => (toast.hidden = true), 1800);
+      ctx.say(text);
+    };
+
+    const renderIngredients = () => {
+      const list = ctx.$('[data-ing]');
+      const ticked = new Set(ctx.$$<HTMLInputElement>('[data-ing] input:checked').map((i) => i.value));
+      list.innerHTML = '';
+      ingredients.forEach((ing, i) => {
+        const li = document.createElement('li');
+        const label = document.createElement('label');
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.value = String(i);
+        box.checked = ticked.has(String(i));
+        const text = document.createElement('span');
+        text.textContent = ing.per4
+          ? `${fmt((ing.per4 * serves) / 4)} ${ing.unit} ${ing.name}`.replace(/\s+/g, ' ')
+          : ing.name;
+        label.append(box, text);
+        li.append(label);
+        list.append(li);
+      });
+    };
+
+    const show = (announce = true) => {
+      const s = steps[at];
+      ctx.$('[data-stepn]').textContent = `Step ${at + 1} of ${steps.length}`;
+      ctx.$('[data-text]').textContent = s.text;
+      ctx.$('[data-tag]').textContent = s.mins
+        ? running.has(at)
+          ? `Timer running: ${s.mins} min`
+          : `Timer: ${s.mins} min`
+        : 'No timer for this step';
+      backBtn.disabled = at === 0;
+      nextBtn.querySelector('[data-label]')!.textContent = at === steps.length - 1 ? 'Finish' : 'Next';
+      if (announce) ctx.say(`Step ${at + 1}. ${s.text}`);
+    };
+
+    const sheets = (name?: string) => {
+      ctx.$$('[data-sheet]').forEach((el) => (el.hidden = el.dataset.sheet !== name));
+    };
+
+    let stopTick: (() => void) | null = null;
+    const tick = () => {
+      for (const [i, t] of running) {
+        t.left -= 1;
+        const out = t.el.querySelector('[data-left]')!;
+        if (t.left <= 0) {
+          out.textContent = 'Done';
+          t.el.classList.add('is-done');
+          running.delete(i);
+          ctx.sfx.timerDone();
+          ctx.say(`${steps[i].short} timer done.`);
+        } else out.textContent = clock(t.left);
+      }
+      if (!running.size && stopTick) {
+        stopTick();
+        stopTick = null;
+      }
+    };
+
+    ctx.act({
+      next: () => {
+        if (at === steps.length - 1) {
+          ctx.$('[data-finished]').hidden = false;
+          ctx.$$('.lwa-sp-text, .lwa-sp-tag').forEach((el) => (el.hidden = true));
+          sheets();
+          nextBtn.disabled = true;
+          ctx.$('.lwa-sp-done-t').focus();
+          ctx.complete(`${started.size} of ${steps.filter((s) => s.mins).length} timers started`);
+          return;
+        }
+        at++;
+        ctx.sfx.page();
+        show();
+      },
+      back: () => {
+        if (at === 0) return;
+        at--;
+        ctx.sfx.page();
+        show();
+      },
+      timer: () => {
+        const s = steps[at];
+        if (!s.mins) {
+          say('No timer for this step');
+          return;
+        }
+        if (running.has(at)) {
+          running.get(at)!.el.remove();
+          running.delete(at);
+          say(`${s.short} timer stopped`);
+          show();
+          return;
+        }
+        const li = document.createElement('li');
+        li.className = 'lwa-sp-chip';
+        li.innerHTML = `<span></span> <b data-left></b>`;
+        li.firstElementChild!.textContent = s.short;
+        li.querySelector('[data-left]')!.textContent = clock(s.mins * 60);
+        timers.append(li);
+        running.set(at, { left: s.mins * 60, el: li });
+        started.add(at);
+        ctx.sfx.tick();
+        say(`${s.short}: ${s.mins} min timer started`);
+        show();
+        if (!stopTick) stopTick = ctx.every(tick, 1000);
+      },
+      list: () => {
+        const open = ctx.$('[data-sheet="list"]').hidden;
+        sheets(open ? 'list' : undefined);
+        if (open) {
+          renderIngredients();
+          ctx.sfx.open();
+        } else ctx.sfx.close();
+      },
+      notes: () => {
+        const open = ctx.$('[data-sheet="notes"]').hidden;
+        sheets(open ? 'notes' : undefined);
+        if (open) ctx.sfx.open();
+        else ctx.sfx.close();
+      },
+      closesheet: () => {
+        sheets();
+        ctx.sfx.close();
+      },
+      serves: (el) => {
+        serves = serves === 6 ? 2 : serves + 2;
+        el.querySelector('[data-label]')!.textContent = `Serves ${serves}`;
+        ctx.$('[data-serves-n]').textContent = String(serves);
+        if (!ctx.$('[data-sheet="list"]').hidden) renderIngredients();
+        say(`Quantities for ${serves}`);
+      },
+      text: (el) => {
+        const on = el.getAttribute('aria-pressed') !== 'true';
+        el.setAttribute('aria-pressed', String(on));
+        ctx.app.querySelector('.lwa-sp')!.classList.toggle('is-big', on);
+      },
+    });
+
+    show(false);
+    return () => window.clearTimeout(toastTimer);
+  });
+</script>
+
+<style is:global>
+  .lwa-sp {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: 430px;
+  }
+
+  .lwa-sp-body {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    padding: 18px 16px 16px;
+  }
+
+  .lwa-sp-n {
+    margin: -4px 0 0;
+    font-size: 20px;
+    font-weight: 680;
+    letter-spacing: -0.02em;
+  }
+
+  .lwa-sp-timers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lwa-sp-timers:empty {
+    display: none;
+  }
+
+  .lwa-sp-chip {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--la-accent) 12%, #fff);
+    color: color-mix(in srgb, var(--la-accent) 80%, #000);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lwa-sp-chip.is-done {
+    background: var(--la-soft);
+    color: var(--la-muted);
+  }
+
+  .lwa-sp-text {
+    margin: 6px 0 0;
+    font-size: 19px;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+
+  .lwa-sp.is-big .lwa-sp-text {
+    font-size: 24px;
+  }
+
+  .lwa-sp-tag {
+    justify-self: start;
+    margin: 0;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: var(--la-soft);
+    color: var(--la-muted);
+    font-size: 12.5px;
+    font-weight: 550;
+  }
+
+  .lwa-sp-sheet {
+    position: absolute;
+    inset: 8px 8px 8px;
+    z-index: 2;
+    overflow: auto;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px var(--la-line),
+      0 10px 30px -12px rgba(0, 0, 0, 0.35);
+    font-size: 14.5px;
+  }
+
+  .lwa-sp-sheet p {
+    margin: 0 0 8px;
+  }
+
+  .lwa-sp-sheet-h {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .lwa-sp-sheet-h h4 {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .lwa-sp-ing {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lwa-sp-ing label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 34px;
+    cursor: pointer;
+  }
+
+  .lwa-sp-ing input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--la-accent);
+  }
+
+  .lwa-sp-ing input:checked + span {
+    color: var(--la-muted);
+    text-decoration: line-through;
+  }
+
+  .lwa-sp-done-t {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+  }
+
+  .lwa-sp-done-t:focus {
+    outline: none;
+  }
+
+  .lwa-sp-bar {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    padding: 6px 4px 8px;
+    border-top: 1px solid var(--la-line);
+    background: #fff;
+  }
+
+  .lwa-sp-tool {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    min-height: 54px;
+    padding: 6px 0 4px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--la-ink);
+    font: inherit;
+    font-size: 10.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .lwa-sp-tool:hover {
+    background: var(--la-soft);
+  }
+
+  .lwa-sp-tool:disabled {
+    opacity: 0.35;
+    cursor: default;
+    background: none;
+  }
+
+  .lwa-sp-tool[aria-pressed='true'] {
+    background: var(--la-soft);
+  }
+
+  .lwa-sp-tool svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .lwa-sp .la-toast {
+    bottom: 78px;
+  }
+</style>

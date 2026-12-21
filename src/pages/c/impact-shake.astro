@@ -1,0 +1,221 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import ImpactShake from '../../components/impact-shake/ImpactShake';
+---
+
+<Demo slug="impact-shake">
+  <section class="block wrap">
+    <p class="label">
+      Rubber stamp · it slams down, the page jolts and settles, the ink spreads and a puff of dust comes out from under
+      it · click anywhere on the page to stamp there
+    </p>
+    <ImpactShake
+      client:visible
+      kind="stamp"
+      label="Passport page: visas and entries. Click to stamp it."
+      firstMark={{ design: 0, x: 30, y: 62, rotate: -8 }}
+    >
+      <div class="passport">
+        <div class="pp-head">
+          <span class="pp-title">Visas · Entries</span>
+          <span class="pp-num">14</span>
+        </div>
+        <div class="pp-rule"></div>
+        <p class="pp-note">
+          Holder: R. Ancell · Document no. K 0417 22
+          <br />
+          Valid for travel to every port of the Northern Sound.
+        </p>
+        <p class="pp-watermark serif" aria-hidden="true">
+          Northern Sound
+        </p>
+      </div>
+    </ImpactShake>
+  </section>
+
+  <section class="block wrap">
+    <p class="label">
+      Heavy drop · three weights, one shelf · a paperback barely moves it, a dictionary makes it bounce, a cast-iron pot
+      makes everything on it jump and the shelf creak
+    </p>
+    <ImpactShake client:visible kind="drop" />
+  </section>
+
+  <section class="block wrap">
+    <p class="label">
+      The wrong-code shake · side to side, gone in half a second, a little harder each time you miss · the message says
+      what went wrong
+    </p>
+    <ImpactShake client:visible kind="error" code="482913" />
+  </section>
+
+  <section class="block wrap">
+    <p class="label">
+      A strong hit · click or tap anywhere on the panel: it's knocked away from where you hit and rattles, and its loose
+      parts follow a moment later · pick the decay and direction
+    </p>
+    <ImpactShake client:visible kind="hit" label="Trail log panel. Click it, or use the buttons below, to hit it.">
+      <div class="panel">
+        <div class="panel-head" data-jolt>
+          <p class="label">Trail log · week 12</p>
+          <p class="panel-title serif">You went further this week.</p>
+        </div>
+        <div class="tiles">
+          <div class="tile" data-jolt>
+            <span class="tile-num">31 km</span>
+            <span class="label">walked</span>
+          </div>
+          <div class="tile" data-jolt>
+            <span class="tile-num">4</span>
+            <span class="label">summits</span>
+          </div>
+          <div class="tile" data-jolt>
+            <span class="tile-num">12 h</span>
+            <span class="label">outdoors</span>
+          </div>
+        </div>
+        <div class="days" data-jolt aria-label="Days out this week: Monday, Wednesday, Thursday, Saturday and Sunday">
+          {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
+            <span class:list={['day', { on: [0, 2, 3, 5, 6].includes(i) }]} aria-hidden="true">
+              {d}
+            </span>
+          ))}
+        </div>
+      </div>
+    </ImpactShake>
+  </section>
+</Demo>
+
+<style>
+  .block {
+    padding-block: clamp(3rem, 7vw, 5rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .block > .label {
+    margin: 0 0 1.5rem;
+    max-width: 60rem;
+  }
+
+  /* The passport page. */
+  .passport {
+    position: relative;
+    min-height: min(68svh, 30rem);
+    padding: clamp(1.25rem, 4vw, 2.25rem);
+    border-radius: 6px 14px 14px 6px;
+    overflow: hidden;
+    color: #3f3a52;
+    background:
+      repeating-radial-gradient(circle at 80% 120%, transparent 0 9px, rgba(90, 110, 150, 0.09) 9px 10px),
+      repeating-radial-gradient(circle at 10% -20%, transparent 0 13px, rgba(150, 90, 120, 0.07) 13px 14px),
+      linear-gradient(90deg, rgba(0, 0, 0, 0.08), transparent 4%), #efe7d6;
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+  }
+
+  .pp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .pp-num {
+    font-size: 1rem;
+  }
+
+  .pp-rule {
+    height: 1px;
+    margin: 0.75rem 0 1rem;
+    background: rgba(63, 58, 82, 0.35);
+  }
+
+  .pp-note {
+    margin: 0;
+    max-width: 26rem;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: rgba(63, 58, 82, 0.8);
+  }
+
+  .pp-watermark {
+    position: absolute;
+    right: 1.5rem;
+    bottom: 0.5rem;
+    margin: 0;
+    font-size: clamp(2.5rem, 9vw, 6rem);
+    line-height: 1;
+    color: rgba(63, 58, 82, 0.07);
+    pointer-events: none;
+  }
+
+  /* The hit panel. */
+  .panel {
+    display: grid;
+    gap: clamp(1.25rem, 3vw, 2rem);
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+    border-radius: 18px;
+    background: linear-gradient(150deg, #23324a, #172031 60%);
+    color: #eef1f7;
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+  }
+
+  .panel .label {
+    color: rgba(230, 236, 246, 0.6);
+  }
+
+  .panel-head p {
+    margin: 0;
+  }
+
+  .panel-title {
+    margin-top: 0.35rem !important;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    line-height: 1.05;
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .tile {
+    display: grid;
+    gap: 0.25rem;
+    padding: clamp(0.8rem, 2.5vw, 1.25rem);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .tile-num {
+    font-size: clamp(1.3rem, 4vw, 2.2rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .days {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .day {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: rgba(238, 241, 247, 0.6);
+  }
+
+  .day.on {
+    background: #ffb347;
+    border-color: #ffb347;
+    color: #1b2232;
+  }
+</style>

@@ -1,0 +1,30 @@
+.gx {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  /* A long press shows the galaxy, not the browser's link menu. */
+  -webkit-touch-callout: none;
+}
+
+/* The galaxy sits under the content, over the element's own background. */
+.gx > .gx-layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  pointer-events: none;
+}
+
+/* Through the letters: over the text, multiplied, so it only shows where the text is light. */
+.gx[data-through='text'] > .gx-layer {
+  z-index: 1;
+  mix-blend-mode: multiply;
+}
+
+.gx > .gx-layer > canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}

@@ -1,0 +1,13 @@
+---
+import Law from '../../layouts/Law.astro';
+import Parkinson from '../../components/laws/parkinsons-law/Parkinson.astro';
+---
+
+<Law slug="parkinsons-law">
+  <Fragment slot="breaks">
+    <Parkinson side="breaks" />
+  </Fragment>
+  <Fragment slot="follows">
+    <Parkinson side="follows" />
+  </Fragment>
+</Law>

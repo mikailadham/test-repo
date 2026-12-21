@@ -1,0 +1,38 @@
+---
+/**
+ * The frame every laws 11–20 app sits in: a light card with a top bar (the app's glyph and name, and an
+ * optional control in the `bar` slot) and a body. Each app has its own accent colour; the shared controls in
+ * app.css (buttons, fields, chips, switches, tick boxes) pick it up. The law's script finds its two apps by
+ * `data-lb` and tells them apart by `data-side`.
+ */
+import './app.css';
+import Glyph, { type GlyphName } from './Glyph.astro';
+
+interface Props {
+  /** The law's slug: the script finds its apps by it. */
+  law: string;
+  side: 'breaks' | 'follows';
+  /** The app's name in the bar. */
+  name: string;
+  glyph: GlyphName;
+  /** The app's accent: a colour with at least 4.5:1 contrast on white. */
+  accent: string;
+}
+
+const { law, side, name, glyph, accent } = Astro.props;
+---
+
+<div class="lb-app" data-lb={law} data-side={side} style={`--lb-accent: ${accent}`}>
+  <div class="lb-bar">
+    <span class="lb-glyph">
+      <Glyph name={glyph} />
+    </span>
+    <span class="lb-name">{name}</span>
+    <span class="lb-bar-end">
+      <slot name="bar" />
+    </span>
+  </div>
+  <div class="lb-body">
+    <slot />
+  </div>
+</div>

@@ -11,7 +11,9 @@
       "/backgrounds/single-hue-landscape",
       "/backgrounds/cloud-sky",
       "/backgrounds/blurred-photo",
-      "/backgrounds"
+      "/backgrounds",
+      "/c/parallax",
+      "/c/season-swap"
     ],
     "bytes": 84681
   },
@@ -40,7 +42,9 @@
     "usedIn": [
       "/backgrounds/grass-texture",
       "/backgrounds/cloud-sky",
-      "/backgrounds"
+      "/backgrounds",
+      "/c/parallax",
+      "/c/season-swap"
     ],
     "bytes": 84681
   },
@@ -56,7 +60,8 @@
       "/backgrounds/dithered-image",
       "/backgrounds/pixel-mosaic",
       "/backgrounds/ascii-art",
-      "/backgrounds"
+      "/backgrounds",
+      "/c/glitch"
     ],
     "bytes": 48946
   },
@@ -70,7 +75,8 @@
     "changes": "cut 2.27s to 2.69s, mono, filtered, levelled, MP3",
     "usedIn": [
       "/backgrounds/water-ripples",
-      "/backgrounds"
+      "/backgrounds",
+      "/c/pixel-animals"
     ],
     "bytes": 6000
   },
@@ -84,7 +90,8 @@
     "changes": "cut 5.54s to 5.96s, mono, filtered, levelled, MP3",
     "usedIn": [
       "/backgrounds/water-ripples",
-      "/backgrounds"
+      "/backgrounds",
+      "/c/pixel-animals"
     ],
     "bytes": 6000
   },
@@ -98,7 +105,8 @@
     "changes": "cut 8.29s to 8.71s, mono, filtered, levelled, MP3",
     "usedIn": [
       "/backgrounds/water-ripples",
-      "/backgrounds"
+      "/backgrounds",
+      "/c/pixel-animals"
     ],
     "bytes": 6000
   },
@@ -184,7 +192,8 @@
       "/backgrounds/fluted-glass",
       "/backgrounds/lens-distortion",
       "/backgrounds/iridescent-shapes",
-      "/backgrounds"
+      "/backgrounds",
+      "/c/light-sweep"
     ],
     "bytes": 72769
   },
@@ -198,7 +207,8 @@
     "changes": "short grains of a paper rustle layered into a 4 s loop, mono, filtered, levelled, MP3",
     "usedIn": [
       "/backgrounds/grass-texture",
-      "/backgrounds"
+      "/backgrounds",
+      "/c/season-swap"
     ],
     "bytes": 48946
   },
@@ -226,7 +236,8 @@
     "changes": "mono, levelled, MP3",
     "usedIn": [
       "/backgrounds/paper-texture",
-      "/backgrounds"
+      "/backgrounds",
+      "/c/impact-shake"
     ],
     "bytes": 7254
   },
@@ -342,7 +353,10 @@
       "/backgrounds/iridescent-shapes",
       "/backgrounds/blurred-photo",
       "/backgrounds",
-      "/tools/vanta"
+      "/tools/vanta",
+      "/c/light-sweep",
+      "/c/motion-trail",
+      "/c/galaxy-hover-reveal"
     ],
     "bytes": 72769
   },
@@ -441,7 +455,8 @@
     "changes": "cut 0.1s to 2.9s, looped with a 0.4s crossfade, mono, levelled, MP3",
     "usedIn": [
       "/backgrounds/water-ripples",
-      "/backgrounds"
+      "/backgrounds",
+      "/c/liquid-transition"
     ],
     "bytes": 34213
   },
@@ -461,7 +476,9 @@
       "/backgrounds/blurred-photo",
       "/backgrounds",
       "/tools/lenis",
-      "/tools/vanta"
+      "/tools/vanta",
+      "/c/parallax",
+      "/c/season-swap"
     ],
     "bytes": 72456
   }

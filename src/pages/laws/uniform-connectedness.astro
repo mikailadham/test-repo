@@ -1,0 +1,13 @@
+---
+import Law from '../../layouts/Law.astro';
+import Connected from '../../components/laws/uniform-connectedness/Connected.astro';
+---
+
+<Law slug="uniform-connectedness">
+  <Fragment slot="breaks">
+    <Connected side="breaks" />
+  </Fragment>
+  <Fragment slot="follows">
+    <Connected side="follows" />
+  </Fragment>
+</Law>

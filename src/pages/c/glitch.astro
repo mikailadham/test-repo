@@ -1,0 +1,108 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import Glitch from '../../components/glitch/Glitch';
+import { getHero } from '../../data/demo-images';
+
+const city = await getHero('city', 1600);
+---
+
+<Demo slug="glitch">
+  <section class="block wrap">
+    <p class="label">
+      Headline · point at it and it breaks into slices with split colour and a few wrong letters, then snaps back. It
+      keeps flickering now and then while the pointer stays. On a phone, tap it. Intensity 0.6.
+    </p>
+    <Glitch client:visible kind="text" as="h2" text="Signal and noise" className="headline" />
+  </section>
+
+  <section class="block wrap">
+    <p class="label">
+      Picture · scroll fast past it and it tears, harder the faster you go, then settles when you stop. Point at it or
+      tap it for a single burst. A WebGL shader, or a 2D canvas without WebGL. Intensity 0.8.
+    </p>
+    <figure class="pic">
+      <Glitch client:visible kind="picture" image={city} scroll intensity={0.8} className="frame" />
+      <figcaption class="label">Night Shift · posters for a festival that only opens after dark</figcaption>
+    </figure>
+  </section>
+
+  <section class="block wrap" id="signal-lost">
+    <p class="label">
+      Signal lost · a 404-style panel with live static behind it. The heading glitches on its own every few seconds
+      (interval 2.6 s). Stop the static any time.
+    </p>
+    <Glitch
+      client:visible
+      kind="panel"
+      code="Error 404"
+      text="Signal lost"
+      message="The page you were tuned to has stopped broadcasting. Check the address, or head back to the start."
+      action={{ label: 'Back to the start', href: '/' }}
+      interval={2.6}
+      intensity={0.7}
+      hover={false}
+    />
+  </section>
+
+  <section class="block wrap">
+    <p class="label">
+      Buttons · they glitch when you point at them, tab to them or press them. Light and dark, at two intensities (0.5
+      and 1).
+    </p>
+    <div class="buttons">
+      <Glitch client:visible kind="button" text="Back to the signal" href="#signal-lost" intensity={0.5} />
+      <Glitch client:visible kind="button" text="Reconnect" intensity={1} className="dark" />
+    </div>
+  </section>
+</Demo>
+
+<style>
+  .block {
+    padding-block: clamp(3rem, 7vw, 5rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .block > .label {
+    margin: 0 0 clamp(1.5rem, 4vw, 2.5rem);
+    max-width: 52rem;
+  }
+
+  .block :global(.headline) {
+    font-family: var(--font-sans);
+    font-size: clamp(3.2rem, 11vw, 9.5rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    text-transform: uppercase;
+    max-width: 10ch;
+  }
+
+  .pic {
+    margin: 0;
+  }
+
+  .pic :global(.frame) {
+    aspect-ratio: 16 / 10;
+  }
+
+  .pic figcaption {
+    margin-top: 0.75rem;
+  }
+
+  #signal-lost {
+    scroll-margin-top: 1rem;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    align-items: center;
+  }
+
+  .buttons :global(.dark) {
+    --gl-bg: #1d1c1a;
+    --gl-fg: #f1ede6;
+    box-shadow: inset 0 0 0 1px #3a3935;
+  }
+</style>

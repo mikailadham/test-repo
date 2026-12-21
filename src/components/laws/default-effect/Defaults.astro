@@ -1,0 +1,303 @@
+---
+/**
+ * Law 19, default effect: a running app's settings before your first run. Breaks: the usual dark pattern, with
+ * your runs public, your start and finish on the map, ads, partners and every email switched on before you look.
+ * Follows: private, sensible defaults, each a clear switch to opt in. Continue on either side shows, in plain
+ * words, what you have just agreed to.
+ */
+import App from '../b/App.astro';
+
+interface Props {
+  side: 'breaks' | 'follows';
+}
+
+const { side } = Astro.props;
+const breaks = side === 'breaks';
+const id = `def-${side}`;
+const audience = [
+  { value: 'everyone', label: 'Everyone' },
+  { value: 'followers', label: 'Followers' },
+  { value: 'me', label: 'Only me' },
+];
+const switches = [
+  { key: 'hideEnds', label: 'Hide where my runs start and end', note: 'Blurs the map near your home.', on: !breaks },
+  { key: 'phone', label: 'Let people find me by phone number', note: 'Anyone with your number.', on: breaks },
+  { key: 'ads', label: 'Use my runs to choose my ads', note: 'In the app and on other sites.', on: breaks },
+  { key: 'partners', label: 'Share my activity with partners', note: 'Health and sports companies.', on: breaks },
+  { key: 'newsletter', label: 'Weekly newsletter', note: 'Training tips and news.', on: breaks },
+  { key: 'offers', label: 'Offers from partners by email', note: 'Up to three a week.', on: breaks },
+];
+---
+
+<App law="default-effect" side={side} name="Trailmark" glyph="route" accent="#0f5f7a">
+  <div class="lb-view" data-view="settings">
+    <div class="head">
+      <h2 class="lb-title">Before your first run</h2>
+      <p class="lb-sub">Check who can see what. You can change it any time.</p>
+    </div>
+
+    <fieldset class="aud">
+      <legend class="lb-label">Who can see your runs</legend>
+      <div class="seg">
+        {audience.map((a) => (
+          <label>
+            <input
+              class="lb-sr"
+              type="radio"
+              name={`${id}-aud`}
+              value={a.value}
+              checked={breaks ? a.value === 'everyone' : a.value === 'me'}
+              data-audience
+            />
+            <span>{a.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <ul class="switches">
+      {switches.map((s) => (
+        <li>
+          <label for={`${id}-${s.key}`}>
+            <span class="sw-label">{s.label}</span>
+            <span class="lb-small">{s.note}</span>
+          </label>
+          <input
+            id={`${id}-${s.key}`}
+            class="lb-switch"
+            type="checkbox"
+            role="switch"
+            checked={s.on}
+            data-switch={s.key}
+          />
+        </li>
+      ))}
+    </ul>
+
+    <div class="lb-foot">
+      <button type="button" class="lb-btn lb-btn--block" data-continue>
+        Continue
+      </button>
+    </div>
+  </div>
+
+  <div class="lb-view" data-view="summary" hidden>
+    <h2 class="lb-title">You’re all set</h2>
+    <p class="big" data-shared-count></p>
+    <ul class="facts" data-facts></ul>
+    <div class="lb-foot">
+      <button type="button" class="lb-btn lb-btn--quiet" data-change>
+        Change settings
+      </button>
+    </div>
+  </div>
+</App>
+
+<script>
+  import { showView, wire } from '../b/wire';
+
+  wire('default-effect', ({ root, play, signal, $, $$ }) => {
+    const on = (key: string) => $<HTMLInputElement>(`[data-switch="${key}"]`).checked;
+    const audience = () => $$<HTMLInputElement>('[data-audience]').find((r) => r.checked)?.value ?? 'me';
+
+    root.addEventListener(
+      'change',
+      (e) => {
+        const el = e.target as HTMLInputElement;
+        if (el.matches('[data-switch]')) play('toggle', { rate: el.checked ? 1.05 : 0.92 });
+        else if (el.matches('[data-audience]')) play('tick');
+      },
+      { signal },
+    );
+
+    $('[data-continue]').addEventListener(
+      'click',
+      () => {
+        const who = audience();
+        const emails = ['newsletter', 'offers'].filter(on).length;
+        const facts: [boolean, string][] = [
+          [
+            who !== 'me',
+            who === 'everyone'
+              ? 'Anyone can see your runs and your profile.'
+              : who === 'followers'
+                ? 'People you approve can see your runs.'
+                : 'Only you can see your runs.',
+          ],
+          [
+            who !== 'me' && !on('hideEnds'),
+            who === 'me'
+              ? 'Your maps are private.'
+              : on('hideEnds')
+                ? 'The start and end of each run are hidden on maps.'
+                : 'Your maps show where you start and finish, which is often your home.',
+          ],
+          [on('phone'), on('phone') ? 'Anyone with your number can find you.' : 'No one can find you by your number.'],
+          [on('ads'), on('ads') ? 'Your runs choose the ads you see.' : 'Your runs aren’t used for ads.'],
+          [
+            on('partners'),
+            on('partners') ? 'Your activity is shared with partner companies.' : 'Nothing is shared with partners.',
+          ],
+        ];
+        const shared = facts.filter(([s]) => s).length;
+        root.dataset.shared = String(shared);
+        $('[data-shared-count]').textContent = shared
+          ? `You’re sharing ${shared} thing${shared > 1 ? 's' : ''}.`
+          : 'You’re not sharing anything.';
+        $('[data-facts]').innerHTML =
+          facts
+            .map(
+              ([s, text]) =>
+                `<li class="${s ? 'is-shared' : 'is-private'}"><span class="tag">${s ? 'Shared' : 'Private'}</span><span>${text}</span></li>`,
+            )
+            .join('') +
+          `<li class="is-mail"><span class="tag">Inbox</span><span>${
+            emails
+              ? `${emails === 1 ? 'One kind' : 'Two kinds'} of marketing email, as well as emails about your account.`
+              : 'Only emails about your account.'
+          }</span></li>`;
+        play('confirm');
+        showView(root, 'summary');
+      },
+      { signal },
+    );
+    $('[data-change]').addEventListener(
+      'click',
+      () => {
+        play('step', { rate: 0.9 });
+        showView(root, 'settings', false);
+        $('[data-continue]').focus({ preventScroll: true });
+      },
+      { signal },
+    );
+  });
+</script>
+
+<style>
+  .head {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .aud {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .aud legend {
+    padding: 0;
+    margin-bottom: 0.4rem;
+  }
+
+  .seg {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 3px;
+    border: 1px solid var(--lb-line-strong);
+    border-radius: 10px;
+    background: var(--lb-soft);
+  }
+
+  .seg label {
+    position: relative;
+  }
+
+  .seg span {
+    display: grid;
+    place-items: center;
+    min-height: 36px;
+    padding: 0 0.3rem;
+    border-radius: 7px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .seg input:checked + span {
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
+    color: var(--lb-accent-dark);
+    font-weight: 700;
+  }
+
+  .seg input:focus-visible + span {
+    outline: 2px solid var(--lb-accent);
+    outline-offset: 1px;
+  }
+
+  .switches {
+    display: grid;
+    border-top: 1px solid var(--lb-line);
+  }
+
+  .switches li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--lb-line);
+  }
+
+  .switches label {
+    display: grid;
+    gap: 0.05rem;
+    cursor: pointer;
+  }
+
+  .sw-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .big {
+    font-size: 1.125rem;
+    font-weight: 650;
+  }
+
+  .facts {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .facts :global(li) {
+    display: grid;
+    grid-template-columns: 4.6rem 1fr;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .facts :global(.tag) {
+    justify-self: start;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .facts :global(.is-shared .tag) {
+    background: #fde7d6;
+    color: #8a3205;
+  }
+
+  .facts :global(.is-private .tag) {
+    background: #dcefe3;
+    color: #1d5c34;
+  }
+
+  .facts :global(.is-mail) {
+    margin-top: 0.35rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--lb-line);
+  }
+
+  .facts :global(.is-mail .tag) {
+    background: var(--lb-soft);
+    color: var(--lb-muted);
+  }
+</style>

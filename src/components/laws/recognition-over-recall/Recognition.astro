@@ -1,0 +1,492 @@
+---
+/**
+ * Law 12, recognition over recall: picking where to go in a train app. Both versions match stations as you type.
+ * Breaks: until you type, the box is all there is, so you have to remember the name. Follows: the same box lists
+ * your recent journeys and the usual places from your station, ready to tap; a trip you plan joins the list.
+ */
+import App from '../b/App.astro';
+import Glyph from '../b/Glyph.astro';
+
+interface Props {
+  side: 'breaks' | 'follows';
+}
+
+const { side } = Astro.props;
+const breaks = side === 'breaks';
+const id = `ror-${side}`;
+const recent = [
+  { name: 'Saltby Pier', when: 'Friday' },
+  { name: 'Northmere Docks', when: 'Last week' },
+  { name: 'Kestrel Bridge', when: '2 weeks ago' },
+];
+const suggested = ['Northmere Central', 'Harrowgate Quay'];
+---
+
+<App law="recognition-over-recall" side={side} name="Railside" glyph="train" accent="#b03a2e">
+  <div class="lb-view" data-view="search">
+    <h2 class="lb-title">Where to?</h2>
+    <p class="from">
+      <span class="lb-small">From</span>
+      <strong>Elm Junction</strong>
+      <span class="lb-small">· your station</span>
+    </p>
+    <div class="box">
+      <label class="lb-sr" for={`${id}-q`}>
+        To: station name
+      </label>
+      <Glyph name="search" class="glass" />
+      <input
+        id={`${id}-q`}
+        class="lb-input q"
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Station name"
+        aria-describedby={`${id}-status`}
+        data-q
+      />
+      <button type="button" class="clear" data-clear aria-label="Clear" hidden>
+        <Glyph name="close" />
+      </button>
+    </div>
+    <p id={`${id}-status`} class="lb-sr" aria-live="polite" data-status></p>
+
+    <div class="lists" data-lists>
+      <ul class="options" data-matches aria-label="Matching stations" hidden></ul>
+      <p class="lb-small none" data-none hidden>
+        No station matches that. Check the spelling.
+      </p>
+
+      {!breaks && (
+        <div class="start" data-start>
+          <h3 class="group">
+            <Glyph name="clock" /> Recent
+          </h3>
+          <ul class="options" data-recent>
+            {recent.map((r) => (
+              <li>
+                <button type="button" class="option" data-station={r.name}>
+                  <span class="name">{r.name}</span>
+                  <span class="lb-small">{r.when}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <h3 class="group">
+            <Glyph name="train" /> Often from Elm Junction
+          </h3>
+          <ul class="options">
+            {suggested.map((s) => (
+              <li>
+                <button type="button" class="option" data-station={s}>
+                  <span class="name">{s}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  </div>
+
+  <div class="lb-view" data-view="times" hidden>
+    <button type="button" class="back lb-link" data-back>
+      <Glyph name="back" /> Change station
+    </button>
+    <h2 class="lb-title">
+      Elm Junction to <span data-to>…</span>
+    </h2>
+    <p class="lb-sub">Today · pick a train</p>
+    <ul class="trains" data-trains></ul>
+  </div>
+
+  <div class="lb-view" data-view="saved" hidden>
+    <h2 class="lb-title">Journey saved</h2>
+    <div class="lb-card ticket">
+      <p class="route">
+        <strong>Elm Junction</strong> → <strong data-saved-to>…</strong>
+      </p>
+      <p class="lb-sub" data-saved-time></p>
+    </div>
+    <p class="lb-sub">It’s in your journeys. We’ll remind you 15 minutes before it leaves.</p>
+    <div class="lb-foot">
+      <button type="button" class="lb-btn lb-btn--block" data-again>
+        Plan another journey
+      </button>
+    </div>
+  </div>
+</App>
+
+<script>
+  import { showView, typingSound, wire } from '../b/wire';
+
+  const STATIONS = [
+    'Ashby Fen',
+    'Crane Hill',
+    'Fernbrook',
+    'Gullwing Sands',
+    'Harrowgate Quay',
+    'Kestrel Bridge',
+    'Linwell',
+    'Morrow Down',
+    'Northmere Central',
+    'Northmere Docks',
+    'Oakhurst Halt',
+    'Pennick Cross',
+    'Saltby Pier',
+    'Tarrow Mills',
+    'Upper Elm',
+    'Whitcombe Lane',
+  ];
+
+  /** Three trains, the same each time for a station. */
+  function trains(station: string) {
+    const seed = [...station].reduce((a, c) => a + c.charCodeAt(0), 0);
+    const ride = 22 + (seed % 50);
+    return [0, 1, 2].map((k) => {
+      const start = 10 * 60 + 12 + ((seed * 7) % 25) + k * 30;
+      const end = start + ride + (k === 1 ? 6 : 0);
+      const t = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+      return { leaves: t(start), arrives: t(end), mins: end - start, platform: 1 + ((seed + k) % 4) };
+    });
+  }
+
+  const escape = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
+  wire('recognition-over-recall', ({ root, side, play, signal, $, $$ }) => {
+    const q = $<HTMLInputElement>('[data-q]');
+    const clear = $<HTMLButtonElement>('[data-clear]');
+    const matches = $('[data-matches]');
+    const none = $('[data-none]');
+    const status = $('[data-status]');
+    const start = side === 'follows' ? $('[data-start]') : null;
+    const recent = side === 'follows' ? $('[data-recent]') : null;
+    let chosen = '';
+
+    const options = () =>
+      $$<HTMLButtonElement>('.option').filter((b) => b.offsetParent !== null || b.getClientRects().length > 0);
+
+    const update = () => {
+      const text = q.value.trim().toLowerCase();
+      clear.hidden = !text;
+      if (start) start.hidden = !!text;
+      if (!text) {
+        matches.hidden = true;
+        none.hidden = true;
+        matches.innerHTML = '';
+        status.textContent = '';
+        return;
+      }
+      // A station matches when one of its words starts with what you typed.
+      const at = (s: string) => {
+        const lower = s.toLowerCase();
+        for (let i = 0; i < lower.length; i++) {
+          if ((i === 0 || lower[i - 1] === ' ') && lower.startsWith(text, i)) return i;
+        }
+        return -1;
+      };
+      const found = STATIONS.filter((s) => at(s) >= 0);
+      matches.innerHTML = found
+        .map((s) => {
+          const i = at(s);
+          const html = `${escape(s.slice(0, i))}<mark>${escape(s.slice(i, i + text.length))}</mark>${escape(s.slice(i + text.length))}`;
+          return `<li><button type="button" class="option" data-station="${escape(s)}"><span class="name">${html}</span></button></li>`;
+        })
+        .join('');
+      matches.hidden = !found.length;
+      none.hidden = !!found.length;
+      status.textContent = found.length
+        ? `${found.length} station${found.length > 1 ? 's' : ''} found`
+        : 'No station found';
+    };
+
+    const choose = (station: string) => {
+      chosen = station;
+      play('click');
+      play('step', { delay: 0.05 });
+      $('[data-to]').textContent = station;
+      $('[data-trains]').innerHTML = trains(station)
+        .map(
+          (t) =>
+            `<li><button type="button" class="train" data-leaves="${t.leaves}" data-arrives="${t.arrives}">` +
+            `<span class="times"><strong>${t.leaves}</strong> → ${t.arrives}</span>` +
+            `<span class="lb-small">${t.mins} min · Platform ${t.platform}</span></button></li>`,
+        )
+        .join('');
+      showView(root, 'times');
+    };
+
+    typingSound(q, play, signal);
+    q.addEventListener('input', update, { signal });
+    q.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          options()[0]?.focus();
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          const first = matches.hidden ? null : matches.querySelector<HTMLButtonElement>('.option');
+          if (first) choose(first.dataset.station!);
+          else if (q.value.trim()) play('nope');
+        } else if (e.key === 'Escape' && q.value) {
+          q.value = '';
+          update();
+        }
+      },
+      { signal },
+    );
+    clear.addEventListener(
+      'click',
+      () => {
+        play('click', { gain: 0.35 });
+        q.value = '';
+        update();
+        q.focus();
+      },
+      { signal },
+    );
+
+    root.addEventListener(
+      'click',
+      (e) => {
+        const target = e.target as Element;
+        const option = target.closest<HTMLButtonElement>('.option');
+        if (option) return choose(option.dataset.station!);
+        const train = target.closest<HTMLButtonElement>('.train');
+        if (train) {
+          play('confirm');
+          $('[data-saved-to]').textContent = chosen;
+          $('[data-saved-time]').textContent =
+            `Today, leaves ${train.dataset.leaves}, arrives ${train.dataset.arrives}`;
+          showView(root, 'saved');
+          // Follows: the trip you just planned is the first thing you'll see next time.
+          if (recent) {
+            recent
+              .querySelector(`[data-station="${CSS.escape(chosen)}"]`)
+              ?.closest('li')
+              ?.remove();
+            const li = document.createElement('li');
+            li.innerHTML = `<button type="button" class="option" data-station="${escape(chosen)}"><span class="name">${escape(chosen)}</span><span class="lb-small">Just now</span></button>`;
+            recent.prepend(li);
+            while (recent.children.length > 3) recent.lastElementChild!.remove();
+          }
+        }
+      },
+      { signal },
+    );
+    root.addEventListener(
+      'keydown',
+      (e) => {
+        const option = (e.target as Element).closest?.('.option');
+        if (!option || !['ArrowDown', 'ArrowUp', 'Escape'].includes(e.key)) return;
+        e.preventDefault();
+        const list = options();
+        const i = list.indexOf(option as HTMLButtonElement);
+        if (e.key === 'Escape') q.focus();
+        else if (e.key === 'ArrowDown') list[Math.min(list.length - 1, i + 1)]?.focus();
+        else if (i <= 0) q.focus();
+        else list[i - 1].focus();
+      },
+      { signal },
+    );
+
+    $('[data-back]').addEventListener(
+      'click',
+      () => {
+        play('step', { rate: 0.9 });
+        showView(root, 'search', false);
+        q.focus({ preventScroll: true });
+      },
+      { signal },
+    );
+    $('[data-again]').addEventListener(
+      'click',
+      () => {
+        play('click');
+        q.value = '';
+        update();
+        showView(root, 'search', false);
+        q.focus({ preventScroll: true });
+      },
+      { signal },
+    );
+  });
+</script>
+
+<style>
+  .from {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+
+  .box {
+    position: relative;
+  }
+
+  .box :global(.glass) {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    transform: translateY(-50%);
+    color: var(--lb-muted);
+    pointer-events: none;
+  }
+
+  .q {
+    min-height: 46px;
+    padding-left: 2.4rem;
+    padding-right: 2.6rem;
+    font-size: 1rem;
+  }
+
+  .clear {
+    position: absolute;
+    right: 0.4rem;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--lb-muted);
+    transform: translateY(-50%);
+    cursor: pointer;
+  }
+
+  .clear:hover {
+    background: var(--lb-soft);
+  }
+
+  .clear :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+
+  .lists {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .start {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .group {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--lb-muted);
+  }
+
+  .group :global(svg) {
+    width: 14px;
+    height: 14px;
+  }
+
+  .options {
+    display: grid;
+    border-top: 1px solid var(--lb-line);
+  }
+
+  .options :global(.option) {
+    appearance: none;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.55rem 0.4rem;
+    border: 0;
+    border-bottom: 1px solid var(--lb-line);
+    background: none;
+    color: var(--lb-ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .options :global(.option:hover),
+  .options :global(.option:focus-visible) {
+    background: var(--lb-accent-soft);
+  }
+
+  .options :global(mark) {
+    background: none;
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--lb-accent);
+    text-underline-offset: 3px;
+  }
+
+  .none {
+    padding: 0.4rem;
+  }
+
+  .back {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+  }
+
+  .back :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+
+  .trains {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .trains :global(.train) {
+    appearance: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    width: 100%;
+    min-height: 52px;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--lb-line-strong);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--lb-ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .trains :global(.train:hover) {
+    border-color: var(--lb-accent);
+    background: var(--lb-accent-soft);
+  }
+
+  .trains :global(.times) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ticket {
+    display: grid;
+    gap: 0.25rem;
+    border-left: 4px solid var(--lb-accent);
+  }
+</style>

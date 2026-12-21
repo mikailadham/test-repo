@@ -1,0 +1,13 @@
+---
+import Law from '../../layouts/Law.astro';
+import Forecast from '../../components/laws/pragnanz/Forecast.astro';
+---
+
+<Law slug="pragnanz">
+  <Fragment slot="breaks">
+    <Forecast side="breaks" />
+  </Fragment>
+  <Fragment slot="follows">
+    <Forecast side="follows" />
+  </Fragment>
+</Law>

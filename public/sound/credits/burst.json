@@ -1,0 +1,41 @@
+[
+  {
+    "file": "burst/firework-1.mp3",
+    "what": "small firework bursting overhead",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/c/burst"
+    ],
+    "bytes": 15405
+  },
+  {
+    "file": "burst/firework-2.mp3",
+    "what": "small firework bursting overhead",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/c/burst"
+    ],
+    "bytes": 14151
+  },
+  {
+    "file": "burst/firework-3.mp3",
+    "what": "small firework bursting overhead",
+    "author": "rubberduck",
+    "source": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "mono, filtered, levelled, MP3",
+    "usedIn": [
+      "/c/burst"
+    ],
+    "bytes": 16658
+  }
+]

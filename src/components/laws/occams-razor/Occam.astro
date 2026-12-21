@@ -1,0 +1,511 @@
+---
+/**
+ * Law 14, Occam's razor: signing in to a notes app. Breaks: a workspace field, two "stay signed in" boxes, a
+ * language menu, three ways to sign in, two "forgot" links, a news banner and a cookie bar, all of which work.
+ * Follows: email, password and one button (and a way back in if you forget the password).
+ */
+import App from '../b/App.astro';
+
+interface Props {
+  side: 'breaks' | 'follows';
+}
+
+const { side } = Astro.props;
+const breaks = side === 'breaks';
+const id = `occam-${side}`;
+---
+
+<App law="occams-razor" side={side} name="Margin" glyph="note" accent="#3f4fc8">
+  <div class:list={['lb-view', 'occ', breaks && 'is-breaks']} data-view="form">
+    {breaks && (
+      <div class="banner" data-banner>
+        <p>
+          <strong>New:</strong> shared notebooks are here. Invite your team and write together.
+        </p>
+        <button type="button" class="x" aria-label="Dismiss the news" data-dismiss>
+          ✕
+        </button>
+      </div>
+    )}
+    <h2 class="lb-title">Sign in to Margin</h2>
+    <form class="form" novalidate data-form>
+      {breaks && (
+        <div class="lb-field">
+          <label class="lb-label" for={`${id}-ws`}>
+            Workspace
+          </label>
+          <div class="suffix">
+            <input
+              id={`${id}-ws`}
+              class="lb-input"
+              type="text"
+              autocomplete="off"
+              placeholder="your-team"
+              data-input="workspace"
+              aria-describedby={`${id}-ws-err`}
+            />
+            <span aria-hidden="true">.margin.app</span>
+          </div>
+          <p id={`${id}-ws-err`} class="lb-error" data-err="workspace" hidden />
+        </div>
+      )}
+      <div class="lb-field">
+        <label class="lb-label" for={`${id}-email`}>
+          {breaks ? 'Email or username' : 'Email'}
+        </label>
+        <input
+          id={`${id}-email`}
+          class="lb-input"
+          type={breaks ? 'text' : 'email'}
+          autocomplete="username"
+          placeholder="you@example.com"
+          data-input="email"
+          aria-describedby={`${id}-email-err`}
+        />
+        <p id={`${id}-email-err`} class="lb-error" data-err="email" hidden></p>
+      </div>
+      <div class="lb-field">
+        <label class="lb-label" for={`${id}-pw`}>
+          Password
+        </label>
+        <div class="pw">
+          <input
+            id={`${id}-pw`}
+            class="lb-input"
+            type="password"
+            autocomplete="current-password"
+            data-input="password"
+            aria-describedby={`${id}-pw-err`}
+          />
+          <button type="button" class="show" data-show aria-pressed="false">
+            Show
+          </button>
+        </div>
+        <p id={`${id}-pw-err`} class="lb-error" data-err="password" hidden></p>
+      </div>
+
+      {breaks && (
+        <div class="opts">
+          <label class="check">
+            <input type="checkbox" checked /> Remember me
+          </label>
+          <label class="check">
+            <input type="checkbox" /> Keep me signed in for 30 days
+          </label>
+          <label class="lang">
+            <span>Language</span>
+            <select class="lb-input">
+              <option>English (UK)</option>
+              <option>English (US)</option>
+              <option>Deutsch</option>
+              <option>Español</option>
+              <option>Français</option>
+            </select>
+          </label>
+        </div>
+      )}
+
+      <button type="submit" class="lb-btn lb-btn--block" data-submit>
+        Sign in
+      </button>
+
+      {breaks && (
+        <>
+          <p class="or" aria-hidden="true">
+            <span>or</span>
+          </p>
+          <button type="button" class="lb-btn lb-btn--quiet lb-btn--block" data-alt="link">
+            Email me a sign-in link
+          </button>
+          <button type="button" class="lb-btn lb-btn--quiet lb-btn--block" data-alt="sso">
+            Use single sign-on (SSO)
+          </button>
+        </>
+      )}
+
+      <p class="links">
+        <button type="button" class="lb-link" data-alt="forgot">
+          Forgot password?
+        </button>
+        {breaks && (
+          <button type="button" class="lb-link" data-alt="workspace">
+            Forgot your workspace?
+          </button>
+        )}
+      </p>
+      <p class="lb-small note" role="status" data-note></p>
+    </form>
+
+    {breaks && (
+      <div class="cookies" data-cookies>
+        <p>We use cookies to make Margin better and to understand how you use it.</p>
+        <div class="cookie-btns">
+          <button type="button" class="lb-btn" data-cookie>
+            Accept all
+          </button>
+          <button type="button" class="lb-btn lb-btn--quiet" data-cookie>
+            Settings
+          </button>
+        </div>
+      </div>
+    )}
+  </div>
+
+  <div class="lb-view" data-view="in" hidden>
+    <h2 class="lb-title">
+      Good to see you, <span data-who>you</span>
+    </h2>
+    <p class="lb-sub">Your notes, most recent first.</p>
+    <ul class="notes">
+      <li class="lb-card">
+        <strong>Seeds to order for spring</strong>
+        <span class="lb-small">Edited today</span>
+      </li>
+      <li class="lb-card">
+        <strong>Book club: chapter four</strong>
+        <span class="lb-small">Edited yesterday</span>
+      </li>
+      <li class="lb-card">
+        <strong>Bike route ideas</strong>
+        <span class="lb-small">Edited on Monday</span>
+      </li>
+    </ul>
+    <div class="lb-foot">
+      <button type="button" class="lb-btn lb-btn--quiet" data-out>
+        Sign out
+      </button>
+    </div>
+  </div>
+</App>
+
+<script>
+  import { showView, typingSound, wire } from '../b/wire';
+
+  wire('occams-razor', ({ root, play, signal, $, $$ }) => {
+    const form = $<HTMLFormElement>('[data-form]');
+    const note = $('[data-note]');
+    const inputs = $$<HTMLInputElement>('[data-input]');
+    const field = (name: string) => root.querySelector<HTMLInputElement>(`[data-input="${name}"]`);
+    const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
+    const setError = (name: string, message: string) => {
+      const input = field(name)!;
+      const err = $(`[data-err="${name}"]`);
+      err.textContent = message;
+      err.hidden = !message;
+      if (message) input.setAttribute('aria-invalid', 'true');
+      else input.removeAttribute('aria-invalid');
+    };
+
+    for (const input of inputs) {
+      typingSound(input, play, signal);
+      input.addEventListener('input', () => setError(input.dataset.input!, ''), { signal });
+    }
+
+    form.addEventListener(
+      'submit',
+      (e) => {
+        e.preventDefault();
+        note.textContent = '';
+        const errors: [string, string][] = [];
+        const ws = field('workspace');
+        if (ws && !ws.value.trim()) errors.push(['workspace', 'Enter your workspace, the first part of its address.']);
+        const email = field('email')!.value.trim();
+        if (!email) errors.push(['email', 'Enter your email.']);
+        else if (!ws && !emailOk(email)) errors.push(['email', 'That doesn’t look like an email address.']);
+        if (!field('password')!.value) errors.push(['password', 'Enter your password.']);
+        for (const input of inputs) setError(input.dataset.input!, '');
+        for (const [name, message] of errors) setError(name, message);
+        if (errors.length) {
+          play('nope');
+          field(errors[0][0])!.focus();
+          return;
+        }
+        play('confirm');
+        const who = email.split('@')[0].split(/[._-]/)[0];
+        $('[data-who]').textContent = who ? who[0].toUpperCase() + who.slice(1) : 'you';
+        showView(root, 'in');
+      },
+      { signal },
+    );
+
+    // Every extra on the busy side does something, so you have to read it to know you can ignore it.
+    root.addEventListener(
+      'click',
+      (e) => {
+        const target = e.target as Element;
+        const alt = target.closest<HTMLElement>('[data-alt]');
+        if (alt) {
+          play('click');
+          const email = field('email')!.value.trim();
+          const ws = field('workspace')?.value.trim();
+          const messages: Record<string, string> = {
+            link: email ? `We’ve sent a sign-in link to ${email}.` : 'Enter your email first, then we’ll send a link.',
+            sso: ws
+              ? `${ws}.margin.app doesn’t use single sign-on. Sign in with your password.`
+              : 'Enter your workspace first.',
+            forgot: email
+              ? `We’ve sent a reset link to ${email}.`
+              : 'Enter your email first, then we’ll send a reset link.',
+            workspace: email ? `We’ve emailed ${email} a list of your workspaces.` : 'Enter your email first.',
+          };
+          note.textContent = messages[alt.dataset.alt!];
+          return;
+        }
+        if (target.closest('[data-dismiss]')) {
+          play('close');
+          $('[data-banner]').hidden = true;
+          return;
+        }
+        if (target.closest('[data-cookie]')) {
+          play('click');
+          $('[data-cookies]').hidden = true;
+          return;
+        }
+        const show = target.closest<HTMLButtonElement>('[data-show]');
+        if (show) {
+          play('tick');
+          const on = show.getAttribute('aria-pressed') !== 'true';
+          show.setAttribute('aria-pressed', String(on));
+          show.textContent = on ? 'Hide' : 'Show';
+          field('password')!.type = on ? 'text' : 'password';
+          return;
+        }
+        if (target.closest('[data-out]')) {
+          play('click');
+          form.reset();
+          note.textContent = '';
+          const pwToggle = $('[data-show]');
+          pwToggle.setAttribute('aria-pressed', 'false');
+          pwToggle.textContent = 'Show';
+          field('password')!.type = 'password';
+          showView(root, 'form', false);
+          (field('workspace') ?? field('email'))!.focus({ preventScroll: true });
+        }
+      },
+      { signal },
+    );
+  });
+</script>
+
+<style>
+  .occ {
+    gap: 0.8rem;
+  }
+
+  /* The short form sits in the middle of the screen, as a sign-in page would. */
+  .occ:not(.is-breaks) {
+    justify-content: center;
+    padding-bottom: 2rem;
+  }
+
+  .form {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .is-breaks .form {
+    gap: 0.6rem;
+  }
+
+  .banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin: -0.2rem 0 0;
+    padding: 0.55rem 0.5rem 0.55rem 0.75rem;
+    border-radius: 9px;
+    background: #fdf0c8;
+    color: #4a3a07;
+    font-size: 0.8125rem;
+  }
+
+  .x {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    margin-left: auto;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .x:hover {
+    background: rgb(0 0 0 / 0.07);
+  }
+
+  .suffix {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--lb-line-strong);
+    border-radius: 9px;
+    background: #fff;
+  }
+
+  .suffix:focus-within {
+    border-color: var(--lb-accent);
+  }
+
+  .suffix .lb-input {
+    border: 0;
+    min-width: 0;
+  }
+
+  .suffix .lb-input[aria-invalid='true'] {
+    box-shadow: none;
+  }
+
+  .suffix:has([aria-invalid='true']) {
+    border-color: var(--lb-danger);
+    box-shadow: 0 0 0 1px var(--lb-danger);
+  }
+
+  .suffix span {
+    padding-right: 0.75rem;
+    color: var(--lb-muted);
+    font-size: 0.875rem;
+  }
+
+  .pw {
+    position: relative;
+  }
+
+  .pw .lb-input {
+    padding-right: 4rem;
+  }
+
+  .show {
+    position: absolute;
+    top: 50%;
+    right: 0.35rem;
+    min-height: 32px;
+    padding: 0 0.6rem;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--lb-accent-dark);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    transform: translateY(-50%);
+    cursor: pointer;
+  }
+
+  .show:hover {
+    background: var(--lb-soft);
+  }
+
+  .opts {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.8125rem;
+  }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+  }
+
+  .check input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--lb-accent);
+  }
+
+  .lang {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .lang .lb-input {
+    width: auto;
+    min-height: 34px;
+    padding: 0.2em 0.5em;
+    font-size: 0.8125rem;
+  }
+
+  .or {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--lb-muted);
+    font-size: 0.75rem;
+  }
+
+  .or::before,
+  .or::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid var(--lb-line);
+  }
+
+  .is-breaks .lb-btn {
+    min-height: 38px;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1rem;
+    font-size: 0.8125rem;
+  }
+
+  .note:empty {
+    display: none;
+  }
+
+  .note {
+    padding: 0.45rem 0.6rem;
+    border-radius: 8px;
+    background: var(--lb-accent-soft);
+    color: var(--lb-ink);
+  }
+
+  .cookies {
+    position: sticky;
+    bottom: 0;
+    display: grid;
+    gap: 0.5rem;
+    margin: auto -1.1rem -1.2rem;
+    padding: 0.75rem 1.1rem 0.9rem;
+    border-top: 1px solid var(--lb-line-strong);
+    background: #fff;
+    font-size: 0.8125rem;
+    box-shadow: 0 -8px 20px -14px rgb(0 0 0 / 0.35);
+  }
+
+  .cookie-btns {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .cookie-btns .lb-btn {
+    min-height: 34px;
+    padding-block: 0.3em;
+    font-size: 0.8125rem;
+  }
+
+  .notes {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .notes li {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  @container lb-app (max-width: 360px) {
+    .cookies {
+      margin-inline: -0.9rem;
+      margin-bottom: -1rem;
+      padding-inline: 0.9rem;
+    }
+  }
+</style>

@@ -1,0 +1,768 @@
+---
+/**
+ * Law 4, Zeigarnik: a running app's profile setup, four short tasks on the home screen. Same tasks, controls and
+ * checks on both sides. "breaks" asks one question at a time with Continue and "Skip for now", never says how
+ * many are left, and when you skip, the setup disappears (Profile in the bar brings it back). "follows" is a
+ * checklist: every task listed, ticked off as you go, "2 of 4 done", and "Later" shrinks it to a slim reminder
+ * that stays on the home screen until it's finished.
+ */
+import Screen from '../a/Screen.astro';
+import { appIcons } from '../a/icons';
+
+interface Props {
+  side: 'breaks' | 'follows';
+}
+
+const { side } = Astro.props;
+const id = (k: string) => `zg-${side}-${k}`;
+
+const tasks = [
+  { key: 'photo', title: 'Add a profile picture', note: 'So your club knows who’s waving.' },
+  { key: 'goal', title: 'Set a weekly goal', note: 'You can change it any time.' },
+  { key: 'units', title: 'Pick your units', note: 'For distances and pace.' },
+  { key: 'club', title: 'Join a club', note: 'Runs near you, with people to run with.' },
+];
+const avatars = [
+  { v: 'sunrise', label: 'Sunrise', a: '#f4a259', b: '#f6d58e' },
+  { v: 'moss', label: 'Moss', a: '#4f7d5b', b: '#a8c69f' },
+  { v: 'sea', label: 'Sea', a: '#2f6f9f', b: '#9fd0e3' },
+  { v: 'berry', label: 'Berry', a: '#8e3b6c', b: '#e6a3c4' },
+];
+const clubs = [
+  { v: 'riverside', name: 'Riverside Runners', where: 'Tuesdays · 1.2 km away' },
+  { v: 'hill', name: 'Hill Harriers', where: 'Thursdays · 3.4 km away' },
+  { v: 'park', name: 'Park Pacers', where: 'Saturdays · 0.8 km away' },
+];
+const feed = [
+  { who: 'Maya', what: 'ran 5.2 km on the river loop', when: '2 h ago' },
+  { who: 'Tomasz', what: 'ran 10 km, a new best', when: 'Yesterday' },
+];
+---
+
+<Screen
+  law="zeigarnik"
+  side={side}
+  task="Set up your profile. Leave halfway if you like, then come back to it."
+  app="Run club"
+  accent="#d4542b"
+  icon={appIcons.pulse}
+>
+  <button type="button" slot="bar" class="lwa-zg-profile" data-act="profile">
+    Profile
+  </button>
+  <div class:list={['lwa-zg la-main', `lwa-zg--${side}`]}>
+    <section class="lwa-zg-card" data-card aria-labelledby={id('card-h')}>
+      {side === 'breaks' ? (
+        <>
+          <h3 class="lwa-zg-card-h la-sr" id={id('card-h')}>
+            Profile setup
+          </h3>
+          {tasks.map((t, i) => (
+            <div class="lwa-zg-step" data-step={t.key} hidden={i > 0}>
+              <h4 class="lwa-zg-step-h" tabindex="-1">
+                {t.title}
+              </h4>
+              <p class="la-sub">{t.note}</p>
+              <div class="lwa-zg-ctl" data-ctl={t.key} />
+              <p class="la-err" data-err={t.key} hidden />
+            </div>
+          ))}
+          <div class="lwa-zg-step-btns" data-stepbtns>
+            <button type="button" class="la-btn la-btn--block" data-act="continue">
+              Continue
+            </button>
+            <button type="button" class="la-link" data-act="skip">
+              Skip for now
+            </button>
+          </div>
+          <div class="lwa-zg-all" data-alldone hidden>
+            <h4 class="lwa-zg-step-h" tabindex="-1">
+              You’re all set
+            </h4>
+            <p class="la-sub">Your profile is ready.</p>
+          </div>
+        </>
+      ) : (
+        <>
+          <div class="lwa-zg-top">
+            <h3 class="lwa-zg-card-h" id={id('card-h')} tabindex="-1">
+              Finish your profile
+            </h3>
+            <button type="button" class="la-link" data-act="later" aria-expanded="true">
+              Later
+            </button>
+          </div>
+          <p class="lwa-zg-count" data-count>
+            0 of 4 done
+          </p>
+          <div class="lwa-zg-bar" aria-hidden="true">
+            <span data-bar />
+          </div>
+          <ol class="lwa-zg-list" data-list>
+            {tasks.map((t, i) => (
+              <li class="lwa-zg-item" data-item={t.key}>
+                <button
+                  type="button"
+                  class="lwa-zg-row"
+                  data-act="row"
+                  data-for={t.key}
+                  aria-expanded={i === 0 ? 'true' : 'false'}
+                  aria-controls={id(`p-${t.key}`)}
+                >
+                  <span class="lwa-zg-tick" aria-hidden="true">
+                    <svg viewBox="0 0 16 16">
+                      <path d="M4 8.4 6.8 11 12 5.4" />
+                    </svg>
+                  </span>
+                  <span class="lwa-zg-row-t">{t.title}</span>
+                  <span class="lwa-zg-state" data-state>
+                    To do
+                  </span>
+                </button>
+                <div class="lwa-zg-panel" id={id(`p-${t.key}`)} data-panel={t.key} hidden={i > 0}>
+                  <p class="la-sub">{t.note}</p>
+                  <div class="lwa-zg-ctl" data-ctl={t.key} />
+                  <p class="la-err" data-err={t.key} hidden />
+                  <button type="button" class="la-btn la-btn--small" data-act="save" data-for={t.key}>
+                    Save
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div class="lwa-zg-all" data-alldone hidden>
+            <h4 class="lwa-zg-step-h" tabindex="-1">
+              Profile complete
+            </h4>
+            <p class="la-sub">All four done. Your club can find you now.</p>
+          </div>
+          <button type="button" class="lwa-zg-slim" data-act="finish" data-slim hidden>
+            <span data-slimtext>Profile: 0 of 4 done</span>
+            <span class="lwa-zg-slim-go">Finish</span>
+          </button>
+        </>
+      )}
+    </section>
+
+    <template data-controls>
+      <div data-for="photo">
+        <fieldset class="lwa-zg-avatars">
+          <legend class="la-sr">Profile picture</legend>
+          {avatars.map((a) => (
+            <label class="lwa-zg-av">
+              <input type="radio" name={id('avatar')} value={a.v} />
+              <span class="lwa-zg-av-pic" style={`--a:${a.a};--b:${a.b}`} aria-hidden="true" />
+              <span class="lwa-zg-av-l">{a.label}</span>
+            </label>
+          ))}
+        </fieldset>
+      </div>
+      <div data-for="goal">
+        <div class="lwa-zg-goal" role="group" aria-label="Runs a week">
+          <button type="button" data-act="goal" data-by="-1" aria-label="One run fewer">
+            −
+          </button>
+          <output data-goal aria-live="polite">
+            3
+          </output>
+          <span>runs a week</span>
+          <button type="button" data-act="goal" data-by="1" aria-label="One run more">
+            +
+          </button>
+        </div>
+      </div>
+      <div data-for="units">
+        <fieldset class="la-seg">
+          <legend class="la-sr">Units</legend>
+          <label class="la-seg-opt">
+            <input type="radio" name={id('units')} value="km" />
+            <span>Kilometres</span>
+          </label>
+          <label class="la-seg-opt">
+            <input type="radio" name={id('units')} value="mi" />
+            <span>Miles</span>
+          </label>
+        </fieldset>
+      </div>
+      <div data-for="club">
+        <fieldset class="lwa-zg-clubs">
+          <legend class="la-sr">Clubs near you</legend>
+          {clubs.map((c) => (
+            <label class="lwa-zg-club">
+              <input type="radio" name={id('club')} value={c.v} />
+              <span>
+                <b>{c.name}</b>
+                <small>{c.where}</small>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      </div>
+    </template>
+
+    <h3 class="lwa-zg-feed-h">Your feed</h3>
+    <ul class="lwa-zg-feed">
+      {feed.map((f) => (
+        <li>
+          <span class="lwa-zg-feed-av" aria-hidden="true">
+            {f.who[0]}
+          </span>
+          <span class="lwa-zg-feed-t">
+            <b>{f.who}</b> {f.what}
+            <small>{f.when}</small>
+          </span>
+          <button type="button" class="lwa-zg-cheer" data-act="cheer" aria-pressed="false">
+            Cheer
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Screen>
+
+<script>
+  import { screens } from '../a/screens';
+
+  const ORDER = ['photo', 'goal', 'units', 'club'] as const;
+  type Key = (typeof ORDER)[number];
+  const ERRORS: Record<Key, string> = {
+    photo: 'Choose a picture first.',
+    goal: '',
+    units: 'Choose kilometres or miles.',
+    club: 'Choose a club, or skip this one for now.',
+  };
+
+  screens('zeigarnik', (ctx) => {
+    // Put each task's control in its place (both sides share them, from the template).
+    const tpl = ctx.$<HTMLTemplateElement>('[data-controls]');
+    for (const key of ORDER) {
+      const holder = ctx.$(`[data-ctl="${key}"]`);
+      if (!holder.childElementCount) {
+        const ctl = tpl.content.querySelector(`[data-for="${key}"]`)!.cloneNode(true) as HTMLElement;
+        holder.append(...ctl.childNodes);
+      }
+    }
+    const done = new Set<Key>();
+    const card = ctx.$('[data-card]');
+    // Choosing something clears that task's "choose something" message.
+    ctx.on(ctx.app, 'change', (event) => {
+      const key = (event.target as Element).closest<HTMLElement>('[data-ctl]')?.dataset.ctl;
+      if (key) ctx.$(`[data-err="${key}"]`).hidden = true;
+    });
+
+    const valid = (key: Key) => {
+      const ok = key === 'goal' || !!ctx.app.querySelector(`[data-ctl="${key}"] input:checked`);
+      const err = ctx.$(`[data-err="${key}"]`);
+      err.textContent = ok ? '' : ERRORS[key];
+      err.hidden = ok;
+      if (!ok) {
+        ctx.sfx.error();
+        ctx.app.querySelector<HTMLElement>(`[data-ctl="${key}"] input`)?.focus();
+      }
+      return ok;
+    };
+    const nextUndone = (after?: Key) => {
+      const start = after ? ORDER.indexOf(after) + 1 : 0;
+      return [...ORDER.slice(start), ...ORDER.slice(0, start)].find((k) => !done.has(k));
+    };
+
+    ctx.act({
+      goal: (el) => {
+        const out = ctx.$<HTMLOutputElement>('[data-goal]');
+        out.value = String(Math.min(7, Math.max(1, Number(out.value) + Number(el.dataset.by))));
+      },
+      cheer: (el) => {
+        const on = el.getAttribute('aria-pressed') !== 'true';
+        el.setAttribute('aria-pressed', String(on));
+        el.textContent = on ? 'Cheered' : 'Cheer';
+        if (on) ctx.sfx.tick();
+      },
+    });
+
+    if (ctx.side === 'breaks') {
+      let current: Key = 'photo';
+      const btns = ctx.$('[data-stepbtns]');
+      const all = ctx.$('[data-alldone]');
+      const showStep = (key: Key | undefined, focus = true) => {
+        ctx.$$('[data-step]').forEach((el) => (el.hidden = el.dataset.step !== key));
+        btns.hidden = !key;
+        all.hidden = !!key;
+        if (key) current = key;
+        if (focus) ctx.$(key ? `[data-step="${key}"] h4` : '[data-alldone] h4').focus();
+      };
+      ctx.act({
+        continue: () => {
+          if (!valid(current)) return;
+          done.add(current);
+          ctx.sfx.confirm();
+          const next = nextUndone(current);
+          showStep(next);
+          if (!next) ctx.complete();
+        },
+        skip: () => {
+          card.hidden = true;
+          ctx.sfx.close();
+          ctx.say('Setup skipped.');
+          ctx.$('[data-act="profile"]').focus();
+        },
+        profile: () => {
+          card.hidden = false;
+          ctx.sfx.open();
+          showStep(nextUndone());
+        },
+      });
+      return;
+    }
+
+    // follows: the checklist.
+    const later = ctx.$('[data-act="later"]');
+    const slim = ctx.$('[data-slim]');
+    const list = ctx.$('[data-list]');
+    const sync = () => {
+      const n = done.size;
+      const left = ORDER.length - n;
+      ctx.$('[data-count]').textContent = left ? `${n} of 4 done · ${left} to go` : '4 of 4 done';
+      ctx.$('[data-bar]').style.transform = `scaleX(${n / ORDER.length})`;
+      ctx.$('[data-slimtext]').textContent = `Profile: ${n} of 4 done`;
+      for (const key of ORDER) {
+        const item = ctx.$(`[data-item="${key}"]`);
+        item.toggleAttribute('data-done', done.has(key));
+        item.querySelector('[data-state]')!.textContent = done.has(key) ? 'Done' : 'To do';
+      }
+    };
+    const open = (key: Key | undefined) => {
+      for (const k of ORDER) {
+        const on = k === key;
+        ctx.$(`[data-panel="${k}"]`).hidden = !on;
+        ctx.$(`[data-act="row"][data-for="${k}"]`).setAttribute('aria-expanded', String(on));
+      }
+    };
+    const collapse = (on: boolean) => {
+      for (const sel of ['.lwa-zg-top', '[data-count]', '.lwa-zg-bar', '[data-list]']) ctx.$(sel).hidden = on;
+      slim.hidden = !on;
+      later.setAttribute('aria-expanded', String(!on));
+    };
+    ctx.act({
+      row: (el) => {
+        const key = el.dataset.for as Key;
+        const opening = el.getAttribute('aria-expanded') !== 'true';
+        open(opening ? key : undefined);
+        if (opening) ctx.sfx.open();
+        else ctx.sfx.close();
+      },
+      save: (el) => {
+        const key = el.dataset.for as Key;
+        if (!valid(key)) return;
+        done.add(key);
+        ctx.sfx.tick();
+        sync();
+        const next = nextUndone(key);
+        open(next);
+        if (next) {
+          ctx.say(`${done.size} of 4 done.`);
+          ctx.$(`[data-act="row"][data-for="${next}"]`).focus();
+        } else {
+          list.hidden = true;
+          later.hidden = true;
+          ctx.$('[data-alldone]').hidden = false;
+          ctx.$('[data-alldone] h4').focus();
+          ctx.complete();
+        }
+      },
+      later: () => {
+        collapse(true);
+        ctx.sfx.close();
+        ctx.say(`Setup tucked away: ${done.size} of 4 done.`);
+        slim.focus();
+      },
+      finish: () => {
+        collapse(false);
+        ctx.sfx.open();
+        open(nextUndone());
+        ctx.$('.lwa-zg-card-h').focus();
+      },
+      profile: () => {
+        if (!slim.hidden) {
+          collapse(false);
+          open(nextUndone());
+        }
+        ctx.sfx.open();
+        ctx.$('.lwa-zg-card-h').focus();
+      },
+    });
+    sync();
+  });
+</script>
+
+<style is:global>
+  .lwa-zg-profile {
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--la-line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--la-ink);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .lwa-zg-card {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 16px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--la-line);
+  }
+
+  .lwa-zg-card-h,
+  .lwa-zg-step-h {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 680;
+    letter-spacing: -0.01em;
+  }
+
+  .lwa-zg-card-h:focus,
+  .lwa-zg-step-h:focus {
+    outline: none;
+  }
+
+  .lwa-zg-step,
+  .lwa-zg-panel {
+    display: grid;
+    gap: 10px;
+  }
+
+  .lwa-zg-step-btns {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .lwa-zg-avatars,
+  .lwa-zg-clubs {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .lwa-zg-avatars {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .lwa-zg-av {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .lwa-zg-av input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .lwa-zg-av-pic {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 38%, var(--b) 0 22%, transparent 23%),
+      radial-gradient(ellipse 60% 45% at 50% 100%, var(--b) 0 70%, transparent 71%), var(--a);
+    box-shadow: 0 0 0 2px #fff;
+  }
+
+  .lwa-zg-av input:checked + .lwa-zg-av-pic {
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 0 4px var(--la-ink);
+  }
+
+  .lwa-zg-av input:focus-visible + .lwa-zg-av-pic {
+    outline: 2px dashed var(--la-ink);
+    outline-offset: 5px;
+  }
+
+  .lwa-zg-av input:checked ~ .lwa-zg-av-l {
+    font-weight: 700;
+  }
+
+  .lwa-zg-goal {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .lwa-zg-goal button {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--la-soft);
+    font-size: 19px;
+    cursor: pointer;
+  }
+
+  .lwa-zg-goal output {
+    min-width: 1.5ch;
+    font-size: 24px;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lwa-zg-goal span {
+    flex: 1;
+    color: var(--la-muted);
+    font-size: 14px;
+  }
+
+  .lwa-zg-clubs {
+    display: grid;
+    gap: 6px;
+  }
+
+  .lwa-zg-club {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px var(--la-line);
+    cursor: pointer;
+  }
+
+  .lwa-zg-club:has(input:checked) {
+    box-shadow: inset 0 0 0 1.5px var(--la-ink);
+  }
+
+  .lwa-zg-club input {
+    margin: 0;
+    accent-color: var(--la-accent);
+  }
+
+  .lwa-zg-club span {
+    display: grid;
+    font-size: 14px;
+  }
+
+  .lwa-zg-club small {
+    color: var(--la-muted);
+    font-size: 12px;
+  }
+
+  /* follows: the checklist */
+  .lwa-zg-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .lwa-zg-top .la-link {
+    color: var(--la-muted);
+    font-size: 13.5px;
+  }
+
+  .lwa-zg-count {
+    margin: -6px 0 0;
+    color: var(--la-muted);
+    font-size: 13px;
+  }
+
+  .lwa-zg-bar {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--la-soft);
+  }
+
+  .lwa-zg-bar span {
+    display: block;
+    height: 100%;
+    background: var(--la-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s ease-out;
+  }
+
+  .lwa-zg-list {
+    display: grid;
+    gap: 2px;
+    margin: 2px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lwa-zg-item {
+    display: grid;
+    gap: 8px;
+  }
+
+  .lwa-zg-item .lwa-zg-panel {
+    padding: 2px 0 12px 34px;
+  }
+
+  .lwa-zg-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 42px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--la-ink);
+    font: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .lwa-zg-tick {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid #bdb7ab;
+    border-radius: 50%;
+    transition:
+      background 0.2s,
+      border-color 0.2s;
+  }
+
+  .lwa-zg-tick svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+  }
+
+  .lwa-zg-item[data-done] .lwa-zg-tick {
+    border-color: var(--la-accent);
+    background: var(--la-accent);
+  }
+
+  .lwa-zg-item[data-done] .lwa-zg-tick svg {
+    opacity: 1;
+  }
+
+  .lwa-zg-item[data-done] .lwa-zg-row-t {
+    color: var(--la-muted);
+    text-decoration: line-through;
+    text-decoration-color: #b9b3a7;
+  }
+
+  .lwa-zg-row-t {
+    flex: 1;
+  }
+
+  .lwa-zg-state {
+    color: var(--la-muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .lwa-zg-panel .la-btn {
+    justify-self: start;
+  }
+
+  .lwa-zg-slim {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--la-ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .lwa-zg-slim-go {
+    color: var(--la-accent);
+  }
+
+  .lwa-zg-all {
+    display: grid;
+    gap: 4px;
+  }
+
+  /* The feed under it */
+  .lwa-zg-feed-h {
+    margin: 0 0 8px;
+    color: var(--la-muted);
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .lwa-zg-feed {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lwa-zg-feed li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+  }
+
+  .lwa-zg-feed-av {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--la-soft);
+    font-weight: 700;
+  }
+
+  .lwa-zg-feed-t {
+    display: grid;
+    flex: 1;
+  }
+
+  .lwa-zg-feed-t small {
+    color: var(--la-muted);
+    font-size: 12px;
+  }
+
+  .lwa-zg-cheer {
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--la-line);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .lwa-zg-cheer[aria-pressed='true'] {
+    border-color: var(--la-accent);
+    color: var(--la-accent);
+  }
+</style>

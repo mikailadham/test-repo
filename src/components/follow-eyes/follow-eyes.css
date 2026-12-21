@@ -1,0 +1,94 @@
+.fe-creature {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* The mouth for each mood. */
+.fe-creature .fe-mouth-o,
+.fe-creature .fe-mouth-sleep,
+.fe-creature[data-mood='surprised'] .fe-mouth-awake,
+.fe-creature[data-mood='dozing'] .fe-mouth-awake {
+  display: none;
+}
+
+.fe-creature[data-mood='surprised'] .fe-mouth-o,
+.fe-creature[data-mood='dozing'] .fe-mouth-sleep {
+  display: inline;
+}
+
+/* Z's float up while it dozes. */
+.fe-zzz {
+  fill: #ece6ff;
+  font-family: var(--font-serif, Georgia, serif);
+  font-style: italic;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fe-zzz text:nth-child(1) {
+  font-size: 15px;
+}
+
+.fe-zzz text:nth-child(2) {
+  font-size: 19px;
+}
+
+.fe-zzz text:nth-child(3) {
+  font-size: 24px;
+}
+
+.fe-creature[data-mood='dozing'] .fe-zzz {
+  opacity: 1;
+  transition: opacity 0.6s 0.8s;
+}
+
+.fe-creature[data-mood='dozing'] .fe-zzz text {
+  animation: fe-float 2.4s ease-in-out infinite both;
+}
+
+.fe-creature[data-mood='dozing'] .fe-zzz text:nth-child(2) {
+  animation-delay: 0.4s;
+}
+
+.fe-creature[data-mood='dozing'] .fe-zzz text:nth-child(3) {
+  animation-delay: 0.8s;
+}
+
+/* A slow breath while it sleeps. */
+.fe-creature[data-mood='dozing'] .fe-body {
+  animation: fe-breathe 3.9s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+@keyframes fe-float {
+  0% {
+    opacity: 0;
+    transform: translate(0, 6px);
+  }
+  30%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(6px, -10px);
+  }
+}
+
+@keyframes fe-breathe {
+  50% {
+    transform: scale(1.02, 0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fe-creature[data-mood='dozing'] .fe-zzz,
+  .fe-creature[data-mood='dozing'] .fe-zzz text,
+  .fe-creature[data-mood='dozing'] .fe-body {
+    animation: none;
+    transition: none;
+  }
+}

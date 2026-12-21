@@ -1,0 +1,144 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import MotionTrail from '../../components/motion-trail/MotionTrail';
+---
+
+<Demo slug="motion-trail">
+  <section class="block wrap">
+    <p class="label">
+      Comet · a glow that follows the pointer on a spring · a smooth trail on a canvas, 40 copies 16 ms apart, added
+      like light
+    </p>
+    <MotionTrail
+      client:visible
+      mode="comet"
+      title="Follow the light"
+      hint="Move the pointer over here. Flick it to stretch the tail."
+      touchHint="Drag a finger over here. Flick it to stretch the tail."
+    />
+  </section>
+
+  <section class="block wrap">
+    <p class="label">
+      Onion skin · a bouncing ball and seven ghosts, one every 55 ms · they bunch up at the top of each bounce and
+      spread out where it falls fastest
+    </p>
+    <MotionTrail
+      client:visible
+      mode="onion"
+      className="paper"
+      hint="Click anywhere to throw the ball there. Drag the ball and let go to fling it."
+      touchHint="Tap anywhere to throw the ball there. Drag the ball to fling it."
+    />
+  </section>
+
+  <section class="block wrap">
+    <p class="label">
+      Echo · drag the mark and throw it · real DOM copies of it, one every 40 ms, fading out · screen blend, each copy a
+      new colour
+    </p>
+    <MotionTrail
+      client:visible
+      mode="echo"
+      className="night"
+      color="rainbow"
+      blend="screen"
+      copies={12}
+      spacing={40}
+      hint="Drag the mark and let go. Arrow keys push it."
+      touchHint="Drag the mark and let go."
+      objectLabel="The Low Orbit mark. Drag it, or use the arrow keys to push it, Enter to toss it, Home to bring it back."
+    >
+      <svg class="mark" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Low Orbit">
+        <circle cx="80" cy="70" r="40" fill="none" stroke="currentColor" stroke-width="14"></circle>
+        <ellipse
+          cx="80"
+          cy="70"
+          rx="66"
+          ry="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="6"
+          transform="rotate(-18 80 70)"
+        ></ellipse>
+        <circle cx="139" cy="50" r="9" fill="currentColor"></circle>
+        <text
+          x="80"
+          y="148"
+          text-anchor="middle"
+          fill="currentColor"
+          font-family="ui-monospace, Menlo, monospace"
+          font-size="15"
+          letter-spacing="3"
+        >
+          LOW ORBIT
+        </text>
+      </svg>
+    </MotionTrail>
+  </section>
+
+  <section class="block wrap">
+    <p class="label">
+      Light painting · a moving light draws twisting ribbons that fade after about 3.5 s · slow strokes wide and bright,
+      fast ones thin · rainbow, added like light
+    </p>
+    <MotionTrail
+      client:visible
+      mode="paint"
+      className="exposure"
+      title="Long exposure"
+      hint="Move the pointer to paint with light."
+      touchHint="Drag a finger to paint with light."
+    />
+  </section>
+</Demo>
+
+<style>
+  .block {
+    padding-block: clamp(3rem, 7vw, 5rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .block > .label {
+    margin: 0 0 1.5rem;
+    max-width: 60rem;
+  }
+
+  :global(.mt.paper) {
+    --mt-stage-bg: #ece6da;
+    --mt-ink: rgba(28, 26, 23, 0.6);
+    --mt-height: min(64svh, 30rem);
+  }
+
+  :global(.mt.paper .mt-hint) {
+    color: rgba(28, 26, 23, 0.62);
+  }
+
+  :global(.mt.paper .mt-copy) {
+    place-content: start center;
+    padding-top: 1.25rem;
+  }
+
+  :global(.mt.night) {
+    --mt-stage-bg: radial-gradient(120% 90% at 50% 40%, #1b2140 0%, #0b0d1a 70%);
+    --mt-height: min(64svh, 30rem);
+  }
+
+  :global(.mt.night .mt-copy) {
+    place-content: end center;
+    padding-bottom: 1.25rem;
+  }
+
+  :global(.mt.night .mt-thing) {
+    color: #f1ede6;
+  }
+
+  :global(.mt.night .mark) {
+    width: clamp(96px, 22vw, 160px);
+    height: auto;
+  }
+
+  :global(.mt.exposure) {
+    --mt-stage-bg: #050505;
+  }
+</style>

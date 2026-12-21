@@ -1,0 +1,13 @@
+---
+import Law from '../../layouts/Law.astro';
+import CookMode from '../../components/laws/serial-position/CookMode.astro';
+---
+
+<Law slug="serial-position">
+  <Fragment slot="breaks">
+    <CookMode side="breaks" />
+  </Fragment>
+  <Fragment slot="follows">
+    <CookMode side="follows" />
+  </Fragment>
+</Law>

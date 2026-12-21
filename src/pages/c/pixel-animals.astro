@@ -1,0 +1,253 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import PixelSea from '../../components/pixel-animals/PixelSea';
+---
+
+<Demo slug="pixel-animals">
+  <section class="intro wrap">
+    <p class="label">
+      Hero sea · seaweed, light from the surface and every creature: darters and striped fish in schools, two moonfish,
+      jellyfish, a turtle, a crab and a small whale passing through. Move the pointer through the water and they
+      scatter; click (or tap) to drop food and the fish nearby race for it. The crab gets what reaches the bottom.
+    </p>
+  </section>
+  <PixelSea
+    client:visible
+    className="hero"
+    creatures={{ darter: 16, stripe: 8, moon: 2, jelly: 2, turtle: 1, crab: 1, whale: 1 }}
+    seaweed={9}
+    surface
+  >
+    <div class="wrap hero-copy">
+      <p class="label">Tidepool Studio</p>
+      <h2 class="serif">Down where it's quiet.</h2>
+      <p>Small, careful websites for people who'd rather not shout.</p>
+    </div>
+  </PixelSea>
+
+  <section class="intro wrap">
+    <p class="label">Tank card · a small card with its own tank: fewer fish, three-pixel art, a surface line.</p>
+  </section>
+  <div class="wrap cards">
+    <article class="tank-card">
+      <PixelSea
+        client:visible
+        className="tank"
+        pixel={3}
+        creatures={{ darter: 6, stripe: 3, moon: 1, crab: 1 }}
+        seaweed={3}
+        rays={false}
+        surface
+        seed={3}
+        feedLabel="Feed"
+      />
+      <div class="tank-text">
+        <h3>Office tank</h3>
+        <p>Eleven residents, fed by whoever gets in first. The crab has seniority.</p>
+      </div>
+    </article>
+    <div class="card-copy">
+      <h3 class="serif">Say hello to the team.</h3>
+      <p>
+        The tank sits by the door of a made-up studio. Each fish is a few pixels drawn in code, with two to four frames
+        of swimming, scaled up by whole numbers so the edges stay sharp.
+      </p>
+    </div>
+  </div>
+
+  <section class="intro wrap">
+    <p class="label">
+      Night sea · the dark palette: glowing jellyfish, drifting plankton, fewer fish. Same pointer and food.
+    </p>
+  </section>
+  <PixelSea
+    client:visible
+    palette="night"
+    className="night"
+    creatures={{ jelly: 5, darter: 9, moon: 2, crab: 1 }}
+    seaweed={6}
+    rays={false}
+    seed={11}
+  >
+    <div class="wrap night-copy">
+      <p class="label">After hours</p>
+      <h2 class="serif">Lit by its own jellyfish.</h2>
+    </div>
+  </PixelSea>
+
+  <section class="intro wrap">
+    <p class="label">Footer aquarium · a strip of sea along the bottom of a site's footer.</p>
+  </section>
+  <footer class="site-foot">
+    <div class="wrap foot-row">
+      <p class="brand serif">Tidepool Studio</p>
+      <ul>
+        <li>
+          <a href="#work">Work</a>
+        </li>
+        <li>
+          <a href="#about">About</a>
+        </li>
+        <li>
+          <a href="#contact">Contact</a>
+        </li>
+      </ul>
+      <p class="small">Made slowly, by the sea. 2026.</p>
+    </div>
+    <PixelSea
+      client:visible
+      className="strip"
+      pixel={3}
+      creatures={{ darter: 9, stripe: 4, jelly: 1, crab: 2 }}
+      seaweed={7}
+      rays={false}
+      seed={5}
+      feedLabel="Feed"
+    />
+  </footer>
+</Demo>
+
+<style>
+  .intro {
+    padding-top: 3rem;
+    padding-bottom: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  :global(.ps.hero) {
+    --ps-height: min(86svh, 48rem);
+    display: grid;
+    align-items: start;
+  }
+
+  .hero-copy {
+    width: 100%;
+    padding-top: clamp(3rem, 9vh, 6rem);
+    text-shadow: 0 2px 0 rgb(10 40 70 / 0.35);
+  }
+
+  .hero-copy .label,
+  .night-copy .label {
+    color: rgb(240 250 255 / 0.85);
+  }
+
+  .hero-copy h2 {
+    max-width: 10ch;
+    margin: 0.3rem 0 1rem;
+    font-size: clamp(3rem, 9vw, 7rem);
+    line-height: 0.95;
+  }
+
+  .hero-copy p:last-child {
+    max-width: 24rem;
+    margin: 0;
+    font-size: 1.125rem;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    gap: clamp(1.5rem, 5vw, 4rem);
+    align-items: center;
+    padding-bottom: 4rem;
+  }
+
+  @media (max-width: 44rem) {
+    .cards {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .tank-card {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--bg-raised);
+  }
+
+  :global(.ps.tank) {
+    --ps-height: 15rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .tank-text {
+    padding: 1rem 1.25rem 1.25rem;
+  }
+
+  .tank-text h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1.125rem;
+  }
+
+  .tank-text p,
+  .card-copy p {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .card-copy h3 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1;
+  }
+
+  .card-copy p {
+    max-width: 30rem;
+  }
+
+  :global(.ps.night) {
+    --ps-height: min(70svh, 38rem);
+    display: grid;
+    align-items: end;
+  }
+
+  .night-copy {
+    width: 100%;
+    padding-bottom: clamp(4.5rem, 10vh, 6rem);
+  }
+
+  .night-copy h2 {
+    max-width: 12ch;
+    margin: 0.3rem 0 0;
+    font-size: clamp(2.5rem, 7vw, 5rem);
+    line-height: 1;
+  }
+
+  .site-foot {
+    margin-top: 2rem;
+    border-top: 1px solid var(--line);
+    background: #0b1420;
+  }
+
+  .foot-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-block: 2.5rem 2rem;
+  }
+
+  .brand {
+    margin: 0;
+    font-size: 1.75rem;
+  }
+
+  .foot-row ul {
+    display: flex;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .small {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  :global(.ps.strip) {
+    --ps-height: 9.5rem;
+  }
+</style>

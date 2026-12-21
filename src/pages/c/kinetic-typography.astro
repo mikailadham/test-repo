@@ -1,0 +1,106 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import KineticType, { type KineticLine } from '../../components/kinetic-typography/KineticType';
+
+// A made-up studio's manifesto: each line has one word that acts out what it says.
+const manifesto: KineticLine[] = [
+  { text: 'We {stretch} an idea until it holds.', act: 'stretch' },
+  { text: 'The weak ones {fall} away.', act: 'fall' },
+  { text: 'We {spin} the brief around twice,', act: 'spin' },
+  { text: 'set the {heavy} parts down first,', act: 'heavy' },
+  { text: 'let the light ones {float},', act: 'float' },
+  { text: 'and {split} the work with you.', act: 'split' },
+];
+
+// The opening titles of a film that doesn't exist.
+const opener: KineticLine[] = [
+  { text: 'Some summers', act: 'float' },
+  { text: '{stretch} on forever.', act: 'stretch' },
+  { text: 'Then the ground starts to {shake}.', act: 'shake' },
+  { text: 'Old friends {split},', act: 'split' },
+  { text: 'plans {fall} through,', act: 'fall' },
+  { text: 'and the whole town {spins}.', act: 'spin' },
+  { text: 'Half Light', act: 'heavy' },
+  { text: 'Coming this autumn', act: 'wave' },
+];
+
+const words: KineticLine[] = [
+  { text: 'Stretch', act: 'stretch' },
+  { text: 'Fall', act: 'fall' },
+  { text: 'Spin', act: 'spin' },
+  { text: 'Heavy', act: 'heavy' },
+  { text: 'Float', act: 'float' },
+  { text: 'Split', act: 'split' },
+  { text: 'Shake', act: 'shake' },
+  { text: 'Wave', act: 'wave' },
+];
+
+const marquee: KineticLine[] = [
+  { text: 'Type that moves', act: 'stretch' },
+  { text: 'Words that act', act: 'stretch' },
+];
+---
+
+<Demo slug="kinetic-typography">
+  <section class="block wrap">
+    <p class="label">
+      Scroll · a manifesto. Each line acts out its word as it comes up the screen, tied to the scroll: scroll back up
+      and it undoes itself.
+    </p>
+    <KineticType client:visible mode="scroll" lines={manifesto} className="manifesto" />
+  </section>
+
+  <section class="block wrap">
+    <p class="label">
+      Sequence · short phrases one after another, like the opening titles of a film, then round again. Pause it any
+      time. Phrases hold for 1.1 s (hold).
+    </p>
+    <KineticType client:visible mode="sequence" lines={opener} label="Opening titles" />
+  </section>
+
+  <section class="block wrap">
+    <p class="label">
+      Hover · point at a word, tap it, or tab to it, and it does what it says. Strength 1.2 (strength).
+    </p>
+    <KineticType client:visible mode="hover" lines={words} strength={1.2} label="Words that act" />
+  </section>
+
+  <section class="block marquee-block">
+    <p class="label wrap">
+      Marquee · it drifts on its own; scroll fast and it races, the letters stretching and leaning with the speed.
+      Scroll up and it runs the other way.
+    </p>
+    <KineticType client:visible mode="marquee" lines={marquee} drift={45} stretch={0.7} />
+  </section>
+  <div class="tail" aria-hidden="true"></div>
+</Demo>
+
+<style>
+  .block {
+    padding-block: clamp(3rem, 7vw, 5rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .block > .label {
+    margin: 0 0 clamp(2rem, 5vw, 3.5rem);
+    max-width: 52rem;
+  }
+
+  .block :global(.manifesto) {
+    padding-bottom: 30vh;
+  }
+
+  .marquee-block {
+    padding-bottom: clamp(5rem, 10vw, 7rem);
+  }
+
+  .marquee-block > .label {
+    margin-inline: auto;
+    max-width: 1400px;
+  }
+
+  /* Room to scroll the marquee fast. */
+  .tail {
+    height: 60vh;
+  }
+</style>

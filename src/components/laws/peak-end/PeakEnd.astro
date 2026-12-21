@@ -1,0 +1,460 @@
+---
+/**
+ * Law 20, peak-end rule: booking a table at a small restaurant. The booking is the same on both sides; only the
+ * end differs. Breaks: a grey "Submitted." and an OK button. Follows: a warm, clear finish: what you booked, a
+ * small moment of delight, what happens next, and a calendar file to keep.
+ */
+import App from '../b/App.astro';
+
+interface Props {
+  side: 'breaks' | 'follows';
+}
+
+const { side } = Astro.props;
+const breaks = side === 'breaks';
+const id = `pe-${side}`;
+const times = [
+  { t: '18:00', label: '6:00 pm' },
+  { t: '18:30', label: '6:30 pm' },
+  { t: '19:00', label: '7:00 pm', full: true },
+  { t: '19:30', label: '7:30 pm' },
+  { t: '20:00', label: '8:00 pm', full: true },
+  { t: '20:30', label: '8:30 pm' },
+];
+const bits = Array.from({ length: 18 }, (_, i) => i);
+---
+
+<App law="peak-end" side={side} name="Juniper & Rye" glyph="fork" accent="#7a2445">
+  <form class="lb-view book" data-view="form" novalidate data-form>
+    <div class="head">
+      <h2 class="lb-title">Book a table</h2>
+      <p class="lb-sub">Small plates and an open kitchen, on Mill Lane.</p>
+    </div>
+
+    <fieldset class="lb-field">
+      <legend class="lb-label">Guests</legend>
+      <div class="lb-chips">
+        {[1, 2, 3, 4, 5, 6].map((n) => (
+          <label class="lb-chip num">
+            <input class="lb-sr" type="radio" name="guests" value={n} checked={n === 2} />
+            {n}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <fieldset class="lb-field">
+      <legend class="lb-label">Day</legend>
+      <div class="lb-chips">
+        {['Today', 'Tomorrow', 'In two days'].map((d, i) => (
+          <label class="lb-chip">
+            <input class="lb-sr" type="radio" name="day" value={i} checked={i === 1} />
+            <span data-day-label={i}>{d}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <fieldset class="lb-field">
+      <legend class="lb-label">Time</legend>
+      <div class="times">
+        {times.map((x) => (
+          <label class="lb-chip time">
+            <input class="lb-sr" type="radio" name="time" value={x.t} disabled={x.full} data-label={x.label} />
+            {x.label}
+            {x.full && <span class="full">Full</span>}
+          </label>
+        ))}
+      </div>
+      <p class="lb-error" data-err="time" hidden>
+        Pick a time.
+      </p>
+    </fieldset>
+
+    <div class="lb-field">
+      <label class="lb-label" for={`${id}-name`}>
+        Name for the booking
+      </label>
+      <input id={`${id}-name`} class="lb-input" name="name" type="text" autocomplete="off" data-name />
+      <p class="lb-error" data-err="name" hidden>
+        Enter a name for the booking.
+      </p>
+    </div>
+
+    <div class="lb-foot">
+      <button type="submit" class="lb-btn lb-btn--block">
+        Book table
+      </button>
+    </div>
+  </form>
+
+  {breaks ? (
+    <div class="lb-view plain" data-view="done" hidden>
+      <div class="grey">
+        <p class="lb-title" data-focus tabindex="-1">
+          Submitted.
+        </p>
+      </div>
+      <div class="lb-foot">
+        <button type="button" class="lb-btn lb-btn--quiet lb-btn--block" data-again>
+          OK
+        </button>
+      </div>
+    </div>
+  ) : (
+    <div class="lb-view warm" data-view="done" hidden>
+      <div class="burst" aria-hidden="true">
+        <svg class="tick" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="28" />
+          <path d="M20 33l8 8 16-18" />
+        </svg>
+        {bits.map((i) => (
+          <span class="bit" style={`--i:${i};--d:${52 + ((i * 13) % 36)}px`} />
+        ))}
+      </div>
+      <h2 class="lb-title" data-focus>
+        You’re booked, <span data-who>friend</span>!
+      </h2>
+      <div class="lb-card summary">
+        <p class="big" data-what>
+          Table for 2
+        </p>
+        <p data-when>Tomorrow at 7:30 pm</p>
+        <p class="lb-small">Juniper &amp; Rye · 14 Mill Lane</p>
+      </div>
+      <div class="next">
+        <h3 class="lb-label">What happens next</h3>
+        <ul>
+          <li>We’ll text you a reminder on the morning of your booking.</li>
+          <li>Running late? We hold your table for 15 minutes.</li>
+        </ul>
+      </div>
+      <div class="lb-foot">
+        <a class="lb-btn" href="#" download="juniper-and-rye.ics" data-ics>
+          Add to calendar
+        </a>
+        <button type="button" class="lb-btn lb-btn--quiet" data-again>
+          Change booking
+        </button>
+      </div>
+    </div>
+  )}
+</App>
+
+<script>
+  import { showView, typingSound, wire } from '../b/wire';
+
+  const DAY_MS = 86_400_000;
+  const pad = (n: number) => String(n).padStart(2, '0');
+
+  wire('peak-end', ({ root, side, play, signal, onCleanup, $ }) => {
+    const form = $<HTMLFormElement>('[data-form]');
+    const name = $<HTMLInputElement>('[data-name]');
+    let icsUrl = '';
+    onCleanup(() => icsUrl && URL.revokeObjectURL(icsUrl));
+
+    const dayAt = (offset: number) => new Date(Date.now() + offset * DAY_MS);
+    // The third day gets its real name, now that we know what today is.
+    $('[data-day-label="2"]').textContent = dayAt(2).toLocaleDateString('en-GB', { weekday: 'long' });
+
+    typingSound(name, play, signal);
+    form.addEventListener(
+      'change',
+      (e) => {
+        const el = e.target as HTMLInputElement;
+        if (el.type === 'radio') play('tick');
+        if (el.name === 'time') $('[data-err="time"]').hidden = true;
+      },
+      { signal },
+    );
+    name.addEventListener(
+      'input',
+      () => {
+        $('[data-err="name"]').hidden = true;
+        name.removeAttribute('aria-invalid');
+      },
+      { signal },
+    );
+
+    form.addEventListener(
+      'submit',
+      (e) => {
+        e.preventDefault();
+        const data = new FormData(form);
+        const time = form.querySelector<HTMLInputElement>('input[name="time"]:checked');
+        const who = String(data.get('name') ?? '').trim();
+        $('[data-err="time"]').hidden = !!time;
+        $('[data-err="name"]').hidden = !!who;
+        if (!who) name.setAttribute('aria-invalid', 'true');
+        if (!time || !who) {
+          play('nope');
+          (time ? name : form.querySelector<HTMLInputElement>('input[name="time"]:not(:disabled)'))!.focus();
+          return;
+        }
+        play('confirm');
+        root.dataset.booked = time.value;
+
+        if (side === 'follows') {
+          const guests = Number(data.get('guests'));
+          const offset = Number(data.get('day'));
+          const date = dayAt(offset);
+          const dayText =
+            offset === 0 ? 'Today' : offset === 1 ? 'Tomorrow' : date.toLocaleDateString('en-GB', { weekday: 'long' });
+          const dateText = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+          $('[data-who]').textContent = who.split(' ')[0];
+          $('[data-what]').textContent = `Table for ${guests}`;
+          $('[data-when]').textContent = `${dayText}, ${dateText}, at ${time.dataset.label}`;
+          // A real calendar file for the booking.
+          const [h, m] = time.value.split(':').map(Number);
+          const stamp = (d: Date) =>
+            `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+          const start = new Date(date.getFullYear(), date.getMonth(), date.getDate(), h, m);
+          const end = new Date(start.getTime() + 2 * 3_600_000);
+          const ics = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Components lab//Design laws//EN',
+            'BEGIN:VEVENT',
+            `UID:${start.getTime()}-${guests}@juniper-and-rye.example`,
+            `DTSTAMP:${stamp(new Date())}`,
+            `DTSTART:${stamp(start)}`,
+            `DTEND:${stamp(end)}`,
+            `SUMMARY:Table for ${guests} at Juniper & Rye`,
+            'LOCATION:14 Mill Lane',
+            'END:VEVENT',
+            'END:VCALENDAR',
+          ].join('\r\n');
+          if (icsUrl) URL.revokeObjectURL(icsUrl);
+          icsUrl = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+          $<HTMLAnchorElement>('[data-ics]').href = icsUrl;
+          play('delight', { delay: 0.25 });
+        }
+        showView(root, 'done');
+      },
+      { signal },
+    );
+
+    root.addEventListener(
+      'click',
+      (e) => {
+        const target = e.target as Element;
+        if (target.closest('[data-ics]')) play('click');
+        if (!target.closest('[data-again]')) return;
+        play(side === 'follows' ? 'step' : 'click', { rate: 0.9 });
+        // Breaks: OK starts a new booking. Follows: Change keeps what you picked so you can adjust it.
+        if (side === 'breaks') {
+          form.reset();
+        }
+        delete root.dataset.booked;
+        showView(root, 'form', false);
+        form.querySelector<HTMLInputElement>('input[name="guests"]:checked')?.focus({ preventScroll: true });
+      },
+      { signal },
+    );
+  });
+</script>
+
+<style>
+  .book {
+    gap: 0.85rem;
+  }
+
+  .head {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .book fieldset legend {
+    padding: 0;
+    margin-bottom: 0.4rem;
+  }
+
+  .num {
+    min-width: 42px;
+    justify-content: center;
+    padding-inline: 0.5em;
+  }
+
+  .num:has(input:checked)::before {
+    content: none;
+  }
+
+  .times {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+
+  .time {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0 0.3em;
+    border-radius: 9px;
+    padding-inline: 0.3em;
+  }
+
+  .time:has(input:disabled) {
+    text-decoration: none;
+  }
+
+  .full {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  /* Breaks: the end of the task is a grey word. */
+  .plain {
+    justify-content: center;
+  }
+
+  .grey {
+    padding: 2.5rem 1rem;
+    border-radius: 10px;
+    background: #ecebe8;
+    text-align: center;
+  }
+
+  .grey .lb-title {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #6c6862;
+  }
+
+  .grey .lb-title:focus {
+    outline: none;
+  }
+
+  /* Follows: a warm, clear finish. */
+  .warm {
+    gap: 0.8rem;
+  }
+
+  .burst {
+    position: relative;
+    width: 64px;
+    height: 64px;
+  }
+
+  .tick {
+    width: 64px;
+    height: 64px;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .tick circle {
+    fill: var(--lb-accent-soft);
+    stroke: var(--lb-accent);
+    stroke-width: 3;
+  }
+
+  .tick path {
+    stroke: var(--lb-accent);
+    stroke-width: 5;
+    stroke-dasharray: 40;
+    stroke-dashoffset: 0;
+  }
+
+  .bit {
+    position: absolute;
+    left: 28px;
+    top: 28px;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: hsl(calc(var(--i) * 47deg) 70% 55%);
+    opacity: 0;
+  }
+
+  .bit:nth-child(3n) {
+    border-radius: 50%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .warm:not([hidden]) .tick path {
+      animation: draw 0.5s 0.1s ease-out backwards;
+    }
+
+    .warm:not([hidden]) .tick circle {
+      animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+    }
+
+    .warm:not([hidden]) .bit {
+      animation: fly 1.1s 0.12s cubic-bezier(0.15, 0.7, 0.3, 1) both;
+    }
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 40;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      transform: scale(0.4);
+      transform-origin: center;
+      opacity: 0;
+    }
+  }
+
+  @keyframes fly {
+    0% {
+      opacity: 1;
+      transform: rotate(calc(var(--i) * 20deg)) translateX(10px) rotate(0);
+    }
+    75% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: rotate(calc(var(--i) * 20deg)) translateX(var(--d)) rotate(220deg);
+    }
+  }
+
+  .summary {
+    display: grid;
+    gap: 0.1rem;
+    border-left: 4px solid var(--lb-accent);
+  }
+
+  .big {
+    font-size: 1.0625rem;
+    font-weight: 650;
+  }
+
+  .next {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .next ul {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.875rem;
+  }
+
+  .next li {
+    position: relative;
+    padding-left: 1rem;
+  }
+
+  .next li::before {
+    content: '';
+    position: absolute;
+    left: 0.2rem;
+    top: 0.55em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--lb-accent);
+  }
+
+  .warm .lb-foot .lb-btn {
+    flex: 1;
+    text-decoration: none;
+  }
+</style>

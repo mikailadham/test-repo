@@ -21,7 +21,17 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "mono, levelled, MP3",
     "usedIn": [
-      "/skills/seecode/01-f1-steering-wheel/"
+      "/skills/seecode/01-f1-steering-wheel/",
+      "/laws/aesthetic-usability",
+      "/laws/proximity",
+      "/laws/von-restorff",
+      "/laws/zeigarnik",
+      "/laws/tesler",
+      "/laws/pragnanz",
+      "/laws/serial-position",
+      "/laws/progressive-disclosure",
+      "/laws/common-region",
+      "/laws/goal-gradient"
     ],
     "bytes": 985
   },
@@ -100,7 +110,8 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "mono, levelled, MP3",
     "usedIn": [
-      "/skills/seecode/04-ride-booking-sequence/"
+      "/skills/seecode/04-ride-booking-sequence/",
+      "/c/impact-shake"
     ],
     "bytes": 4433
   },
@@ -336,7 +347,8 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "mono, levelled, MP3",
     "usedIn": [
-      "/skills/seecode/04-ride-booking-sequence/"
+      "/skills/seecode/04-ride-booking-sequence/",
+      "/c/pop-in"
     ],
     "bytes": 4747
   },
@@ -362,7 +374,8 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "mono, levelled, MP3",
     "usedIn": [
-      "/skills/seecode/01-f1-steering-wheel/"
+      "/skills/seecode/01-f1-steering-wheel/",
+      "/laws/pareto"
     ],
     "bytes": 985
   },
@@ -414,7 +427,8 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "mono, levelled, MP3",
     "usedIn": [
-      "/skills/seecode/04-ride-booking-sequence/"
+      "/skills/seecode/04-ride-booking-sequence/",
+      "/c/impact-shake"
     ],
     "bytes": 1925
   },
@@ -444,7 +458,25 @@
       "/skills/seecode/02-lab-architecture/",
       "/skills/seecode/03-mamak-floor-plan/",
       "/skills/seecode/04-ride-booking-sequence/",
-      "/skills/seecode/05-race-weekend-timeline/"
+      "/skills/seecode/05-race-weekend-timeline/",
+      "/laws/similarity",
+      "/laws/recognition-over-recall",
+      "/laws/pareto",
+      "/laws/occams-razor",
+      "/laws/parkinsons-law",
+      "/laws/active-user",
+      "/laws/cognitive-load",
+      "/laws/peak-end",
+      "/laws/aesthetic-usability",
+      "/laws/proximity",
+      "/laws/von-restorff",
+      "/laws/zeigarnik",
+      "/laws/tesler",
+      "/laws/pragnanz",
+      "/laws/serial-position",
+      "/laws/progressive-disclosure",
+      "/laws/common-region",
+      "/laws/goal-gradient"
     ],
     "bytes": 985
   },
@@ -461,7 +493,21 @@
       "/skills/seecode/02-lab-architecture/",
       "/skills/seecode/03-mamak-floor-plan/",
       "/skills/seecode/04-ride-booking-sequence/",
-      "/skills/seecode/05-race-weekend-timeline/"
+      "/skills/seecode/05-race-weekend-timeline/",
+      "/laws/pareto",
+      "/laws/occams-razor",
+      "/laws/active-user",
+      "/laws/aesthetic-usability",
+      "/laws/proximity",
+      "/laws/von-restorff",
+      "/laws/zeigarnik",
+      "/laws/tesler",
+      "/laws/pragnanz",
+      "/laws/serial-position",
+      "/laws/progressive-disclosure",
+      "/laws/common-region",
+      "/laws/goal-gradient",
+      "/c/overshoot"
     ],
     "bytes": 4747
   },
@@ -478,7 +524,20 @@
       "/skills/seecode/02-lab-architecture/",
       "/skills/seecode/03-mamak-floor-plan/",
       "/skills/seecode/04-ride-booking-sequence/",
-      "/skills/seecode/05-race-weekend-timeline/"
+      "/skills/seecode/05-race-weekend-timeline/",
+      "/laws/pareto",
+      "/laws/parkinsons-law",
+      "/laws/aesthetic-usability",
+      "/laws/proximity",
+      "/laws/von-restorff",
+      "/laws/zeigarnik",
+      "/laws/tesler",
+      "/laws/pragnanz",
+      "/laws/serial-position",
+      "/laws/progressive-disclosure",
+      "/laws/common-region",
+      "/laws/goal-gradient",
+      "/c/overshoot"
     ],
     "bytes": 4747
   },
@@ -494,7 +553,17 @@
       "/skills/seecode/02-lab-architecture/",
       "/skills/seecode/03-mamak-floor-plan/",
       "/skills/seecode/04-ride-booking-sequence/",
-      "/skills/seecode/05-race-weekend-timeline/"
+      "/skills/seecode/05-race-weekend-timeline/",
+      "/laws/aesthetic-usability",
+      "/laws/proximity",
+      "/laws/von-restorff",
+      "/laws/zeigarnik",
+      "/laws/tesler",
+      "/laws/pragnanz",
+      "/laws/serial-position",
+      "/laws/progressive-disclosure",
+      "/laws/common-region",
+      "/laws/goal-gradient"
     ],
     "bytes": 1298
   },

@@ -1,0 +1,231 @@
+.kt {
+  --kt-accent: var(--accent, #ff5c39);
+  font-family: var(--font-sans, system-ui, sans-serif);
+}
+
+.kt-line {
+  margin: 0;
+}
+
+.kt-actor {
+  color: var(--kt-accent);
+}
+
+/* The heavy word sits heavy, with or without the animation. */
+.kt-line[data-act='heavy'] .kt-actor {
+  font-weight: 900;
+}
+
+.kt[data-live] .kt-actor {
+  display: inline-block;
+  position: relative;
+}
+
+/* `heavy`: a hidden full-weight copy holds the word's place; the moving letters are centred over it. */
+.kt-ghost {
+  visibility: hidden;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.kt-live {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+.kt[data-live] .kt-c,
+.kt[data-live] .kt-w {
+  will-change: transform;
+}
+
+/* `split`: two copies of the word, cut through the middle of the small letters, drawn over the real ones. */
+.kt-half {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.kt-half--top {
+  /* The halves overlap by a pixel, so no seam shows while they sit together. */
+  clip-path: inset(-0.5em -1em calc(40% - 1px) -1em);
+}
+
+.kt-half--bottom {
+  clip-path: inset(calc(60% - 1px) -1em -0.5em -1em);
+}
+
+.kt-actor[data-halves] > .kt-w {
+  visibility: hidden;
+}
+
+/* ---- scroll: a manifesto ---- */
+
+.kt--scroll {
+  display: grid;
+  gap: 0.12em;
+  font-size: clamp(2rem, 6.2vw, 5.4rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+}
+
+/* ---- sequence: a title sequence ---- */
+
+.kt--sequence {
+  position: relative;
+  border-radius: var(--radius, 10px);
+  background:
+    radial-gradient(120% 90% at 50% 110%, rgba(255, 92, 57, 0.18), transparent 60%),
+    radial-gradient(80% 70% at 50% 0%, rgba(255, 209, 102, 0.08), transparent 70%), #0a0a09;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.kt-seq {
+  list-style: none;
+  margin: 0;
+  padding: clamp(2rem, 6vw, 4rem) clamp(1.25rem, 5vw, 4rem);
+  display: grid;
+  gap: 0.25em;
+  font-size: clamp(2rem, 6vw, 4.6rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-align: center;
+}
+
+.kt--sequence[data-live] .kt-seq {
+  place-items: center;
+  min-height: clamp(17rem, 50vw, 32rem);
+  font-size: clamp(2.4rem, 8vw, 6.6rem);
+}
+
+.kt--sequence[data-live] .kt-line {
+  grid-area: 1 / 1;
+  max-width: 14ch;
+}
+
+/* The title card. */
+.kt-seq .kt-line[data-act='heavy'] {
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+
+.kt-toggle {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1;
+}
+
+.kt-toggle[hidden] {
+  display: none;
+}
+
+/* ---- hover: words that act ---- */
+
+.kt-words {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.05em 0.35em;
+  font-size: clamp(2.6rem, 9.5vw, 8rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+.kt-word {
+  display: inline-block;
+  margin: 0;
+  padding: 0.04em 0.08em;
+  border: 0;
+  border-radius: 0.12em;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kt-word .kt-actor {
+  color: inherit;
+  transition: color 0.25s;
+}
+
+.kt-word:hover .kt-actor,
+.kt-word[data-acting] .kt-actor {
+  color: var(--kt-accent);
+}
+
+.kt-word:focus-visible {
+  outline: 2px solid var(--kt-accent);
+  outline-offset: 0.06em;
+}
+
+/* ---- marquee ---- */
+
+.kt--marquee {
+  position: relative;
+}
+
+.kt-mq-window {
+  overflow: hidden;
+  padding-block: 0.1em;
+}
+
+.kt-mq-skew {
+  transform-origin: 50% 50%;
+}
+
+.kt-mq-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.kt-mq-group {
+  margin: 0;
+  padding-right: 0.3em;
+  white-space: nowrap;
+  font-size: clamp(4rem, 15vw, 13rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+.kt-mq-sep {
+  display: inline-block;
+  margin-inline: 0.12em;
+  color: var(--kt-accent);
+  font-size: 0.45em;
+  vertical-align: 0.5em;
+}
+
+/* No JS or reduced motion: the words wrap, all readable, nothing moves. */
+.kt--marquee:not([data-live]) .kt-mq-track {
+  width: auto;
+}
+
+.kt--marquee:not([data-live]) .kt-mq-group {
+  white-space: normal;
+  font-size: clamp(2.6rem, 9vw, 7rem);
+}
+
+.kt--marquee .kt-toggle {
+  right: var(--page-pad, 1rem);
+  bottom: auto;
+  top: calc(100% + 0.75rem);
+}

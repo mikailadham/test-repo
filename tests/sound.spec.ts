@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
+import { laws } from '../src/data/laws';
 import { builtPages, watchErrors } from './helpers';
 
 /**
@@ -113,6 +114,13 @@ async function tapAndCheck(page: Page, url: string, waitForButton = 10_000) {
   });
   await page.goto(url);
   const button = page.locator('button.lab-sound-btn:not([hidden])').first();
+  // The speaker shows once something with sound has mounted. Where that starts below the fold,
+  // scroll down to it, as a visitor would.
+  for (let i = 0; i < 6 && !(await button.isVisible()); i++) {
+    await page.waitForTimeout(i === 0 ? 1500 : 600);
+    if (await button.isVisible()) break;
+    await page.evaluate(() => window.scrollBy(0, 600));
+  }
   await expect(button).toBeVisible({ timeout: waitForButton });
   await page.waitForTimeout(600);
   expect(libRequests, 'nothing loads before the tap').toEqual([]);
@@ -187,6 +195,7 @@ test('every live demo has sound', () => {
 // The site's own pages: the speaker shows once a component with sound has mounted.
 const sitePages = [
   ...builtPages.map((p) => `/c/${p.slug}`),
+  ...laws.map((l) => `/laws/${l.slug}`),
   '/backgrounds',
   '/tools/lenis',
   '/tools/gsap',

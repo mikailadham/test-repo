@@ -49,7 +49,9 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "mono, levelled, MP3",
     "usedIn": [
-      "/skills/ai-studio/02-creative-dev-portfolio/with/"
+      "/skills/ai-studio/02-creative-dev-portfolio/with/",
+      "/c/overshoot",
+      "/c/follow-eyes"
     ],
     "bytes": 16658
   },
@@ -81,7 +83,17 @@
       "/skills/ai-studio/03-cameron-highlands-trail-race/with/",
       "/skills/ai-studio/04-ipoh-coffee-roaster/with/",
       "/skills/ai-studio/04-ipoh-coffee-roaster/without/",
-      "/skills/ai-studio/05-night-race-tickets/with/"
+      "/skills/ai-studio/05-night-race-tickets/with/",
+      "/laws/aesthetic-usability",
+      "/laws/proximity",
+      "/laws/von-restorff",
+      "/laws/zeigarnik",
+      "/laws/tesler",
+      "/laws/pragnanz",
+      "/laws/serial-position",
+      "/laws/progressive-disclosure",
+      "/laws/common-region",
+      "/laws/goal-gradient"
     ],
     "bytes": 7254
   },
@@ -109,7 +121,8 @@
     "changes": "cut 0.498s to 0.608s, mono, filtered, levelled, MP3",
     "usedIn": [
       "/skills/ai-studio/04-ipoh-coffee-roaster/with/",
-      "/skills/ai-studio/04-ipoh-coffee-roaster/without/"
+      "/skills/ai-studio/04-ipoh-coffee-roaster/without/",
+      "/c/burst"
     ],
     "bytes": 2239
   },
@@ -123,7 +136,8 @@
     "changes": "cut 0.788s to 0.898s, mono, filtered, levelled, MP3",
     "usedIn": [
       "/skills/ai-studio/04-ipoh-coffee-roaster/with/",
-      "/skills/ai-studio/04-ipoh-coffee-roaster/without/"
+      "/skills/ai-studio/04-ipoh-coffee-roaster/without/",
+      "/c/burst"
     ],
     "bytes": 2239
   },
@@ -137,7 +151,8 @@
     "changes": "cut 2.005s to 2.115s, mono, filtered, levelled, MP3",
     "usedIn": [
       "/skills/ai-studio/04-ipoh-coffee-roaster/with/",
-      "/skills/ai-studio/04-ipoh-coffee-roaster/without/"
+      "/skills/ai-studio/04-ipoh-coffee-roaster/without/",
+      "/c/burst"
     ],
     "bytes": 2239
   },
@@ -303,7 +318,11 @@
     "changes": "mono, levelled, MP3",
     "usedIn": [
       "/skills/ai-studio/02-creative-dev-portfolio/with/",
-      "/skills/ai-studio/02-creative-dev-portfolio/without/"
+      "/skills/ai-studio/02-creative-dev-portfolio/without/",
+      "/c/shape-transition",
+      "/c/shape-transition/next",
+      "/c/pop-in",
+      "/c/burst"
     ],
     "bytes": 3179
   },
@@ -621,7 +640,17 @@
       "/skills/ai-studio/04-ipoh-coffee-roaster/with/",
       "/skills/ai-studio/04-ipoh-coffee-roaster/without/",
       "/skills/ai-studio/05-night-race-tickets/with/",
-      "/skills/ai-studio/05-night-race-tickets/without/"
+      "/skills/ai-studio/05-night-race-tickets/without/",
+      "/laws/aesthetic-usability",
+      "/laws/proximity",
+      "/laws/von-restorff",
+      "/laws/zeigarnik",
+      "/laws/tesler",
+      "/laws/pragnanz",
+      "/laws/serial-position",
+      "/laws/progressive-disclosure",
+      "/laws/common-region",
+      "/laws/goal-gradient"
     ],
     "bytes": 985
   },
@@ -635,7 +664,9 @@
     "changes": "mono, levelled, MP3",
     "usedIn": [
       "/skills/ai-studio/01-penang-hawker-walk/without/",
-      "/skills/ai-studio/02-creative-dev-portfolio/with/"
+      "/skills/ai-studio/02-creative-dev-portfolio/with/",
+      "/laws/default-effect",
+      "/laws/common-region"
     ],
     "bytes": 2552
   },
@@ -656,7 +687,8 @@
       "/skills/ai-studio/04-ipoh-coffee-roaster/with/",
       "/skills/ai-studio/04-ipoh-coffee-roaster/without/",
       "/skills/ai-studio/05-night-race-tickets/with/",
-      "/skills/ai-studio/05-night-race-tickets/without/"
+      "/skills/ai-studio/05-night-race-tickets/without/",
+      "/c/kinetic-typography"
     ],
     "bytes": 16345
   },

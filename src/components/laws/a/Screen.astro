@@ -1,0 +1,56 @@
+---
+/**
+ * One side of a laws-a law page: a task strip ("Try …", status, Start over) above a small app with its own bar.
+ * The law's own markup goes in the default slot; `bar` adds things to the right of the app's name.
+ * `screens(law, setup)` in ./screens.ts brings it to life.
+ */
+import './app.css';
+
+interface Props {
+  law: string;
+  side: 'breaks' | 'follows';
+  /** What to try, the same on both sides. */
+  task: string;
+  /** The fictional app's name, shown in its bar. */
+  app: string;
+  /** The app's colour. */
+  accent: string;
+  /** An SVG path in a 24×24 box for the app's little logo. */
+  icon: string;
+  /** Browser defaults, unstyled (only the aesthetic-usability "breaks" side). */
+  raw?: boolean;
+  class?: string;
+}
+
+const { law, side, task, app, accent, icon, raw = false, class: extra = '' } = Astro.props;
+---
+
+<div class="la-screen" data-la-screen={law} data-side={side}>
+  <div class="la-task">
+    <span class="la-task-mark" aria-hidden="true">
+      <svg viewBox="0 0 16 16">
+        <path d="M4 8.4 6.8 11 12 5.4"></path>
+      </svg>
+    </span>
+    <p class="la-task-text">
+      <span class="la-try">Try</span> {task}
+    </p>
+    <p class="la-task-status" role="status" data-la-status></p>
+    <button type="button" class="la-reset" data-la-reset>
+      Start over
+    </button>
+  </div>
+  <div class:list={['la-app', raw && 'la-app--raw', extra]} style={`--la-accent: ${accent}`} data-la-app>
+    <div class="la-bar">
+      <span class="la-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d={icon}></path>
+        </svg>
+      </span>
+      <span class="la-name">{app}</span>
+      <slot name="bar" />
+    </div>
+    <slot />
+    <p class="la-sr" aria-live="polite" data-la-live></p>
+  </div>
+</div>

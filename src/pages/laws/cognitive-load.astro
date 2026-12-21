@@ -1,0 +1,13 @@
+---
+import Law from '../../layouts/Law.astro';
+import CognitiveLoad from '../../components/laws/cognitive-load/CognitiveLoad.astro';
+---
+
+<Law slug="cognitive-load">
+  <Fragment slot="breaks">
+    <CognitiveLoad side="breaks" />
+  </Fragment>
+  <Fragment slot="follows">
+    <CognitiveLoad side="follows" />
+  </Fragment>
+</Law>

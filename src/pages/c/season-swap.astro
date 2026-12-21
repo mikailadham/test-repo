@@ -1,0 +1,92 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import SeasonSwap from '../../components/season-swap/SeasonSwap';
+
+const weather = {
+  title: 'Hollow Lane · Today',
+  lines: {
+    spring: { big: '14°', small: 'Blossom showers' },
+    summer: { big: '24°', small: 'Warm, still evening' },
+    autumn: { big: '11°', small: 'Leaves on the wind' },
+    winter: { big: '−2°', small: 'Light snow tonight' },
+  },
+};
+
+const calendar = {
+  title: 'Garden diary',
+  lines: {
+    spring: { big: 'Mar 21', small: 'Sow peas, prune the roses' },
+    summer: { big: 'Jun 21', small: 'Longest day: water at dusk' },
+    autumn: { big: 'Sep 23', small: 'Rake the leaves into the beds' },
+    winter: { big: 'Dec 21', small: 'Shortest day: feed the birds' },
+  },
+};
+---
+
+<Demo slug="season-swap">
+  <section class="intro wrap">
+    <p class="label">
+      Full scene with tabs · pick a season (or use the arrow keys on the tabs) and the sky, hills, tree and house change
+      over, with blossom petals in spring, haze and fireflies on a summer evening, falling leaves in autumn and snow
+      that settles on the roof and the ground in winter.
+    </p>
+  </section>
+  <div class="wrap block">
+    <SeasonSwap client:visible />
+  </div>
+
+  <section class="intro wrap">
+    <p class="label">
+      Scroll through the year · the section is four screens tall and the scene stays put while March turns into
+      February. Each season holds for a while, then blends into the next. Starts in spring, ends in winter.
+    </p>
+  </section>
+  <SeasonSwap client:visible mode="scroll" />
+
+  <section class="intro wrap">
+    <p class="label">
+      Small cards · a weather widget and a calendar. Hover (or tap) for the next season; arrow keys step back and forth.
+      Particles only fall for a few seconds after each change, and fewer of them.
+    </p>
+  </section>
+  <div class="wrap cards">
+    <SeasonSwap client:visible mode="card" card={weather} start="autumn" duration={1.1} />
+    <SeasonSwap client:visible mode="card" card={calendar} start="winter" duration={1.1} />
+  </div>
+</Demo>
+
+<style>
+  .intro {
+    padding-top: 3rem;
+    padding-bottom: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .intro .label {
+    max-width: 52rem;
+    margin: 0;
+  }
+
+  .block {
+    padding-bottom: clamp(4rem, 10vw, 7rem);
+  }
+
+  .block :global(.ss-stage) {
+    max-height: 78vh;
+  }
+
+  @media (max-width: 40rem) {
+    .block :global(.ss--tabs .ss-stage) {
+      aspect-ratio: 1;
+    }
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 1.25rem;
+    max-width: 52rem;
+    margin-left: 0;
+    padding-bottom: clamp(4rem, 10vw, 7rem);
+  }
+</style>

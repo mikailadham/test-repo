@@ -1,0 +1,13 @@
+---
+import Law from '../../layouts/Law.astro';
+import NewTrip from '../../components/laws/proximity/NewTrip.astro';
+---
+
+<Law slug="proximity">
+  <Fragment slot="breaks">
+    <NewTrip side="breaks" />
+  </Fragment>
+  <Fragment slot="follows">
+    <NewTrip side="follows" />
+  </Fragment>
+</Law>

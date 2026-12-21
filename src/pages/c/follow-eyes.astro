@@ -1,0 +1,320 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import FollowEyes, { type CreatureSpec } from '../../components/follow-eyes/FollowEyes';
+
+// Our own made-up characters, drawn from parts in creatures.ts.
+const pim: CreatureSpec = {
+  name: 'Pim',
+  describe: 'a round lilac creature with two antennae and big eyes',
+  body: 'blob',
+  color: '#b8a4ff',
+  top: 'antennae',
+  accent: '#ffd166',
+  eyes: 2,
+  eyeSize: 1.15,
+  cheeks: true,
+  feet: true,
+};
+
+const crowd: CreatureSpec[] = [
+  { name: 'Tov', body: 'bean', color: '#7cc6fe', top: 'ears', eyes: 2, mouth: 'tooth', feet: true },
+  { name: 'Mo', body: 'ghost', color: '#e9e4ff', eyes: 1, cheeks: true },
+  { name: 'Fig', body: 'box', color: '#ff9f7a', top: 'horns', accent: '#fff1c9', eyes: 2, cheeks: true },
+  { name: 'Lulu', body: 'drop', color: '#5fd3b5', eyes: 1, eyeSize: 0.9, mouth: 'grin' },
+  { name: 'Brisk', body: 'pear', color: '#ffd166', top: 'sprout', eyes: 3, spots: true },
+  { name: 'Nib', body: 'blob', color: '#ff7aa8', top: 'tuft', eyes: 2, mouth: 'grin', cheeks: true },
+  { name: 'Odd', body: 'box', color: '#8fa3ff', top: 'antennae', accent: '#ff7aa8', eyes: 3 },
+  { name: 'Pip', body: 'bean', color: '#b4e37c', top: 'sprout', eyes: 1, eyeSize: 0.85 },
+  { name: 'Wim', body: 'ghost', color: '#c3a6ff', top: 'tuft', eyes: 2, cheeks: true },
+  { name: 'Rue', body: 'pear', color: '#f5a742', top: 'ears', eyes: 2, mouth: 'tooth', spots: true },
+  { name: 'Kip', body: 'blob', color: '#69c2a8', top: 'horns', accent: '#ffe3a3', eyes: 1, mouth: 'grin', feet: true },
+  { name: 'Dot', body: 'drop', color: '#ffb3c7', eyes: 2, eyeSize: 0.8, cheeks: true },
+];
+
+const bo: CreatureSpec = {
+  name: 'Bo',
+  describe: 'a tall mint creature with round ears and two paws',
+  body: 'bean',
+  color: '#6fd6c0',
+  top: 'ears',
+  eyes: 2,
+  cheeks: true,
+  paws: true,
+};
+---
+
+<Demo slug="follow-eyes">
+  <section class="intro wrap">
+    <p class="label">
+      404 page · Pim watches the cursor, blinks now and then, squints if you come very close and jumps when you click.
+      Leave the mouse alone for eight seconds and Pim dozes off; move and Pim wakes up. Tab to the buttons and Pim looks
+      at them. On a phone, Pim follows your finger while it's down.
+    </p>
+  </section>
+  <div class="wrap">
+    <FollowEyes client:visible creatures={[pim]} className="hero" dozeAfter={8} lean={5}>
+      <div class="hero-copy">
+        <p class="label hero-code">Error 404</p>
+        <h2 class="serif">Pim looked everywhere for this page.</h2>
+        <p class="hero-text">
+          It isn’t here, and it may never have been. Pim will keep an eye on things while you find your way back.
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href="/">
+            Back to the start
+          </a>
+          <a class="btn" href="#crowd">
+            Meet the others
+          </a>
+        </div>
+      </div>
+    </FollowEyes>
+  </div>
+
+  <section class="intro wrap" id="crowd">
+    <p class="label">
+      A crowd · twelve different creatures, all watching the cursor at once, each blinking on its own. They lean further
+      toward it (lean 8) and doze off after fifteen seconds.
+    </p>
+  </section>
+  <div class="wrap">
+    <FollowEyes
+      client:visible
+      creatures={crowd}
+      label="Twelve small made-up creatures in different colours and shapes, all watching the cursor"
+      className="crowd"
+      lean={8}
+      dozeAfter={15}
+    />
+  </div>
+
+  <section class="intro wrap">
+    <p class="label">
+      Sign-in form · Bo reads along as you type your email. When the password field has focus, Bo politely covers both
+      eyes; tick “Show password” and one paw comes down so Bo can peek. Only clicks inside the form make Bo jump
+      (surprise="self").
+    </p>
+  </section>
+  <div class="wrap">
+    <FollowEyes client:visible creatures={[bo]} className="signin" surprise="self" dozeAfter={20} lean={3}>
+      <form class="signin-form" method="dialog" novalidate>
+        <h3 class="serif">Sign in to Lantern</h3>
+        <label for="fe-email">Email</label>
+        <input id="fe-email" name="email" type="email" autocomplete="username" placeholder="you@example.com" />
+        <div class="signin-secret" data-fe-cover>
+          <label for="fe-password">Password</label>
+          <input id="fe-password" name="password" type="password" data-fe-secret autocomplete="current-password" />
+          <label class="signin-check">
+            <input type="checkbox" data-fe-show />
+            Show password
+          </label>
+        </div>
+        <button class="signin-submit" type="submit">
+          Sign in
+        </button>
+        <p class="signin-status" aria-live="polite"></p>
+      </form>
+    </FollowEyes>
+  </div>
+</Demo>
+
+<script>
+  // The form is a demo: it says so instead of sending anything.
+  let stop: (() => void) | null = null;
+  document.addEventListener('astro:page-load', () => {
+    const form = document.querySelector<HTMLFormElement>('.signin-form');
+    const status = form?.querySelector<HTMLElement>('.signin-status');
+    if (!form || !status) return;
+    const onSubmit = (e: Event) => {
+      e.preventDefault();
+      status.textContent = 'This is a demo, so nothing was sent. Bo is relieved.';
+    };
+    form.addEventListener('submit', onSubmit);
+    stop = () => form.removeEventListener('submit', onSubmit);
+  });
+  document.addEventListener('astro:before-swap', () => {
+    stop?.();
+    stop = null;
+  });
+</script>
+
+<style>
+  .intro {
+    padding-top: 3rem;
+    padding-bottom: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .intro .label {
+    max-width: 52rem;
+    margin: 0;
+  }
+
+  /* 404 */
+  .wrap :global(.hero) {
+    display: grid;
+    align-items: center;
+    gap: clamp(1rem, 4vw, 4rem);
+    margin-bottom: clamp(4rem, 10vw, 7rem);
+    padding: clamp(1.5rem, 5vw, 4rem);
+    border-radius: 18px;
+    background: radial-gradient(120% 90% at 20% 30%, #2a2246 0%, #16131f 60%, #121118 100%);
+  }
+
+  @media (min-width: 52rem) {
+    .wrap :global(.hero) {
+      grid-template-columns: minmax(16rem, 26rem) 1fr;
+    }
+  }
+
+  .wrap :global(.hero .fe-stage) {
+    max-width: 26rem;
+    width: 100%;
+    margin-inline: auto;
+  }
+
+  .hero-code {
+    margin: 0 0 0.75rem;
+    color: #b8a4ff;
+  }
+
+  .hero-copy h2 {
+    margin: 0;
+    font-size: clamp(2.5rem, 6vw, 4.75rem);
+    line-height: 1;
+  }
+
+  .hero-text {
+    max-width: 30rem;
+    margin: 1.25rem 0 1.75rem;
+    color: #c9c4d8;
+    font-size: 1.1rem;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .hero-actions .btn {
+    text-decoration: none;
+  }
+
+  /* Crowd */
+  .wrap :global(.crowd) {
+    margin-bottom: clamp(4rem, 10vw, 7rem);
+    padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 2.5rem);
+    border-radius: 18px;
+    background: #16151c;
+  }
+
+  .wrap :global(.crowd .fe-stage) {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(0.5rem, 2vw, 1.5rem) clamp(0.5rem, 2.5vw, 2rem);
+  }
+
+  @media (min-width: 52rem) {
+    .wrap :global(.crowd .fe-stage) {
+      grid-template-columns: repeat(6, 1fr);
+    }
+  }
+
+  /* Sign-in */
+  .wrap :global(.signin) {
+    display: grid;
+    justify-items: center;
+    margin-bottom: clamp(4rem, 10vw, 7rem);
+    padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 2rem);
+    border-radius: 18px;
+    background: linear-gradient(180deg, #13201e 0%, #121615 100%);
+  }
+
+  .wrap :global(.signin .fe-stage) {
+    width: min(11rem, 46vw);
+    margin-bottom: -0.25rem;
+  }
+
+  .signin-form {
+    display: grid;
+    gap: 0.5rem;
+    width: min(100%, 24rem);
+    padding: clamp(1.25rem, 4vw, 2rem);
+    border-radius: 16px;
+    background: #f4f1ea;
+    color: #1d1b22;
+    color-scheme: light;
+  }
+
+  .signin-form h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1.9rem;
+    line-height: 1.1;
+  }
+
+  .signin-form label {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .signin-form input[type='email'],
+  .signin-form input[type='password'],
+  .signin-form input[type='text'] {
+    width: 100%;
+    margin-bottom: 0.5rem;
+    padding: 0.7rem 0.8rem;
+    border: 1.5px solid #c9c4ba;
+    border-radius: 10px;
+    background: #fff;
+    color: #1d1b22;
+    font: inherit;
+  }
+
+  .signin-form input:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 1px;
+    border-color: #0f766e;
+  }
+
+  .signin-secret {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .signin-form .signin-check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 400;
+  }
+
+  .signin-check input {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: #0f766e;
+  }
+
+  .signin-submit {
+    margin-top: 0.75rem;
+    padding: 0.8rem 1rem;
+    border: 0;
+    border-radius: 10px;
+    background: #0f766e;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .signin-submit:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 3px;
+  }
+
+  .signin-status {
+    min-height: 1.5em;
+    margin: 0.25rem 0 0;
+    color: #3d3a45;
+    font-size: 0.9rem;
+  }
+</style>

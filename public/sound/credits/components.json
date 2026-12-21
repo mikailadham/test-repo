@@ -14,7 +14,11 @@
       "/c/genie-scroll",
       "/c/page-flythrough",
       "/c/hyperspace-tunnel",
-      "/c/product-flip"
+      "/c/product-flip",
+      "/c/kinetic-typography",
+      "/c/video-ribbon",
+      "/c/motion-trail",
+      "/c/parallax"
     ],
     "bytes": 72769
   },
@@ -27,7 +31,9 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "mono, levelled, MP3",
     "usedIn": [
-      "/c/book-flip"
+      "/c/book-flip",
+      "/laws/goal-gradient",
+      "/c/impact-shake"
     ],
     "bytes": 3493
   },
@@ -79,7 +85,8 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "cut 0.01s to 0.29s, mono, levelled, MP3",
     "usedIn": [
-      "/c/product-flip"
+      "/c/product-flip",
+      "/c/light-sweep"
     ],
     "bytes": 4120
   },
@@ -165,7 +172,8 @@
     "usedIn": [
       "/c/grid-collage",
       "/c/record-wall",
-      "/c/page-flythrough"
+      "/c/page-flythrough",
+      "/c/overshoot"
     ],
     "bytes": 7881
   },
@@ -180,7 +188,8 @@
     "usedIn": [
       "/c/grid-collage",
       "/c/record-wall",
-      "/c/page-flythrough"
+      "/c/page-flythrough",
+      "/c/overshoot"
     ],
     "bytes": 7881
   },
@@ -193,7 +202,9 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "cut 0s to 0.25s, mono, levelled, MP3",
     "usedIn": [
-      "/c/click-momentum"
+      "/c/click-momentum",
+      "/c/kinetic-typography",
+      "/c/impact-shake"
     ],
     "bytes": 3806
   },
@@ -206,7 +217,9 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "cut 0.075s to 0.275s, mono, levelled, MP3",
     "usedIn": [
-      "/c/click-momentum"
+      "/c/click-momentum",
+      "/c/kinetic-typography",
+      "/c/impact-shake"
     ],
     "bytes": 3493
   },
@@ -219,7 +232,9 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "cut 0s to 0.26s, mono, levelled, MP3",
     "usedIn": [
-      "/c/click-momentum"
+      "/c/click-momentum",
+      "/c/kinetic-typography",
+      "/c/impact-shake"
     ],
     "bytes": 3806
   },
@@ -232,7 +247,8 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "cut 0s to 0.26s, mono, levelled, MP3",
     "usedIn": [
-      "/c/click-momentum"
+      "/c/click-momentum",
+      "/c/motion-trail"
     ],
     "bytes": 3806
   },
@@ -245,7 +261,18 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "cut 0s to 0.2s, faded, mono, levelled, MP3",
     "usedIn": [
-      "/c/agentic-build"
+      "/c/agentic-build",
+      "/laws/recognition-over-recall",
+      "/laws/occams-razor",
+      "/laws/parkinsons-law",
+      "/laws/active-user",
+      "/laws/cognitive-load",
+      "/laws/peak-end",
+      "/laws/aesthetic-usability",
+      "/laws/proximity",
+      "/laws/tesler",
+      "/laws/progressive-disclosure",
+      "/c/impact-shake"
     ],
     "bytes": 6314
   },
@@ -258,7 +285,18 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "cut 0s to 0.2s, faded, mono, levelled, MP3",
     "usedIn": [
-      "/c/agentic-build"
+      "/c/agentic-build",
+      "/laws/recognition-over-recall",
+      "/laws/occams-razor",
+      "/laws/parkinsons-law",
+      "/laws/active-user",
+      "/laws/cognitive-load",
+      "/laws/peak-end",
+      "/laws/aesthetic-usability",
+      "/laws/proximity",
+      "/laws/tesler",
+      "/laws/progressive-disclosure",
+      "/c/impact-shake"
     ],
     "bytes": 6314
   },
@@ -271,7 +309,18 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "cut 0s to 0.2s, faded, mono, levelled, MP3",
     "usedIn": [
-      "/c/agentic-build"
+      "/c/agentic-build",
+      "/laws/recognition-over-recall",
+      "/laws/occams-razor",
+      "/laws/parkinsons-law",
+      "/laws/active-user",
+      "/laws/cognitive-load",
+      "/laws/peak-end",
+      "/laws/aesthetic-usability",
+      "/laws/proximity",
+      "/laws/tesler",
+      "/laws/progressive-disclosure",
+      "/c/impact-shake"
     ],
     "bytes": 6314
   },
@@ -284,7 +333,17 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "cut 0s to 0.2s, faded, mono, levelled, MP3",
     "usedIn": [
-      "/c/agentic-build"
+      "/c/agentic-build",
+      "/laws/recognition-over-recall",
+      "/laws/occams-razor",
+      "/laws/parkinsons-law",
+      "/laws/active-user",
+      "/laws/cognitive-load",
+      "/laws/peak-end",
+      "/laws/aesthetic-usability",
+      "/laws/proximity",
+      "/laws/tesler",
+      "/laws/progressive-disclosure"
     ],
     "bytes": 6314
   },
@@ -297,7 +356,17 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "cut 0s to 0.2s, faded, mono, levelled, MP3",
     "usedIn": [
-      "/c/agentic-build"
+      "/c/agentic-build",
+      "/laws/recognition-over-recall",
+      "/laws/occams-razor",
+      "/laws/parkinsons-law",
+      "/laws/active-user",
+      "/laws/cognitive-load",
+      "/laws/peak-end",
+      "/laws/aesthetic-usability",
+      "/laws/proximity",
+      "/laws/tesler",
+      "/laws/progressive-disclosure"
     ],
     "bytes": 6314
   },
@@ -310,7 +379,10 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "cut 0s to 0.32s, mono, levelled, MP3",
     "usedIn": [
-      "/c/click-momentum"
+      "/c/click-momentum",
+      "/c/kinetic-typography",
+      "/c/motion-trail",
+      "/c/impact-shake"
     ],
     "bytes": 4747
   },
@@ -362,7 +434,11 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "mono, levelled, MP3",
     "usedIn": [
-      "/c/book-flip"
+      "/c/book-flip",
+      "/laws/aesthetic-usability",
+      "/laws/proximity",
+      "/laws/serial-position",
+      "/laws/goal-gradient"
     ],
     "bytes": 10076
   },
@@ -375,7 +451,11 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "mono, levelled, MP3",
     "usedIn": [
-      "/c/book-flip"
+      "/c/book-flip",
+      "/laws/aesthetic-usability",
+      "/laws/proximity",
+      "/laws/serial-position",
+      "/laws/goal-gradient"
     ],
     "bytes": 6000
   },
@@ -388,7 +468,11 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "mono, levelled, MP3",
     "usedIn": [
-      "/c/book-flip"
+      "/c/book-flip",
+      "/laws/aesthetic-usability",
+      "/laws/proximity",
+      "/laws/serial-position",
+      "/laws/goal-gradient"
     ],
     "bytes": 3493
   },
@@ -402,7 +486,9 @@
     "changes": "mono, filtered, levelled, MP3",
     "usedIn": [
       "/c/floral-scramble",
-      "/"
+      "/",
+      "/c/kinetic-typography",
+      "/c/follow-eyes"
     ],
     "bytes": 5687
   },
@@ -416,7 +502,9 @@
     "changes": "mono, filtered, levelled, MP3",
     "usedIn": [
       "/c/floral-scramble",
-      "/"
+      "/",
+      "/c/kinetic-typography",
+      "/c/follow-eyes"
     ],
     "bytes": 6627
   },
@@ -430,7 +518,8 @@
     "changes": "mono, filtered, levelled, MP3",
     "usedIn": [
       "/c/floral-scramble",
-      "/"
+      "/",
+      "/c/kinetic-typography"
     ],
     "bytes": 6314
   },
@@ -457,7 +546,8 @@
     "changes": "mono, speed x0.9, filtered, levelled, MP3",
     "usedIn": [
       "/c/rift-transition",
-      "/c/rift-transition/next"
+      "/c/rift-transition/next",
+      "/c/impact-shake"
     ],
     "bytes": 7254
   },
@@ -470,7 +560,10 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
     "changes": "mono, levelled, MP3",
     "usedIn": [
-      "/c/particle-morph"
+      "/c/particle-morph",
+      "/c/burst",
+      "/c/light-sweep",
+      "/c/galaxy-hover-reveal"
     ],
     "bytes": 8822
   },
@@ -484,7 +577,22 @@
     "changes": "cut 5s to 5.72s, mono, speed x1.6, levelled, MP3",
     "usedIn": [
       "/c/clip-path-reveal",
-      "/c/rift-transition"
+      "/c/rift-transition",
+      "/laws/similarity",
+      "/laws/recognition-over-recall",
+      "/laws/pareto",
+      "/laws/parkinsons-law",
+      "/laws/uniform-connectedness",
+      "/laws/active-user",
+      "/laws/cognitive-load",
+      "/laws/default-effect",
+      "/laws/peak-end",
+      "/laws/von-restorff",
+      "/c/overshoot",
+      "/c/motion-trail",
+      "/c/parallax",
+      "/c/impact-shake",
+      "/c/season-swap"
     ],
     "bytes": 6314
   },
@@ -498,7 +606,23 @@
     "changes": "cut 41s to 41.78s, mono, speed x1.7, levelled, MP3",
     "usedIn": [
       "/c/clip-path-reveal",
-      "/c/rift-transition"
+      "/c/rift-transition",
+      "/laws/similarity",
+      "/laws/recognition-over-recall",
+      "/laws/pareto",
+      "/laws/parkinsons-law",
+      "/laws/uniform-connectedness",
+      "/laws/active-user",
+      "/laws/cognitive-load",
+      "/laws/default-effect",
+      "/laws/peak-end",
+      "/laws/von-restorff",
+      "/c/pop-in",
+      "/c/kinetic-typography",
+      "/c/motion-trail",
+      "/c/parallax",
+      "/c/impact-shake",
+      "/c/season-swap"
     ],
     "bytes": 6314
   },
@@ -511,7 +635,21 @@
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "changes": "cut 52s to 52.7s, mono, speed x1.55, levelled, MP3",
     "usedIn": [
-      "/c/clip-path-reveal"
+      "/c/clip-path-reveal",
+      "/laws/similarity",
+      "/laws/recognition-over-recall",
+      "/laws/pareto",
+      "/laws/parkinsons-law",
+      "/laws/uniform-connectedness",
+      "/laws/active-user",
+      "/laws/cognitive-load",
+      "/laws/default-effect",
+      "/laws/peak-end",
+      "/laws/von-restorff",
+      "/c/motion-trail",
+      "/c/parallax",
+      "/c/impact-shake",
+      "/c/season-swap"
     ],
     "bytes": 6314
   },
@@ -525,7 +663,8 @@
     "changes": "mono, levelled, MP3",
     "usedIn": [
       "/c/rift-transition",
-      "/c/rift-transition/next"
+      "/c/rift-transition/next",
+      "/c/kinetic-typography"
     ],
     "bytes": 6941
   },
@@ -539,7 +678,8 @@
     "changes": "mono, levelled, MP3",
     "usedIn": [
       "/c/rift-transition",
-      "/c/rift-transition/next"
+      "/c/rift-transition/next",
+      "/c/kinetic-typography"
     ],
     "bytes": 7254
   },
@@ -554,7 +694,19 @@
     "usedIn": [
       "/c/clip-path-reveal",
       "/c/cylinder-carousel",
-      "/c/dot-matrix-reveal"
+      "/c/dot-matrix-reveal",
+      "/laws/similarity",
+      "/laws/recognition-over-recall",
+      "/laws/pareto",
+      "/laws/occams-razor",
+      "/laws/parkinsons-law",
+      "/laws/uniform-connectedness",
+      "/laws/active-user",
+      "/laws/cognitive-load",
+      "/laws/default-effect",
+      "/laws/peak-end",
+      "/c/shape-transition",
+      "/c/shape-transition/next"
     ],
     "bytes": 1298
   },
@@ -569,7 +721,22 @@
     "usedIn": [
       "/c/clip-path-reveal",
       "/c/cylinder-carousel",
-      "/c/dot-matrix-reveal"
+      "/c/dot-matrix-reveal",
+      "/laws/similarity",
+      "/laws/recognition-over-recall",
+      "/laws/pareto",
+      "/laws/occams-razor",
+      "/laws/parkinsons-law",
+      "/laws/uniform-connectedness",
+      "/laws/active-user",
+      "/laws/cognitive-load",
+      "/laws/default-effect",
+      "/laws/peak-end",
+      "/c/shape-transition",
+      "/c/shape-transition/next",
+      "/c/count-up",
+      "/c/light-sweep",
+      "/c/pixel-animals"
     ],
     "bytes": 985
   },
@@ -609,7 +776,9 @@
     "changes": "mono, levelled, MP3",
     "usedIn": [
       "/c/liquid-distortion",
-      "/c/liquid-cursor-reveal"
+      "/c/liquid-cursor-reveal",
+      "/c/liquid-transition",
+      "/c/pixel-animals"
     ],
     "bytes": 5060
   },
@@ -623,7 +792,9 @@
     "changes": "mono, levelled, MP3",
     "usedIn": [
       "/c/liquid-distortion",
-      "/c/liquid-cursor-reveal"
+      "/c/liquid-cursor-reveal",
+      "/c/liquid-transition",
+      "/c/pixel-animals"
     ],
     "bytes": 9135
   },
@@ -637,7 +808,8 @@
     "changes": "mono, levelled, MP3",
     "usedIn": [
       "/c/liquid-distortion",
-      "/c/liquid-cursor-reveal"
+      "/c/liquid-cursor-reveal",
+      "/c/liquid-transition"
     ],
     "bytes": 5060
   },
@@ -651,7 +823,9 @@
     "changes": "cut 0.2s to 5.8s, looped with a 0.6s crossfade, mono, levelled, MP3",
     "usedIn": [
       "/c/liquid-distortion",
-      "/c/liquid-cursor-reveal"
+      "/c/liquid-cursor-reveal",
+      "/c/liquid-transition",
+      "/c/pixel-animals"
     ],
     "bytes": 68067
   },
@@ -670,7 +844,11 @@
       "/c/rift-transition/next",
       "/c/hyperspace-tunnel",
       "/c/agentic-build",
-      "/c/product-flip"
+      "/c/product-flip",
+      "/laws/von-restorff",
+      "/laws/progressive-disclosure",
+      "/c/kinetic-typography",
+      "/c/video-ribbon"
     ],
     "bytes": 7881
   },
@@ -689,7 +867,11 @@
       "/c/rift-transition/next",
       "/c/hyperspace-tunnel",
       "/c/agentic-build",
-      "/c/product-flip"
+      "/c/product-flip",
+      "/laws/von-restorff",
+      "/laws/progressive-disclosure",
+      "/c/kinetic-typography",
+      "/c/video-ribbon"
     ],
     "bytes": 11016
   }

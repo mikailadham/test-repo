@@ -1,0 +1,410 @@
+---
+/**
+ * Law 5, Tesler: a neighbourhood tool library asks where you live (for pickups) and your time zone (for return
+ * reminders). Same data and the same saved result on both sides. "breaks" leaves all of it to the person: five
+ * fields to type and a list of every time zone to scroll. "follows" carries it for them: a postcode finds the
+ * street (pick yours from a short list), the time zone comes from the device, and both can still be changed by
+ * hand. The postcodes and places are made up; HB4 2LT is the one with addresses.
+ */
+import Screen from '../a/Screen.astro';
+import { appIcons } from '../a/icons';
+
+interface Props {
+  side: 'breaks' | 'follows';
+}
+
+const { side } = Astro.props;
+const id = (k: string) => `ts-${side}-${k}`;
+const zones = [...Intl.supportedValuesOf('timeZone')].sort();
+const street = ['12 Mill Row', '14 Mill Row', '16 Mill Row', 'The Old Forge, Mill Row'];
+---
+
+<Screen
+  law="tesler"
+  side={side}
+  task="Add your address: 14 Mill Row, Harrowby, Wealdshire, HB4 2LT."
+  app="Tool library"
+  accent="#3b7a3a"
+  icon={appIcons.wrench}
+>
+  <form class:list={['lwa-ts la-main', `lwa-ts--${side}`]} data-form novalidate>
+    <h3 class="la-h">Your address</h3>
+    <p class="la-sub">So neighbours know where to collect, and reminders come at the right time.</p>
+
+    {side === 'follows' && (
+      <div class="lwa-ts-find" data-find>
+        <div class="la-field">
+          <label class="la-label" for={id('pc')}>
+            Postcode
+          </label>
+          <div class="lwa-ts-pc">
+            <input
+              class="la-input"
+              id={id('pc')}
+              name="lookup"
+              autocomplete="off"
+              autocapitalize="characters"
+              placeholder="HB4 2LT"
+              aria-describedby={id('pc-hint')}
+            />
+            <button type="button" class="la-btn la-btn--soft" data-act="find">
+              Find
+            </button>
+          </div>
+          <p class="la-hint" id={id('pc-hint')}>
+            We’ll find your street from it.
+          </p>
+          <p class="la-err" data-err="lookup" hidden />
+        </div>
+        <fieldset class="lwa-ts-pick" data-pick hidden>
+          <legend class="la-label">Choose your address</legend>
+          {street.map((s) => (
+            <label class="lwa-ts-opt">
+              <input type="radio" name="pick" value={s} />
+              <span>{s}</span>
+            </label>
+          ))}
+          <button type="button" class="la-link lwa-ts-manual" data-act="manual">
+            My address isn’t listed
+          </button>
+        </fieldset>
+        <div class="lwa-ts-chosen" data-chosen hidden>
+          <p class="lwa-ts-chosen-t">
+            <span class="la-label">Address</span>
+            <span data-chosen-text />
+          </p>
+          <button type="button" class="la-link" data-act="manual">
+            Edit
+          </button>
+        </div>
+      </div>
+    )}
+
+    <div class="lwa-ts-fields" data-fields hidden={side === 'follows'}>
+      <div class="la-field">
+        <label class="la-label" for={id('street')}>
+          House number and street
+        </label>
+        <input class="la-input" id={id('street')} name="street" autocomplete="off" />
+        <p class="la-err" data-err="street" hidden></p>
+      </div>
+      <div class="la-field">
+        <label class="la-label" for={id('town')}>
+          Town
+        </label>
+        <input class="la-input" id={id('town')} name="town" autocomplete="off" />
+        <p class="la-err" data-err="town" hidden></p>
+      </div>
+      <div class="la-field">
+        <label class="la-label" for={id('county')}>
+          County
+        </label>
+        <input class="la-input" id={id('county')} name="county" autocomplete="off" />
+        <p class="la-err" data-err="county" hidden></p>
+      </div>
+      <div class="la-field">
+        <label class="la-label" for={id('postcode')}>
+          Postcode
+        </label>
+        <input class="la-input" id={id('postcode')} name="postcode" autocomplete="off" autocapitalize="characters" />
+        <p class="la-err" data-err="postcode" hidden></p>
+      </div>
+    </div>
+
+    {side === 'follows' && (
+      <div class="lwa-ts-zone" data-zone-auto>
+        <p class="lwa-ts-zone-t">
+          <span class="la-label">Time zone</span>
+          <span>
+            <b data-zone-name>Europe/London</b> · from this device <span data-zone-time />
+          </span>
+        </p>
+        <button type="button" class="la-link" data-act="zone">
+          Change
+        </button>
+      </div>
+    )}
+    <div class="la-field lwa-ts-zonefield" data-zone-field hidden={side === 'follows'}>
+      <label class="la-label" for={id('zone')}>
+        Time zone
+      </label>
+      <select class="la-input" id={id('zone')} name="zone">
+        <option value="">Choose your time zone</option>
+        {zones.map((z) => (
+          <option value={z}>{z.replaceAll('_', ' ')}</option>
+        ))}
+      </select>
+      <p class="la-err" data-err="zone" hidden></p>
+    </div>
+
+    <button class="la-btn la-btn--block" type="submit">
+      Save address
+    </button>
+  </form>
+
+  <div class="lwa-ts-saved la-main" data-saved hidden>
+    <p class="la-kicker">Saved</p>
+    <h3 class="la-h" tabindex="-1">
+      You’re on the map
+    </h3>
+    <p class="la-sub">
+      Pickups at <b data-out="addr"></b>. Return reminders at 6 pm, <b data-out="zone"></b> time.
+    </p>
+    <button class="la-btn la-btn--ghost la-btn--block" type="button" data-act="again">
+      Edit address
+    </button>
+  </div>
+</Screen>
+
+<script>
+  import { fieldError, screens } from '../a/screens';
+
+  const POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
+  const KNOWN: Record<string, { town: string; county: string }> = {
+    HB42LT: { town: 'Harrowby', county: 'Wealdshire' },
+  };
+  const tidy = (pc: string) => {
+    const s = pc.replace(/\s+/g, '').toUpperCase();
+    return s.length > 3 ? `${s.slice(0, -3)} ${s.slice(-3)}` : s;
+  };
+
+  screens('tesler', (ctx) => {
+    const form = ctx.$<HTMLFormElement>('[data-form]');
+    const input = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+    const zone = input('zone') as unknown as HTMLSelectElement;
+    const fields = ctx.$('[data-fields]');
+    const saved = ctx.$('[data-saved]');
+
+    ctx.on(form, 'submit', (event) => {
+      event.preventDefault();
+      // Enter in the postcode lookup means Find, not Save.
+      if (document.activeElement === form.elements.namedItem('lookup')) {
+        find();
+        return;
+      }
+      const v = (n: string) => input(n).value.trim();
+      const rules: [string, string][] = [
+        ['street', v('street') ? '' : 'Enter your house number and street.'],
+        ['town', v('town') ? '' : 'Enter your town.'],
+        ['county', v('county') ? '' : 'Enter your county.'],
+        ['postcode', POSTCODE.test(v('postcode')) ? '' : 'Enter a postcode like HB4 2LT.'],
+        ['zone', zone.value ? '' : 'Choose your time zone.'],
+      ];
+      rules.forEach(([n, m]) => fieldError(ctx, n, m));
+      const bad = rules.find(([, m]) => m);
+      if (bad) {
+        // On the follows side the fields may be tucked away: open them if a problem is inside.
+        if (bad[0] !== 'zone') fields.hidden = false;
+        else ctx.app.querySelector<HTMLElement>('[data-zone-field]')!.hidden = false;
+        ctx.sfx.error();
+        (form.elements.namedItem(bad[0]) as HTMLElement).focus();
+        ctx.say('Some details are missing.');
+        return;
+      }
+      ctx.$('[data-out="addr"]').textContent = `${v('street')}, ${v('town')}`;
+      ctx.$('[data-out="zone"]').textContent = zone.value.replaceAll('_', ' ');
+      form.hidden = true;
+      saved.hidden = false;
+      ctx.$('[data-saved] h3').focus();
+      ctx.complete();
+    });
+
+    ctx.act({
+      again: () => {
+        saved.hidden = true;
+        form.hidden = false;
+        ctx.$<HTMLInputElement>('input:not([type="radio"]):not([hidden])').focus();
+      },
+    });
+
+    // Typing a postcode in "breaks" upper-cases nothing and guesses nothing: the person carries it all.
+    if (ctx.side === 'breaks') return;
+
+    // follows: the system carries what it can.
+    const pick = ctx.$('[data-pick]');
+    const chosen = ctx.$('[data-chosen]');
+    const auto = ctx.$('[data-zone-auto]');
+    const here = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    if (![...zone.options].some((o) => o.value === here)) zone.add(new Option(here.replaceAll('_', ' '), here), 1);
+    zone.value = here;
+    ctx.$('[data-zone-name]').textContent = here.replaceAll('_', ' ');
+    const clock = () =>
+      (ctx.$('[data-zone-time]').textContent = `(${new Date().toLocaleTimeString('en-GB', {
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: here,
+      })} now)`);
+    clock();
+    ctx.every(clock, 15_000);
+
+    let place: { town: string; county: string; pc: string } | null = null;
+    const find = () => {
+      const raw = input('lookup').value.trim();
+      const pc = tidy(raw);
+      pick.hidden = true;
+      chosen.hidden = true;
+      if (!POSTCODE.test(raw)) {
+        fieldError(ctx, 'lookup', 'Enter a postcode like HB4 2LT.');
+        ctx.sfx.error();
+        input('lookup').focus();
+        return;
+      }
+      input('lookup').value = pc;
+      const hit = KNOWN[pc.replace(' ', '')];
+      if (!hit) {
+        fieldError(ctx, 'lookup', `We couldn’t find ${pc}. Check it, or enter your address yourself.`);
+        ctx.sfx.error();
+        place = null;
+        input('postcode').value = pc;
+        fields.hidden = false;
+        input('street').focus();
+        return;
+      }
+      fieldError(ctx, 'lookup', '');
+      place = { ...hit, pc };
+      pick.hidden = false;
+      ctx.sfx.open();
+      ctx.say(`${pick.querySelectorAll('input').length} addresses found. Choose yours.`);
+      pick.querySelector<HTMLInputElement>('input')!.focus();
+    };
+
+    const fill = (street: string) => {
+      if (!place) return;
+      input('street').value = street;
+      input('town').value = place.town;
+      input('county').value = place.county;
+      input('postcode').value = place.pc;
+      ['street', 'town', 'county', 'postcode'].forEach((n) => fieldError(ctx, n, ''));
+      ctx.$('[data-chosen-text]').textContent = `${street}, ${place.town}, ${place.county} ${place.pc}`;
+    };
+
+    ctx.on(pick, 'change', (event) => {
+      const r = event.target as HTMLInputElement;
+      fill(r.value);
+      pick.hidden = true;
+      chosen.hidden = false;
+      fields.hidden = true;
+      ctx.say(`Address set: ${r.value}.`);
+      ctx.$<HTMLButtonElement>('.lwa-ts-saveb, [type="submit"]').focus();
+    });
+
+    ctx.act({
+      find,
+      manual: () => {
+        const r = pick.querySelector<HTMLInputElement>('input:checked');
+        if (r) fill(r.value);
+        else if (place) {
+          input('town').value = place.town;
+          input('county').value = place.county;
+          input('postcode').value = place.pc;
+        }
+        pick.hidden = true;
+        chosen.hidden = true;
+        fields.hidden = false;
+        ctx.sfx.open();
+        input('street').focus();
+      },
+      zone: () => {
+        auto.hidden = true;
+        ctx.$('[data-zone-field]').hidden = false;
+        ctx.sfx.open();
+        zone.focus();
+      },
+    });
+  });
+</script>
+
+<style is:global>
+  .lwa-ts {
+    display: grid;
+    gap: 16px;
+  }
+
+  .lwa-ts .la-h {
+    margin: 0 0 -12px;
+  }
+
+  .lwa-ts-fields,
+  .lwa-ts-find {
+    display: grid;
+    gap: 14px;
+  }
+
+  .lwa-ts-pc {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+
+  .lwa-ts-pick {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .lwa-ts-pick legend {
+    margin-bottom: 6px;
+    padding: 0;
+  }
+
+  .lwa-ts-opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    padding: 0 12px;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px var(--la-line);
+    background: #fff;
+    font-size: 14.5px;
+    cursor: pointer;
+  }
+
+  .lwa-ts-opt:has(input:checked) {
+    box-shadow: inset 0 0 0 1.5px var(--la-accent);
+  }
+
+  .lwa-ts-opt input {
+    margin: 0;
+    accent-color: var(--la-accent);
+  }
+
+  .lwa-ts-manual {
+    justify-self: start;
+    margin-top: 4px;
+    font-size: 14px;
+  }
+
+  .lwa-ts-chosen,
+  .lwa-ts-zone {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--la-soft);
+  }
+
+  .lwa-ts-chosen-t,
+  .lwa-ts-zone-t {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    font-size: 14.5px;
+  }
+
+  .lwa-ts-zone-t b {
+    font-weight: 650;
+  }
+
+  .lwa-ts-saved .la-h:focus {
+    outline: none;
+  }
+
+  .lwa-ts-saved .la-sub {
+    margin: 6px 0 20px;
+  }
+</style>
