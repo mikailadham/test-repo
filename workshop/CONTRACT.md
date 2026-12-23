@@ -78,7 +78,7 @@ Routes are served at `/api/<id>/...`. A route returns something JSON can hold, o
 - `ctx.phoneKey(name)`: `{ key, url }`, a key that only reaches this tool's `phone` routes, sent as `Authorization: Bearer <key>` with `X-Workshop: 1`. For the iPhone shortcut.
 - `ctx.forgetKey(id)`: cancels a key this tool made.
 - `ctx.home`, `ctx.repo`: the person's home folder and this repo. Always use `ctx.home`, never `os.homedir()`, so tests stay out of the real one.
-- `ctx.openUrl(url)`, `ctx.log(...)`, `ctx.Problem`.
+- `ctx.openUrl(url)`, `ctx.url()` (where the desk is), `ctx.log(...)`, `ctx.Problem`.
 
 Shared helpers to import from `core/`:
 

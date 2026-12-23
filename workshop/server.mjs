@@ -126,6 +126,8 @@ export async function start({
       },
       emit: (name, value) => web.emit(id, name, value),
       openUrl,
+      /** Where the desk is on this PC. A function, because the port isn't known until it has started. */
+      url: () => `http://localhost:${pcPort}/`,
       log: (...parts) => log(`[${id}]`, ...parts),
       Problem,
     }),

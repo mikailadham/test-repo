@@ -307,6 +307,21 @@ test('closing the window stops it properly, and what they made is outside the re
   }
 });
 
+test('a tool knows where the desk is, whatever the port', async () => {
+  const folder = path.join(temp, 'where');
+  fs.mkdirSync(path.join(folder, 'bug-button'), { recursive: true });
+  fs.writeFileSync(
+    path.join(folder, 'bug-button', 'tool.mjs'),
+    `export default { id: 'bug-button', name: 'x', blurb: 'x', setup: (ctx) => ({ routes: { 'GET /where': () => ({ at: ctx.url() }) } }) };`,
+  );
+  const one = await start({ port: 0, home: temp, data: path.join(temp, 'where-data'), tools: folder, log() {} });
+  try {
+    assert.equal((await (await fetch(`${one.url}api/bug-button/where`)).json()).at, one.url);
+  } finally {
+    await one.stop();
+  }
+});
+
 test('zips open and hold what went in', () => {
   const file = path.join(temp, 'a.zip');
   const text = 'hello '.repeat(500);
