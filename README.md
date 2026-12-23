@@ -10,6 +10,7 @@ The test repo for portfolio components. Each one is built and tested here on its
 - **Set 6** (43–47): the effects from the reel “10 website effects AI won't add unless you ASK” (@charles.unemployed) that the lab didn't have yet. The other five were already here.
 - **Set 7** (48–59): the same for the reel “20 Motion Design Effects You Should Know”: twelve new, eight already here.
 - **Set 8**: the reel “20 Design Laws to Give Claude”. Each law has a page at `/laws/<law>` with the same small app built twice, once breaking the law and once following it, and `/laws/SKILL.md` puts all twenty in one Claude skill file.
+- **Physics playground** at `/physics`: a car to wreck, badminton, and a feather in air and in a vacuum. Details below.
 - **Prompt builder** at `/build`: tick the effects you want and it writes a prompt for Claude and packs a kit with their code, sounds and the design-laws skill. Details below.
 
 ## Run it
@@ -180,6 +181,24 @@ src/
   data/                demo content (fictional projects and copy)
 tests/                 Playwright
 ```
+
+## Physics playground
+
+`/physics` is one page with three rooms, in `src/physics/`. [Rapier](https://rapier.rs) (Apache-2.0) moves everything; the rest is our own.
+
+- **Car.** Hold Rev to drive, steer with the arrow buttons or the keyboard (arrows or WASD, Space for the handbrake, R to restart). Quick taps are hard revs, and ten of them wreck the engine. So does a big enough crash. Then it smokes, and then it burns. There's a roof and a 26 m drop to drive off, and a press, a wrecking ball, bricks, drums, crates, boxes, glass, pins, tyres and posts to hit.
+- **Badminton.** Tap where the shuttlecock should land and choose how hard with the slider. It works out the shot through real air drag, and marks the high point and the low point.
+- **Feather.** Drop a feather and a steel ball. The slider takes the air out of the room.
+
+How the car breaks: `car/metal.ts` builds a stiff cabin inside a lattice of struts shaped like the car. The struts are a Rapier soft body: they spring back from small knocks and stay bent after big ones. `car/skin.ts` hangs every vertex of the car on that lattice on the graphics card. `car/car.ts` decides what a bend means: a loose bonnet, a smashed window, a lost wheel, a dead engine.
+
+| Folder                           | What it is                                                                     |
+| -------------------------------- | ------------------------------------------------------------------------------ |
+| `engine/`                        | The world and its clock, air, screen, sound and particles, shared by the rooms |
+| `car/`, `badminton/`, `feather/` | The rooms, each with its own controls in `Hud.astro`                           |
+| `scripts/physics/`               | Makes the four cars (Blender), the sounds, the sky and the surfaces            |
+
+The cars are made up. The sky and surface photos are CC0 from [Poly Haven](https://polyhaven.com). `?tier=0`, `1` or `2` picks how much detail there is; left out, phones get 1 and computers 2, and the page lowers it by itself when it can't keep up.
 
 ## Prompt builder
 

@@ -7,7 +7,7 @@
  * along (see skin.ts).
  */
 import { DataTexture, FloatType, Matrix4, NearestFilter, Quaternion, RGBAFormat, Vector3 } from 'three';
-import { groups, RAPIER, WORLD, type World } from '../engine/world';
+import { groups, RAMP, RAPIER, type World } from '../engine/world';
 import { clamp } from '../engine/noise';
 
 /** Nodes across, up and along. */
@@ -49,6 +49,8 @@ export function measure(points: ArrayLike<number>): Outline {
         bottom[k] = Math.min(bottom[k], points[i + 1]);
         top[k] = Math.max(top[k], points[i + 1]);
       }
+  // The frame sits a little above the lowest trim, so a ramp doesn't catch it.
+  for (let k = 0; k < NZ; k++) bottom[k] = Math.max(bottom[k], 0.17);
   const half = z.map(() => UP.map(() => 0));
   for (let i = 0; i < points.length; i += 3)
     for (let k = 0; k < NZ; k++)
@@ -153,7 +155,7 @@ export class Metal {
         .toArray(placed, n * 3);
 
     const metal = RAPIER.SoftBodyMaterial.uniform(25, 1);
-    metal.edgePlasticYield = 0.02;
+    metal.edgePlasticYield = 0.035;
     metal.edgePlasticCreep = 90;
     metal.edgePlasticMax = 0.72;
     const desc = new RAPIER.SoftBodyDesc(placed)
@@ -168,7 +170,7 @@ export class Metal {
         RAPIER.ColliderDesc.ball(0.1)
           .setFriction(0.45)
           .setRestitution(0)
-          .setCollisionGroups(groups(group, 0xffff & ~group))
+          .setCollisionGroups(groups(group, 0xffff & ~group & ~RAMP))
           .setActiveEvents(RAPIER.ActiveEvents.CONTACT_FORCE_EVENTS)
           .setContactForceEventThreshold(1500),
       );
@@ -219,7 +221,7 @@ export class Metal {
       const dy = this.rest[a * 3 + 1] + now[a * 4 + 1] - this.rest[b * 3 + 1] - now[b * 4 + 1];
       const dz = this.rest[a * 3 + 2] + now[a * 4 + 2] - this.rest[b * 3 + 2] - now[b * 4 + 2];
       const off = Math.abs(Math.sqrt(dx * dx + dy * dy + dz * dz) - this.restLength[e]);
-      const strain = Math.max(0, off / this.restLength[e] - 0.02);
+      const strain = Math.max(0, off / this.restLength[e] - 0.03);
       total += strain * this.restLength[e];
       sum[a] += strain;
       sum[b] += strain;
@@ -330,5 +332,3 @@ function surface(): Uint32Array {
     }
   return new Uint32Array(s);
 }
-
-export { WORLD };

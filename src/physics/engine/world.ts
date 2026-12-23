@@ -13,6 +13,8 @@ export const startRapier = () => (started ??= RAPIER.init());
 
 /** Who can touch what: things in the world touch everything, a car never touches its own parts. */
 export const WORLD = 1;
+/** Ramps: wheels and frames use them, but a low bumper skims over instead of digging in. */
+export const RAMP = 0x4000;
 export const groups = (member: number, touches = 0xffff) => ((member & 0xffff) << 16) | (touches & 0xffff);
 
 /** Something in the world: a body, what it looks like, and what it sounds like when it's hit. */
@@ -55,6 +57,7 @@ export class World {
   readonly dt = 1 / 120;
   time = 0;
   private left = 0;
+  private beat = 0;
   private readonly events = new RAPIER.EventQueue(true);
   private readonly things = new Map<number, Tracked>();
   private readonly before: ((dt: number) => void)[] = [];
@@ -139,7 +142,10 @@ export class World {
     for (const fn of this.before) fn(this.dt);
     this.rapier.step(this.events);
     this.time += this.dt;
+    this.beat++;
     for (const t of this.things.values()) {
+      // Asking a sleeping thing if it woke up costs time, and there are hundreds: every third beat will do.
+      if (t.still && (this.beat + t.body.handle * 7) % 3 >= 1) continue;
       const asleep = t.body.isSleeping();
       if (asleep && t.still) continue;
       t.p0.copy(t.p1);

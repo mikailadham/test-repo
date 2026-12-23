@@ -115,7 +115,9 @@ export class Falling {
     this.centre.copy(mid);
     for (const t of [0, 0.22, 0.5, 0.78, 1])
       for (const side of t === 0 || t === 1 ? [0] : [-1, 1])
-        this.corners.push(new Vector3((t - 0.5) * FEATHER.length, bow(t) - 0.0004, side * halfWidth(t)).sub(mid));
+        this.corners.push(
+          new Vector3((t - 0.5) * FEATHER.length, bow(t) - (side ? 0.0032 : 0.0014), side * halfWidth(t)).sub(mid),
+        );
   }
   /** The balance point, from the middle of the feather. The model has to hang from here. */
   readonly centre = new Vector3();

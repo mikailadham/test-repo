@@ -48,7 +48,11 @@ if __name__ == '__main__':
             else:
                 cli = os.environ.get('GLTF_TRANSFORM')
                 run = ['node', cli] if cli else ['npx', '--yes', '@gltf-transform/cli']
-                subprocess.run([*run, 'meshopt', str(raw), str(small), '--level', 'high'], check=True, stdout=subprocess.DEVNULL)
+                subprocess.run(
+                    [*run, 'meshopt', str(raw), str(small), '--level', 'high', '--quantize-position', '13'],
+                    check=True,
+                    stdout=subprocess.DEVNULL,
+                )
             data = small.read_bytes()
             (out / f'{key}.glb.new').write_bytes(data)
             os.replace(out / f'{key}.glb.new', out / f'{key}.glb')

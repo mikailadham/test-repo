@@ -107,7 +107,7 @@ export class Stage {
       const target = new WebGLRenderTarget(size.x, size.y, { type: HalfFloatType, samples: 4 });
       this.composer = new EffectComposer(this.renderer, target);
       this.pass = new RenderPass(room.scene, room.camera);
-      this.bloom = new UnrealBloomPass(new Vector2(this.width / 2, this.height / 2), 0.3, 0.6, 1);
+      this.bloom = new UnrealBloomPass(new Vector2(this.width / 2, this.height / 2), 0.3, 0.6, 1.5);
       this.composer.addPass(this.pass);
       this.composer.addPass(this.bloom);
       this.composer.addPass(new OutputPass());
@@ -171,7 +171,7 @@ export class Stage {
       new HDRLoader().loadAsync(`${TEX}sky.hdr`),
       loader.loadAsync(`${TEX}sky.jpg`),
     ]);
-    hdr.mapping = photo.mapping = EquirectangularReflectionMapping;
+    hdr.mapping = EquirectangularReflectionMapping;
     photo.colorSpace = SRGBColorSpace;
     photo.minFilter = LinearFilter;
     photo.generateMipmaps = false;

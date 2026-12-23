@@ -15,6 +15,7 @@ import {
   InstancedMesh,
   LatheGeometry,
   Mesh,
+  MeshBasicMaterial,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
   Object3D,
@@ -33,7 +34,7 @@ import {
 import type { Sounds } from '../engine/audio';
 import { clamp, random } from '../engine/noise';
 import type { Stage } from '../engine/stage';
-import { groups, RAPIER, WORLD, type Hit, type Thing, type World } from '../engine/world';
+import { groups, RAMP, RAPIER, WORLD, type Hit, type Thing, type World } from '../engine/world';
 import type { Effects } from './effects';
 
 /** From the photo of the sky (see scripts/physics/make-textures.py). */
@@ -105,7 +106,7 @@ export class Yard {
     sky: { light: Texture; photo: Texture },
   ) {
     this.fixed = world.rapier.createRigidBody(RAPIER.RigidBodyDesc.fixed());
-    scene.background = sky.photo;
+    this.dome(sky.photo);
     scene.environment = sky.light;
     scene.environmentIntensity = 0.85;
     scene.fog = new Fog(0x928d81, 60, 330);
@@ -157,19 +158,26 @@ export class Yard {
     );
   }
 
-  private solid(size: [number, number, number], at: Vector3, turn = new Quaternion(), friction = 0.9) {
+  private solid(size: [number, number, number], at: Vector3, turn = new Quaternion(), group = WORLD) {
     return this.world.rapier.createCollider(
       RAPIER.ColliderDesc.cuboid(size[0] / 2, size[1] / 2, size[2] / 2)
         .setTranslation(at.x, at.y, at.z)
         .setRotation(turn)
-        .setFriction(friction)
-        .setCollisionGroups(groups(WORLD)),
+        .setFriction(0.9)
+        .setCollisionGroups(groups(group)),
       this.fixed,
     );
   }
 
   /** A box you can see and hit, with its texture the same size on every side. */
-  private block(size: [number, number, number], at: Vector3, material: Material, turn = new Quaternion(), metres = 3) {
+  private block(
+    size: [number, number, number],
+    at: Vector3,
+    material: Material,
+    turn = new Quaternion(),
+    metres = 3,
+    group = WORLD,
+  ) {
     const g = this.keep(new BoxGeometry(...size));
     const uv = g.getAttribute('uv');
     const normal = g.getAttribute('normal');
@@ -186,7 +194,7 @@ export class Yard {
     mesh.position.copy(at);
     mesh.quaternion.copy(turn);
     mesh.castShadow = mesh.receiveShadow = true;
-    this.solid(size, at, turn);
+    this.solid(size, at, turn, group);
     return mesh;
   }
 
@@ -228,6 +236,21 @@ export class Yard {
       if (options.colors) mesh.setColorAt(index, options.colors(index));
     });
     return mesh;
+  }
+
+  /** The photo of the sky, on the inside of a big ball that goes where the camera goes. */
+  private dome(photo: Texture) {
+    const g = this.keep(new SphereGeometry(500, 96, 48).scale(1, 1, -1)); // Inside out, the way the photo was taken.
+    const material = this.keep(new MeshBasicMaterial({ map: photo, fog: false, depthWrite: false, toneMapped: false }));
+    this.keep(photo);
+    const ball = this.show(new Mesh(g, material));
+    ball.frustumCulled = false;
+    ball.renderOrder = -10;
+    ball.onBeforeRender = (_r, _s, camera) => {
+      ball.position.setFromMatrixPosition(camera.matrixWorld);
+      ball.updateMatrixWorld();
+      ball.modelViewMatrix.multiplyMatrices(camera.matrixWorldInverse, ball.matrixWorld);
+    };
   }
 
   // ---- the place ------------------------------------------------------------------------------------
@@ -425,7 +448,7 @@ export class Yard {
     q.setFromAxisAngle(new Vector3(1, 0, 0), -slope);
     const mid = new Vector3(0, ROOF / 2, z - long / 2 - run / 2);
     mid.addScaledVector(new Vector3(0, 1, 0).applyQuaternion(q), -0.25);
-    this.block([7.5, 0.5, length], mid, deck, q.clone(), 4);
+    this.block([7.5, 0.5, length], mid, deck, q.clone(), 4, RAMP);
     for (const x of [-1, 1])
       this.block([0.22, 0.9, length], mid.clone().add(new Vector3(x * 3.65, 0.5, 0)), concrete, q.clone());
     // Parked under the roof: shade, and something to look at.
@@ -474,33 +497,44 @@ export class Yard {
 
   /** A jump. */
   private kicker(at: Vector3, heading: number) {
-    const [w, long, high] = [4.4, 7, 1.5];
+    const [w, long, high] = [4.6, 13, 1.7];
     const shape = new Shape();
     shape.moveTo(0, 0);
-    for (let i = 1; i <= 10; i++) shape.lineTo((i / 10) * long, high * (i / 10) ** 1.7);
+    for (let i = 1; i <= 12; i++) shape.lineTo((i / 12) * long, high * (i / 12) ** 1.35);
     shape.lineTo(long, 0);
     const g = this.keep(new ExtrudeGeometry(shape, { depth: w, bevelEnabled: false }));
     g.translate(-long / 2, 0, -w / 2);
     g.rotateY(-Math.PI / 2);
-    const material = this.surface('wood', 1, { color: 0xd8c4a0 });
+    const material = this.surface('wood', 1);
+    material.color.setRGB(1.9, 1.8, 1.65);
     const mesh = this.show(new Mesh(g, material));
     mesh.position.copy(at);
     mesh.rotation.y = heading;
     mesh.castShadow = mesh.receiveShadow = true;
     q.setFromAxisAngle(new Vector3(0, 1, 0), heading);
-    this.world.rapier.createCollider(
-      RAPIER.ColliderDesc.trimesh(
-        new Float32Array(g.getAttribute('position').array),
-        g.index
-          ? new Uint32Array(g.index.array)
-          : Uint32Array.from({ length: g.getAttribute('position').count }, (_, i) => i),
-      )
-        .setTranslation(at.x, at.y, at.z)
-        .setRotation(q)
-        .setFriction(0.9)
-        .setCollisionGroups(groups(WORLD)),
-      this.fixed,
-    );
+    // Solid wedges: soft metal would get caught in a hollow shape.
+    const pieces = 6;
+    const rise = (t: number) => high * t ** 1.35;
+    for (let i = 0; i < pieces; i++) {
+      const [a, b] = [i / pieces, (i + 1) / pieces];
+      const points: number[] = [];
+      for (const x of [-w / 2, w / 2])
+        for (const [t, y] of [
+          [a, -0.4],
+          [b, -0.4],
+          [a, rise(a)],
+          [b, rise(b)],
+        ])
+          points.push(x, y, (t - 0.5) * long);
+      this.world.rapier.createCollider(
+        RAPIER.ColliderDesc.convexHull(new Float32Array(points))!
+          .setTranslation(at.x, at.y, at.z)
+          .setRotation(q)
+          .setFriction(0.9)
+          .setCollisionGroups(groups(RAMP)),
+        this.fixed,
+      );
+    }
   }
 
   // ---- things to hit --------------------------------------------------------------------------------
@@ -598,7 +632,7 @@ export class Yard {
       () => RAPIER.ColliderDesc.cuboid(s / 2, s / 2, s / 2),
       38,
       {
-        colors: (i) => tint.setHSL(0.09, 0.25, 0.62 + ((i * 29) % 9) * 0.03),
+        colors: (i) => tint.setRGB(2.3, 2.15, 1.95).multiplyScalar(0.85 + ((i * 29) % 9) * 0.03),
       },
     );
   }
@@ -1037,7 +1071,9 @@ export class Yard {
       b.applyImpulse({ x: Math.sign(v.x || 1) * 1500 * 1.5 * dt, y: 0, z: (this.ball.top.z - at.z) * 200 * dt }, true);
   }
 
+  private dusty = 0;
   private heard(hit: Hit) {
+    if (this.world.time < this.settled) return;
     for (const [t, other] of [
       [hit.a, hit.b],
       [hit.b, hit.a],
@@ -1055,7 +1091,10 @@ export class Yard {
         throttle: voice.every,
         reach: 9 + v * 14,
       });
-      if (t.kind === 'brick' && v > 0.4) this.effects.dust(hit.point, 1, 1.4, [0.46, 0.33, 0.27]);
+      if (t.kind === 'brick' && v > 0.45 && this.world.time > this.dusty) {
+        this.dusty = this.world.time + 0.035;
+        this.effects.dust(hit.point, 1, 1.4, [0.3, 0.255, 0.225]);
+      }
       return;
     }
   }
@@ -1074,8 +1113,10 @@ export class Yard {
     rope.quaternion.setFromUnitVectors(p.set(0, 1, 0), q3.copy(top).sub(at).normalize());
   }
 
+  private settled = 0.6;
   /** Puts everything back. */
   reset() {
+    this.settled = this.world.time + 0.6;
     for (const { thing, at, turn } of this.moved) {
       const b = thing.body;
       b.setTranslation(at, false);
@@ -1096,7 +1137,6 @@ export class Yard {
     for (const t of this.trash) t.dispose();
     this.sun.dispose();
     this.scene.environment?.dispose();
-    (this.scene.background as Texture | null)?.dispose();
   }
 }
 

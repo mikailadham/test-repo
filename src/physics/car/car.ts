@@ -119,6 +119,10 @@ export class Car {
   private readonly was = new Vector3();
   private readonly felt = new Vector3(0, 9.81, 0);
   private quiet = 0;
+  private readonly blow = new Vector3();
+  private blowTime = 0;
+  private calm = 0;
+  private lastHit = 0;
   private crushed = 0;
   private emit = 0;
   private revHurt = 0;
@@ -219,6 +223,7 @@ export class Car {
     const { spec, id } = model;
     const V = (a: [number, number, number]) => new Vector3(...a);
     for (const [name, { pieces, middle, min, max }] of model.parts) {
+      if (name.startsWith('brake')) continue; // Those go with the wheels.
       const uniforms = skinUniforms(this.metal);
       uniforms.fireAt.value = spec.engine;
       const group = new Group();
@@ -283,23 +288,24 @@ export class Car {
         this.shared.push(material);
         return { piece, material };
       });
-    const round = make(model.wheel.filter((w) => w.material !== 'caliper'));
-    const calliper = make(model.wheel.filter((w) => w.material === 'caliper'));
+    const round = make(model.wheel);
     (['fl', 'fr', 'rl', 'rr'] as const).forEach((name, i) => {
       const left = name[1] === 'l';
+      const home = new Vector3(...spec.wheels[name]);
       const group = new Group();
       const still = new Group();
-      for (const [list, to] of [
-        [round, group],
-        [calliper, still],
-      ] as const)
+      const add = (to: Group, list: typeof round, at?: Vector3) => {
         for (const { piece, material } of list) {
           const mesh = new Mesh(piece.geometry, material);
           mesh.castShadow = mesh.receiveShadow = true;
+          if (at) mesh.position.copy(at).negate();
           to.add(mesh);
         }
+      };
+      add(group, round);
+      // The calliper steers and moves with the wheel, but doesn't turn with it.
+      add(still, make(model.parts.get(`brake_${name}`)?.pieces ?? []), home);
       this.root.add(group, still);
-      const home = new Vector3(...spec.wheels[name]);
       this.wheels.push({ wheel: this.drive?.wheels[i] ?? null, group, still, home, off: false, left });
     });
     this.placeWheels();
@@ -317,10 +323,12 @@ export class Car {
       const toe = clamp(p.z * 1.6, -0.6, 0.6) * (w.left ? -1 : 1);
       for (const g of [w.group, w.still]) {
         g.position.set(hub.x, hub.y + up, hub.z);
-        g.quaternion.setFromAxisAngle(UP, (w.wheel?.steer ?? 0) + toe + (w.left ? 0 : Math.PI));
-        q2.setFromAxisAngle(p2.set(0, 0, 1), w.left ? lean : -lean);
+        g.quaternion.setFromAxisAngle(UP, (w.wheel?.steer ?? 0) + toe);
+        q2.setFromAxisAngle(p2.set(0, 0, 1), lean);
         g.quaternion.multiply(q2);
       }
+      // One wheel model for both sides, turned round on the right.
+      if (!w.left) w.group.quaternion.multiply(q2.setFromAxisAngle(UP, Math.PI));
       if (w.wheel) {
         q2.setFromAxisAngle(LEFT, w.left ? w.wheel.turn : -w.wheel.turn);
         w.group.quaternion.multiply(q2);
@@ -344,11 +352,20 @@ export class Car {
       0.25,
     );
     const g = change.length() / dt / 9.81;
-    if (g > 7) {
-      const speed = this.was.length();
-      const along = speed > 0.1 ? Math.abs(this.was.dot(change)) / change.length() : 0;
-      const hit = clamp(Math.min(along, change.length() * 9) / 21);
-      if (hit > this.jolt) this.jolt = hit;
+    // Tyres can't stop a car this hard, so sideways this is always a knock. Up and down it takes more: that's the springs.
+    const flat = Math.hypot(change.x, change.z) / dt / 9.81;
+    if (g > 7 || flat > 2) {
+      // Crumpling spreads a stop over time, so add it up for a moment before saying how hard it was.
+      this.blow.add(change);
+      this.blowTime += dt;
+    }
+    const over = g <= 7 && flat <= 2;
+    if (this.blowTime > 0 && (this.blowTime > 0.045 || over))
+      this.jolt = Math.max(this.jolt, clamp(this.blow.length() / 20));
+    this.calm = over ? this.calm + dt : 0;
+    if (this.calm > 0.03) {
+      this.blow.set(0, 0, 0);
+      this.blowTime = 0;
     }
     this.was.copy(p);
   }
@@ -623,7 +640,11 @@ export class Car {
     if (this.drive && !this.wreck) {
       const at = p3.set(...this.model.spec.engine);
       const hurt = this.metal.move(at, p);
-      if ((hurt > 0.62 && hit > 0.4) || p.distanceTo(at) > 0.24 || (hit > 0.9 && this.metal.total > 26))
+      if (
+        (hurt > 0.62 && hit > 0.5) ||
+        (p.distanceTo(at) > 0.36 && hurt > 0.45) ||
+        (hit > 0.9 && this.metal.total > 26)
+      )
         this.kill('crash');
     }
   }
@@ -691,16 +712,16 @@ export class Car {
     this.quiet -= dt;
     this.crushed = ease(this.crushed, 0, 0.12, dt) + fresh;
     const hit = this.jolt;
-    if (hit > 0.02 && (this.quiet <= 0 || hit > 0.35)) {
+    if (this.quiet <= 0) this.lastHit = 0;
+    if (hit > 0.02 && hit > this.lastHit * 1.6) {
       const spot = this.worst(p2);
-      if (this.quiet <= 0) {
-        sounds.hit(hit, spot);
-        if (hit > 0.5) sounds.play('crush', { at: spot, gain: hit * 0.5, delay: 0.06, throttle: 900 });
-        this.quiet = 0.16;
-      }
-      if (hit > 0.12 && fresh > 0.05) {
+      sounds.hit(hit, spot);
+      if (hit > 0.45) sounds.play('crush', { at: spot, gain: hit * 0.5, delay: 0.06, throttle: 900 });
+      this.quiet = 0.2;
+      this.lastHit = hit;
+      if (hit > 0.12 && this.metal.total > 0.5) {
         effects.sparkle(spot, this.velocity, Math.round(hit * 46), 2 + hit * 5);
-        effects.dust(spot, Math.round(hit * 12), 2 + hit * 5);
+        effects.dust(spot, Math.round(hit * 9), 2 + hit * 5);
       }
     } else if (fresh > 0.8 && this.quiet <= 0) {
       // Crushed slowly, like under a press.
@@ -811,8 +832,7 @@ export class Car {
           drag: 2,
           lift: 0.4,
         });
-    if (this.revHurt > 0.55 && effects.rnd() < this.revHurt * 0.7)
-      this.vent(0.5 + 0.4 * effects.rnd(), 0.16 * this.revHurt, 1);
+    if (this.revHurt > 0.55 && effects.rnd() < this.revHurt * 0.7) this.vent(0.5, 0.14 * this.revHurt, 1);
   }
 
   private lowest(out: Vector3) {
@@ -879,8 +899,8 @@ export class Car {
       // White steam first, then it goes black.
       const black = smooth(2.4, 6, t);
       this.vent(
-        0.72 - black * 0.66,
-        0.16 + smoke * 0.32,
+        0.46 - black * 0.41,
+        0.13 + smoke * 0.3,
         1 + Math.round(this.burning),
         0.7 + smoke * 0.5 + this.burning * 0.7,
       );

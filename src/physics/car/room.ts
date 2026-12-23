@@ -2,8 +2,8 @@
 import { PerspectiveCamera, Scene, Vector3 } from 'three';
 import type { MakeRoom } from '../app';
 import { Sounds } from '../engine/audio';
-import { clamp, ease, mix, smooth } from '../engine/noise';
-import { World } from '../engine/world';
+import { clamp, ease, smooth } from '../engine/noise';
+import { RAPIER, World } from '../engine/world';
 import { Car, type Wreck } from './car';
 import { HARD_REVS, type Controls } from './drive';
 import { Effects } from './effects';
@@ -53,7 +53,6 @@ const make: MakeRoom = async (stage, hud) => {
   const parked: Car[] = [];
   const held = new Map<Key, Set<string>>();
   const down = (k: Key) => (held.get(k)?.size ?? 0) > 0;
-  const stopGlass: (() => void)[] = [];
 
   // ---- the car --------------------------------------------------------------------------------------
 
@@ -243,6 +242,8 @@ const make: MakeRoom = async (stage, hud) => {
   let air = 0;
   let fov = 52;
   let portrait = false;
+  let clear = 99;
+  const sight = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 });
   const target = new Vector3();
   const view = stage.renderer.domElement;
   let drag: { id: number; x: number; y: number } | null = null;
@@ -302,7 +303,21 @@ const make: MakeRoom = async (stage, hud) => {
       camera.position.copy(want);
       snap = false;
     } else camera.position.lerp(want, 1 - Math.exp(-dt * (flying ? 5 : 9)));
-    // Never under the ground, or inside a wall between it and the car.
+    // Not behind a wall: from the car outwards, stop at anything solid.
+    spot.set(at.x, at.y + 1.1, at.z);
+    back.copy(camera.position).sub(spot);
+    const away = back.length();
+    sight.origin = spot;
+    sight.dir = back.divideScalar(away);
+    const wall = world.rapier.castRay(
+      sight,
+      away + 0.4,
+      true,
+      RAPIER.QueryFilterFlags.ONLY_FIXED | RAPIER.QueryFilterFlags.EXCLUDE_SENSORS,
+    );
+    const room = wall ? Math.max(1.6, wall.timeOfImpact - 0.4) : away;
+    clear = room < clear ? room : ease(clear, room, 0.35, dt);
+    if (clear < away) camera.position.copy(spot).addScaledVector(back, clear);
     const floor = Math.min(car.ground, at.y) + 0.45;
     if (camera.position.y < floor) camera.position.y = floor;
     shake = ease(Math.max(shake, calm ? 0 : car.jolt), 0, 0.09, dt);
@@ -324,10 +339,15 @@ const make: MakeRoom = async (stage, hud) => {
   // ---- every frame ----------------------------------------------------------------------------------
 
   let shownSpeed = -1;
+  let moving = 0;
   function dials() {
     const d = car.drive!;
     const v = Math.round(car.speed * 3.6);
     if (v !== shownSpeed) speedText.textContent = String((shownSpeed = v));
+    // On a phone the choices get out of the way while you drive.
+    if (v > 14) moving = 1;
+    else moving = Math.max(0, moving - 0.02);
+    hud.toggleAttribute('data-moving', moving > 0 && !car.wreck);
     rpmBar.style.transform = `scaleX(${clamp(d.rpm / (d.setup.redline * 1.04)).toFixed(3)})`;
     rpmBar.parentElement!.toggleAttribute('data-red', d.rpm > d.setup.redline * 0.93);
     if (!dirty) return;
@@ -413,7 +433,6 @@ const make: MakeRoom = async (stage, hud) => {
       turn++;
       off.abort();
       letGo();
-      for (const s of stopGlass) s();
       car.dispose();
       for (const c of parked) c.dispose();
       yard.dispose();
@@ -431,7 +450,6 @@ const make: MakeRoom = async (stage, hud) => {
     effects,
     fresh,
     hold: (k: Key, on: boolean) => press1(k, 'test', on),
-    mix,
   };
   return room;
 };

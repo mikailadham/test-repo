@@ -28,9 +28,15 @@ def clash(m):
     return float((m.bonnet.at(V[:, [0, 2]])[0][:, 1] - V[:, 1]).min())
 
 
+# Paint that suits each car, for the page to start from.
+COLOURS = {'coupe': ('#b3240a', None), 'saloon': ('#7f9f9b', None), 'hatch': ('#ecebe6', '#0f4f8a'), 'pickup': ('#33432f', None)}
+
+
 def finish_info(m, d, name, mass, comy, eng, eng_size, lamps, tails, exhausts, extra=None):
     sp = m.spec
-    V = np.concatenate([p.V for n, ms in m.car.parts.items() if n != 'wheel' and not n.startswith('mirror') for ps in ms.values() for p in ps])
+    V = np.concatenate(
+        [p.V for n, ms in m.car.parts.items() if n != 'wheel' and not n.startswith('mirror') for ps in ms.values() for p in ps]
+    )
     lo, hi = V.min(0), V.max(0)
     r3 = lambda v: [round(float(x), 3) for x in v]
     top = m.top[::-1]
@@ -61,9 +67,15 @@ def finish_info(m, d, name, mass, comy, eng, eng_size, lamps, tails, exhausts, e
         'engineSize': r3(eng_size),
         'headlights': [r3(lamps), r3(A(lamps) * [-1, 1, 1])],
         'taillights': [r3(tails), r3(A(tails) * [-1, 1, 1])],
-        'cabin': {'min': r3([-d['half'], d['floor_y'], d['cabin'][1]]), 'max': r3([d['half'], float(m.G.P[:, -1, 1].max()), d['cabin'][0]])},
+        'cabin': {
+            'min': r3([-d['half'], d['floor_y'], d['cabin'][1]]),
+            'max': r3([d['half'], float(m.G.P[:, -1, 1].max()), d['cabin'][0]]),
+        },
         'driver': r3(d['driver']),
+        'paint': COLOURS[m.key][0],
     }
+    if COLOURS[m.key][1]:
+        info['paint2'] = COLOURS[m.key][1]
     for nm, c in zip(('door_f', 'door_r'), d['cuts'][:-1]):
         c = A(c)
         z0 = float(c[:, 0].max()) - 0.02
@@ -88,7 +100,7 @@ def boot_cap(m, half, z_from, lid):
 def coupe():
     m = Maker('coupe')
     car = m.car
-    P, S = m.poly, m.S
+    P = m.poly
     main = P([(0, 0.205), (0, 0.415), (0.36, 0.41), (0.45, 0.33), (0.41, 0.205)], 0.02)
     side = P([(0.55, 0.215), (0.535, 0.30), (0.62, 0.435), (0.87, 0.415), (0.84, 0.215)], 0.022)
     slit = P([(0, 0.575), (0, 0.606), (0.39, 0.603), (0.415, 0.578)], 0.006)
@@ -98,7 +110,10 @@ def coupe():
     lid = P([(0, None), (0.60, None), (0.60, 0.848), (0.375, 0.840), (0.345, 0.668), (0, 0.668)], 0.0, rear=True)
     d = {
         'arch': (0.375, 0.385),
-        'cuts': [[(0.50, 0.862), (0.535, 0.66), (0.51, 0.42), (0.46, 0.25)], [(-0.72, 0.905), (-0.765, 0.70), (-0.72, 0.48), (-0.60, 0.31), (-0.52, 0.25)]],
+        'cuts': [
+            [(0.50, 0.862), (0.535, 0.66), (0.51, 0.42), (0.46, 0.25)],
+            [(-0.72, 0.905), (-0.765, 0.70), (-0.72, 0.48), (-0.60, 0.31), (-0.52, 0.25)],
+        ],
         'sill': 0.275,
         'bumper_f': P([(0, 0), (0, None), (0.435, None), (0.445, 0.60), (0.70, 0.565), (1.02, 0.60), (1.26, 0.615), (1.26, 0)]),
         'bumper_r': P([(0, 0), (0, 0.668), (0.345, 0.668), (0.375, 0.71), (0.95, 0.705), (1.36, 0.66), (1.36, 0)], rear=True),
@@ -120,7 +135,17 @@ def coupe():
         'boot_latch': [0, 0.70, -2.19],
         'driver': [-0.36, 0.42, -0.42],
         'exhaust': {
-            'pipes': [[(s * 0.20, 0.24, 0.95), (s * 0.20, 0.16, 0.55), (s * 0.14, 0.15, -0.3), (s * 0.14, 0.17, -1.0), (s * 0.30, 0.24, -1.45), (s * 0.42, 0.28, -1.75)] for s in (1, -1)],
+            'pipes': [
+                [
+                    (s * 0.20, 0.24, 0.95),
+                    (s * 0.20, 0.16, 0.55),
+                    (s * 0.14, 0.15, -0.3),
+                    (s * 0.14, 0.17, -1.0),
+                    (s * 0.30, 0.24, -1.45),
+                    (s * 0.42, 0.28, -1.75),
+                ]
+                for s in (1, -1)
+            ],
             'boxes': [((0.0, 0.27, -1.86), (1.10, 0.15, 0.26))],
             'tips': [(s * q, 0.30, -2.20) for s in (1, -1) for q in (0.40, 0.51)],
             'tip': 0.044,
@@ -131,7 +156,14 @@ def coupe():
     wind, rear = screens(m)
     door_w = m.gpoly([(0.415, 0.897), (-0.20, 1.158), (-0.36, 1.172), (-0.68, 1.172), (-0.735, 0.925)], 0.018)
     quarter = m.gpoly([(-0.785, 0.932), (-0.735, 1.170), (-0.92, 1.150), (-1.12, 1.055), (-1.27, 0.955)], 0.018)
-    m.glasshouse(wind, rear, [('glass_f{}', 'body', door_w), ('glass_r{}', 'body', quarter)], dark=[('body', m.gpoly([(-0.715, 0.915), (-0.665, 1.176), (-0.755, 1.176), (-0.81, 0.925)]))])
+    m.glasshouse(
+        wind,
+        rear,
+        [('glass_f{}', 'body', door_w), ('glass_r{}', 'body', quarter)],
+        # The door has no window frame, only the strip of metal under the glass.
+        frames=[('door_f{}', m.gpoly([(0.50, 0.8665), (0.435, 0.896), (-0.735, 0.926), (-0.72, 0.9015)]).difference(door_w))],
+        dark=[('body', m.gpoly([(-0.715, 0.915), (-0.665, 1.176), (-0.755, 1.176), (-0.81, 0.925)]))],
+    )
 
     # Nose.
     for g, both in ((m.nose(main), False), (side, True), (m.nose(slit), False)):
@@ -147,7 +179,17 @@ def coupe():
     m.tail_unit(tl, 'coupe')
     m.opening('bumper_r', m.LR, m.tail(diff), 0.05, floor='black')
     for x in (-0.24, -0.08, 0.08, 0.24):
-        car.add('bumper_r', 'black', block((0.012, 0.13, 0.20), 0.005, (x, 0.275, -2.10), 1, taper=lambda V: V * [1, 1, 1] + np.c_[V[:, 0] * 0, 0.18 * (V[:, 2] + 0.1) * (V[:, 1] < 0), V[:, 0] * 0]))
+        car.add(
+            'bumper_r',
+            'black',
+            block(
+                (0.012, 0.13, 0.20),
+                0.005,
+                (x, 0.275, -2.10),
+                1,
+                taper=lambda V: V * [1, 1, 1] + np.c_[V[:, 0] * 0, 0.18 * (V[:, 2] + 0.1) * (V[:, 1] < 0), V[:, 0] * 0],
+            ),
+        )
     m.plate('bumper_r', m.LR, m.LR.sy([(0, 0.535)])[0], 0.42, 0.11)
     m.plate('bumper_f', m.LF, m.LF.sy([(0, 0.475)])[0], 0.40, 0.095)
     # Sides.
@@ -158,15 +200,31 @@ def coupe():
     wheel(car, m.R, m.ww, 'coupe')
     m.under(d)
     # Inside.
-    dash(car, {'half': 0.64, 'dash_y': 0.862, 'dash_z': 0.18, 'floor': 0.165, 'driver': -0.36, 'depth': 0.44})
+    dash(car, {'foot': m.foot, 'half': 0.64, 'dash_y': 0.862, 'dash_z': 0.18, 'floor': 0.165, 'driver': -0.36, 'depth': 0.44})
     for x in (0.36, -0.36):
         car.add('interior', 'seat', seat((x, 0.40, -0.40), 0.50, True, 25, 0.58))
         belt(car, x * 1.72, 0.42, 1.04, -0.74)
-    car.add('interior', 'seat', block((1.16, 0.12, 0.36), 0.04, (0, 0.44, -0.98), 1, cuts=(6, 1, 2)), block((1.10, 0.36, 0.10), 0.04, (0, 0, 0), 1, cuts=(6, 3, 1)).turn(rot((1, 0, 0), -30)).move((0, 0.64, -1.20)))
+    car.add(
+        'interior',
+        'seat',
+        block((1.16, 0.12, 0.36), 0.04, (0, 0.44, -0.98), 1, cuts=(6, 1, 2)),
+        block((1.10, 0.36, 0.10), 0.04, (0, 0, 0), 1, cuts=(6, 3, 1)).turn(rot((1, 0, 0), -30)).move((0, 0.64, -1.20)),
+    )
     car.add('interior', 'dash', block((1.16, 0.02, 0.36), 0.008, (0, 0.86, -1.42), 1, cuts=(6, 1, 2)))
     c = (0, 0.46, 1.20)
     engine(car, c, 'coupe', {'half': 0.62, 'front': 1.90, 'back': 0.72, 'top': 0.80, 'front_top': m.under_bonnet(1.90)})
-    finish_info(m, d, 'Street coupe', 1420, 0.46, (0, 0.50, 1.22), (0.62, 0.46, 0.66), (0.70, 0.62, 2.04), (0.72, 0.79, -2.12), [(0.45, 0.30, -2.21), (-0.45, 0.30, -2.21)])
+    finish_info(
+        m,
+        d,
+        'Street coupe',
+        1420,
+        0.46,
+        (0, 0.50, 1.22),
+        (0.62, 0.46, 0.66),
+        (0.70, 0.62, 2.04),
+        (0.72, 0.79, -2.12),
+        [(0.45, 0.30, -2.21), (-0.45, 0.30, -2.21)],
+    )
     return m
 
 
@@ -182,7 +240,11 @@ def saloon():
     lid = P([(0, None), (0.775, None), (0.775, 0.838), (0.405, 0.832), (0.395, 0.600), (0, 0.600)], 0.0, rear=True)
     d = {
         'arch': (0.348, 0.348),
-        'cuts': [[(0.83, 0.88), (0.845, 0.66), (0.83, 0.40), (0.80, 0.24)], [(-0.235, 0.91), (-0.23, 0.60), (-0.235, 0.24)], [(-1.20, 0.925), (-1.10, 0.76), (-0.965, 0.56), (-0.915, 0.36), (-0.90, 0.24)]],
+        'cuts': [
+            [(0.83, 0.88), (0.845, 0.66), (0.83, 0.40), (0.80, 0.24)],
+            [(-0.235, 0.91), (-0.23, 0.60), (-0.235, 0.24)],
+            [(-1.20, 0.925), (-1.10, 0.76), (-0.965, 0.56), (-0.915, 0.36), (-0.90, 0.24)],
+        ],
         'sill': 0.268,
         'bumper_f': P([(0, 0), (0, 0.552), (0.96, 0.552), (1.22, 0.552), (1.22, 0)]),
         'bumper_r': P([(0, 0), (0, 0.588), (0.90, 0.588), (1.45, 0.580), (1.45, 0)], rear=True),
@@ -203,7 +265,17 @@ def saloon():
         'driver': [-0.37, 0.48, 0.02],
         'wipers': ((0.46, -0.06, 0.05), (-0.10, -0.60, 0.05)),
         'exhaust': {
-            'pipes': [[(0.08, 0.30, 1.30), (0.10, 0.17, 0.95), (0.05, 0.155, 0.2), (0.05, 0.16, -0.9), (0.30, 0.22, -1.35), (0.46, 0.27, -1.75), (0.50, 0.265, -2.20)]],
+            'pipes': [
+                [
+                    (0.08, 0.30, 1.30),
+                    (0.10, 0.17, 0.95),
+                    (0.05, 0.155, 0.2),
+                    (0.05, 0.16, -0.9),
+                    (0.30, 0.22, -1.35),
+                    (0.46, 0.27, -1.75),
+                    (0.50, 0.265, -2.20),
+                ]
+            ],
             'boxes': [((0.05, 0.165, 0.0), (0.24, 0.10, 0.42)), ((0.48, 0.28, -1.90), (0.26, 0.15, 0.42))],
             'tips': [(0.50, 0.262, -2.355)],
             'tip': 0.026,
@@ -212,14 +284,22 @@ def saloon():
     }
     m.base(d)
     boot_cap(m, 0.755, -2.12, lid)
-    # The strip above the grille and lamps belongs to the nose.
     wind, rear = screens(m, side=0.045, rear_side=0.05)
-    f_win = m.gpoly([(0.775, 0.925), (0.33, 1.305), (0.20, 1.322), (-0.165, 1.330), (-0.175, 0.940)], 0.012)
+    f_win = m.gpoly([(0.775, 0.925), (0.175, 1.300), (0.08, 1.322), (-0.165, 1.330), (-0.175, 0.940)], 0.012)
     r_win = m.gpoly([(-0.275, 0.942), (-0.265, 1.330), (-0.80, 1.322), (-0.90, 1.300), (-1.075, 1.02), (-1.075, 0.955)], 0.012)
-    f_door = m.gpoly([(0.90, 0.898), (0.375, 1.340), (0.20, 1.357), (-0.225, 1.362), (-0.235, 0.910)], 0.004)
+    f_door = m.gpoly([(0.880, 0.898), (0.225, 1.310), (0.10, 1.352), (-0.225, 1.362), (-0.235, 0.910)], 0.004)
     r_door = m.gpoly([(-0.235, 0.910), (-0.225, 1.362), (-0.80, 1.354), (-0.945, 1.325), (-1.19, 0.985), (-1.20, 0.925)], 0.004)
-    dark = [('door_f{}', m.gpoly([(-0.170, 0.925), (-0.160, 1.332), (-0.224, 1.332), (-0.233, 0.925)])), ('door_r{}', m.gpoly([(-0.237, 0.925), (-0.227, 1.332), (-0.270, 1.332), (-0.280, 0.925)]))]
-    m.glasshouse(wind, rear, [('glass_f{}', 'door_f{}', f_win), ('glass_r{}', 'door_r{}', r_win)], frames=[('door_f{}', f_door.difference(f_win)), ('door_r{}', r_door.difference(r_win))], dark=dark)
+    dark = [
+        ('door_f{}', m.gpoly([(-0.170, 0.925), (-0.160, 1.332), (-0.224, 1.332), (-0.233, 0.925)])),
+        ('door_r{}', m.gpoly([(-0.237, 0.925), (-0.227, 1.332), (-0.270, 1.332), (-0.280, 0.925)])),
+    ]
+    m.glasshouse(
+        wind,
+        rear,
+        [('glass_f{}', 'door_f{}', f_win), ('glass_r{}', 'door_r{}', r_win)],
+        frames=[('door_f{}', f_door.difference(f_win)), ('door_r{}', r_door.difference(r_win))],
+        dark=dark,
+    )
     # A divider in the rear door window.
     q = m.gside([(-0.895, 0.95), (-0.885, 1.30)])
     car.both('door_r{}', 'black', line_on(m.G, even(q, 6), 0.022, 0.004))
@@ -243,7 +323,9 @@ def saloon():
     m.opening('bumper_f', m.L, fog, 0.045, both=True, floor='black')
     q, n = m.L.at(m.L.sy([(0.582, 0.303)]))
     m.bowl(q[0] - n[0] * 0.014, 0.036, 0.03, n[0], 'lens', node='bumper_f')
-    strip = lambda S, a, b, y, node: car.add(node, 'black', line_on(S, S.sy(np.stack([np.linspace(a, b, 40), np.full(40, y)], 1)), 0.055, 0.012, step=0.08))
+    strip = lambda S, a, b, y, node: car.add(
+        node, 'black', line_on(S, S.sy(np.stack([np.linspace(a, b, 40), np.full(40, y)], 1)), 0.055, 0.012, step=0.08)
+    )
     strip(m.LF, -1.16, 1.16, 0.445, 'bumper_f')
     strip(m.LR, -1.38, 1.38, 0.470, 'bumper_r')
     for z0, z1, node in ((0.805, -0.215, 'door_f{}'), (-0.255, -0.90, 'door_r{}')):
@@ -252,9 +334,16 @@ def saloon():
         car.both(node, 'chrome', line_on(m.L, sv + [0, 0.0], 0.008, 0.012, step=0.08))
     # Tail.
     red = tl
-    u = [(0.405, 0.575), (0.590, 0.735), (0.750, 0.905)]
     cutx = lambda a, b, y0, y1: P([(a, y0), (a, y1), (b, y1), (b, y0)], rear=True)
-    m.tail_unit(red, 'saloon', [('lamp_red', cutx(0.40, 0.93, 0.735, 0.85)), ('lamp_clear', cutx(0.40, 0.575, 0.60, 0.731)), ('lamp_amber', cutx(0.579, 0.93, 0.60, 0.731))])
+    m.tail_unit(
+        red,
+        'saloon',
+        [
+            ('lamp_red', cutx(0.40, 0.93, 0.735, 0.85)),
+            ('lamp_clear', cutx(0.40, 0.575, 0.60, 0.731)),
+            ('lamp_amber', cutx(0.579, 0.93, 0.60, 0.731)),
+        ],
+    )
     inner = cutx(0.42, 0.575, 0.642, 0.731)
     car.both('light_r{}', 'lamp_inner', panel(m.L, inner.intersection(tl), lift=-0.010, gap=0.004, fold=0, bevel=0))
     m.plate('boot', m.LR, m.LR.sy([(0, 0.715)])[0], 0.44, 0.115)
@@ -266,11 +355,16 @@ def saloon():
     car.add('body', 'black', tube([(-0.5, 0.94, -1.62), (-0.5, 1.02, -1.70)], [0.006, 0.002], 5))
     wheel(car, m.R, m.ww, 'saloon', 36)
     m.under(d)
-    dash(car, {'half': 0.66, 'dash_y': 0.905, 'dash_z': 0.62, 'floor': 0.185, 'driver': -0.37, 'depth': 0.40, 'tilt': 28})
+    dash(car, {'foot': m.foot, 'half': 0.66, 'dash_y': 0.905, 'dash_z': 0.62, 'floor': 0.185, 'driver': -0.37, 'depth': 0.40, 'tilt': 28})
     for x in (0.37, -0.37):
         car.add('interior', 'seat', seat((x, 0.46, 0.02), 0.50, False, 18, 0.58))
         belt(car, x * 1.68, 0.45, 1.12, -0.24)
-    car.add('interior', 'seat', block((1.26, 0.15, 0.50), 0.05, (0, 0.44, -0.80), 1, cuts=(6, 1, 2)), block((1.26, 0.58, 0.12), 0.05, (0, 0, 0), 1, cuts=(6, 3, 1)).turn(rot((1, 0, 0), -20)).move((0, 0.74, -1.12)))
+    car.add(
+        'interior',
+        'seat',
+        block((1.26, 0.15, 0.50), 0.05, (0, 0.44, -0.80), 1, cuts=(6, 1, 2)),
+        block((1.26, 0.58, 0.12), 0.05, (0, 0, 0), 1, cuts=(6, 3, 1)).turn(rot((1, 0, 0), -20)).move((0, 0.74, -1.12)),
+    )
     for x in (0.36, -0.36):
         car.add('interior', 'seat', block((0.24, 0.13, 0.08), 0.03, (x, 1.07, -1.22), 1))
     car.add('interior', 'dash', block((1.24, 0.02, 0.34), 0.008, (0, 0.925, -1.33), 1, cuts=(6, 1, 1)))
@@ -292,7 +386,10 @@ def hatch():
     lid = P([(0, None), (0.525, None), (0.525, 0.60), (0.50, 0.555), (0, 0.555)], 0.0, rear=True)
     d = {
         'arch': (0.368, 0.368),
-        'cuts': [[(0.735, 0.885), (0.76, 0.68), (0.74, 0.42), (0.70, 0.24)], [(-0.55, 0.94), (-0.58, 0.74), (-0.56, 0.50), (-0.50, 0.34), (-0.46, 0.24)]],
+        'cuts': [
+            [(0.735, 0.885), (0.76, 0.68), (0.74, 0.42), (0.70, 0.24)],
+            [(-0.55, 0.94), (-0.58, 0.74), (-0.56, 0.50), (-0.50, 0.34), (-0.46, 0.24)],
+        ],
         'sill': 0.262,
         'bumper_f': P([(0, 0), (0, None), (0.43, None), (0.44, 0.59), (0.70, 0.575), (0.95, 0.600), (1.12, 0.600), (1.12, 0)]),
         'bumper_r': P([(0, 0), (0, 0.545), (0.55, 0.545), (0.56, 0.628), (0.83, 0.628), (1.08, 0.600), (1.08, 0)], rear=True),
@@ -312,7 +409,9 @@ def hatch():
         'boot_latch': [0, 0.58, -1.89],
         'driver': [-0.36, 0.44, -0.02],
         'exhaust': {
-            'pipes': [[(0.05, 0.30, 1.20), (0.06, 0.165, 0.85), (0.04, 0.15, 0.2), (0.04, 0.16, -0.9), (0.25, 0.22, -1.25), (0.42, 0.28, -1.55)]],
+            'pipes': [
+                [(0.05, 0.30, 1.20), (0.06, 0.165, 0.85), (0.04, 0.15, 0.2), (0.04, 0.16, -0.9), (0.25, 0.22, -1.25), (0.42, 0.28, -1.55)]
+            ],
             'boxes': [((0.04, 0.16, 0.05), (0.20, 0.09, 0.36)), ((0.42, 0.28, -1.64), (0.34, 0.17, 0.28))],
             'tips': [(0.44, 0.275, -1.945)],
             'tip': 0.052,
@@ -333,10 +432,16 @@ def hatch():
     m.base(d)
     wind, _ = screens(m, back=False)
     back = rounded(box(m.gC + 0.115, 0.055, e + 0.2, top_v - 0.045), 0.05).intersection(box(0, 0, e, 9))
-    door_w = m.gpoly([(0.635, 0.925), (0.205, 1.318), (0.06, 1.336), (-0.475, 1.336), (-0.515, 0.955)], 0.022)
+    door_w = m.gpoly([(0.680, 0.925), (0.160, 1.300), (0.06, 1.334), (-0.475, 1.336), (-0.515, 0.955)], 0.022)
     quarter = m.gpoly([(-0.60, 0.962), (-0.565, 1.336), (-1.12, 1.326), (-1.30, 1.18), (-1.335, 0.985)], 0.035)
-    frame_ = m.gpoly([(0.80, 0.895), (0.265, 1.355), (0.06, 1.370), (-0.520, 1.370), (-0.55, 0.935)], 0.006)
-    m.glasshouse(wind, Polygon(), [('glass_f{}', 'door_f{}', door_w), ('glass_r{}', 'body', quarter)], frames=[('door_f{}', frame_.difference(door_w))], dark=[('body', m.gpoly([(-0.553, 0.945), (-0.523, 1.338), (-0.562, 1.338), (-0.597, 0.945)]))])
+    frame_ = m.gpoly([(0.810, 0.895), (0.225, 1.322), (0.09, 1.366), (-0.520, 1.370), (-0.55, 0.935)], 0.006)
+    m.glasshouse(
+        wind,
+        Polygon(),
+        [('glass_f{}', 'door_f{}', door_w), ('glass_r{}', 'body', quarter)],
+        frames=[('door_f{}', frame_.difference(door_w))],
+        dark=[('body', m.gpoly([(-0.553, 0.945), (-0.523, 1.338), (-0.562, 1.338), (-0.597, 0.945)]))],
+    )
     shape = m.nose(affinity.translate(gate.difference(back), -e))
     lidp = m.tail(lid)
     a = panel(m.GR, shape, open_=lambda q: (q[:, 1] < 0.004) & (np.abs(q[:, 0]) < 0.6))
@@ -348,7 +453,12 @@ def hatch():
     car.add('glass_r', 'glass', panel(m.GR, g, gap=0, bevel=0, fold=0, lift=-0.005, edge=0.075, rows=False))
     m.seal('boot', m.GR, g, 0.030, 0.004, both=False)
     p, n = m.GR.at([(0.0, 0.05), (0.18, 0.085), (0.36, 0.11)])
-    car.add('boot', 'black', tube(p + n * 0.012, 0.006, 5), lathe([(0, 0.016), (0.02, 0.013), (0.022, 0)], 10, 'z').turn(np.diag([1.0, 1, -1])).move(p[0]))
+    car.add(
+        'boot',
+        'black',
+        tube(p + n * 0.012, 0.006, 5),
+        lathe([(0, 0.016), (0.02, 0.013), (0.022, 0)], 10, 'z').turn(np.diag([1.0, 1, -1])).move(p[0]),
+    )
 
     # Roof spoiler.
     m.wing()
@@ -359,7 +469,7 @@ def hatch():
         for z in (1.315, 1.35, 1.385, 1.42):
             hit = LineString([(-1, z), (1, z)]).intersection(v)
             if hit.length > 0.03:
-                car.add('bonnet', 'black', line_on(m.bonnet, A(hit.coords), 0.024, 0.003, lift=-0.006).turn(np.eye(3)))
+                car.add('bonnet', 'black', line_on(m.bonnet, A(hit.coords), 0.024, 0.003, lift=-0.006))
     # Nose.
     for g, both in ((m.nose(main), False), (side, True), (m.nose(slit), False)):
         m.opening('bumper_f', m.L if both else m.LF, g, 0.08 if g.area > 0.03 else 0.04, both=both)
@@ -386,27 +496,76 @@ def hatch():
     car.both('body', 'black', m.skirt(s0, s1, 0.160, 0.026))
     # Four spot lights on a bar.
     zz = 2.03
-    bar = bspline([(-0.60, 0.545, zz - 0.13), (-0.45, 0.55, zz - 0.02), (0, 0.55, zz + 0.01), (0.45, 0.55, zz - 0.02), (0.60, 0.545, zz - 0.13)], 18)
+    bar = bspline(
+        [(-0.60, 0.545, zz - 0.13), (-0.45, 0.55, zz - 0.02), (0, 0.55, zz + 0.01), (0.45, 0.55, zz - 0.02), (0.60, 0.545, zz - 0.13)], 18
+    )
     car.add('spots', 'black', tube(bar, 0.012, 8))
     for x in (0.135, 0.385, -0.135, -0.385):
         at = A([x, 0.665, zz + 0.045 - 0.10 * x * x])
-        car.add('spots', 'black', lathe([(-0.085, 0.0), (-0.083, 0.030), (-0.060, 0.070), (-0.030, 0.092), (0.010, 0.098), (0.016, 0.096), (0.016, 0.089), (0.006, 0.088)], 18, 'z').move(at), tube([at - [0, 0.09, 0.03], at - [0, 0.12, 0.04]], 0.010, 6))
-        car.add('spots', 'lamp_inner', lathe([(-0.045 * (1 - (k / 4) ** 2), 0.088 * k / 4) for k in range(5)], 18, 'z', inner=True).move(at))
+        car.add(
+            'spots',
+            'black',
+            lathe(
+                [
+                    (-0.085, 0.0),
+                    (-0.083, 0.030),
+                    (-0.060, 0.070),
+                    (-0.030, 0.092),
+                    (0.010, 0.098),
+                    (0.016, 0.096),
+                    (0.016, 0.089),
+                    (0.006, 0.088),
+                ],
+                18,
+                'z',
+            ).move(at),
+            tube([at - [0, 0.09, 0.03], at - [0, 0.12, 0.04]], 0.010, 6),
+        )
+        car.add(
+            'spots', 'lamp_inner', lathe([(-0.045 * (1 - (k / 4) ** 2), 0.088 * k / 4) for k in range(5)], 18, 'z', inner=True).move(at)
+        )
         car.add('spots', 'lamp_clear', lathe([(0.012, 0.0), (0.011, 0.045), (0.006, 0.088)], 18, 'z').move(at))
         car.add('spots', 'lamp_inner', egg((0.03, 0.03, 0.04), at - [0, 0, 0.022], (4, 4)))
     # Tow eyes.
-    car.add('bumper_f', 'caliper', tube(A([(0.30 + 0.026 * math.cos(q), 0.20 + 0.026 * math.sin(q), 2.0) for q in np.linspace(0, 6.283, 12, endpoint=False)]), 0.007, 5, closed=True, up=(0, 0, 1)))
+    car.add(
+        'bumper_f',
+        'caliper',
+        tube(
+            A([(0.30 + 0.026 * math.cos(q), 0.20 + 0.026 * math.sin(q), 2.0) for q in np.linspace(0, 6.283, 12, endpoint=False)]),
+            0.007,
+            5,
+            closed=True,
+            up=(0, 0, 1),
+        ),
+    )
     wheel(car, m.R, m.ww, 'hatch')
     m.under(d)
-    dash(car, {'half': 0.66, 'dash_y': 0.925, 'dash_z': 0.58, 'floor': 0.175, 'driver': -0.36, 'depth': 0.42, 'tilt': 22})
+    dash(car, {'foot': m.foot, 'half': 0.66, 'dash_y': 0.925, 'dash_z': 0.58, 'floor': 0.175, 'driver': -0.36, 'depth': 0.42, 'tilt': 22})
     for x in (0.36, -0.36):
         car.add('interior', 'seat', seat((x, 0.42, -0.02), 0.50, True, 16, 0.66))
         belt(car, x * 1.70, 0.44, 1.14, -0.55)
     # A roll cage instead of rear seats.
-    hoop = lambda z, w, h: bspline([(-w, 0.22, z), (-w, 0.8, z), (-w * 0.93, h, z), (-w * 0.6, h + 0.06, z), (w * 0.6, h + 0.06, z), (w * 0.93, h, z), (w, 0.8, z), (w, 0.22, z)], 22)
+    hoop = lambda z, w, h: bspline(
+        [
+            (-w, 0.22, z),
+            (-w, 0.8, z),
+            (-w * 0.93, h, z),
+            (-w * 0.6, h + 0.06, z),
+            (w * 0.6, h + 0.06, z),
+            (w * 0.93, h, z),
+            (w, 0.8, z),
+            (w, 0.22, z),
+        ],
+        22,
+    )
     car.add('interior', 'metal', tube(hoop(-0.42, 0.62, 1.24), 0.020, 7))
     for s in (1, -1):
-        car.add('interior', 'metal', tube([(s * 0.52, 1.28, -0.42), (s * 0.52, 0.50, -1.25)], 0.018, 7), tube([(s * 0.52, 1.29, -0.42), (s * 0.50, 1.31, 0.10), (s * 0.60, 0.94, 0.66)], 0.018, 7))
+        car.add(
+            'interior',
+            'metal',
+            tube([(s * 0.52, 1.28, -0.42), (s * 0.52, 0.50, -1.25)], 0.018, 7),
+            tube([(s * 0.52, 1.29, -0.42), (s * 0.50, 1.31, 0.10), (s * 0.60, 0.94, 0.66)], 0.018, 7),
+        )
     car.add('interior', 'metal', tube([(0.56, 1.22, -0.43), (-0.60, 0.42, -0.43)], 0.018, 7))
     car.add('interior', 'dash', block((1.20, 0.03, 0.70), 0.01, (0, 0.46, -1.35), 1, cuts=(6, 1, 3)))
     c = (0.02, 0.50, 1.34)
@@ -453,7 +612,18 @@ def pickup():
         'boot_latch': [0, 1.17, -2.62],
         'driver': [-0.38, 0.86, 0.02],
         'exhaust': {
-            'pipes': [[(0.12, 0.60, 1.40), (0.20, 0.43, 0.95), (0.20, 0.41, 0.0), (0.22, 0.42, -0.95), (0.42, 0.56, -1.30), (0.46, 0.60, -1.60), (0.52, 0.50, -2.1), (0.56, 0.47, -2.45)]],
+            'pipes': [
+                [
+                    (0.12, 0.60, 1.40),
+                    (0.20, 0.43, 0.95),
+                    (0.20, 0.41, 0.0),
+                    (0.22, 0.42, -0.95),
+                    (0.42, 0.56, -1.30),
+                    (0.46, 0.60, -1.60),
+                    (0.52, 0.50, -2.1),
+                    (0.56, 0.47, -2.45),
+                ]
+            ],
             'boxes': [((0.20, 0.42, -0.25), (0.24, 0.13, 0.52))],
             'tips': [(0.56, 0.468, -2.60)],
             'tip': 0.034,
@@ -462,8 +632,8 @@ def pickup():
     m.base(d)
     m.bed(d, lid)
     wind, rear = screens(m, side=0.045, rear_low=0.10, rear_side=0.10)
-    win = m.gpoly([(0.735, 1.200), (0.435, 1.625), (0.28, 1.652), (-0.42, 1.652), (-0.455, 1.205)], 0.020)
-    fr = m.gpoly([(0.865, 1.165), (0.488, 1.665), (0.28, 1.688), (-0.475, 1.688), (-0.50, 1.180)], 0.006)
+    win = m.gpoly([(0.745, 1.200), (0.275, 1.615), (0.18, 1.650), (-0.42, 1.652), (-0.455, 1.205)], 0.020)
+    fr = m.gpoly([(0.850, 1.165), (0.325, 1.632), (0.22, 1.684), (-0.475, 1.688), (-0.50, 1.180)], 0.006)
     m.glasshouse(wind, rear, [('glass_f{}', 'door_f{}', win)], frames=[('door_f{}', fr.difference(win))])
     # Nose.
     m.opening('body', m.LF, m.nose(grille), 0.07)
@@ -486,29 +656,82 @@ def pickup():
         m.wide_arch(z, 0.455, 0.060, 0.022, 'black')
     # Side steps.
     for s in (1, -1):
-        car.add('under', 'black', tube([(s * 0.80, 0.46, 0.86), (s * 0.90, 0.415, 0.74), (s * 0.90, 0.415, -0.76), (s * 0.80, 0.46, -0.88)], 0.032, 8))
+        car.add(
+            'under',
+            'black',
+            tube([(s * 0.80, 0.46, 0.86), (s * 0.90, 0.415, 0.74), (s * 0.90, 0.415, -0.76), (s * 0.80, 0.46, -0.88)], 0.032, 8),
+        )
         for z in (0.55, -0.55):
             car.add('under', 'black', tube([(s * 0.90, 0.415, z), (s * 0.62, 0.45, z)], 0.016, 6))
     # Bull bar and roll bar.
     zb = 2.50
-    U = bspline([(-0.44, 0.52, 2.30), (-0.44, 0.55, zb - 0.02), (-0.44, 0.75, zb), (-0.43, 1.02, zb - 0.02), (-0.34, 1.09, zb - 0.02), (0.34, 1.09, zb - 0.02), (0.43, 1.02, zb - 0.02), (0.44, 0.75, zb), (0.44, 0.55, zb - 0.02), (0.44, 0.52, 2.30)], 34)
+    U = bspline(
+        [
+            (-0.44, 0.52, 2.30),
+            (-0.44, 0.55, zb - 0.02),
+            (-0.44, 0.75, zb),
+            (-0.43, 1.02, zb - 0.02),
+            (-0.34, 1.09, zb - 0.02),
+            (0.34, 1.09, zb - 0.02),
+            (0.43, 1.02, zb - 0.02),
+            (0.44, 0.75, zb),
+            (0.44, 0.55, zb - 0.02),
+            (0.44, 0.52, 2.30),
+        ],
+        34,
+    )
     car.add('bullbar', 'black', tube(U, 0.030, 9))
-    low = bspline([(-0.80, 0.70, 2.20), (-0.80, 0.70, 2.36), (-0.60, 0.70, zb - 0.01), (-0.3, 0.70, zb), (0.3, 0.70, zb), (0.60, 0.70, zb - 0.01), (0.80, 0.70, 2.36), (0.80, 0.70, 2.20)], 26)
+    low = bspline(
+        [
+            (-0.80, 0.70, 2.20),
+            (-0.80, 0.70, 2.36),
+            (-0.60, 0.70, zb - 0.01),
+            (-0.3, 0.70, zb),
+            (0.3, 0.70, zb),
+            (0.60, 0.70, zb - 0.01),
+            (0.80, 0.70, 2.36),
+            (0.80, 0.70, 2.20),
+        ],
+        26,
+    )
     car.add('bullbar', 'black', tube(low, 0.026, 8), tube([(-0.44, 0.89, zb - 0.005), (0.44, 0.89, zb - 0.005)], 0.022, 8))
     for x in (0.24, -0.24):
         at = A([x, 0.80, zb + 0.03])
-        car.add('bullbar', 'black', lathe([(-0.07, 0.0), (-0.066, 0.035), (-0.03, 0.074), (0.008, 0.080), (0.014, 0.078), (0.014, 0.072)], 16, 'z').move(at))
-        car.add('bullbar', 'lamp_inner', lathe([(-0.035 * (1 - (k / 3) ** 2), 0.072 * k / 3) for k in range(4)], 16, 'z', inner=True).move(at))
+        car.add(
+            'bullbar',
+            'black',
+            lathe([(-0.07, 0.0), (-0.066, 0.035), (-0.03, 0.074), (0.008, 0.080), (0.014, 0.078), (0.014, 0.072)], 16, 'z').move(at),
+        )
+        car.add(
+            'bullbar', 'lamp_inner', lathe([(-0.035 * (1 - (k / 3) ** 2), 0.072 * k / 3) for k in range(4)], 16, 'z', inner=True).move(at)
+        )
         car.add('bullbar', 'lamp_clear', lathe([(0.012, 0.0), (0.006, 0.072)], 16, 'z').move(at))
     zr = -0.86
-    hoop = lambda z, w, h: bspline([(-w, 1.16, z), (-w, 1.45, z), (-w * 0.95, h - 0.04, z), (-w * 0.75, h, z), (w * 0.75, h, z), (w * 0.95, h - 0.04, z), (w, 1.45, z), (w, 1.16, z)], 24)
+    hoop = lambda z, w, h: bspline(
+        [
+            (-w, 1.16, z),
+            (-w, 1.45, z),
+            (-w * 0.95, h - 0.04, z),
+            (-w * 0.75, h, z),
+            (w * 0.75, h, z),
+            (w * 0.95, h - 0.04, z),
+            (w, 1.45, z),
+            (w, 1.16, z),
+        ],
+        24,
+    )
     car.add('rollbar', 'black', tube(hoop(zr, 0.76, 1.72), 0.034, 9), tube(hoop(zr - 0.20, 0.76, 1.70), 0.028, 8))
     for s in (1, -1):
-        car.add('rollbar', 'black', tube([(s * 0.75, 1.52, zr - 0.20), (s * 0.78, 1.19, zr - 0.78)], 0.026, 8), block((0.10, 0.03, 1.0), 0.008, (s * 0.80, 1.195, zr - 0.38), 1, cuts=(1, 1, 5)))
+        car.add(
+            'rollbar',
+            'black',
+            tube([(s * 0.75, 1.52, zr - 0.20), (s * 0.78, 1.19, zr - 0.78)], 0.026, 8),
+            block((0.10, 0.03, 1.0), 0.008, (s * 0.80, 1.195, zr - 0.38), 1, cuts=(1, 1, 5)),
+        )
         car.add('rollbar', 'black', tube([(s * 0.40, 1.717, zr), (s * 0.40, 1.70, zr - 0.20)], 0.018, 6))
     wheel(car, m.R, m.ww, 'pickup', 54)
     m.under(d)
-    dash(car, {'half': 0.68, 'dash_y': 1.180, 'dash_z': 0.62, 'floor': 0.46, 'driver': -0.38, 'depth': 0.40, 'tilt': 30})
+    dash(car, {'foot': m.foot, 'half': 0.68, 'dash_y': 1.180, 'dash_z': 0.62, 'floor': 0.46, 'driver': -0.38, 'depth': 0.40, 'tilt': 30})
     for x in (0.38, -0.38):
         car.add('interior', 'seat', seat((x, 0.80, 0.02), 0.52, False, 12, 0.58))
         belt(car, x * 1.68, 0.70, 1.46, -0.46)

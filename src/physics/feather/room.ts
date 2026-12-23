@@ -61,7 +61,7 @@ const make: MakeRoom = async (stage, hud) => {
   const sounds = new Sounds();
   const camera = new PerspectiveCamera(30, 1, 0.1, 40);
   camera.position.set(0, 1.95, 6.3);
-  camera.lookAt(0, 1.52, 0);
+  camera.lookAt(0, 1.6, 0);
   camera.layers.enable(1);
   sounds.listen(camera);
 
@@ -270,7 +270,7 @@ const make: MakeRoom = async (stage, hud) => {
     width = w;
     height = h;
     const free = freeSpace(hud, w, h);
-    frame(camera, w, h, free, { tall: 3.32, wide: 1.95, away: 6.31 });
+    frame(camera, w, h, free, { tall: 3.5, wide: 1.95, away: 6.31 });
     // The close-up sits at the right, in the middle of the free part.
     const freeW = w - free.left - free.right;
     const freeH = h - free.top - free.bottom;
@@ -299,6 +299,7 @@ const make: MakeRoom = async (stage, hud) => {
   }
 
   let clock = 0;
+  let skip = false;
   let told = 0;
   const away = new Vector3();
   function lookClose(seconds: number) {
@@ -307,7 +308,7 @@ const make: MakeRoom = async (stage, hud) => {
     lensAt.y = ease(lensAt.y, f.y, 0.03, seconds);
     lensAt.z = ease(lensAt.z, f.z, 0.03, seconds);
     if (lensAt.distanceToSquared(f) > 0.04) lensAt.copy(f);
-    away.set(-0.16, 0.2, 0.44);
+    away.set(-0.14, 0.33, 0.37);
     lensCamera.position.copy(lensAt).add(away);
     lensCamera.position.y = Math.max(0.05, lensCamera.position.y);
     lensCamera.lookAt(lensAt);
@@ -316,7 +317,7 @@ const make: MakeRoom = async (stage, hud) => {
   const room: Room & FeatherLab = {
     scene,
     camera,
-    glow: 0.16,
+    glow: 0.12,
     update(seconds) {
       clock += seconds;
       move(seconds);
@@ -333,6 +334,8 @@ const make: MakeRoom = async (stage, hud) => {
         say();
       }
       lookClose(seconds);
+      // On slow machines the close-up takes turns with the rest.
+      if (stage.tier === 0 && (skip = !skip)) return;
       const { renderer } = stage;
       const target = renderer.getRenderTarget();
       renderer.setRenderTarget(lensTarget);

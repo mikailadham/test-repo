@@ -1,1 +1,187 @@
-<p class="tip">Badminton is on its way.</p>
+<p class="tag" data-tag="high" hidden></p>
+<p class="tag" data-tag="low" hidden></p>
+<p class="visually-hidden" data-said role="status"></p>
+
+<div class="panel" data-block>
+  <div class="slide">
+    <p class="ends" aria-hidden="true">
+      <span>Soft</span>
+      <span class="force" data-force>
+        Medium
+      </span>
+      <span>Hard</span>
+    </p>
+    <input
+      type="range"
+      min="0"
+      max="100"
+      value="35"
+      step="1"
+      data-strength
+      aria-label="How hard to hit the shuttlecock, from soft to hard"
+    />
+    <p class="how">Tap the court where you want it to land.</p>
+  </div>
+  <dl>
+    <div>
+      <dt>High point</dt>
+      <dd data-out="high">–</dd>
+    </div>
+    <div>
+      <dt>Over the net</dt>
+      <dd data-out="net">–</dd>
+    </div>
+    <div>
+      <dt>In the air</dt>
+      <dd data-out="time">–</dd>
+    </div>
+    <div>
+      <dt>Speed</dt>
+      <dd data-out="speed">–</dd>
+    </div>
+  </dl>
+</div>
+
+<style is:global>
+  .physics [data-hud='badminton'] .panel {
+    left: 50%;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    translate: -50% 0;
+    width: min(760px, 100vw - 24px);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px 26px;
+    align-items: center;
+    padding: 14px 18px;
+  }
+  .physics [data-hud='badminton'] .ends {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    font-size: 0.875rem;
+    font-weight: 550;
+  }
+  .physics [data-hud='badminton'] .ends span:last-child {
+    text-align: right;
+  }
+  .physics [data-hud='badminton'] .force {
+    font-weight: 400;
+    color: #c9c4bb;
+  }
+  .physics [data-hud='badminton'] input {
+    appearance: none;
+    -webkit-appearance: none;
+    display: block;
+    width: 100%;
+    height: 34px;
+    margin: 0;
+    background: none;
+    cursor: pointer;
+    touch-action: none;
+  }
+  .physics [data-hud='badminton'] input::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #cfe8d8, #e9c46a 55%, #ff5c39);
+  }
+  .physics [data-hud='badminton'] input::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #cfe8d8, #e9c46a 55%, #ff5c39);
+  }
+  .physics [data-hud='badminton'] input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 28px;
+    height: 28px;
+    margin-top: -11px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--fg);
+    box-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
+  }
+  .physics [data-hud='badminton'] input::-moz-range-thumb {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--fg);
+    box-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
+  }
+  .physics [data-hud='badminton'] input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+    border-radius: 8px;
+  }
+  .physics [data-hud='badminton'] .how {
+    font-size: 0.875rem;
+    color: #c9c4bb;
+  }
+  .physics [data-hud='badminton'] dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 2px 20px;
+  }
+  .physics [data-hud='badminton'] dl div {
+    display: grid;
+    grid-template-columns: 6.6em 5.2em;
+    align-items: baseline;
+  }
+  .physics [data-hud='badminton'] dt {
+    font-size: 0.875rem;
+    color: #c9c4bb;
+  }
+  .physics [data-hud='badminton'] dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .physics [data-hud='badminton'] .tag {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin: 0;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: var(--pane);
+    font-size: 0.8125rem;
+    font-weight: 550;
+    white-space: nowrap;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .physics [data-hud='badminton'] .tag[hidden] {
+    display: none;
+  }
+  @media (max-width: 700px) and (min-height: 521px) {
+    .physics [data-hud='badminton'] .panel {
+      grid-template-columns: 1fr;
+      padding: 12px 14px;
+      gap: 8px;
+    }
+    .physics [data-hud='badminton'] dl {
+      grid-template-columns: 1fr 1fr;
+    }
+    .physics [data-hud='badminton'] dl div {
+      grid-template-columns: 1fr auto;
+    }
+  }
+  /* A phone on its side: everything in a column at the right. */
+  @media (max-height: 520px) {
+    .physics [data-hud='badminton'] .panel {
+      left: auto;
+      right: 12px;
+      bottom: 12px;
+      translate: none;
+      width: min(250px, 38vw);
+      grid-template-columns: 1fr;
+    }
+    .physics [data-hud='badminton'] dl {
+      grid-template-columns: 1fr;
+    }
+    .physics [data-hud='badminton'] dl div {
+      grid-template-columns: 1fr auto;
+    }
+  }
+</style>

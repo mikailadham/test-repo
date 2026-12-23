@@ -190,7 +190,7 @@ export class Effects {
   }
 
   /** Dust from a big hit. */
-  dust(at: Vector3, count: number, speed: number, color: [number, number, number] = [0.42, 0.39, 0.34]) {
+  dust(at: Vector3, count: number, speed: number, color: [number, number, number] = [0.33, 0.31, 0.27]) {
     for (let i = 0; i < count; i++) {
       const turn = this.rnd() * Math.PI * 2;
       this.smoke.add({
@@ -204,10 +204,10 @@ export class Effects {
           0.4 + this.rnd() * speed * 0.25,
           Math.sin(turn) * speed * this.rnd(),
         ),
-        size: [0.5, 2 + this.rnd() * 2.4],
-        life: 1 + this.rnd() * 1.6,
+        size: [0.4, 1.4 + this.rnd() * 1.6],
+        life: 0.7 + this.rnd() * 1.1,
         color,
-        alpha: 0.3,
+        alpha: 0.2,
         drag: 1.7,
         lift: 0.1,
       });

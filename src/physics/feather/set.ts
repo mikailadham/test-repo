@@ -48,7 +48,7 @@ import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUnifo
 import { clamp, mix, random, smooth } from '../engine/noise';
 import type { Stage } from '../engine/stage';
 
-export const ROOM = { half: 2.7, back: -1.9, front: 4.6, tall: 3.15 };
+export const ROOM = { half: 2.7, back: -1.9, front: 7.4, tall: 3.15 };
 /** The glass, in metres from the middle. */
 export const GLASS = 0.82;
 const WINDOW = { from: -0.35, to: 1.65, low: 0.85, high: 2.65 };
@@ -180,7 +180,7 @@ export function buildRoom(stage: Stage) {
       roughness: 0.55,
     }),
   );
-  const plaster = (w: number, h: number, color = '#e6dccb') =>
+  const plaster = (w: number, h: number, color = '#93a79c') =>
     keep(
       new MeshStandardMaterial({
         normalMap: stage.texture('plaster-normal', 0.5),
@@ -200,7 +200,7 @@ export function buildRoom(stage: Stage) {
         normalMap: stage.texture('parquet-normal', 0.62),
         roughnessMap: stage.texture('parquet-arm', 0.62),
         color: '#e2cdb6',
-        roughness: 0.78,
+        roughness: 0.95,
         aoMap: keep(corners(half * 2, deep)),
       }),
     ),
@@ -225,13 +225,18 @@ export function buildRoom(stage: Stage) {
 
   // The wall with the window, thick enough to see into.
   const outline = new Shape();
-  outline.moveTo(-front, 0).lineTo(-back, 0).lineTo(-back, tall).lineTo(-front, tall).closePath();
+  outline
+    .moveTo(back - 0.4, -0.2)
+    .lineTo(front, -0.2)
+    .lineTo(front, tall + 0.2)
+    .lineTo(back - 0.4, tall + 0.2)
+    .closePath();
   const hole = new Path();
   hole
-    .moveTo(-WINDOW.to, WINDOW.low)
-    .lineTo(-WINDOW.to, WINDOW.high)
-    .lineTo(-WINDOW.from, WINDOW.high)
-    .lineTo(-WINDOW.from, WINDOW.low)
+    .moveTo(WINDOW.from, WINDOW.low)
+    .lineTo(WINDOW.from, WINDOW.high)
+    .lineTo(WINDOW.to, WINDOW.high)
+    .lineTo(WINDOW.to, WINDOW.low)
     .closePath();
   outline.holes.push(hole);
   const wall = put(new ExtrudeGeometry(outline, { depth: 0.26, bevelEnabled: false }), plaster(1, 1), -half, 0, 0);
@@ -254,13 +259,13 @@ export function buildRoom(stage: Stage) {
   bar(0.032, w, WINDOW.low + h * 0.66, wz);
   put(new BoxGeometry(0.34, 0.035, w + 0.14), white, -half - 0.05, WINDOW.low - 0.012, wz);
   // Outside: bright and out of focus.
-  const outside = keep(new MeshBasicMaterial({ color: new Color(3.4, 3.9, 4.6), side: DoubleSide }));
+  const outside = keep(new MeshBasicMaterial({ color: new Color(1.7, 1.95, 2.3), side: DoubleSide }));
   const sky = put(new PlaneGeometry(16, 9), outside, -half - 1.4, 2.6, wz - 2);
   sky.rotation.y = Math.PI / 2;
   sky.castShadow = false;
   const hedge = put(
     new PlaneGeometry(16, 1.9),
-    keep(new MeshBasicMaterial({ color: new Color(0.62, 0.9, 0.42) })),
+    keep(new MeshBasicMaterial({ color: new Color(0.5, 0.7, 0.34) })),
     -half - 1.35,
     0.35,
     wz - 2,
@@ -448,7 +453,15 @@ export function buildRoom(stage: Stage) {
       side: FrontSide,
     }),
   );
+  // Reflections of the room only: the small lamps would leave hard white dots on it.
+  shine.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <lights_fragment_end>',
+      '#include <lights_fragment_end>\n reflectedLight.directSpecular = vec3(0.0);',
+    );
+  };
   const shineIn = keep(shine.clone());
+  shineIn.onBeforeCompile = shine.onBeforeCompile;
   shineIn.side = BackSide;
   // Seen edge on, thick glass is green and dark.
   const edge = keep(
@@ -616,21 +629,23 @@ export function buildRoom(stage: Stage) {
   const sun = new DirectionalLight('#ffe2b8', 7.5);
   sun.position
     .copy(SUN)
-    .multiplyScalar(-6)
-    .add(new Vector3(-0.3, 1.2, -0.1));
-  sun.target.position.set(-0.3, 1.2, -0.1);
+    .multiplyScalar(-8)
+    .add(new Vector3(0, 1.4, 2.4));
+  sun.target.position.set(0, 1.4, 2.4);
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(low ? 1024 : 2048);
-  sun.shadow.camera.left = sun.shadow.camera.bottom = -3.1;
-  sun.shadow.camera.right = sun.shadow.camera.top = 3.1;
+  sun.shadow.camera.left = -5.8;
+  sun.shadow.camera.right = 5.8;
+  sun.shadow.camera.bottom = -3.6;
+  sun.shadow.camera.top = 3.6;
   sun.shadow.camera.near = 1;
-  sun.shadow.camera.far = 11;
+  sun.shadow.camera.far = 16;
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.015;
   sun.shadow.radius = 3;
   scene.add(sun, sun.target);
   RectAreaLightUniformsLib.init();
-  const glow = new RectAreaLight('#d5e4ff', 15, w, h);
+  const glow = new RectAreaLight('#d5e4ff', 9, w, h);
   glow.position.set(-half + 0.02, wy, wz);
   glow.lookAt(4, wy - 0.5, wz);
   scene.add(glow);
@@ -707,19 +722,19 @@ export function buildRoom(stage: Stage) {
     blind.scale.y = down;
     blind.position.y = WINDOW.high + 0.03 - down / 2;
     hem.position.y = WINDOW.high + 0.03 - down;
-    glow.intensity = 15 * (1 - shut);
+    glow.intensity = 9 * (1 - shut);
     const hard = smooth(0.12, 0.75, chamberAt);
-    top.intensity = mix(9, 74, hard);
+    top.intensity = mix(10, 62, hard);
     top.color.set('#ffe9cf').lerp(cold, hard);
     top.angle = mix(0.44, 0.27, hard);
     top.penumbra = mix(1, 0.32, hard);
     top.shadow.radius = mix(6, 1.6, hard);
     led.color.copy(cold).multiplyScalar(0.12 + 7 * hard);
     strip.color.copy(cold).multiplyScalar(0.3 + 3.2 * hard);
-    fill.intensity = mix(1.5, 0.22, hard);
-    for (const l of sides) l.intensity = 2.6 * hard;
+    fill.intensity = mix(0.75, 0.16, hard);
+    for (const l of sides) l.intensity = 4.2 * hard;
     fill.color.set('#fff6ea').lerp(cold, hard);
-    scene.environmentIntensity = mix(1.7, 0.9, hard);
+    scene.environmentIntensity = mix(1.25, 0.9, hard);
     needle.rotation.z = -Math.PI * (0.75 + 1.5 * air);
     const view = chamberAt < 0.32 ? 0 : 1;
     if (views[view] && view !== shown) {

@@ -110,7 +110,7 @@ class Shape:
         t0 = across(g['ws_top'], side_t[0], g.get('ws_sag_top', 2.6))
         b2 = across(g['rs_base'], (xC, yC, zC), g.get('rs_sag', 2.6))[::-1]
         if g.get('rear_on_body'):
-            b2 = top[k[-1]:]
+            b2 = top[k[-1] :]
         t2 = across(g['rs_top'], side_t[-1], g.get('rs_sag_top', 2.6))[::-1]
         B, T, s, marks, at = [], [], [], [], 0.0
         for b, tt in ((b0, t0), (side_b, side_t), (b2, t2)):
@@ -130,7 +130,7 @@ class Shape:
             Q[0, 0] = Q[-1, 0] = 0
             return Q
 
-        B2, T = soften(B, g.get('soft_b', 2.4)), soften(T, g.get('soft_t', 4.5))
+        B2, T = soften(B, g.get('soft_b', 2.4)), soften(T, g.get('soft_t', 7.0))
         # Keep the foot of the side exactly on the body.
         w = smooth((np.minimum(s - self.gA, self.gC - s)) / 0.10)[:, None]
         B = B2 * (1 - w) + B * w
@@ -145,21 +145,36 @@ class Shape:
         inn = unit(gaussian_filter1d(full, 9, axis=0)[len(s) - 1 : 2 * len(s) - 1])
         inn[0] = inb[0] = (0, 0, -1)
         inn[-1] = inb[-1] = (0, 0, 1)
-        reach = np.interp(s, [0, self.gA - 0.05, self.gA + 0.1, self.gC - 0.1, self.gC + 0.05, s[-1]], g.get('lip', [0.05, 0.05, 0.085, 0.085, 0.06, 0.06]))[:, None]
-        rise = np.interp(s, [0, self.gA, self.gC, s[-1]], g.get('rise', [0.010, 0.022, 0.022, 0.006]))[:, None]
+        reach = np.interp(
+            s,
+            [0, self.gA - 0.2, self.gA, self.gA + 0.25, self.gC - 0.25, self.gC, self.gC + 0.2, s[-1]],
+            g.get('lip', [0.055, 0.055, 0.034, 0.075, 0.075, 0.034, 0.055, 0.055]),
+        )
+        reach = gaussian_filter1d(reach, 5)[:, None]
+        rise = np.interp(
+            s,
+            [0, self.gA - 0.1, self.gA, self.gA + 0.25, self.gC - 0.25, self.gC, self.gC + 0.1, s[-1]],
+            g.get('rise', [0.010, 0.008, 0.004, 0.022, 0.022, 0.003, 0.005, 0.006]),
+        )[:, None]
         Q = np.stack([B, B + inb * g.get('foot', 0.012), T, T + inn * reach + A([0, 1, 0]) * rise], 1)
         Q[0, :, 0] = Q[-1, :, 0] = 0
         r = np.zeros((len(s), 4))
         r[:, 1] = g.get('knee', 0.014)
-        r[:, 2] = np.interp(s, [0, self.gA, self.gA + 0.15, self.gC - 0.15, self.gC, s[-1]], g.get('edge_r', [0.03, 0.05, 0.06, 0.06, 0.05, 0.03]))
+        r[:, 2] = np.interp(
+            s, [0, self.gA, self.gA + 0.15, self.gC - 0.15, self.gC, s[-1]], g.get('edge_r', [0.03, 0.05, 0.06, 0.06, 0.05, 0.03])
+        )
         bow = np.zeros((len(s), 3))
-        bow[:, 1] = np.interp(s, [0, self.gA, self.gA + 0.2, self.gC - 0.2, self.gC, s[-1]], g.get('bow', [0.02, 0.012, 0.014, 0.014, 0.012, 0.018]))
+        bow[:, 1] = np.interp(
+            s, [0, self.gA, self.gA + 0.2, self.gC - 0.2, self.gC, s[-1]], g.get('bow', [0.02, 0.012, 0.014, 0.014, 0.012, 0.018])
+        )
         self.G = loft(Q, r, bow, s)
         self.GF, self.GR = self.G.front(), self.G.rear()
         self.gv = self.G.rows
 
     def gside(self, pts):
-        return self.G.inv(pts, [2, 1], lambda S: (np.abs(S.N[:, :, 0]) > 0.35) & (S.s[:, None] > self.gA - 0.12) & (S.s[:, None] < self.gC + 0.12))
+        return self.G.inv(
+            pts, [2, 1], lambda S: (np.abs(S.N[:, :, 0]) > 0.35) & (S.s[:, None] > self.gA - 0.12) & (S.s[:, None] < self.gC + 0.12)
+        )
 
     # ---- caps ----
 
@@ -174,7 +189,9 @@ class Shape:
         G = self.G
         idx = np.linspace(0, len(G.s) - 1, 90).astype(int)
         e, i = self.edge_with_slope(G, idx, 0.04)
-        self.roof = cap(e, i, A(sp['roof_line']), smooth_=2e-5)
+        # The slope of the corners would pull the roof into little peaks, so leave it out there.
+        near = np.minimum(np.abs(G.s[idx] - self.gA), np.abs(G.s[idx] - self.gC)) < 0.07
+        self.roof = cap(e, i[~near], A(sp['roof_line']), smooth_=2e-4)
         ring = G.P[:, -1][:, [0, 2]]
         self.roof_ring = np.concatenate([ring, (ring * [-1, 1])[::-1][1:-1]])
         # Bonnet: from the nose, up both wings, to the line in front of the windscreen.
@@ -186,7 +203,9 @@ class Shape:
         e, i = self.edge_with_slope(L, idx, b.get('slope', 0.035))
         xk, yk, zk = top[n]
         t = np.linspace(0, 1, 40)
-        self.cowl = np.stack([xk * t, b['rear'][0] + (yk - b['rear'][0]) * t**2, b['rear'][1] + (zk - b['rear'][1]) * t ** b.get('sag', 2.4)], 1)
+        self.cowl = np.stack(
+            [xk * t, b['rear'][0] + (yk - b['rear'][0]) * t**2, b['rear'][1] + (zk - b['rear'][1]) * t ** b.get('sag', 2.4)], 1
+        )
         self.bonnet = cap(e, i, np.concatenate([A(b['line']), self.cowl[::4]]), smooth_=2e-5)
         if 'form' in b:
             self.bonnet = b['form'](self.bonnet)

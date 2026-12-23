@@ -150,7 +150,7 @@ def loft(Q, radius, bow, s, step=0.008):
         v += L
         if k < K - 2:
             c = Q[:, k + 1]
-            r = float(np.mean(radius[:, k + 1]))
+            float(np.mean(radius[:, k + 1]))
             L2 = float(np.mean(np.linalg.norm(c - b[:, k], axis=1) + np.linalg.norm(a[:, k + 1] - c, axis=1))) * 0.93
             m = max(5, int(L2 / 0.003) + 1)
             t = np.linspace(0, 1, m + 1)[1:-1]
@@ -312,7 +312,7 @@ def resample(ring, step, corner=24, tight=24):
         w[1:] += bend / 2 / tight
         w[:-1] += bend / 2 / tight
         a = np.concatenate([[0], np.cumsum(w)])
-        t = np.linspace(0, a[-1], max(2, int(math.ceil(a[-1])) + 1))
+        t = np.linspace(0, a[-1], max(5 if len(c) == 1 else 3 if len(c) == 2 else 2, int(math.ceil(a[-1])) + 1))
         out.append(np.stack([np.interp(t, a, q[:, 0]), np.interp(t, a, q[:, 1])], 1)[:-1])
     return np.concatenate(out)
 
@@ -325,12 +325,28 @@ def inset(ring, d):
     return ring + m * (np.minimum(1 / np.maximum((m * na).sum(1), 0.35), 2.2) * d)[:, None]
 
 
-def panel(surf, shape, edge=0.050, gap=0.004, bevel=0.0018, fold=0.014, rows=True, open_=None, lift=0.0, back=0.0, extra=None, lines=None, regions=()):
+def panel(
+    surf,
+    shape,
+    edge=0.050,
+    gap=0.004,
+    bevel=0.0018,
+    fold=0.014,
+    rows=True,
+    open_=None,
+    lift=0.0,
+    back=0.0,
+    extra=None,
+    lines=None,
+    regions=(),
+):
     """Cuts `shape` (in the surface's own s, v) out as sheet metal: even triangles, half a shut line all round and
     an edge folded in. `open_` picks boundary points that join another panel, so they get no gap or fold.
     `lift` moves it along its normals, `back` adds an inner skin that far behind."""
     pieces = []
     for poly in polys(shape):
+        if poly.area < 2e-4:
+            continue
         mid = A(poly.representative_point().coords)
         e = 0.004
         ks = float(np.linalg.norm(surf.at(mid + [e, 0])[0] - surf.at(mid - [e, 0])[0])) / (2 * e)
@@ -345,7 +361,22 @@ def panel(surf, shape, edge=0.050, gap=0.004, bevel=0.0018, fold=0.014, rows=Tru
         rings = [resample(r.coords, edge * 1.25, tight=30) for r in (sp.exterior, *sp.interiors)]
         pieces += [_sheet(surf, sp, rings, k, edge, gap, bevel, fold, rows, open_, lift, extra, lines, regions)]
         if back:
-            deep = _sheet(surf, sp, [resample(r, edge * 1.6) for r in rings], k, edge * 1.6, gap + 0.012, 0, 0, False, None, lift - back, None, None, ())
+            deep = _sheet(
+                surf,
+                sp,
+                [resample(r, edge * 1.6) for r in rings],
+                k,
+                edge * 1.6,
+                gap + 0.012,
+                0,
+                0,
+                False,
+                None,
+                lift - back,
+                None,
+                None,
+                (),
+            )
             deep.N, deep.F = -deep.N, deep.F[:, ::-1]
             pieces.append(deep)
     if not pieces:
@@ -566,7 +597,9 @@ def tube(path, r, sides=8, caps=True, closed=False, squash=1.0, up=(0, 1, 0)):
         U[i] = u
     W = np.cross(T, U)
     a = np.linspace(0, 2 * np.pi, sides, endpoint=False)
-    V = (P[:, None] + (U[:, None] * np.cos(a)[None, :, None] * squash + W[:, None] * np.sin(a)[None, :, None]) * r[:, None, None]).reshape(-1, 3)
+    V = (P[:, None] + (U[:, None] * np.cos(a)[None, :, None] * squash + W[:, None] * np.sin(a)[None, :, None]) * r[:, None, None]).reshape(
+        -1, 3
+    )
     F = []
     for i in range(n if closed else n - 1):
         for j in range(sides):
@@ -719,7 +752,14 @@ def egg(size, at=(0, 0, 0), n=(10, 8), power=2.4):
     a = np.linspace(0, 2 * np.pi, n[0] * 2, endpoint=False)
     b = np.linspace(-np.pi / 2, np.pi / 2, n[1] + 1)
     f = lambda t: np.sign(t) * np.abs(t) ** (2 / power)
-    V = np.stack([f(np.cos(b))[:, None] * f(np.cos(a))[None], np.repeat(f(np.sin(b))[:, None], len(a), 1), f(np.cos(b))[:, None] * f(np.sin(a))[None]], 2)
+    V = np.stack(
+        [
+            f(np.cos(b))[:, None] * f(np.cos(a))[None],
+            np.repeat(f(np.sin(b))[:, None], len(a), 1),
+            f(np.cos(b))[:, None] * f(np.sin(a))[None],
+        ],
+        2,
+    )
     m = len(a)
     F = []
     for i in range(len(b) - 1):
@@ -796,7 +836,7 @@ class Car:
                     b = np.cross(nn, t)
                     c, s = math.cos(r := rng.random() * 6.283), math.sin(r)
                     t, b = t * c + b * s, b * c - t * s
-                    start = Vector(p.V[i] + nn * 0.004)
+                    start = Vector(p.V[i] + nn * (0.004 if n == 'wheel' else 0.013))
                     hit = 0.0
                     far = 0.14 if n == 'wheel' else reach
                     for d in local @ np.stack([t, b, nn]):
@@ -804,7 +844,7 @@ class Car:
                         if dist is not None:
                             hit += 1 - (dist / far) ** 1.5 * 0.9
                     ao[a] = 1 - hit / rays
-                p.C = np.clip(np.clip(ao, 0, 1) ** 0.8, 0.03, 1)[back.ravel()] * p.D
+                p.C = np.round(np.clip(np.clip(ao, 0, 1) ** 0.8, 0.03, 1)[back.ravel()] * p.D * 40) / 40
         return self
 
     def save(self, path, order):
@@ -833,7 +873,14 @@ def write_glb(path, mesh, order):
             if m not in names:
                 names[m] = len(mats)
                 col, metal, rough, extra = LOOK[m]
-                mat = {'name': m, 'pbrMetallicRoughness': {'baseColorFactor': [*col, extra.get('alpha', 1)], 'metallicFactor': metal, 'roughnessFactor': rough}}
+                mat = {
+                    'name': m,
+                    'pbrMetallicRoughness': {
+                        'baseColorFactor': [*col, extra.get('alpha', 1)],
+                        'metallicFactor': metal,
+                        'roughnessFactor': rough,
+                    },
+                }
                 if 'alpha' in extra:
                     mat['alphaMode'] = 'BLEND'
                 if 'both' in extra:

@@ -5,6 +5,7 @@
  */
 import {
   Color,
+  DoubleSide,
   Matrix4,
   MeshDepthMaterial,
   MeshPhysicalMaterial,
@@ -218,7 +219,7 @@ export function addCells(geometry: BufferGeometry, outline: Outline) {
 const PAINT: Record<string, { color: number; color2?: number; metal: number }> = {
   coupe: { color: 0xb3240c, metal: 0.42 },
   saloon: { color: 0x7d9690, metal: 0.5 },
-  hatch: { color: 0xe9e9e4, color2: 0x1d4f9c, metal: 0.05 },
+  hatch: { color: 0xd2d3d0, color2: 0x1d4f9c, metal: 0.05 },
   pickup: { color: 0x34442f, metal: 0.25 },
 };
 
@@ -231,7 +232,7 @@ export function materialFor(name: string, car: string, tier: number): { material
     case 'paint':
     case 'paint2': {
       const color = new Color(name === 'paint2' ? (look.color2 ?? 0xd8571d) : look.color);
-      const more = { color, roughness: 0.42, metalness: look.metal, vertexColors: true };
+      const more = { color, roughness: 0.42, metalness: look.metal, vertexColors: true, side: DoubleSide };
       return {
         kind: 'paint',
         material:
@@ -255,7 +256,7 @@ export function materialFor(name: string, car: string, tier: number): { material
     case 'rim':
       return { kind: 'metal', material: std(car === 'pickup' ? 0x55585a : 0xb9bcc0, 0.3, 0.9) };
     case 'disc':
-      return { kind: 'metal', material: std(0x8d8f91, 0.35, 0.95) };
+      return { kind: 'metal', material: std(0xb9bbbd, 0.38, 0.9) };
     case 'caliper':
       return { kind: 'trim', material: std(0xb8321a, 0.45, 0.2) };
     case 'rubber':
