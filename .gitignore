@@ -5,3 +5,7 @@ test-results/
 playwright-report/
 .DS_Store
 workshop/data/
+
+# Photos downloaded by scripts/physics
+scripts/physics/.downloads/
+__pycache__/
