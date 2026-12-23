@@ -31,7 +31,7 @@ const address = (at) => pathToFileURL(at).href.replaceAll('%20', ' ');
 const GH = `using System; using System.IO; using System.Text;
 class Gh { static int Main(string[] args) {
   string calls = @"${calls}";
-  File.AppendAllText(calls, string.Join(" ", args) + "\n");
+  File.AppendAllText(calls, string.Join(" ", args) + "\\n");
   if (args.Length > 0 && args[0] == "auth") return int.Parse(Environment.GetEnvironmentVariable("GH_FAKE_AUTH") ?? "0");
   File.AppendAllText(calls, new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false)).ReadToEnd());
   Console.WriteLine("https://github.com/me/my-site/pull/7");

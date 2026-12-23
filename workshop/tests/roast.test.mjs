@@ -12,6 +12,7 @@ import { check, LAST_LINE, question, SYSTEM } from '../tools/roast/judge.mjs';
 import { isPrivateHost, look, readAddress, stops } from '../tools/roast/look.mjs';
 import { measure, number, readability } from '../tools/roast/measure.mjs';
 import { markPlaces, ringBox, ringPath, together } from '../tools/roast/web/ring.js';
+import { BROWSER } from './this-pc.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'work shop-roast-'));
@@ -96,7 +97,6 @@ const PAGES = {
 /** Reads the list Claude was given and answers from it, with some made-up answers mixed in. */
 const FAKE = `
 import fs from 'node:fs';
-import { BROWSER } from './this-pc.mjs';
 export function reply({ prompt, images, system, schema }) {
   fs.appendFileSync(${JSON.stringify(path.join(temp, 'asked.jsonl'))}, JSON.stringify({ prompt, system, images: images.length, laws: schema.properties.problems.items.properties.law.enum }) + '\\n');
   if (fs.existsSync(${JSON.stringify(path.join(temp, 'broken'))})) throw new Error('usage limit reached');

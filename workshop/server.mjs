@@ -93,6 +93,13 @@ export async function start({
     Object.assign(lan, { server: null, address: null, port: null });
   }
 
+  // The port comes first. A copy that can't have it must not start the tools: they'd share their things
+  // with the copy that's already open, and on Windows the one that listens for the shortcut would stay.
+  let begin;
+  const begun = new Promise((resolve) => (begin = resolve));
+  const server = http.createServer(async (req, res) => (await begun)(req, res));
+  pcPort = await listen(server, port, '127.0.0.1');
+
   const tools = await loadTools({
     folder: toolsFolder,
     data,
@@ -127,7 +134,7 @@ export async function start({
       },
       emit: (name, value) => web.emit(id, name, value),
       openUrl: open,
-      /** Where the desk is on this PC. A function, because the port isn't known until it has started. */
+      /** Where the desk is on this PC. */
       url: () => `http://localhost:${pcPort}/`,
       log: (...parts) => log(`[${id}]`, ...parts),
       Problem,
@@ -208,8 +215,7 @@ export async function start({
     emit: (...args) => web.emit(...args),
   });
 
-  const server = http.createServer(web.handler('pc'));
-  pcPort = await listen(server, port, '127.0.0.1');
+  begin(web.handler('pc'));
   // Only when the person asked for it in Set up.
   if (phones().keep) await phonesOn().catch((err) => log('phones stayed off', err.message));
 
@@ -230,7 +236,7 @@ export async function start({
 /** True when the thing already using the port is Workshop. */
 async function alreadyRunning(port) {
   try {
-    const res = await fetch(`http://127.0.0.1:${port}/api/_/hello`, { signal: AbortSignal.timeout(2000) });
+    const res = await fetch(`http://127.0.0.1:${port}/api/_/hello`, { signal: AbortSignal.timeout(6000) });
     return (await res.json()).workshop === true;
   } catch {
     return false;

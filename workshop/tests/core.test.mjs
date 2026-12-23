@@ -310,6 +310,25 @@ test('closing the window stops it properly, and what they made is outside the re
   }
 });
 
+test('a copy that can’t have the port starts none of the tools', async () => {
+  const folder = path.join(temp, 'second');
+  const sign = path.join(temp, 'second-started');
+  fs.mkdirSync(path.join(folder, 'bug-button'), { recursive: true });
+  fs.writeFileSync(
+    path.join(folder, 'bug-button', 'tool.mjs'),
+    `import fs from 'node:fs';
+    export default { id: 'bug-button', name: 'x', blurb: 'x', setup() { fs.appendFileSync(${JSON.stringify(sign)}, 'x'); return {}; } };`,
+  );
+  const options = { home: temp, data: path.join(temp, 'second-data'), tools: folder, log() {} };
+  const first = await start({ port: 0, ...options });
+  try {
+    await assert.rejects(start({ ...options, port: first.port }), { code: 'EADDRINUSE' });
+    assert.equal(fs.readFileSync(sign, 'utf8'), 'x');
+  } finally {
+    await first.stop();
+  }
+});
+
 test('a tool knows where the desk is, whatever the port', async () => {
   const folder = path.join(temp, 'where');
   fs.mkdirSync(path.join(folder, 'bug-button'), { recursive: true });
