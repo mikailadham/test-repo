@@ -36,14 +36,21 @@ jobs:
           if-no-files-found: ignore
   tests:
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        file: [app, bug-button, core, my-skill, night-shift, pages, ramble, reels, roast, skill-pack, taste-test]
+    name: tests (${{ matrix.file }})
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      # A stuck test ends by itself, so its log can be read.
+      - run: node --test --test-timeout=240000 --test-reporter=spec workshop/tests/${{ matrix.file }}.test.mjs
+        timeout-minutes: 10
       - name: The bug button's shortcut and screen picture
+        if: matrix.file == 'bug-button'
         shell: pwsh
         run: powershell -NoProfile -ExecutionPolicy Bypass -File workshop\tools\bug-button\helper.ps1 -SelfTest
-      - run: npm run workshop:test
-        if: always()
