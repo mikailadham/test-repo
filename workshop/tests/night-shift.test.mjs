@@ -5,12 +5,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { start } from '../server.mjs';
 import { readProject, rules } from '../tools/night-shift/lib/checks.mjs';
 import { ready } from '../tools/night-shift/lib/claude-run.mjs';
 import { branchName, gitHubRepo } from '../tools/night-shift/lib/copies.mjs';
 import { findSecrets, secretFile } from '../core/secrets.mjs';
+import { BROWSER } from './this-pc.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TOOLS = path.join(HERE, '..', 'tools', 'night-shift');
@@ -23,9 +24,21 @@ const seen = path.join(temp, 'seen.json');
 const calls = path.join(temp, 'gh-calls.txt');
 const bin = path.join(temp, 'bin');
 const said = [];
+const windows = process.platform === 'win32';
+/** An address git can read, with its spaces left in. */
+const address = (at) => pathToFileURL(at).href.replaceAll('%20', ' ');
+/** The stand-in for GitHub's own program. Windows can't start a shell script, so there it's a real one. */
+const GH = `using System; using System.IO; using System.Text;
+class Gh { static int Main(string[] args) {
+  string calls = @"${calls}";
+  File.AppendAllText(calls, string.Join(" ", args) + "\n");
+  if (args.Length > 0 && args[0] == "auth") return int.Parse(Environment.GetEnvironmentVariable("GH_FAKE_AUTH") ?? "0");
+  File.AppendAllText(calls, new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false)).ReadToEnd());
+  Console.WriteLine("https://github.com/me/my-site/pull/7");
+  return 0;
+} }`;
 const mood = (what) => fs.writeFileSync(path.join(temp, 'mood.txt'), what);
 /** Pictures take a few seconds, so only the tests that are about them open a browser. */
-const BROWSER = '/opt/pw-browsers/chromium';
 let app;
 
 const git = (cwd, ...args) =>
@@ -52,6 +65,7 @@ function fingerprint(dir) {
 const alive = (pid) => {
   try {
     process.kill(pid, 0);
+    if (windows) return true;
     // A finished process can linger until its parent notices.
     return !/^State:\s+Z/m.test(fs.readFileSync(`/proc/${pid}/status`, 'utf8'));
   } catch {
@@ -121,12 +135,12 @@ const launch = (extra = {}) =>
 
 before(async () => {
   fs.mkdirSync(tools, { recursive: true });
-  fs.symlinkSync(TOOLS, path.join(tools, 'night-shift'));
+  fs.symlinkSync(TOOLS, path.join(tools, 'night-shift'), 'junction'); // Windows lets anyone make this kind.
   // GitHub addresses go to a folder here, and git may talk to nothing else, so no test can reach GitHub.
   fs.mkdirSync(path.dirname(bare), { recursive: true });
   execFileSync('git', ['init', '-q', '--bare', '-b', 'main', bare]);
   write(temp, {
-    gitconfig: `[user]\n\tname = Me\n\temail = me@example.com\n[url "file://${path.join(temp, 'remote')}/"]\n\tinsteadOf = https://github.com/\n`,
+    gitconfig: `[user]\n\tname = Me\n\temail = me@example.com\n[url "${address(path.join(temp, 'remote'))}/"]\n\tinsteadOf = https://github.com/\n`,
     'bin/gh': `#!/bin/sh\necho "$@" >> "${calls}"\nif [ "$1" = auth ]; then exit \${GH_FAKE_AUTH:-0}; fi\ncat >> "${calls}"\necho https://github.com/me/my-site/pull/7\n`,
     'fake.mjs': `import fs from 'node:fs';
     export const reply = () => {
@@ -138,6 +152,14 @@ before(async () => {
       { question: 'Who is it for?', why: 'It changes the words.', options: ['Children', 'Everyone'], suggest: 'Everyone' } ] }; };`,
   });
   fs.chmodSync(path.join(bin, 'gh'), 0o755);
+  if (windows) {
+    write(bin, { 'gh.cs': GH });
+    execFileSync(
+      path.join(process.env.SystemRoot, 'Microsoft.NET', 'Framework64', 'v4.0.30319', 'csc.exe'),
+      ['-nologo', '-out:gh.exe', 'gh.cs'],
+      { cwd: bin },
+    );
+  }
   Object.assign(process.env, {
     GIT_CONFIG_GLOBAL: path.join(temp, 'gitconfig'),
     GIT_CONFIG_NOSYSTEM: '1',
@@ -157,7 +179,7 @@ before(async () => {
 });
 after(async () => {
   await app.stop();
-  fs.rmSync(temp, { recursive: true, force: true });
+  fs.rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 });
 
 test('a job waits for its questions, and the answers are written into it', async () => {
@@ -309,7 +331,7 @@ test('a project with git: the original isn’t touched, and only the new branch 
 test('a run that tries to push gets nowhere, and what it leaves behind does nothing', async () => {
   const dir = site('push site');
   const before = git(bare, 'rev-parse', 'main');
-  const done = await run(`push\npush-to: file://${bare}`, { title: 'Pushy', place: { kind: 'copy', folder: dir } });
+  const done = await run(`push\npush-to: ${address(bare)}`, { title: 'Pushy', place: { kind: 'copy', folder: dir } });
   const folder = path.dirname(done.copy);
   const tried = JSON.parse(fs.readFileSync(path.join(folder, 'tried.json'), 'utf8'));
   assert.equal(tried.length, 3);

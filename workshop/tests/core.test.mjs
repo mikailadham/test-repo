@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -17,6 +17,7 @@ import { openBrowser } from '../core/browser.mjs';
 import { shrink } from '../core/images.mjs';
 import { makeZip } from '../core/zip.mjs';
 import { start } from '../server.mjs';
+import { BROWSER, openZip } from './this-pc.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FAKE = path.join(HERE, 'fake-claude.mjs');
@@ -73,7 +74,7 @@ before(async () => {
 });
 after(async () => {
   await app.stop();
-  fs.rmSync(temp, { recursive: true, force: true });
+  fs.rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 });
 
 test('other websites and other addresses are turned away', async () => {
@@ -283,7 +284,7 @@ test('phones stay off after a restart, unless the person asked to keep them on',
   await one.stop();
 });
 
-test('closing the window stops it properly, and what they made is outside the repo', async () => {
+test('closing the window stops it properly, and what they made is outside the repo', async (t) => {
   const mine = fs.mkdtempSync(path.join(temp, 'person-'));
   const env = { ...process.env, WORKSHOP_HOME: mine };
   delete env.WORKSHOP_DATA;
@@ -300,6 +301,8 @@ test('closing the window stops it properly, and what they made is outside the re
       path.join(mine, ...(process.platform === 'win32' ? ['AppData', 'Local', 'Workshop'] : ['.workshop'])),
     );
     assert.ok(fs.existsSync(folder));
+    // On Windows one program can't send this to another. The console window can.
+    if (process.platform === 'win32') return t.diagnostic('Closing it was not tried here');
     child.kill('SIGHUP');
     assert.deepEqual(await ended, [0, null]);
   } finally {
@@ -333,7 +336,7 @@ test('zips open and hold what went in', () => {
     ]),
   );
   const out = path.join(temp, 'unzipped');
-  execFileSync('unzip', ['-q', file, '-d', out]);
+  openZip(file, out);
   assert.equal(fs.readFileSync(path.join(out, 'my-style', 'SKILL.md'), 'utf8'), text);
   assert.deepEqual([...fs.readFileSync(path.join(out, 'my-style', 'é.bin'))], [0, 1, 2]);
   assert.throws(() => makeZip([{ name: '../x', data: '' }]));
@@ -351,7 +354,7 @@ test('pictures are shrunk, and other files are turned down', async () => {
 test('a hidden browser opens, or says it can’t', async () => {
   process.env.WORKSHOP_BROWSER = path.join(temp, 'nothing');
   assert.equal(await openBrowser(), null);
-  process.env.WORKSHOP_BROWSER = '/opt/pw-browsers/chromium';
+  process.env.WORKSHOP_BROWSER = BROWSER;
   const browser = await openBrowser();
   delete process.env.WORKSHOP_BROWSER;
   assert.ok(browser);

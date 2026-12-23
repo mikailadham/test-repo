@@ -6,9 +6,6 @@ on:
     paths: ['workshop/**', '.github/workflows/workshop-windows.yml']
 permissions:
   contents: read
-concurrency:
-  group: workshop-windows-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
   installer:
     runs-on: windows-latest
@@ -48,8 +45,8 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       # A stuck test ends by itself, so its log can be read.
-      - run: node --test --test-timeout=240000 --test-reporter=spec workshop/tests/${{ matrix.file }}.test.mjs
-        timeout-minutes: 10
+      - run: node --test --test-timeout=120000 --test-reporter=spec workshop/tests/${{ matrix.file }}.test.mjs
+        timeout-minutes: 8
       - name: The bug button's shortcut and screen picture
         if: matrix.file == 'bug-button'
         shell: pwsh

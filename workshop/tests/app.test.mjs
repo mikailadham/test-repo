@@ -41,7 +41,7 @@ const answers = (url) =>
 
 after(() => {
   for (const child of running) child.kill();
-  fs.rmSync(temp, { recursive: true, force: true, maxRetries: 5 });
+  fs.rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 });
 
 test('says when it’s ready, opens no browser, and ends when it’s told to', async () => {

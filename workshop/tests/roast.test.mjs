@@ -96,6 +96,7 @@ const PAGES = {
 /** Reads the list Claude was given and answers from it, with some made-up answers mixed in. */
 const FAKE = `
 import fs from 'node:fs';
+import { BROWSER } from './this-pc.mjs';
 export function reply({ prompt, images, system, schema }) {
   fs.appendFileSync(${JSON.stringify(path.join(temp, 'asked.jsonl'))}, JSON.stringify({ prompt, system, images: images.length, laws: schema.properties.problems.items.properties.law.enum }) + '\\n');
   if (fs.existsSync(${JSON.stringify(path.join(temp, 'broken'))})) throw new Error('usage limit reached');
@@ -117,7 +118,7 @@ export function reply({ prompt, images, system, schema }) {
 
 before(async () => {
   process.env.WORKSHOP_CLAUDE = path.join(HERE, 'fake-claude.mjs');
-  process.env.WORKSHOP_BROWSER = process.env.WORKSHOP_BROWSER || '/opt/pw-browsers/chromium';
+  process.env.WORKSHOP_BROWSER = process.env.WORKSHOP_BROWSER || BROWSER;
   process.env.WORKSHOP_FAKE = path.join(temp, 'fake.mjs');
   fs.writeFileSync(process.env.WORKSHOP_FAKE, FAKE);
   const pic = await sharp({ create: { width: 40, height: 20, channels: 3, background: '#2060c0' } })
@@ -144,7 +145,7 @@ after(async () => {
   await app.stop();
   site.close();
   site.closeAllConnections();
-  fs.rmSync(temp, { recursive: true, force: true });
+  fs.rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 });
 
 async function api(route, body) {
