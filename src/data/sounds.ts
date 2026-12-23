@@ -46,6 +46,7 @@ const groupNames: Record<string, string> = {
   glitch: 'Glitch (set 7)',
   burst: 'Burst (set 7)',
   'shape-transition': 'Shape transition (set 7)',
+  physics: 'Physics',
 };
 
 export function groupName(group: string): string {
