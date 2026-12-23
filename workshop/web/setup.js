@@ -106,7 +106,7 @@ export function mountSetup(el) {
       code,
       h(
         'label',
-        { class: 'row small' },
+        { class: 'tick small' },
         h('input', {
           type: 'checkbox',
           checked: p.keep,

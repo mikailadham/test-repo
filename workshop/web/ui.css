@@ -143,6 +143,15 @@ select {
 .row.apart {
   justify-content: space-between;
 }
+/* A tick box with a long line of words beside it. */
+.tick {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+.tick input {
+  flex: none;
+}
 
 /* Text */
 .muted {
