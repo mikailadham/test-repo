@@ -18,7 +18,7 @@ Long batches are read six pictures at a time. The same picture is only kept once
 
 ## Data
 
-In `data/reels/`: `batches.json`, `known.json`, `settings.json`, `shortcuts.json`, and the pictures in `files/`.
+In `reels/` in Workshop's data folder: `batches.json`, `known.json`, `settings.json`, `shortcuts.json`, and the pictures in `files/`.
 
 ## Not tested
 

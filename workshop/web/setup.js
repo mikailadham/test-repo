@@ -151,7 +151,10 @@ export function mountSetup(el) {
     );
   }
 
-  fill(el, h('div', { class: 'stack loose' }, claude, phones));
+  const kept = h('p', { class: 'small muted' });
+  run(async () => fill(kept, 'What you make is kept in ', h('code', {}, (await call('_', 'GET /folder')).folder), '.'));
+
+  fill(el, h('div', { class: 'stack loose' }, claude, phones, kept));
   showClaude();
   run(showPhones);
   const stop = on('_', 'devices', () => run(async () => (await showPhones(), toast('Phone paired.'))));

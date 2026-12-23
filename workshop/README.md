@@ -39,7 +39,7 @@ In **Set up**, press **Add a phone** and scan the code. Your phone and PC have t
 
 ## Where things are kept
 
-Everything you make is in `workshop/data/` on your PC. Git ignores that folder, so it's never uploaded. Delete it to start fresh.
+Everything you make is in `AppData\Local\Workshop` in your Windows user folder. **Set up** shows the full path. It's outside this project, so it's never uploaded and you can update or download the project again without losing it. Delete that folder to start fresh.
 
 Workshop only sends things to Claude, through your own Claude Code. The two exceptions are ones you start yourself: roasting a page opens that page, and night shift can upload a draft to GitHub if you let it.
 

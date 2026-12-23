@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
+import { once } from 'node:events';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -280,6 +281,30 @@ test('phones stay off after a restart, unless the person asked to keep them on',
   one = await start(options);
   assert.equal(await on(one), true);
   await one.stop();
+});
+
+test('closing the window stops it properly, and what they made is outside the repo', async () => {
+  const mine = fs.mkdtempSync(path.join(temp, 'person-'));
+  const env = { ...process.env, WORKSHOP_HOME: mine };
+  delete env.WORKSHOP_DATA;
+  const port = String(20000 + Math.floor(Math.random() * 20000));
+  const child = spawn(process.execPath, [path.join(HERE, '..', 'server.mjs'), '--no-open', '--port', port], { env });
+  const ended = once(child, 'exit');
+  try {
+    let said = '';
+    for await (const chunk of child.stdout) if (/is open at/.test((said += chunk))) break;
+    assert.match(said, /is open at/);
+    const { folder } = await (await fetch(`http://localhost:${port}/api/_/folder`)).json();
+    assert.equal(
+      folder,
+      path.join(mine, ...(process.platform === 'win32' ? ['AppData', 'Local', 'Workshop'] : ['.workshop'])),
+    );
+    assert.ok(fs.existsSync(folder));
+    child.kill('SIGHUP');
+    assert.deepEqual(await ended, [0, null]);
+  } finally {
+    child.kill('SIGKILL');
+  }
 });
 
 test('zips open and hold what went in', () => {

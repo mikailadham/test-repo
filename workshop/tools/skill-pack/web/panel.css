@@ -1,0 +1,253 @@
+/* Skill pack. The label at the bottom is the one that ends up on the page friends get. */
+.skill-pack h2 {
+  font-size: clamp(2.1rem, 8cqi, 3.6rem);
+}
+.skill-pack h2:focus {
+  outline: none;
+}
+.skill-pack h4 {
+  margin: 0;
+  font: 600 0.9375rem/1.4 var(--font-body);
+}
+.skill-pack code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+.skill-pack ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Buttons that sit in a line of text, and small ones beside a finding. */
+.btn.skill-pack-inline {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.25em;
+  text-align: left;
+}
+.btn.skill-pack-tiny {
+  min-height: 2.1rem;
+  padding: 0.2em 0.9em;
+  font-size: 0.875rem;
+}
+
+/* Lines its words up with the edge. */
+.btn.skill-pack-end {
+  margin: 0 -0.9em;
+}
+
+/* The skills */
+.skill-pack-list {
+  border-bottom: 1px solid var(--line);
+}
+.skill-pack-skill {
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 5rem;
+}
+.skill-pack-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.4rem 1rem;
+  padding: 1.1rem 0;
+}
+.skill-pack-head > input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.2rem 0 0;
+}
+.skill-pack-head > label {
+  cursor: pointer;
+}
+.skill-pack-head h3 {
+  font-size: 1.55rem;
+  overflow-wrap: anywhere;
+}
+.skill-pack-about {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-width: 60ch;
+}
+.skill-pack-skill.is-no > .skill-pack-head > label {
+  cursor: default;
+}
+.skill-pack-skill.is-no > .skill-pack-head h3 {
+  color: var(--muted);
+}
+.skill-pack-side {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem 1rem;
+}
+.skill-pack-side .btn {
+  color: var(--muted);
+  margin-left: auto;
+}
+.skill-pack-state::before {
+  content: '';
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-right: 0.55em;
+  border-radius: 50%;
+  background: currentColor;
+}
+.skill-pack-state.is-ready {
+  color: var(--good);
+}
+.skill-pack-state.is-ask,
+.skill-pack-state.is-look {
+  color: var(--accent);
+}
+.skill-pack-state.is-no {
+  color: var(--muted);
+}
+.skill-pack-inside {
+  padding: 0.3rem 0 2rem;
+}
+.skill-pack-credit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.6rem;
+}
+.skill-pack-found {
+  display: grid;
+  gap: 1.2rem;
+}
+.skill-pack-found > li {
+  padding-left: 1rem;
+  border-left: 2px solid var(--accent);
+}
+.skill-pack-found ul > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem 1rem;
+  padding: 0.35rem 0;
+}
+.skill-pack-what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.8rem;
+  min-width: 0;
+}
+.skill-pack-file {
+  color: var(--muted);
+}
+.skill-pack summary {
+  cursor: pointer;
+  min-height: 1.8rem;
+}
+.skill-pack-files {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.6rem 0 !important;
+}
+
+.skill-pack textarea {
+  min-height: 4.6rem;
+}
+
+/* The label */
+.skill-pack-label {
+  position: relative;
+  margin-top: 0.9rem;
+  padding: 2rem clamp(1rem, 4cqi, 1.6rem) 0.9rem;
+  background: var(--fg);
+  color: var(--bg);
+  border-radius: 4px;
+}
+.skill-pack-label::before {
+  content: '';
+  position: absolute;
+  top: -0.8rem;
+  left: 50%;
+  width: 7rem;
+  height: 1.8rem;
+  translate: -50% 0;
+  rotate: -1.5deg;
+  background: var(--accent);
+  opacity: 0.88;
+}
+.skill-pack-label > * {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 0.8rem;
+  align-items: baseline;
+  padding: 0.3rem 0;
+  border-top: 1px solid color-mix(in srgb, var(--bg) 22%, transparent);
+}
+.skill-pack-label > :first-child {
+  border: 0;
+}
+.skill-pack-label > div {
+  padding: 0.7rem 0;
+}
+.skill-pack-label span {
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+.skill-pack-label strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.skill-pack-label :is(input, textarea) {
+  min-height: 2.4rem;
+  padding: 0.4rem 0;
+  background: none;
+  border: 0;
+  border-radius: 2px;
+  font-weight: 600;
+  resize: none;
+  field-sizing: content;
+}
+.skill-pack-label :is(input, textarea)::placeholder {
+  color: color-mix(in srgb, var(--bg) 62%, var(--fg));
+  opacity: 1;
+  font-weight: 400;
+}
+.skill-pack-label > :focus-within :is(input, textarea) {
+  outline: none;
+}
+.skill-pack-label > :focus-within {
+  box-shadow: inset 0 -2px var(--accent);
+}
+
+.skill-pack-shot {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.skill-pack-shot img {
+  width: 100%;
+  height: auto;
+}
+
+@container panel (min-width: 36rem) {
+  .skill-pack-head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .skill-pack-side {
+    grid-column: 3;
+    flex-direction: column;
+    align-items: end;
+    justify-content: space-between;
+  }
+  .skill-pack-side .btn {
+    margin: 0 -0.9em -0.4rem 0;
+  }
+  .skill-pack-inside {
+    padding-left: 2.25rem;
+  }
+}

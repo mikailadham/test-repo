@@ -19,7 +19,6 @@ workshop/
     web/phone.js         only if the tool works from the phone
     README.md
   tests/<id>.test.mjs    node:test
-  data/                  what the person makes. Never committed.
 ```
 
 ## The tools
@@ -66,7 +65,7 @@ Routes are served at `/api/<id>/...`. A route returns something JSON can hold, o
 
 `ctx` on the server:
 
-- `ctx.store.read(name, fallback)`, `ctx.store.write(name, value)`: JSON in `data/<id>/`. Writes are atomic.
+- `ctx.store.read(name, fallback)`, `ctx.store.write(name, value)`: JSON in the tool's own folder, `<data>/<id>/`. Writes are atomic. `<data>` is in the person's user folder, outside the repo.
 - `ctx.store.dir`: the tool's folder, for pictures and other files.
 - `ctx.claude({ prompt, images, schema, system, signal })`: asks Claude, with every tool switched off. Resolves to `{ ok: true, data }` (or `text` without a schema), or `{ ok: false, code, message }`. Codes: `missing`, `signed-out`, `limit`, `timeout`, `failed`. `message` is ready to show.
 - `ctx.skill()`: the person's own style file as text, or an empty string.
@@ -74,6 +73,7 @@ Routes are served at `/api/<id>/...`. A route returns something JSON can hold, o
 - `ctx.emit(name, data)`: tells every open page.
 - `ctx.tool(id)`: another tool's `api`, or `null`. Always handle `null`.
 - `ctx.skills()`: the skills installed on this PC, as `{ id, folder, name, description }`.
+- `ctx.theme()`: how Workshop looks now, with the same values `setTheme` takes.
 - `ctx.setTheme({ scheme, bg, raised, fg, muted, line, accent, radius, body, display, bounce, speed })`: restyles Workshop. See `core/theme.mjs` for the fonts and limits.
 - `ctx.phoneKey(name)`: `{ key, url }`, a key that only reaches this tool's `phone` routes, sent as `Authorization: Bearer <key>` with `X-Workshop: 1`. For the iPhone shortcut.
 - `ctx.forgetKey(id)`: cancels a key this tool made.
@@ -84,9 +84,10 @@ Shared helpers to import from `core/`:
 
 - `images.mjs`, `shrink(buffer, { max, format })`: checks and shrinks a picture. Use it on everything that comes in, before saving it or sending it to Claude.
 - `browser.mjs`, `openBrowser()`: the PC's own Edge or Chrome, hidden, or `null`. Tests set `WORKSHOP_BROWSER=/opt/pw-browsers/chromium`.
+- `secrets.mjs`, `findSecrets(text)`, `secretFile(name)` and `mask(text)`: finds what looks like a password or key.
 - `zip.mjs`, `makeZip([{ name, data }])`. `skills.mjs`, `frontMatter(text)`. `store.mjs`, `inside(dir, path)`. `claude.mjs`, `findClaude({ home })`.
 
-Pictures go in `data/<id>/files/` and are shown at `app.file(name)`. A phone can see them only if `phone` includes `GET /files`. `inside()` in `core/store.mjs` checks a path stays in its folder.
+Pictures go in `files/` in `ctx.store.dir` and are shown at `app.file(name)`. A phone can see them only if `phone` includes `GET /files`. `inside()` in `core/store.mjs` checks a path stays in its folder.
 
 ## Browser side: `web/panel.js`
 

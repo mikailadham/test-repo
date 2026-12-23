@@ -1,8 +1,9 @@
 /**
  * Starts Workshop: `node workshop/server.mjs`, or double-click start.bat on Windows.
  *
- * Options: --port 4747, --no-open. WORKSHOP_HOME and WORKSHOP_DATA move the folders it reads and
- * writes, and WORKSHOP_CLAUDE swaps Claude Code for a stand-in. Tests use all three.
+ * Options: --port 4747, --no-open. What the person makes is kept in their own Windows profile, so
+ * updating or deleting the repo doesn't lose it. WORKSHOP_HOME and WORKSHOP_DATA move the folders, and WORKSHOP_CLAUDE swaps Claude Code for a stand-in. Tests use
+ * all three.
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -34,6 +35,9 @@ export function openUrl(url) {
     .unref();
 }
 
+const dataFolder = (home) =>
+  process.platform === 'win32' ? path.join(home, 'AppData', 'Local', 'Workshop') : path.join(home, '.workshop');
+
 const listen = (server, port, host) =>
   new Promise((resolve, reject) => {
     server.once('error', reject);
@@ -43,7 +47,7 @@ const listen = (server, port, host) =>
 export async function start({
   port = 4747,
   home = process.env.WORKSHOP_HOME || os.homedir(),
-  data = process.env.WORKSHOP_DATA || path.join(HERE, 'data'),
+  data = process.env.WORKSHOP_DATA || dataFolder(home),
   tools: toolsFolder = path.join(HERE, 'tools'),
   lanAddress = () => homeAddresses()[0],
   log = (...parts) => console.error('[workshop]', ...parts),
@@ -56,7 +60,8 @@ export async function start({
   let pcPort = port;
   let web;
 
-  const theme = () => pageTheme(cleanTheme(store.read('theme', {})));
+  const plainTheme = () => cleanTheme(store.read('theme', {}));
+  const theme = () => pageTheme(plainTheme());
   const phones = () => ({
     on: Boolean(lan.server),
     address: lan.address,
@@ -105,6 +110,7 @@ export async function start({
           return '';
         }
       },
+      theme: plainTheme,
       setTheme(next) {
         store.write('theme', cleanTheme(next));
         web.emit('_', 'theme', theme());
@@ -149,6 +155,7 @@ export async function start({
       return theme();
     },
     'GET /claude': () => claude.status(),
+    'GET /folder': () => ({ folder: data }),
     'GET /phones': phones,
     'POST /phones': async ({ body }) => {
       if (typeof body.keep === 'boolean') store.write('phones', { keep: body.keep });
@@ -235,9 +242,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const app = await start({ port });
     console.log(`\n  Workshop is open at ${app.url}\n  Keep this window open while you use it. Close it to stop.\n`);
     if (open) openUrl(app.url);
-    const stop = () => app.stop().finally(() => process.exit(0));
-    process.on('SIGINT', stop);
-    process.on('SIGTERM', stop);
+    let stopping = false;
+    const stop = () => {
+      if (stopping) return;
+      stopping = true;
+      app.stop().finally(() => process.exit(0));
+    };
+    // SIGHUP is what Windows sends when the window is closed. It allows a few seconds to finish.
+    for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, stop);
   } catch (err) {
     if (err.code !== 'EADDRINUSE') throw err;
     if (await alreadyRunning(port)) {

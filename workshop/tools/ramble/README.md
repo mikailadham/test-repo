@@ -20,7 +20,7 @@ The page never uses the browser's speech service. Phones use the microphone on t
 
 ## Data
 
-In `data/ramble/`: one `r-<id>.json` for each ramble.
+In `ramble/` in Workshop's data folder: one `r-<id>.json` for each ramble.
 
 ## Not tested
 
