@@ -348,6 +348,77 @@ test('nothing falls over by itself', async ({ page }) => {
   expect(moved).toEqual([]);
 });
 
+test('the three buttons at the top switch rooms, by press and by key', async ({ page, isMobile }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  const root = page.locator('[data-physics]');
+  const press = async (name: string, how: 'press' | 'key') => {
+    const tab = page.getByRole('link', { name, exact: true });
+    if (how === 'key') {
+      await tab.focus();
+      await page.keyboard.press('Enter');
+    } else if (isMobile) await tab.tap();
+    else await tab.click();
+    const room = name.toLowerCase();
+    await expect(root).toHaveAttribute('data-room', room);
+    await expect(root).toHaveAttribute('data-state', 'ready', { timeout: 60_000 });
+    await expect(tab).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator(`[data-hud="${room}"]`)).toBeVisible();
+    expect(new URL(page.url()).hash).toBe(`#${room}`);
+    // Not drawing keeps this quick on machines without a graphics card.
+    await page.evaluate(() => void (window.physicsLab.room().update = () => {}));
+  };
+  await press('Badminton', 'press');
+  await press('Feather', 'press');
+  await press('Car', 'press');
+  await press('Badminton', 'key');
+  await expect(page.locator('[data-hud="car"]')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('two fingers work: one holds Rev while the other steers', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch only');
+  await open(page);
+  await page.locator('label', { hasText: 'Ground' }).tap();
+  await page.evaluate(() => (window.go(0.3), window.put(80, 0.02, -60, 0, 6), window.go(0.1)));
+  const middle = async (name: string) => {
+    const b = (await page.getByRole('button', { name, exact: true }).boundingBox())!;
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+  const [rev, left] = [await middle('Rev'), await middle('Steer left')];
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchEnd', touchPoints: object[]) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints } as never);
+  await touch('touchStart', [{ ...rev, id: 1 }]);
+  await touch('touchStart', [
+    { ...rev, id: 1 },
+    { ...left, id: 2 },
+  ]);
+  await expect(page.locator('[data-key][data-down]')).toHaveCount(2);
+  await go(page, 1);
+  const turning = await state(page);
+  expect(turning.speed).toBeGreaterThan(6);
+  expect(turning.heading).toBeGreaterThan(0.2);
+  await touch('touchEnd', [{ ...rev, id: 1 }]);
+  await touch('touchEnd', []);
+  await expect(page.locator('[data-key][data-down]')).toHaveCount(0);
+});
+
+test('it offers to turn on the sound, and then the engine is easy to hear', async ({ page }) => {
+  await open(page);
+  const offer = page.getByRole('button', { name: 'Turn on sound' });
+  await expect(offer).toBeVisible();
+  await offer.click();
+  await expect(offer).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Sound on. Tap to turn it off' })).toBeVisible();
+  const level = () =>
+    page.evaluate(() => (window.go(0.1), (window as unknown as { LabSound: { level(): number } }).LabSound.level()));
+  await expect.poll(level, { timeout: 15_000 }).toBeGreaterThan(-29);
+  // Switching it off with the speaker brings the offer back.
+  await page.getByRole('button', { name: 'Sound on. Tap to turn it off' }).click();
+  await expect(offer).toBeVisible();
+});
+
 test('the home page links here', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('a.btn[href="/physics"]')).toBeVisible();
