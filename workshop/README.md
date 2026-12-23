@@ -43,6 +43,21 @@ Everything you make is in `AppData\Local\Workshop` in your Windows user folder. 
 
 Workshop only sends things to Claude, through your own Claude Code. The two exceptions are ones you start yourself: roasting a page opens that page, and night shift can upload a draft to GitHub if you let it.
 
+## Not tested yet
+
+It was built and tested on Linux, in Chromium. The tests use a stand-in for Claude. The real Claude was tried once or twice in Reel catcher, Rambling to prompt, Roast my site, Bug button and Night shift. These still need a real try:
+
+- Anything that is only on Windows: `start.bat`, the bug button's shortcut, keeping the PC awake for night shift, and opening folders.
+- A real iPhone and a real Android phone on home Wi-Fi, and the iPhone Share menu.
+- How smooth the desk is on a real graphics card.
+- A draft uploaded to GitHub by night shift.
+
+To check the bug button's shortcut by itself, run this in PowerShell from the project folder:
+
+```
+powershell -ExecutionPolicy Bypass -File workshop\tools\bug-button\helper.ps1 -SelfTest
+```
+
 ## Working on it
 
 ```
