@@ -85,7 +85,7 @@ Shared helpers to import from `core/`:
 - `images.mjs`, `shrink(buffer, { max, format })`: checks and shrinks a picture. Use it on everything that comes in, before saving it or sending it to Claude.
 - `browser.mjs`, `openBrowser()`: the PC's own Edge or Chrome, hidden, or `null`. Tests set `WORKSHOP_BROWSER=/opt/pw-browsers/chromium`.
 - `secrets.mjs`, `findSecrets(text)`, `secretFile(name)` and `mask(text)`: finds what looks like a password or key.
-- `zip.mjs`, `makeZip([{ name, data }])`. `skills.mjs`, `frontMatter(text)`. `store.mjs`, `inside(dir, path)`. `claude.mjs`, `findClaude({ home })`.
+- `zip.mjs`, `makeZip([{ name, data }])`. `skills.mjs`, `frontMatter(text)`. `store.mjs`, `inside(dir, path)`. `claude.mjs`, `await findClaude({ home })`: the newest Claude Code on the PC, or `null`.
 
 Pictures go in `files/` in `ctx.store.dir` and are shown at `app.file(name)`. A phone can see them only if `phone` includes `GET /files`. `inside()` in `core/store.mjs` checks a path stays in its folder.
 

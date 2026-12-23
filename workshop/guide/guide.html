@@ -437,10 +437,13 @@
       <ol>
         <li>Press the Windows key, type <b>PowerShell</b> and open it.</li>
         <li>
-          Paste this line and press Enter. Set up has a button that copies it for you.
+          Paste this line, press Enter and wait until it’s done. Set up has a button that copies it for you.
           <pre style="margin-top: 2.5mm">irm https://claude.ai/install.ps1 | iex</pre>
         </li>
-        <li>When it’s done, type <b>claude</b> and press Enter. Sign in the way you do in the Claude app.</li>
+        <li>
+          Paste this line and press Enter. Your browser opens, so you can sign in the way you do in the Claude app.
+          <pre style="margin-top: 2.5mm">&amp; "$env:USERPROFILE\.local\bin\claude.exe" auth login</pre>
+        </li>
         <li>Go back to Workshop and press <b>Check again</b>.</li>
       </ol>
       <img class="shot" src="pics/setup.jpg" alt="Set up, saying Claude is ready" style="height: 98mm" />
@@ -994,8 +997,11 @@
       </div>
       <table>
         <tr>
-          <th>It says Claude Code isn’t installed or signed in</th>
-          <td>Open Set up and follow the steps, or see page 4. After installing, close Workshop and open it again.</td>
+          <th>It says Claude Code is too old, or isn’t installed or signed in</th>
+          <td>
+            Open Set up and follow the steps, then press <b>Check again</b>. You can have more than one Claude Code on
+            your PC. Workshop uses the newest.
+          </td>
         </tr>
         <tr>
           <th>It says you’ve reached your plan’s limit</th>

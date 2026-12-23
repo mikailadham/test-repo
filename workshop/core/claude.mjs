@@ -6,11 +6,20 @@
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+
+/** Puts the newest Claude Code in the person's own folder. A copy that is already there stays. */
+export const INSTALL = 'irm https://claude.ai/install.ps1 | iex';
+/** Signs in the copy that line installs. The installer doesn't add it to the PATH, so `claude` alone may not work. */
+const SIGN_IN = '& "$env:USERPROFILE\\.local\\bin\\claude.exe" auth login';
+/** The first version that can say if it's signed in. Older ones take `auth status` as a question for Claude. */
+const OLDEST = [2, 1, 41];
 
 const MESSAGES = {
   missing: 'Claude Code isn’t installed on this PC yet. Open Set up to see how.',
-  'signed-out': 'Claude Code isn’t signed in. Open PowerShell, type claude, and sign in.',
+  old: 'Claude Code on this PC is too old. Open Set up to see how to update it.',
+  'signed-out': 'Claude Code isn’t signed in. Open Set up to see how.',
   limit: 'You’ve reached your Claude plan’s limit for now. Try again when it resets.',
   timeout: 'Claude took too long to answer. Try again.',
   stopped: 'Stopped.',
@@ -18,13 +27,21 @@ const MESSAGES = {
 };
 const problem = (code, detail) => ({ ok: false, code, message: MESSAGES[code], detail });
 
-/** Where Claude Code is, as a program and the arguments that come first. Null when it isn't found. */
-export function findClaude({ env = process.env, home, platform = process.platform } = {}) {
+const numbers = (version) => String(version).split('.').map(Number);
+const compare = (a, b) => a.map((n, i) => n - b[i]).find((n) => n !== 0) ?? 0;
+const tooOld = (version) => Boolean(version) && compare(numbers(version), OLDEST) < 0;
+
+/** Every Claude Code on this PC, as a program and the arguments that come first. There can be more than one. */
+export function findCopies({ env = process.env, home, platform = process.platform } = {}) {
   const command = (file) => (/\.m?js$/.test(file) ? { file: process.execPath, first: [file] } : { file, first: [] });
-  if (env.WORKSHOP_CLAUDE) return command(env.WORKSHOP_CLAUDE);
+  if (env.WORKSHOP_CLAUDE) return [command(env.WORKSHOP_CLAUDE)];
 
   const windows = platform === 'win32';
-  const onPath = (env.PATH ?? env.Path ?? '').split(windows ? ';' : ':').filter(Boolean);
+  const onPath = (env.PATH ?? env.Path ?? '')
+    .split(windows ? ';' : ':')
+    .filter(Boolean)
+    // An old Claude app for Windows leaves its own Claude.exe here. Running it would open the app.
+    .filter((d) => !windows || !/[\\/]WindowsApps([\\/]|$)/i.test(d));
   const found = [];
   if (!windows) {
     found.push(...onPath.map((d) => path.join(d, 'claude')), path.join(home, '.local', 'bin', 'claude'));
@@ -39,8 +56,53 @@ export function findClaude({ env = process.env, home, platform = process.platfor
       found.push(path.join(pkg, 'bin', 'claude.exe'), path.join(pkg, 'cli.js'));
     }
   }
-  const file = found.find((f) => fs.existsSync(f));
-  return file ? command(file) : null;
+  const seen = new Set();
+  return found
+    .filter((f) => {
+      const key = windows ? path.resolve(f).toLowerCase() : path.resolve(f);
+      return fs.existsSync(f) && !seen.has(key) && seen.add(key);
+    })
+    .map(command);
+}
+
+async function askVersion(cmd, env, timeout) {
+  const { code, out } = await run(cmd, ['--version'], { cwd: os.tmpdir(), env, timeout });
+  return (code === 0 && /^\s*v?(\d+\.\d+\.\d+)/.exec(out)?.[1]) || null;
+}
+/** What each copy said its version is. An update changes the file, so it's asked again after one. */
+const versions = new Map();
+
+/**
+ * The newest Claude Code on this PC, with its version, or null. Updating one copy leaves the others as they
+ * were, and an old one can come first on the PATH.
+ *
+ * @param {{ env?: object, home: string, platform?: string, fresh?: boolean, timeout?: number }} where
+ *   `fresh` asks every copy again.
+ * @returns {Promise<{ file: string, first: string[], version: string | null, key: string } | null>}
+ *   `version` is null when it didn't say.
+ */
+export async function findClaude({ fresh = false, timeout = 15_000, ...where } = {}) {
+  const copies = await Promise.all(
+    findCopies(where).map(async (cmd) => {
+      const file = cmd.first[0] ?? cmd.file;
+      const { mtimeMs, size } = fs.statSync(file, { throwIfNoEntry: false }) ?? {};
+      const key = `${file}|${mtimeMs}|${size}`;
+      if (fresh || !versions.has(key)) versions.set(key, askVersion(cmd, { ...process.env, ...where.env }, timeout));
+      const version = await versions.get(key);
+      if (!version) versions.delete(key); // It may have been busy. Ask again next time.
+      return { ...cmd, key, version };
+    }),
+  );
+  const known = copies.filter((c) => c.version);
+  known.sort((a, b) => compare(numbers(b.version), numbers(a.version)));
+  return known[0] ?? copies[0] ?? null;
+}
+
+/** The line that signs this copy in, with its full path. */
+export function signInLine(cmd, platform = process.platform) {
+  const windows = platform === 'win32';
+  const quote = (text) => `'${text.replaceAll("'", windows ? "''" : "'\\''")}'`;
+  return `${windows ? '& ' : ''}${[cmd.file, ...cmd.first].map(quote).join(' ')} auth login`;
 }
 
 /** Runs a program to the end. Never rejects. */
@@ -81,10 +143,11 @@ export function makeClaude({ home, folder, log = () => {}, atOnce = 2 }) {
   const env = { ...process.env };
   delete env.ANTHROPIC_API_KEY;
 
-  let flags = null;
+  const helps = new Map();
   const has = async (cmd, flag) => {
-    flags ??= (await run(cmd, ['--help'], { cwd: folder, env, timeout: 20_000 })).out;
-    return flags.includes(flag);
+    if (!helps.has(cmd.key))
+      helps.set(cmd.key, (await run(cmd, ['--help'], { cwd: folder, env, timeout: 20_000 })).out);
+    return helps.get(cmd.key).includes(flag);
   };
 
   let busy = 0;
@@ -98,18 +161,26 @@ export function makeClaude({ home, folder, log = () => {}, atOnce = 2 }) {
     };
   };
 
+  /** For Set up. It looks at everything again, so an update or a new copy shows up. */
   async function status() {
-    const cmd = findClaude({ home });
-    if (!cmd) return { installed: false, signedIn: false, message: MESSAGES.missing };
-    const version = await run(cmd, ['--version'], { cwd: folder, env, timeout: 20_000 });
-    if (version.code !== 0) return { installed: false, signedIn: false, message: MESSAGES.missing };
+    const cmd = await findClaude({ home, fresh: true });
+    const say = (state, message, more) => ({
+      state,
+      message,
+      installed: state !== 'missing',
+      signedIn: state === 'ready',
+      version: cmd?.version ?? null,
+      ...more,
+    });
+    if (!cmd?.version)
+      return say('missing', 'Claude Code isn’t installed on this PC yet.', { install: INSTALL, signIn: SIGN_IN });
+    if (tooOld(cmd.version))
+      return say('old', `Claude Code on this PC is too old. Workshop needs ${OLDEST.join('.')} or newer.`, {
+        install: INSTALL,
+      });
     const auth = await run(cmd, ['auth', 'status'], { cwd: folder, env, timeout: 20_000 });
-    return {
-      installed: true,
-      signedIn: auth.code === 0,
-      version: version.out.trim().split(' ')[0],
-      message: auth.code === 0 ? 'Claude is ready.' : MESSAGES['signed-out'],
-    };
+    if (auth.code === 0) return say('ready', 'Claude is ready.');
+    return say('signed-out', 'Claude Code isn’t signed in.', { signIn: signInLine(cmd) });
   }
 
   /**
@@ -117,7 +188,7 @@ export function makeClaude({ home, folder, log = () => {}, atOnce = 2 }) {
    *   signal?: AbortSignal, timeout?: number }} ask
    */
   async function ask({ prompt, images = [], schema, system, signal, timeout = 240_000 }) {
-    const cmd = findClaude({ home });
+    const cmd = await findClaude({ home });
     if (!cmd) return problem('missing');
     const args = ['-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose'];
     args.push('--tools', '', '--strict-mcp-config');
@@ -158,7 +229,8 @@ export function makeClaude({ home, folder, log = () => {}, atOnce = 2 }) {
     }
     const why = `${result?.result ?? ''} ${got.err}`.trim().slice(0, 600);
     log('claude failed', got.code, result?.subtype ?? 'no result', why);
-    if (/log ?in|logged out|sign in|authenticat|oauth/i.test(why)) return problem('signed-out', why);
+    if (/log ?in|logged out|sign in|authenticat|oauth/i.test(why))
+      return problem(tooOld(cmd.version) ? 'old' : 'signed-out', why);
     if (/limit/i.test(why)) return problem('limit', why);
     return problem('failed', why);
   }
