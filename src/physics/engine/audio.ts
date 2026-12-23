@@ -28,6 +28,9 @@ const TAKES: Record<string, number> = {
   'ball-floor': 2,
 };
 
+/** Everything here is recorded with room to spare. This brings it up to where you hear it on small speakers. */
+const LOUD = 1.7;
+
 const to = new Vector3();
 const right = new Vector3();
 
@@ -70,7 +73,7 @@ export class Sounds {
     const p = this.place(at, reach);
     const gain = (o.gain ?? 1) * p.gain;
     if (gain < 0.012) return;
-    this.scope.play(name.includes('/') ? name : file, { vary: 0.05, ...o, gain, pan: o.pan ?? p.pan });
+    this.scope.play(name.includes('/') ? name : file, { vary: 0.05, ...o, gain: gain * LOUD, pan: o.pan ?? p.pan });
   }
 
   /** A hit from 0 (a nudge) to 1 (as hard as it gets), with a soft, a middle and a hard recording. */
@@ -87,7 +90,16 @@ export class Sounds {
   }
 
   loop(name: string, opts?: VoiceOpts): SoundHandle {
-    return this.scope.loop(name.includes('/') ? name : `physics/${name}`, opts);
+    const up = <T extends { gain?: number }>(o: T): T => (o.gain === undefined ? o : { ...o, gain: o.gain * LOUD });
+    const h = this.scope.loop(name.includes('/') ? name : `physics/${name}`, opts && up(opts));
+    const louder: SoundHandle = {
+      set(o, ramp) {
+        h.set(up(o), ramp);
+        return louder;
+      },
+      stop: (fade) => h.stop(fade),
+    };
+    return louder;
   }
 
   dispose() {

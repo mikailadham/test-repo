@@ -33,6 +33,10 @@ import FeatherHud from '../physics/feather/Hud.astro';
       </nav>
     </header>
 
+    <button class="sound" type="button" data-sound hidden>
+      Turn on sound
+    </button>
+
     <section class="hud" data-hud="car" aria-label="Car controls" hidden>
       <CarHud />
     </section>
@@ -143,6 +147,31 @@ import FeatherHud from '../physics/feather/Hud.astro';
   .physics .tabs a[aria-current] {
     background: var(--fg);
     color: var(--bg);
+  }
+  .physics .sound {
+    position: absolute;
+    z-index: 2;
+    inset: calc(12px + env(safe-area-inset-top, 0px)) 58px auto auto;
+    height: 38px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #160602;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .physics .sound[hidden],
+  .physics[data-state='failed'] .sound {
+    display: none;
+  }
+  /* No room for it next to the tabs on a phone, so it goes under the speaker, over the picture. */
+  @media (max-width: 760px) {
+    .physics .sound {
+      inset: auto auto calc(282px + env(safe-area-inset-bottom, 0px)) 50%;
+      translate: -50% 0;
+    }
   }
   .physics .hud {
     position: absolute;

@@ -767,7 +767,7 @@ export class Car {
       {
         rpm: Math.max(1, drive.rpm * rough),
         load: drive.throttle,
-        gain: (drive.alive ? 0.3 + 0.4 * work + 0.2 * drive.throttle : drive.rpm > 120 ? 0.25 : 0) * place.gain,
+        gain: (drive.alive ? 0.95 + 0.5 * work + 0.35 * drive.throttle : drive.rpm > 120 ? 0.5 : 0) * place.gain,
       },
       0.04,
     );

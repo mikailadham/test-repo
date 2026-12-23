@@ -1,6 +1,7 @@
 /** /physics: one screen, three rooms. Each room is loaded the first time it's opened. */
 import { onFrame } from '../lib/loop';
 import { webglSupported } from '../lib/gl/view';
+import { onSoundChange, soundOn } from '../lib/sound';
 import { startRapier } from './engine/world';
 import { Stage, type Room, type Tier } from './engine/stage';
 
@@ -57,6 +58,12 @@ export function startPhysics(root: HTMLElement): () => void {
       stage.enter(next);
       root.dataset.state = 'ready';
       note.textContent = '';
+      // On a phone it's over the picture, so it doesn't stay for someone who'd rather have it quiet.
+      if (!patience && matchMedia('(max-width: 760px)').matches)
+        patience = window.setTimeout(() => {
+          enough = true;
+          showInvite();
+        }, 20_000);
     } catch (err) {
       if (over || mine !== turn) return;
       console.error(err);
@@ -71,6 +78,33 @@ export function startPhysics(root: HTMLElement): () => void {
   };
   const onHash = () => void open(wanted());
   addEventListener('hashchange', onHash);
+  // The site's page transitions take over clicks on links, and then the browser never says the address changed.
+  // So the tabs open their room themselves, and the address follows.
+  const off = new AbortController();
+  for (const t of tabs)
+    t.addEventListener(
+      'click',
+      (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        const name = t.dataset.tab as RoomName;
+        history.replaceState(history.state, '', `#${name}`);
+        if (root.dataset.room !== name || root.dataset.state === 'failed') void open(name);
+      },
+      { signal: off.signal },
+    );
+
+  // Sound starts off, like on the rest of the site. Here it matters more, so say so.
+  const invite = root.querySelector<HTMLButtonElement>('[data-sound]');
+  let enough = false;
+  let patience = 0;
+  const showInvite = () => invite && (invite.hidden = !window.LabSound || soundOn() || enough);
+  invite?.addEventListener('click', () => window.LabSound?.setOn(true), { signal: off.signal });
+  const quiet = onSoundChange(() => {
+    enough = false;
+    showInvite();
+  });
+  showInvite();
 
   const stop = onFrame((_time, ms) => {
     if (!room || document.hidden) return;
@@ -86,6 +120,9 @@ export function startPhysics(root: HTMLElement): () => void {
   return () => {
     over = true;
     stop();
+    off.abort();
+    quiet();
+    clearTimeout(patience);
     removeEventListener('hashchange', onHash);
     room?.dispose();
     stage.dispose();
