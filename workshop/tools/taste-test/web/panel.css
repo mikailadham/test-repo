@@ -1,0 +1,252 @@
+.taste-test {
+  min-width: 0;
+}
+.taste-test-big {
+  font-size: clamp(2rem, 7cqi, 3.2rem);
+}
+.taste-test-stage {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--quick);
+}
+.taste-test-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #08090b;
+}
+.taste-test-on {
+  opacity: 1;
+}
+
+/* Before it starts */
+.taste-test-start {
+  display: grid;
+  gap: 2.5rem;
+}
+.taste-test-peeks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  padding: 0.5rem 0.25rem 1rem;
+}
+.taste-test-peek {
+  position: relative;
+  inset: auto;
+  width: 112%;
+  aspect-ratio: 1 / 1.05;
+  border-radius: calc(var(--radius) * 0.6);
+  box-shadow: 0 1rem 2.4rem -0.6rem rgb(0 0 0 / 0.5);
+}
+.taste-test-peek1 {
+  transform: rotate(-4deg);
+}
+.taste-test-peek2 {
+  z-index: 1;
+  transform: translateX(-5%) translateY(-4%) rotate(1.5deg);
+}
+.taste-test-peek3 {
+  transform: translateX(-11%) translateY(3%) rotate(5deg);
+}
+
+/* A pair at a time */
+.taste-test-round {
+  display: grid;
+  gap: 0.8rem;
+}
+.taste-test-top {
+  display: grid;
+  gap: 0.4rem;
+}
+.taste-test-bar {
+  display: flex;
+  gap: 0.25rem;
+}
+.taste-test-bar i {
+  height: 0.3rem;
+  border-radius: 1rem;
+  background: var(--line);
+  overflow: hidden;
+}
+.taste-test-bar b {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--slow) var(--ease);
+}
+.taste-test-ask {
+  font-size: 1.5rem;
+}
+.taste-test-ask:focus {
+  outline: none;
+}
+.taste-test-pair {
+  display: grid;
+  gap: 0.7rem;
+}
+.taste-test-side {
+  position: relative;
+  min-width: 0;
+  transition:
+    opacity var(--quick),
+    transform var(--quick) var(--ease);
+}
+.taste-test-frame {
+  position: relative;
+  isolation: isolate; /* Keeps a design's own layers under the button that picks it. */
+  overflow: hidden;
+  border-radius: calc(var(--radius) * 0.6);
+  /* Both have to fit on a phone's screen at once, above the tabs. */
+  height: clamp(11.5rem, calc((100dvh - 17.2rem) / 2), 21rem);
+  outline: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
+  background: var(--raised);
+}
+.taste-test-round[data-kind='video'] .taste-test-frame {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+.taste-test-round[data-kind='talk'] .taste-test-frame {
+  display: grid;
+  height: auto;
+  min-height: 7rem;
+}
+.taste-test-round[data-kind='talk'] .taste-test-stage {
+  position: relative;
+}
+.taste-test-round[data-kind='talk'] .taste-test-stage:not(.taste-test-on) {
+  position: absolute;
+}
+.taste-test-pick {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--radius) * 0.6);
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.taste-test-pick::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 0 var(--accent);
+  transition: box-shadow var(--quick);
+}
+@media (hover: hover) {
+  .taste-test-pick:hover::after {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+}
+.taste-test-chosen .taste-test-pick::after {
+  box-shadow: inset 0 0 0 4px var(--accent);
+}
+.taste-test-one .taste-test-side:not(.taste-test-chosen),
+.taste-test-none .taste-test-side {
+  opacity: 0.3;
+}
+.taste-test-hear {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  min-width: 6rem;
+}
+.taste-test-hear[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+.taste-test-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+}
+.taste-test-foot kbd {
+  display: none;
+  font: inherit;
+  color: var(--muted);
+}
+.taste-test-foot .btn.quiet {
+  padding-inline: 0.5em;
+  color: var(--muted);
+}
+.taste-test-note {
+  min-height: 1.5em;
+}
+
+/* The result */
+.taste-test-result {
+  display: grid;
+  gap: 1.6rem;
+}
+.taste-test-sample {
+  position: relative;
+  min-height: 30rem;
+  border-radius: var(--radius);
+  overflow: hidden;
+  outline: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
+}
+.taste-test-groups {
+  display: grid;
+  gap: 2rem;
+}
+.taste-test-group {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+.taste-test-group ul {
+  list-style: none;
+  margin: 0.3rem 0 0;
+  padding: 0;
+}
+.taste-test-group li {
+  display: grid;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--line);
+}
+
+@container panel (min-width: 40rem) {
+  .taste-test-pair {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+  .taste-test-round {
+    gap: 1rem;
+  }
+  .taste-test-frame {
+    height: clamp(20rem, calc(100dvh - 19rem), 31rem);
+  }
+  .taste-test-round[data-kind='video'] .taste-test-frame {
+    /* Upright, like a reel. */
+    aspect-ratio: 4 / 5;
+    max-height: calc(100dvh - 19rem);
+    width: 100%;
+  }
+  .taste-test-round[data-kind='talk'] .taste-test-pair {
+    align-items: stretch;
+  }
+  .taste-test-round[data-kind='talk'] .taste-test-frame {
+    height: 100%;
+    min-height: 18rem;
+  }
+  .taste-test-ask {
+    font-size: 1.9rem;
+  }
+  .taste-test-foot kbd {
+    display: inline;
+  }
+  .taste-test-groups {
+    grid-template: auto 1fr / 1fr 1fr;
+    gap: 2rem 3rem;
+  }
+  .taste-test-group:nth-child(2) {
+    grid-row: span 2;
+  }
+}
