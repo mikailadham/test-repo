@@ -1,0 +1,238 @@
+/**
+ * Starts Workshop: `node workshop/server.mjs`, or double-click start.bat on Windows.
+ *
+ * Options: --port 4747, --no-open. WORKSHOP_HOME and WORKSHOP_DATA move the folders it reads and
+ * writes, and WORKSHOP_CLAUDE swaps Claude Code for a stand-in. Tests use all three.
+ */
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { makeClaude } from './core/claude.mjs';
+import { makeServer, Problem } from './core/http.mjs';
+import { homeAddresses, makePairing } from './core/pairing.mjs';
+import { qrSvg } from './core/qr.mjs';
+import { listSkills } from './core/skills.mjs';
+import { makeStore } from './core/store.mjs';
+import { cleanTheme, pageTheme } from './core/theme.mjs';
+import { loadTools } from './core/tools.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const REPO = path.dirname(HERE);
+
+/** Opens a page in the usual browser. The address is an argument, never part of a command line. */
+export function openUrl(url) {
+  if (!/^https?:\/\//.test(url)) throw new Error(`Won't open ${url}`);
+  const [cmd, args] =
+    process.platform === 'win32'
+      ? ['rundll32', ['url.dll,FileProtocolHandler', url]]
+      : [process.platform === 'darwin' ? 'open' : 'xdg-open', [url]];
+  spawn(cmd, args, { stdio: 'ignore', detached: true })
+    .on('error', () => {})
+    .unref();
+}
+
+const listen = (server, port, host) =>
+  new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, host, () => resolve(server.address().port));
+  });
+
+export async function start({
+  port = 4747,
+  home = process.env.WORKSHOP_HOME || os.homedir(),
+  data = process.env.WORKSHOP_DATA || path.join(HERE, 'data'),
+  tools: toolsFolder = path.join(HERE, 'tools'),
+  lanAddress = () => homeAddresses()[0],
+  log = (...parts) => console.error('[workshop]', ...parts),
+} = {}) {
+  const store = makeStore(data, '_base');
+  const pairing = makePairing(store);
+  const claude = makeClaude({ home, folder: path.join(data, '_base', 'claude'), log });
+  const lab = JSON.parse(fs.readFileSync(path.join(HERE, 'lab.json'), 'utf8'));
+  const lan = { server: null, address: null, port: null };
+  let pcPort = port;
+  let web;
+
+  const theme = () => pageTheme(cleanTheme(store.read('theme', {})));
+  const phones = () => ({ on: Boolean(lan.server), address: lan.address, devices: pairing.devices() });
+
+  async function phonesOn() {
+    if (lan.server) return;
+    const address = lanAddress();
+    if (!address) throw new Problem('This PC isn’t on a home network. Connect it to your Wi-Fi or router first.');
+    const server = http.createServer(web.handler('lan'));
+    try {
+      lan.port = await listen(server, pcPort ? pcPort + 1 : 0, address);
+    } catch (err) {
+      log('phones could not start', err);
+      throw new Problem('Phones couldn’t be turned on. Another program may be using the same port.');
+    }
+    Object.assign(lan, { server, address });
+  }
+  function phonesOff() {
+    pairing.cancelCode();
+    if (!lan.server) return;
+    web.closeStreams(true);
+    lan.server.close();
+    lan.server.closeAllConnections();
+    Object.assign(lan, { server: null, address: null, port: null });
+  }
+
+  const tools = await loadTools({
+    folder: toolsFolder,
+    data,
+    log,
+    shared: (id) => ({
+      claude: claude.ask,
+      effects: lab.effects,
+      laws: lab.laws,
+      home,
+      repo: REPO,
+      skills: () => listSkills(home),
+      skill: () => {
+        try {
+          return fs.readFileSync(path.join(home, '.claude', 'skills', 'my-style', 'SKILL.md'), 'utf8');
+        } catch {
+          return '';
+        }
+      },
+      setTheme(next) {
+        store.write('theme', cleanTheme(next));
+        web.emit('_', 'theme', theme());
+      },
+      /** A key that only reaches this tool's phone routes, for things like an iPhone shortcut. */
+      phoneKey: (name) => ({
+        ...pairing.toolKey(id, name),
+        url: lan.server ? `http://${lan.address}:${lan.port}/api/${id}` : null,
+      }),
+      emit: (name, value) => web.emit(id, name, value),
+      openUrl,
+      log: (...parts) => log(`[${id}]`, ...parts),
+      Problem,
+    }),
+  });
+
+  const card = (t) => ({
+    id: t.id,
+    name: t.name,
+    blurb: t.blurb,
+    object: t.object,
+    ready: t.ready,
+    broken: Boolean(t.broken),
+  });
+  const base = {
+    'GET /hello': () => ({ workshop: true }),
+    'GET /state': () => ({
+      tools: [...tools.values()].map(card),
+      skills: listSkills(home).map(({ folder: _folder, ...s }) => s),
+      theme: theme(),
+      phones: phones(),
+      working: Boolean(tools.get('night-shift')?.api?.working?.()),
+    }),
+    'GET /theme': theme,
+    'DELETE /theme': () => {
+      store.write('theme', {});
+      web.emit('_', 'theme', theme());
+      return theme();
+    },
+    'GET /claude': () => claude.status(),
+    'GET /phones': phones,
+    'POST /phones': async ({ body }) => {
+      if (body.on) await phonesOn();
+      else phonesOff();
+      return phones();
+    },
+    'POST /phones/code': async () => {
+      await phonesOn();
+      const { value, ends } = pairing.newCode();
+      // After the #, so the code never shows up in a log.
+      const url = `http://${lan.address}:${lan.port}/#${value}`;
+      return { svg: qrSvg(url), url, ends };
+    },
+    'DELETE /phones/:id': ({ params }) => {
+      pairing.forget(params.id);
+      web.closeStreams(true);
+      return phones();
+    },
+    'GET /me': ({ who }) => ({
+      name: who.name ?? 'This PC',
+      tools: [...tools.values()].filter((t) => t.ready && t.phonePage).map(card),
+      theme: theme(),
+    }),
+  };
+
+  const modules = path.join(REPO, 'node_modules');
+  web = makeServer({
+    log,
+    pairing,
+    tools,
+    base,
+    basePhone: ['GET /me', 'GET /theme'],
+    web: path.join(HERE, 'web'),
+    vendor: {
+      '/vendor/three/': path.join(modules, 'three'),
+      '/vendor/gsap/': path.join(modules, 'gsap'),
+      '/fonts/inter/': path.join(modules, '@fontsource-variable', 'inter'),
+      '/fonts/instrument/': path.join(modules, '@fontsource', 'instrument-serif'),
+      '/fonts/bricolage/': path.join(modules, '@fontsource-variable', 'bricolage-grotesque'),
+      '/fonts/space/': path.join(modules, '@fontsource-variable', 'space-grotesk'),
+      '/fonts/fraunces/': path.join(modules, '@fontsource-variable', 'fraunces'),
+      '/fonts/jetbrains/': path.join(modules, '@fontsource-variable', 'jetbrains-mono'),
+      '/fonts/anton/': path.join(modules, '@fontsource', 'anton'),
+    },
+    hosts: (side) => (side === 'pc' ? [`localhost:${pcPort}`, `127.0.0.1:${pcPort}`] : [`${lan.address}:${lan.port}`]),
+    emit: (...args) => web.emit(...args),
+  });
+
+  const server = http.createServer(web.handler('pc'));
+  pcPort = await listen(server, port, '127.0.0.1');
+
+  return {
+    url: `http://localhost:${pcPort}/`,
+    port: pcPort,
+    tools,
+    async stop() {
+      for (const t of tools.values()) await t.stop();
+      phonesOff();
+      web.closeStreams();
+      server.close();
+      server.closeAllConnections();
+    },
+  };
+}
+
+/** True when the thing already using the port is Workshop. */
+async function alreadyRunning(port) {
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}/api/_/hello`, { signal: AbortSignal.timeout(2000) });
+    return (await res.json()).workshop === true;
+  } catch {
+    return false;
+  }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  const port = Number(args[args.indexOf('--port') + 1]) || 4747;
+  const open = !args.includes('--no-open');
+  try {
+    const app = await start({ port });
+    console.log(`\n  Workshop is open at ${app.url}\n  Keep this window open while you use it. Close it to stop.\n`);
+    if (open) openUrl(app.url);
+    const stop = () => app.stop().finally(() => process.exit(0));
+    process.on('SIGINT', stop);
+    process.on('SIGTERM', stop);
+  } catch (err) {
+    if (err.code !== 'EADDRINUSE') throw err;
+    if (await alreadyRunning(port)) {
+      console.log('\n  Workshop is already running. Opening it.\n');
+      if (open) openUrl(`http://localhost:${port}/`);
+    } else {
+      console.error(`\n  Another program is using port ${port}. Try: node workshop/server.mjs --port ${port + 10}\n`);
+      process.exitCode = 1;
+    }
+  }
+}

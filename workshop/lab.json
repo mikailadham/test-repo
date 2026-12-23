@@ -1,0 +1,559 @@
+{
+  "effects": [
+    {
+      "id": "dot-matrix-reveal",
+      "number": 1,
+      "name": "Dot matrix reveal",
+      "summary": "An image or headline appears as a grid of dots that grow in a wave, then resolve into the full picture.",
+      "page": "/c/dot-matrix-reveal"
+    },
+    {
+      "id": "liquid-distortion",
+      "number": 2,
+      "name": "Liquid distortion",
+      "summary": "An image warps like liquid around the cursor and settles back when it stops.",
+      "page": "/c/liquid-distortion"
+    },
+    {
+      "id": "particle-morph",
+      "number": 3,
+      "name": "Particle morph",
+      "summary": "Thousands of particles form one shape, fly apart and re-form as the next.",
+      "page": "/c/particle-morph"
+    },
+    {
+      "id": "record-wall",
+      "number": 4,
+      "name": "Record wall",
+      "summary": "A wall of record sleeves. Hover pulls the vinyl out and spins it.",
+      "page": "/c/record-wall"
+    },
+    {
+      "id": "rift-transition",
+      "number": 5,
+      "name": "Rift transition",
+      "summary": "The page tears open along a jagged line to reveal the next one.",
+      "page": "/c/rift-transition"
+    },
+    {
+      "id": "floral-scramble",
+      "number": 6,
+      "name": "Floral scramble",
+      "summary": "Text scrambles through blooming flowers before settling into the real words.",
+      "page": "/c/floral-scramble"
+    },
+    {
+      "id": "grid-collage",
+      "number": 7,
+      "name": "Grid collage",
+      "summary": "A messy collage of images snaps into a clean grid as you scroll.",
+      "page": "/c/grid-collage"
+    },
+    {
+      "id": "book-flip",
+      "number": 8,
+      "name": "Book flip",
+      "summary": "Case studies as a book. Drag a corner or use the arrow keys to turn the page.",
+      "page": "/c/book-flip"
+    },
+    {
+      "id": "warped-grid",
+      "number": 9,
+      "name": "Warped grid",
+      "summary": "A draggable grid of images that bends like a lens while you drag.",
+      "page": "/c/warped-grid"
+    },
+    {
+      "id": "walkthrough-zoom",
+      "number": 10,
+      "name": "Walkthrough zoom",
+      "summary": "Scrolling zooms through one scene and into the next.",
+      "page": "/c/walkthrough-zoom"
+    },
+    {
+      "id": "liquid-cursor-reveal",
+      "number": 11,
+      "name": "Liquid cursor reveal",
+      "summary": "The cursor wipes a gooey, liquid-edged hole that shows a second image underneath.",
+      "page": "/c/liquid-cursor-reveal"
+    },
+    {
+      "id": "page-flythrough",
+      "number": 12,
+      "name": "3D page flythrough",
+      "summary": "A button turns the page into 3D space and flies the view through its sections.",
+      "page": "/c/page-flythrough"
+    },
+    {
+      "id": "click-momentum",
+      "number": 13,
+      "name": "Object click momentum",
+      "summary": "A box of glossy 3D objects you push with the cursor and knock away with a click.",
+      "page": "/c/click-momentum"
+    },
+    {
+      "id": "particle-disintegration",
+      "number": 14,
+      "name": "Particle disintegration",
+      "summary": "A 3D object crumbles into glowing dust as you scroll and re-forms when you scroll back.",
+      "page": "/c/particle-disintegration"
+    },
+    {
+      "id": "genie-scroll",
+      "number": 15,
+      "name": "Genie scroll",
+      "summary": "Cards squeeze and bow while you scroll fast, and flatten when you stop.",
+      "page": "/c/genie-scroll"
+    },
+    {
+      "id": "product-flip",
+      "number": 16,
+      "name": "3D product flip",
+      "summary": "A 3D can tumbles and travels beside the story as you scroll. Arrows spin it to a new flavour.",
+      "page": "/c/product-flip"
+    },
+    {
+      "id": "hyperspace-tunnel",
+      "number": 17,
+      "name": "Hyperspace tunnel",
+      "summary": "At the bottom of the page you fly down a tunnel lined with projects.",
+      "page": "/c/hyperspace-tunnel"
+    },
+    {
+      "id": "clip-path-reveal",
+      "number": 18,
+      "name": "Clip-path reveal",
+      "summary": "Hovering a project name wipes its image in, and the title and background change.",
+      "page": "/c/clip-path-reveal"
+    },
+    {
+      "id": "cylinder-carousel",
+      "number": 19,
+      "name": "Cylinder carousel",
+      "summary": "Curved cards round the inside of a slowly turning cylinder. Drag or scroll to spin it.",
+      "page": "/c/cylinder-carousel"
+    },
+    {
+      "id": "agentic-build",
+      "number": 20,
+      "name": "Agentic build",
+      "summary": "A swarm of cursors builds the page: drawing boxes, typing the text, laying guides.",
+      "page": "/c/agentic-build"
+    },
+    {
+      "id": "felt-texture",
+      "number": 21,
+      "name": "Felt texture",
+      "summary": "Soft woollen felt in one colour: thousands of short fibres over gentle mottling.",
+      "page": "/backgrounds/felt-texture"
+    },
+    {
+      "id": "fluted-glass",
+      "number": 22,
+      "name": "Fluted glass",
+      "summary": "A colour field or picture seen through ribbed glass, each rib bending its slice.",
+      "page": "/backgrounds/fluted-glass"
+    },
+    {
+      "id": "thermal-gradients",
+      "number": 23,
+      "name": "Thermal gradients",
+      "summary": "A heat-camera look: soft blobs through a heat palette, from deep indigo to white-hot.",
+      "page": "/backgrounds/thermal-gradients"
+    },
+    {
+      "id": "water-ripples",
+      "number": 24,
+      "name": "Water ripples",
+      "summary": "Clear water with caustic light that ripples where you touch it, then settles.",
+      "page": "/backgrounds/water-ripples"
+    },
+    {
+      "id": "speckled-graphite",
+      "number": 25,
+      "name": "Speckled graphite",
+      "summary": "Dark matte grey with fine grain and sparse light and dark specks, like graphite or stone.",
+      "page": "/backgrounds/speckled-graphite"
+    },
+    {
+      "id": "single-hue-landscape",
+      "number": 26,
+      "name": "Single-hue landscapes",
+      "summary": "Layers of hills in one hue, lighter with distance, with a sun and haze. Plain SVG.",
+      "page": "/backgrounds/single-hue-landscape"
+    },
+    {
+      "id": "blueprint-grid",
+      "number": 27,
+      "name": "Blueprint grids",
+      "summary": "Blueprint paper: a fine grid, a stronger one every few cells, and drafting marks. Plain CSS.",
+      "page": "/backgrounds/blueprint-grid"
+    },
+    {
+      "id": "halftone",
+      "number": 28,
+      "name": "Halftone",
+      "summary": "A picture made of dots whose size follows the tone: one ink, two, or CMYK.",
+      "page": "/backgrounds/halftone"
+    },
+    {
+      "id": "grainy-gradient",
+      "number": 29,
+      "name": "Grainy gradients",
+      "summary": "A soft multi-colour gradient with film grain over it. Plain CSS and an SVG noise tile.",
+      "page": "/backgrounds/grainy-gradient"
+    },
+    {
+      "id": "grass-texture",
+      "number": 30,
+      "name": "Grass texture",
+      "summary": "A field of grass blades as a seamless tile, that can sway in the wind.",
+      "page": "/backgrounds/grass-texture"
+    },
+    {
+      "id": "dithered-image",
+      "number": 31,
+      "name": "Dithered images",
+      "summary": "A picture in two colours made of dot patterns: ordered (Bayer) or diffused (Atkinson).",
+      "page": "/backgrounds/dithered-image"
+    },
+    {
+      "id": "paper-texture",
+      "number": 32,
+      "name": "Paper texture",
+      "summary": "Paper with faint fibres, fine grain and a slightly uneven, lit surface.",
+      "page": "/backgrounds/paper-texture"
+    },
+    {
+      "id": "contour-lines",
+      "number": 33,
+      "name": "Contour lines",
+      "summary": "A topographic map: even lines that follow height, with every fifth one bolder.",
+      "page": "/backgrounds/contour-lines"
+    },
+    {
+      "id": "cloud-sky",
+      "number": 34,
+      "name": "Cloud sky",
+      "summary": "A sky gradient with soft, lit clouds: day, golden hour or dusk.",
+      "page": "/backgrounds/cloud-sky"
+    },
+    {
+      "id": "pixel-mosaic",
+      "number": 35,
+      "name": "Pixel mosaics",
+      "summary": "A picture broken into square tiles with thin gaps, finer under the pointer.",
+      "page": "/backgrounds/pixel-mosaic"
+    },
+    {
+      "id": "lens-distortion",
+      "number": 36,
+      "name": "Lens distortion",
+      "summary": "The background seen through a lens: bulging, with colour fringes and dark edges.",
+      "page": "/backgrounds/lens-distortion"
+    },
+    {
+      "id": "stippled-gradient",
+      "number": 37,
+      "name": "Stippled gradients",
+      "summary": "A gradient drawn only with dots, denser where darker, spread evenly by blue noise.",
+      "page": "/backgrounds/stippled-gradient"
+    },
+    {
+      "id": "square-dot-grid",
+      "number": 38,
+      "name": "Square-dot grids",
+      "summary": "A regular grid of small squares that fades toward the edges, or grows under the pointer.",
+      "page": "/backgrounds/square-dot-grid"
+    },
+    {
+      "id": "blurred-photo",
+      "number": 39,
+      "name": "Blurred photos",
+      "summary": "A picture blurred into a soft field of colour, with grain. Blurred at build time.",
+      "page": "/backgrounds/blurred-photo"
+    },
+    {
+      "id": "iridescent-shapes",
+      "number": 40,
+      "name": "Iridescent shapes",
+      "summary": "Glossy 3D shapes with a rainbow sheen that shifts with the angle, turning slowly.",
+      "page": "/backgrounds/iridescent-shapes"
+    },
+    {
+      "id": "impressionist-painting",
+      "number": 41,
+      "name": "Impressionist paintings",
+      "summary": "A picture repainted in thousands of short brush strokes that follow its shapes.",
+      "page": "/backgrounds/impressionist-painting"
+    },
+    {
+      "id": "ascii-art",
+      "number": 42,
+      "name": "ASCII and pixels",
+      "summary": "A picture made of text characters: the brighter the spot, the denser the character. It shimmers.",
+      "page": "/backgrounds/ascii-art"
+    },
+    {
+      "id": "galaxy-hover-reveal",
+      "number": 43,
+      "name": "Galaxy hover reveal",
+      "summary": "Hover a dark card or headline and a live galaxy of stars and glowing dust opens up under the cursor.",
+      "page": "/c/galaxy-hover-reveal"
+    },
+    {
+      "id": "follow-eyes",
+      "number": 44,
+      "name": "Eyes that follow you",
+      "summary": "A character whose eyes track the cursor (or your finger), blink now and then, and look surprised when you click.",
+      "page": "/c/follow-eyes"
+    },
+    {
+      "id": "video-ribbon",
+      "number": 45,
+      "name": "Video ribbon",
+      "summary": "A video plays along a ribbon that twists and flows through 3D space as you scroll.",
+      "page": "/c/video-ribbon"
+    },
+    {
+      "id": "pixel-animals",
+      "number": 46,
+      "name": "Swimming pixel animals",
+      "summary": "Little pixel-art fish and creatures swim across the page, school together and scatter from the cursor.",
+      "page": "/c/pixel-animals"
+    },
+    {
+      "id": "season-swap",
+      "number": 47,
+      "name": "Season swap",
+      "summary": "One scene through spring, summer, autumn and winter. Pick a season and it changes over with blossom, leaves or snow.",
+      "page": "/c/season-swap"
+    },
+    {
+      "id": "pop-in",
+      "number": 48,
+      "name": "Pop-in",
+      "summary": "Things arrive by scaling up from nothing with a little bounce, one after another.",
+      "page": "/c/pop-in"
+    },
+    {
+      "id": "liquid-transition",
+      "number": 49,
+      "name": "Liquid transition",
+      "summary": "The next screen floods in as a wave of liquid that wobbles and settles.",
+      "page": "/c/liquid-transition"
+    },
+    {
+      "id": "count-up",
+      "number": 50,
+      "name": "Count-up",
+      "summary": "Numbers roll up from zero to their value as they come into view.",
+      "page": "/c/count-up"
+    },
+    {
+      "id": "kinetic-typography",
+      "number": 51,
+      "name": "Kinetic typography",
+      "summary": "Words move, stretch and stack in time, so the text acts out what it says.",
+      "page": "/c/kinetic-typography"
+    },
+    {
+      "id": "parallax",
+      "number": 52,
+      "name": "Parallax",
+      "summary": "Layers of a scene move at different speeds as you scroll, so it has depth.",
+      "page": "/c/parallax"
+    },
+    {
+      "id": "glitch",
+      "number": 53,
+      "name": "Glitch",
+      "summary": "Text and pictures break into shifted slices and split colour for a moment, then snap back.",
+      "page": "/c/glitch"
+    },
+    {
+      "id": "burst",
+      "number": 54,
+      "name": "Burst",
+      "summary": "A click sends a burst of sparks and shapes out from where you pressed.",
+      "page": "/c/burst"
+    },
+    {
+      "id": "shape-transition",
+      "number": 55,
+      "name": "Shape transition",
+      "summary": "A shape grows out of the button you pressed until it fills the screen and becomes the next one.",
+      "page": "/c/shape-transition"
+    },
+    {
+      "id": "motion-trail",
+      "number": 56,
+      "name": "Motion trail",
+      "summary": "A moving object leaves fading copies of itself behind, so you see its path and speed.",
+      "page": "/c/motion-trail"
+    },
+    {
+      "id": "overshoot",
+      "number": 57,
+      "name": "Overshoot",
+      "summary": "Things go a little past where they are heading and spring back, so movement feels physical.",
+      "page": "/c/overshoot"
+    },
+    {
+      "id": "light-sweep",
+      "number": 58,
+      "name": "Light sweep",
+      "summary": "A band of light sweeps across a card, button or heading, like a sheen on glass or metal.",
+      "page": "/c/light-sweep"
+    },
+    {
+      "id": "impact-shake",
+      "number": 59,
+      "name": "Impact shake",
+      "summary": "Something lands hard, like a stamp, and the card shakes with the impact, so it has weight.",
+      "page": "/c/impact-shake"
+    }
+  ],
+  "laws": [
+    {
+      "number": 1,
+      "id": "aesthetic-usability",
+      "name": "Aesthetic-usability effect",
+      "principle": "People find a good-looking interface easier to use, and forgive it small problems.",
+      "rule": "Get the visual basics right before shipping: consistent spacing, a clear type scale, alignment, contrast and one corner radius. A tidy screen reads as one that works."
+    },
+    {
+      "number": 2,
+      "id": "proximity",
+      "name": "Law of proximity",
+      "principle": "Things that sit close together are seen as a group.",
+      "rule": "Put related items close together and leave more space between groups than inside them. Reach for space before lines and boxes."
+    },
+    {
+      "number": 3,
+      "id": "von-restorff",
+      "name": "Von Restorff effect",
+      "principle": "The one thing that looks different is the one people notice and remember.",
+      "rule": "Make the single most important action or fact visually distinct, and only that one. If everything is highlighted, nothing is."
+    },
+    {
+      "number": 4,
+      "id": "zeigarnik",
+      "name": "Zeigarnik effect",
+      "principle": "People remember unfinished tasks better than finished ones, and want to complete them.",
+      "rule": "Show what is done and what is left (a checklist or a progress bar), so people want to come back and finish."
+    },
+    {
+      "number": 5,
+      "id": "tesler",
+      "name": "Tesler's law",
+      "principle": "Every task has some complexity that cannot be removed; the only question is who carries it.",
+      "rule": "Move unavoidable complexity from the person into the system: detect, infer and fill in what you can, and let people correct it."
+    },
+    {
+      "number": 6,
+      "id": "pragnanz",
+      "name": "Law of Prägnanz",
+      "principle": "People see complex things in their simplest form.",
+      "rule": "Use simple, clear shapes and layouts. Avoid overlapping, ambiguous forms that make people work out what they are looking at."
+    },
+    {
+      "number": 7,
+      "id": "serial-position",
+      "name": "Serial position effect",
+      "principle": "People remember the first and last items in a series best, and the middle least.",
+      "rule": "Put the most important items at the start and end of lists and navigation. The middle is where things get forgotten."
+    },
+    {
+      "number": 8,
+      "id": "progressive-disclosure",
+      "name": "Progressive disclosure",
+      "principle": "Show what most people need first, and the rest only when they ask for it.",
+      "rule": "Start with the essential options. Put advanced ones behind a clear \"More options\" or a later step, never in the way."
+    },
+    {
+      "number": 9,
+      "id": "common-region",
+      "name": "Law of common region",
+      "principle": "Things inside the same boundary are seen as a group.",
+      "rule": "Use cards, panels or a shared background to group related content: one region per idea."
+    },
+    {
+      "number": 10,
+      "id": "goal-gradient",
+      "name": "Goal-gradient effect",
+      "principle": "People speed up the closer they get to a goal.",
+      "rule": "Show how close people are to finishing, and where it is honest, count the work they have already done as progress."
+    },
+    {
+      "number": 11,
+      "id": "similarity",
+      "name": "Law of similarity",
+      "principle": "Things that look alike are seen as related, and as doing the same kind of thing.",
+      "rule": "Style things that do the same job the same way, and make different things look different: links, buttons, tags and labels each get their own look."
+    },
+    {
+      "number": 12,
+      "id": "recognition-over-recall",
+      "name": "Recognition over recall",
+      "principle": "It is easier to recognise something than to remember it.",
+      "rule": "Show options, recent items and examples instead of making people remember and type them."
+    },
+    {
+      "number": 13,
+      "id": "pareto",
+      "name": "Pareto principle",
+      "principle": "Roughly 80% of the use comes from 20% of the features.",
+      "rule": "Find the few actions most people use and make them the fastest to reach. Put the rest one step away."
+    },
+    {
+      "number": 14,
+      "id": "occams-razor",
+      "name": "Occam's razor",
+      "principle": "Of two designs that both work, the simpler one is better.",
+      "rule": "Remove every element, step and option that does not earn its place. Prefer the simplest design that does the job."
+    },
+    {
+      "number": 15,
+      "id": "parkinsons-law",
+      "name": "Parkinson's law",
+      "principle": "Work expands to fill the time available.",
+      "rule": "Make tasks quicker than people expect: say how long they take, fill in what you know, and keep them short."
+    },
+    {
+      "number": 16,
+      "id": "uniform-connectedness",
+      "name": "Uniform connectedness",
+      "principle": "Things joined by a line or a shared colour are seen as related, more strongly than by closeness alone.",
+      "rule": "Connect related steps or items visually, with a line or a shared background, to show they belong together."
+    },
+    {
+      "number": 17,
+      "id": "active-user",
+      "name": "Paradox of the active user",
+      "principle": "People do not read instructions; they start using things straight away.",
+      "rule": "Design for learning by doing. Put help in context, at the moment it is needed, not in a manual up front."
+    },
+    {
+      "number": 18,
+      "id": "cognitive-load",
+      "name": "Cognitive load",
+      "principle": "Every screen costs mental effort; too much and people make mistakes or give up.",
+      "rule": "Cut what people have to hold in their heads: fewer choices at once, information in chunks, and sensible defaults."
+    },
+    {
+      "number": 19,
+      "id": "default-effect",
+      "name": "Default effect",
+      "principle": "Most people keep whatever is already selected.",
+      "rule": "Choose defaults that serve the person, and be honest about them. Never preselect something they would regret."
+    },
+    {
+      "number": 20,
+      "id": "peak-end",
+      "name": "Peak-end rule",
+      "principle": "People judge an experience by its best or worst moment and by how it ends.",
+      "rule": "Make the high point and the last screen good: a clear, warm finish with what happens next beats a plain \"Submitted\"."
+    }
+  ]
+}

@@ -16,7 +16,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "bake": "node scripts/bake-backgrounds.mjs",
-    "pack-skills": "node scripts/package-skills.mjs"
+    "pack-skills": "node scripts/package-skills.mjs",
+    "workshop": "node workshop/server.mjs",
+    "workshop:lab": "node scripts/workshop-lab.mjs",
+    "workshop:test": "node --test workshop/tests/*.test.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",
@@ -32,6 +35,11 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/anton": "^5.3.1",
     "@playwright/test": "^1.63.0",
     "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",

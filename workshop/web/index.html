@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f0f0e" />
+    <title>Workshop</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/web/ui.css" />
+    <link rel="stylesheet" href="/web/index.css" />
+    <script type="importmap" nonce="{{nonce}}">
+      {
+        "imports": {
+          "three": "/vendor/three/build/three.module.js",
+          "three/addons/": "/vendor/three/examples/jsm/",
+          "gsap": "/vendor/gsap/index.js"
+        }
+      }
+    </script>
+    <script type="module" src="/web/index.js"></script>
+  </head>
+  <body>
+    <div id="desk" class="desk"></div>
+    <main id="list" class="list"></main>
+    <div id="corner" class="corner row">
+      <button id="view" class="btn" type="button">Show as a list</button>
+      <button id="setup" class="btn" type="button">Set up</button>
+    </div>
+    <section id="laptop" class="os" aria-label="Laptop" hidden></section>
+    <section id="panel" class="panel" aria-labelledby="panel-title" hidden>
+      <header class="panel-head row apart">
+        <h2 id="panel-title" tabindex="-1"></h2>
+        <button id="panel-close" class="btn" type="button">Back to the desk</button>
+      </header>
+      <div id="panel-body" class="panel-body"></div>
+    </section>
+  </body>
+</html>
