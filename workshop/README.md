@@ -51,9 +51,10 @@ Workshop only sends things to Claude, through your own Claude Code. The two exce
 
 ## Not tested yet
 
-It was built and tested on Linux, in Chromium. The tests use a stand-in for Claude. The real Claude was tried once or twice in Reel catcher, Rambling to prompt, Roast my site, Bug button and Night shift. These still need a real try:
+The tests run on Linux in Chromium and on Windows in Edge or Chrome. The installer, the window and the bug button’s shortcut are tried on a real Windows PC too. The tests use a stand-in for Claude. The real Claude was tried once or twice, on Linux, in Reel catcher, Rambling to prompt, Roast my site, Bug button and Night shift. These still need a real try:
 
-- Anything that is only on Windows: `start.bat`, the bug button's shortcut, keeping the PC awake for night shift, and opening folders.
+- The real Claude Code on Windows.
+- `start.bat`, keeping the PC awake for a whole night shift, and opening folders.
 - A real iPhone and a real Android phone on home Wi-Fi, and the iPhone Share menu.
 - How smooth the desk is on a real graphics card.
 - A draft uploaded to GitHub by night shift.
