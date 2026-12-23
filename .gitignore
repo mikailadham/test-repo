@@ -5,3 +5,5 @@ test-results/
 playwright-report/
 .DS_Store
 workshop/data/
+workshop/app/out/
+workshop/app/stage/

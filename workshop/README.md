@@ -1,8 +1,14 @@
 # Workshop
 
-Eight tools on a 3D desk. It runs on your PC, opens in your browser and uses your own Claude plan. Nothing in this folder is part of the public site.
+Eight tools on a 3D desk. It runs on your PC and uses your own Claude plan. Nothing in this folder is part of the public site.
 
-## Start it
+[The guide](guide/workshop-guide.pdf) goes through everything, with pictures.
+
+## Install it
+
+Run `Workshop-Setup.exe`. Windows warns about it, because the file isn't signed: press **More info**, then **Run anyway**. Workshop then has its own window and icon, and nothing else needs installing. Closing the window stops it.
+
+## Or start it from this folder
 
 1. Install [Node.js 22](https://nodejs.org) if you don't have it.
 2. Double-click `workshop/start.bat`. The first time takes a minute, because it downloads what it needs.
@@ -59,6 +65,20 @@ powershell -ExecutionPolicy Bypass -File workshop\tools\bug-button\helper.ps1 -S
 ```
 
 ## Working on it
+
+`app/` turns Workshop into the Windows app. `main.cjs` is the window. It starts the same `server.mjs` with a copy of Node that comes along, and has no other powers over the pages. `pack.mjs` gathers the files and makes the installer, on Windows:
+
+```
+npm ci
+cd workshop/app
+npm ci
+npm run pack         makes out/Workshop-Setup.exe
+npm start            opens the app without installing it
+```
+
+GitHub does this for every pull request that touches Workshop. It installs the result on a real Windows PC, opens every tool, closes it and removes it (`app/try.mjs`). The installer and the screen pictures are attached to the run. The version number is in `app/package.json`.
+
+`node workshop/guide/make-guide.mjs` makes the guide again from `guide/guide.html`.
 
 ```
 npm run workshop:test    the tests

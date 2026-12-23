@@ -1,0 +1,83 @@
+{
+  "name": "workshop",
+  "productName": "Workshop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Eight tools on a 3D desk",
+  "author": "mikailadham",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron main.cjs",
+    "pack": "node pack.mjs"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.workshop.desk",
+    "productName": "Workshop",
+    "electronVersion": "45.8.2",
+    "npmRebuild": false,
+    "directories": {
+      "output": "out",
+      "buildResources": "."
+    },
+    "files": [
+      "main.cjs",
+      "icon.png",
+      "package.json",
+      "!node_modules"
+    ],
+    "extraResources": [
+      {
+        "from": "stage",
+        "to": ".",
+        "filter": [
+          "**/*",
+          "!node_modules"
+        ]
+      },
+      {
+        "from": "stage/node_modules",
+        "to": "node_modules",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Workshop-Setup.${ext}",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Workshop",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "differentialPackage": false
+    },
+    "publish": null,
+    "electronLanguages": [
+      "en-US",
+      "en-GB"
+    ]
+  }
+}

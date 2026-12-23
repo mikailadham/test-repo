@@ -109,7 +109,7 @@ function drawList() {
         h(
           'span',
           { class: 'muted small' },
-          t.ready ? t.blurb : t.broken ? 'This one didn’t start. The Workshop window says why.' : 'Not built yet.',
+          t.ready ? t.blurb : t.broken ? 'This one didn’t start. Close Workshop and open it again.' : 'Not built yet.',
         ),
       ),
     );
