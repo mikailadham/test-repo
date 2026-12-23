@@ -263,6 +263,8 @@ test('every car loads, drives and can be picked with the keyboard', async ({ pag
   const errors = watchErrors(page);
   await open(page);
   for (const name of ['Family', 'Rally', 'Pickup']) {
+    // On a phone the choices are put away while driving. A restart brings them back at once.
+    await page.getByRole('button', { name: 'Restart' }).click();
     const pick = page.getByRole('radio', { name });
     await pick.focus();
     await page.keyboard.press('Space');

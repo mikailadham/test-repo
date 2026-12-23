@@ -114,6 +114,8 @@ const make: MakeRoom = async (stage, hud) => {
       return yard.inPress(spot.set(t.x, t.y, t.z));
     };
     heading = start.heading;
+    moving = 0;
+    hud.removeAttribute('data-moving');
     orbit = 0;
     lift = 0;
     snap = true;
@@ -239,6 +241,8 @@ const make: MakeRoom = async (stage, hud) => {
   let lift = 0;
   let idle = 9;
   let snap = true;
+  /** On phones the choices are put away while this is above 0. */
+  let moving = 0;
   let shake = 0;
   let air = 0;
   let fov = 52;
@@ -340,7 +344,6 @@ const make: MakeRoom = async (stage, hud) => {
   // ---- every frame ----------------------------------------------------------------------------------
 
   let shownSpeed = -1;
-  let moving = 0;
   function dials() {
     const d = car.drive!;
     const v = Math.round(car.speed * 3.6);
