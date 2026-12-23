@@ -543,11 +543,12 @@ export class Yard {
     const [bw, bh, bd] = [0.62, 0.26, 0.3];
     const places = [];
     const r = random(3);
+    // Each row sits a quarter of a brick over from the last. Any more and the ends would fall off by themselves.
     for (let row = 0; row < 9; row++)
-      for (let i = 0; i < 11 - (row % 2 ? 1 : 0); i++)
+      for (let i = 0; i < 11; i++)
         places.push({
           at: new Vector3(
-            at.x + (i - 5 + (row % 2 ? 0.5 : 0)) * bw,
+            at.x + (i - 5 + (row % 2 ? 0.125 : -0.125)) * bw,
             at.y + bh / 2 + row * bh,
             at.z + (r() - 0.5) * 0.02,
           ),
@@ -1036,7 +1037,21 @@ export class Yard {
     this.ball = { thing, rope, top };
   }
 
+  /**
+   * A tall pin on a small foot slowly rocks itself over. So they stand in thick air, so to speak, until something
+   * knocks one.
+   */
+  private steady() {
+    for (const { thing } of this.moved) {
+      if (thing.kind !== 'pin' || thing.body.isSleeping()) continue;
+      const v = thing.body.linvel();
+      const calm = Math.hypot(v.x, v.y, v.z) < 0.35 && thing.body.rotation().w > 0.995;
+      thing.body.setAngularDamping(calm ? 12 : 0.15);
+    }
+  }
+
   private machines(dt: number) {
+    this.steady();
     // The press waits a moment, comes down slowly and hard, holds, and goes back up.
     const s = this.press;
     if (s.going === 0 && this.underPress()) {

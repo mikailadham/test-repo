@@ -253,7 +253,8 @@ test('a nudge leaves a scratch, a crash wrecks it, and they sound different', as
 test('the press crushes the car flat', async ({ page }) => {
   await open(page);
   const before = await page.evaluate(() => window.height());
-  await page.evaluate(() => (window.put(20, 0.02, 4, 0, 0), window.go(6)));
+  await page.evaluate(() => (window.put(20, 0.02, 4, 0, 0), window.go(0.5), window.played.splice(0), window.go(5.5)));
+  expect((await state(page)).played, 'crushing is loud').toContain('physics/crush');
   const after = await page.evaluate(() => window.height());
   expect(before).toBeGreaterThan(1.15);
   expect(after).toBeLessThan(0.95);
@@ -321,6 +322,30 @@ test('restarting again and again leaves nothing behind', async ({ page }) => {
   const before = await count();
   for (let i = 0; i < 4; i++) await again();
   expect(await count()).toEqual(before);
+});
+
+test('nothing falls over by itself', async ({ page }) => {
+  await open(page);
+  await go(page, 12);
+  const moved = await page.evaluate(() => {
+    const { moved: things } = (
+      window.R as unknown as {
+        yard: {
+          moved: {
+            thing: { kind: string; body: { translation(): Record<'x' | 'y' | 'z', number> } };
+            at: Record<'x' | 'y' | 'z', number>;
+          }[];
+        };
+      }
+    ).yard;
+    return things
+      .filter(({ thing, at }) => {
+        const t = thing.body.translation();
+        return thing.kind !== 'ball' && Math.hypot(t.x - at.x, t.y - at.y, t.z - at.z) > 0.1;
+      })
+      .map(({ thing }) => thing.kind);
+  });
+  expect(moved).toEqual([]);
 });
 
 test('the home page links here', async ({ page }) => {

@@ -723,7 +723,7 @@ export class Car {
         effects.sparkle(spot, this.velocity, Math.round(hit * 46), 2 + hit * 5);
         effects.dust(spot, Math.round(hit * 9), 2 + hit * 5);
       }
-    } else if (fresh > 0.8 && this.quiet <= 0) {
+    } else if (this.crushed > 0.35 && this.quiet <= 0) {
       // Crushed slowly, like under a press.
       sounds.play('crush', { at, gain: 0.5, throttle: 1300 });
       sounds.play('creak', { at, gain: 0.6, throttle: 500 });
