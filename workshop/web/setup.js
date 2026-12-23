@@ -104,6 +104,16 @@ export function mountSetup(el) {
         p.on && h('button', { class: 'btn', type: 'button', onClick: () => turn(false) }, 'Turn phones off'),
       ),
       code,
+      h(
+        'label',
+        { class: 'row small' },
+        h('input', {
+          type: 'checkbox',
+          checked: p.keep,
+          onChange: (e) => run(() => call('_', 'POST /phones', { keep: e.target.checked })),
+        }),
+        'Turn phones on by itself when Workshop starts. The iPhone Share menu needs this.',
+      ),
       ...p.devices.map((d) =>
         h(
           'div',

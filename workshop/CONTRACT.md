@@ -76,6 +76,7 @@ Routes are served at `/api/<id>/...`. A route returns something JSON can hold, o
 - `ctx.skills()`: the skills installed on this PC, as `{ id, folder, name, description }`.
 - `ctx.setTheme({ scheme, bg, raised, fg, muted, line, accent, radius, body, display, bounce, speed })`: restyles Workshop. See `core/theme.mjs` for the fonts and limits.
 - `ctx.phoneKey(name)`: `{ key, url }`, a key that only reaches this tool's `phone` routes, sent as `Authorization: Bearer <key>` with `X-Workshop: 1`. For the iPhone shortcut.
+- `ctx.forgetKey(id)`: cancels a key this tool made.
 - `ctx.home`, `ctx.repo`: the person's home folder and this repo. Always use `ctx.home`, never `os.homedir()`, so tests stay out of the real one.
 - `ctx.openUrl(url)`, `ctx.log(...)`, `ctx.Problem`.
 

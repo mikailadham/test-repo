@@ -256,6 +256,32 @@ test('a theme that can’t be read is turned down', () => {
   assert.ok(contrast(DEFAULT.muted, DEFAULT.raised) >= 4.5);
 });
 
+test('phones stay off after a restart, unless the person asked to keep them on', async () => {
+  const options = {
+    port: 0,
+    home: temp,
+    data: path.join(temp, 'keep'),
+    tools: path.join(temp, 'none'),
+    lanAddress: () => '127.0.0.1',
+    log() {},
+  };
+  const headers = { 'x-workshop': '1', 'content-type': 'application/json' };
+  const post = async (app, body) =>
+    (await fetch(`${app.url}api/_/phones`, { method: 'POST', headers, body: JSON.stringify(body) })).json();
+  const on = async (app) => (await (await fetch(`${app.url}api/_/phones`)).json()).on;
+  let one = await start(options);
+  assert.equal((await post(one, { on: true })).on, true);
+  await one.stop();
+  one = await start(options);
+  assert.equal(await on(one), false);
+  const kept = await post(one, { keep: true });
+  assert.deepEqual([kept.on, kept.keep], [false, true], 'ticking the box changes nothing until the next start');
+  await one.stop();
+  one = await start(options);
+  assert.equal(await on(one), true);
+  await one.stop();
+});
+
 test('zips open and hold what went in', () => {
   const file = path.join(temp, 'a.zip');
   const text = 'hello '.repeat(500);

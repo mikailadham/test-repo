@@ -34,6 +34,7 @@ In **Set up**, press **Add a phone** and scan the code. Your phone and PC have t
 - Nothing can reach Workshop from outside your PC until you do this.
 - Each code works once and runs out in 5 minutes. You can forget a phone at any time.
 - A paired phone can only use the tools that have a phone page.
+- Phones are off each time Workshop starts. Tick the box in **Set up** to have them on by themselves. The iPhone Share menu needs that.
 - What goes between your phone and PC is protected by your Wi-Fi password, not by https. Turn phones off on Wi-Fi you share with strangers.
 
 ## Where things are kept

@@ -57,7 +57,13 @@ export async function start({
   let web;
 
   const theme = () => pageTheme(cleanTheme(store.read('theme', {})));
-  const phones = () => ({ on: Boolean(lan.server), address: lan.address, devices: pairing.devices() });
+  const phones = () => ({
+    on: Boolean(lan.server),
+    address: lan.address,
+    url: lan.server ? `http://${lan.address}:${lan.port}` : null,
+    keep: store.read('phones', {}).keep === true,
+    devices: pairing.devices(),
+  });
 
   async function phonesOn() {
     if (lan.server) return;
@@ -108,6 +114,10 @@ export async function start({
         ...pairing.toolKey(id, name),
         url: lan.server ? `http://${lan.address}:${lan.port}/api/${id}` : null,
       }),
+      /** Cancels a key this tool made. */
+      forgetKey(keyId) {
+        if (pairing.devices().some((d) => d.id === keyId && d.kind === 'key' && d.tool === id)) pairing.forget(keyId);
+      },
       emit: (name, value) => web.emit(id, name, value),
       openUrl,
       log: (...parts) => log(`[${id}]`, ...parts),
@@ -141,8 +151,9 @@ export async function start({
     'GET /claude': () => claude.status(),
     'GET /phones': phones,
     'POST /phones': async ({ body }) => {
-      if (body.on) await phonesOn();
-      else phonesOff();
+      if (typeof body.keep === 'boolean') store.write('phones', { keep: body.keep });
+      if (body.on === true) await phonesOn();
+      if (body.on === false) phonesOff();
       return phones();
     },
     'POST /phones/code': async () => {
@@ -189,6 +200,8 @@ export async function start({
 
   const server = http.createServer(web.handler('pc'));
   pcPort = await listen(server, port, '127.0.0.1');
+  // Only when the person asked for it in Set up.
+  if (phones().keep) await phonesOn().catch((err) => log('phones stayed off', err.message));
 
   return {
     url: `http://localhost:${pcPort}/`,
