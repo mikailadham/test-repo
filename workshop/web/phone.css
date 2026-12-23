@@ -1,0 +1,37 @@
+body {
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+#body {
+  padding-top: max(1.2rem, env(safe-area-inset-top));
+}
+#tabs {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  background: var(--raised);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+#tabs button {
+  flex: 1;
+  min-width: 0;
+  min-height: 3.4rem;
+  padding: 0.4rem;
+  background: none;
+  border: 0;
+  border-top: 2px solid transparent;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  color: var(--muted);
+}
+#tabs button[aria-current] {
+  color: var(--fg);
+  border-top-color: var(--accent);
+}
+/* Under 16px, iPhones zoom in when you tap a box. */
+input,
+textarea,
+select {
+  font-size: max(1rem, 16px);
+}

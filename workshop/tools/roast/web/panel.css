@@ -1,0 +1,422 @@
+.roast-bar {
+  display: flex;
+  gap: 0.6rem;
+}
+.roast-bar input {
+  flex: 1;
+  min-width: 0;
+}
+.roast-bar .btn {
+  flex: none;
+}
+.roast-empty {
+  display: grid;
+  gap: 0.6rem;
+  font-size: 1.05rem;
+}
+.roast-meter {
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+}
+.roast-meter::-webkit-progress-bar {
+  background: var(--line);
+}
+.roast-meter::-webkit-progress-value {
+  background: var(--accent);
+  transition: inline-size var(--slow) var(--ease);
+}
+.roast-meter::-moz-progress-bar {
+  background: var(--accent);
+}
+.roast-verdict {
+  font-size: clamp(1.9rem, 1.2rem + 3cqi, 3.2rem);
+  max-width: 24ch;
+}
+.roast-verdict:focus {
+  outline: none;
+}
+
+/* What changed since last time */
+.roast-moves {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.8rem;
+}
+.roast-moves li {
+  display: grid;
+  font-variant-numeric: tabular-nums;
+}
+.roast-moves b {
+  font-size: 1.4rem;
+}
+.roast-before {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.roast-before li {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.6rem;
+  align-items: start;
+}
+.roast-before .chip {
+  justify-content: center;
+}
+.roast-before .roast-fixed {
+  color: var(--good);
+  border-color: currentColor;
+}
+.roast-before .roast-better {
+  color: var(--fg);
+  border-color: currentColor;
+}
+
+/* Pictures on one side, points on the other */
+.roast-split {
+  display: grid;
+  gap: 1.6rem;
+}
+.roast-look {
+  display: grid;
+  gap: 0.8rem;
+  align-content: start;
+  min-width: 0;
+  background: var(--bg);
+}
+/* The pictures stay in sight while you read, above the points or beside them. */
+@media (min-height: 40rem) {
+  .roast-look {
+    position: sticky;
+    top: 4.5rem;
+    z-index: 1;
+    margin-inline: -0.8rem;
+    padding: 0.8rem;
+  }
+}
+.roast-tabs {
+  display: inline-flex;
+  padding: 3px;
+  gap: 3px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 0.8);
+}
+.roast-tabs button {
+  min-height: 2.2rem;
+  padding: 0 1rem;
+  background: none;
+  border: 0;
+  border-radius: calc(var(--radius) * 0.55);
+  color: var(--muted);
+  cursor: pointer;
+}
+.roast-tabs button[aria-pressed='true'] {
+  background: var(--fg);
+  color: var(--bg);
+}
+.roast-stage {
+  position: relative;
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+  max-height: 38vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.9rem;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.roast-stage[data-view='phone'] {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+}
+.roast-screen {
+  margin: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+.roast-screen figcaption {
+  text-align: right;
+}
+.roast-shot {
+  position: relative;
+}
+.roast-shot img {
+  width: 100%;
+  height: 100%;
+  border-radius: calc(var(--radius) * 0.5);
+  background: var(--line);
+}
+.roast-close {
+  display: none;
+  position: relative;
+  height: clamp(7rem, 20vh, 12rem);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.roast-close img {
+  position: absolute;
+  max-width: none;
+}
+.roast-ring {
+  position: absolute;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 40%;
+  color: var(--accent);
+  cursor: pointer;
+}
+.roast-ring.fg {
+  color: var(--fg);
+}
+.roast-ring.good {
+  color: var(--good);
+}
+.roast-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.roast-ring path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: roast-draw calc(var(--slow) * 1.5) ease-out backwards;
+}
+.roast-ring .roast-halo {
+  stroke: var(--bg);
+  opacity: 0.75;
+}
+@keyframes roast-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.roast-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.roast-ring .roast-mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -45% -45%;
+  transition: scale var(--quick) var(--ease);
+}
+.roast-ring:hover .roast-mark {
+  scale: 1.15;
+}
+.fg > .roast-mark,
+.fg > .roast-open .roast-mark {
+  background: var(--fg);
+  color: var(--bg);
+}
+.good > .roast-mark,
+.good > .roast-open .roast-mark {
+  background: var(--good);
+  color: var(--bg);
+}
+.roast-point.good {
+  color: inherit;
+}
+
+.roast-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.roast-point {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem 0.8rem;
+  align-items: start;
+  padding: 0.9rem 0.8rem;
+  margin-inline: -0.8rem;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+/* Room for what is stuck to the top and bottom, so a point never ends up behind it. */
+.roast-point,
+.roast-point :is(button, input, summary) {
+  scroll-margin: calc(38vh + 12rem) 0 5.5rem;
+}
+.roast-point:first-child {
+  border-top-color: transparent;
+}
+.roast-point.on {
+  background: var(--raised);
+  border-radius: var(--radius);
+  border-top-color: transparent;
+}
+.roast-point.on + .roast-point {
+  border-top-color: transparent;
+}
+.roast-open {
+  display: flex;
+  gap: 0.7rem;
+  align-items: start;
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.roast-open:disabled {
+  cursor: default;
+}
+.roast-open:not(:disabled):hover .roast-title {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+.roast-title {
+  font-weight: 600;
+  padding-top: 0.05rem;
+}
+.roast-point input {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0.2rem 0 0;
+}
+.roast-more {
+  grid-column: 1 / -1;
+  padding-left: calc(1.55rem + 0.7rem);
+  display: grid;
+  gap: 0.5rem;
+}
+.roast-more summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.roast-more details ul {
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.35rem;
+  overflow-wrap: anywhere;
+}
+.roast-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem 1rem;
+  padding: 0.8rem 0;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+.roast-prompt {
+  min-height: 20rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+.roast-history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.roast-history button {
+  display: grid;
+  justify-items: start;
+  text-align: left;
+  cursor: pointer;
+}
+.roast-history b {
+  font-size: 1.7rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.roast-history [aria-current] {
+  border-color: var(--accent);
+}
+.roast-past {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.8rem;
+}
+.roast-past button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 1rem;
+  align-items: start;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.roast-past button:hover,
+.roast-history button:hover {
+  border-color: var(--muted);
+}
+.roast-past img {
+  width: 100%;
+  border-radius: calc(var(--radius) * 0.5);
+}
+
+@container panel (max-width: 30rem) {
+  .roast-past button {
+    grid-template-columns: 1fr;
+  }
+}
+@container panel (min-width: 45rem) {
+  .roast-split {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 1.8rem;
+    align-items: start;
+  }
+  .roast-stage {
+    max-height: min(68vh, 46rem);
+  }
+  .roast-stage.with-close {
+    max-height: min(46vh, 34rem);
+  }
+  .roast-close {
+    display: block;
+  }
+  .roast-look {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .roast-point,
+  .roast-point :is(button, input, summary) {
+    scroll-margin-top: 6rem;
+  }
+}

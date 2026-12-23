@@ -1,0 +1,423 @@
+.night-shift h4 {
+  margin: 0;
+  font: 600 0.875rem/1.4 var(--font-body);
+}
+.night-shift :is(p, li, dd, code) {
+  overflow-wrap: anywhere;
+}
+
+.night-shift-top h2 {
+  font-size: clamp(2.1rem, 8cqi, 3.6rem);
+}
+.night-shift-warn {
+  border-left: 2px solid;
+  padding-left: 1rem;
+}
+
+.night-shift-tabs {
+  display: flex;
+  gap: 1.6rem;
+  border-bottom: 1px solid var(--line);
+}
+.night-shift-tabs button {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  min-height: 2.75rem;
+  padding: 0;
+  margin-bottom: -1px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.night-shift-tabs button[aria-selected='true'] {
+  color: var(--fg);
+  border-color: var(--accent);
+}
+
+/* The list */
+.night-shift-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.8rem;
+}
+.night-shift-list > .card,
+.night-shift-form {
+  padding: clamp(1rem, 3cqi, 1.6rem);
+}
+.night-shift-list > .is-running {
+  border-color: var(--accent);
+}
+.night-shift-jobhead {
+  flex-wrap: nowrap;
+  align-items: start;
+}
+.night-shift-jobhead .chip {
+  flex: none;
+}
+.night-shift-small {
+  margin: -0.3rem 0 -0.5rem -1.1em;
+  gap: 0;
+}
+.night-shift-small .btn {
+  min-height: 2.2rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.night-shift-prompt {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-line;
+}
+.night-shift-choices-made {
+  margin: 0;
+  display: grid;
+  gap: 0.8rem 2rem;
+}
+.night-shift-choices-made dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.night-shift-choices-made dd {
+  margin: 0;
+}
+.night-shift-now > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.night-shift-bar {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+}
+.night-shift-bar span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+}
+
+/* The form and the questions */
+.night-shift-set {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.night-shift-set legend {
+  padding: 0;
+  margin-bottom: 0.4rem;
+}
+.night-shift-questions .night-shift-set {
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.night-shift-questions legend {
+  float: left;
+  width: 100%;
+  font-weight: 600;
+  margin: 0;
+}
+.night-shift-choices {
+  display: grid;
+  gap: 0.6rem;
+}
+.night-shift-choice,
+.night-shift-check {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.7rem;
+  align-items: start;
+  cursor: pointer;
+}
+.night-shift-choice {
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 0.8);
+}
+.night-shift-choice:has(:checked) {
+  border-color: var(--accent);
+}
+.night-shift-choice > span,
+.night-shift-check > span {
+  display: grid;
+}
+.night-shift-choice input,
+.night-shift-check input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0.2rem 0 0;
+}
+.night-shift-limit {
+  max-width: 14rem;
+}
+.night-shift-answer {
+  position: relative;
+  cursor: pointer;
+}
+.night-shift-answer input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.night-shift-answer span {
+  display: block;
+  padding: 0.45em 0.95em;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 0.8);
+  background: var(--bg);
+}
+.night-shift-answer:hover span {
+  border-color: var(--muted);
+}
+.night-shift-answer input:checked + span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.night-shift-answer input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.night-shift-folders {
+  display: grid;
+  max-height: 17rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 0.8);
+}
+.night-shift-folders > p {
+  padding: 0.8rem 1rem;
+}
+.night-shift-folder {
+  display: grid;
+  gap: 0 1rem;
+  padding: 0.6rem 1rem;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.night-shift-folder:last-child {
+  border-bottom: 0;
+}
+.night-shift-folder:hover {
+  background: var(--bg);
+}
+.night-shift-folder:focus-visible {
+  outline-offset: -2px;
+}
+.night-shift-folder .muted {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.night-shift-picked {
+  padding: 0.8rem 1rem;
+  background: var(--bg);
+  border-radius: calc(var(--radius) * 0.8);
+}
+.night-shift-picked .btn {
+  margin-right: -0.6rem;
+  min-height: 2.2rem;
+}
+.night-shift-path {
+  overflow-wrap: anywhere;
+}
+
+/* The morning page */
+.night-shift-morning h3 {
+  font-size: clamp(1.7rem, 5.5cqi, 2.6rem);
+}
+.night-shift-line {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.8rem;
+}
+.night-shift-track {
+  position: relative;
+  height: 10px;
+  border-radius: 10px;
+  background: var(--line);
+  overflow: hidden;
+}
+.night-shift-track span {
+  position: absolute;
+  inset-block: 0;
+  background: var(--muted);
+  border-right: 2px solid var(--bg);
+}
+.night-shift-track .is-good {
+  background: var(--good);
+}
+.night-shift-track .is-bad {
+  background: var(--bad);
+}
+.night-shift-track .is-on {
+  background: var(--accent);
+}
+.night-shift-result {
+  display: grid;
+  gap: 1.3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.night-shift-result > header h3 {
+  font-size: clamp(1.7rem, 5cqi, 2.3rem);
+}
+.night-shift-verdict {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-weight: 600;
+}
+.night-shift-dot {
+  width: 0.65em;
+  height: 0.65em;
+  border-radius: 50%;
+  background: currentColor;
+}
+.night-shift-shots {
+  display: grid;
+  gap: 1.6rem;
+}
+.night-shift-shots figure {
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.night-shift-pair {
+  position: relative;
+  padding: 0 7% 6% 0;
+}
+.night-shift-shot {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.night-shift-shot img {
+  width: 100%;
+  height: auto;
+}
+.night-shift-shot.is-phone {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 20%;
+  border: 3px solid var(--bg);
+  border-radius: calc(var(--radius) + 3px);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.night-shift-shot.is-phone:only-child {
+  position: static;
+}
+.night-shift-columns {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+}
+.night-shift-points {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.35rem;
+}
+.night-shift-points li {
+  padding-left: 1.1em;
+  text-indent: -1.1em;
+}
+.night-shift-points li::before {
+  content: '–';
+  display: inline-block;
+  width: 1.1em;
+  text-indent: 0;
+  color: var(--muted);
+}
+.night-shift-checked,
+.night-shift-checked > summary {
+  display: flex;
+  gap: 0.7em;
+}
+.night-shift-checked:is(details) {
+  display: grid;
+  gap: 0.5rem;
+}
+.night-shift-checked > summary {
+  cursor: pointer;
+}
+.night-shift-checked span:first-child {
+  flex: none;
+  min-width: 5.5em;
+}
+.night-shift-checked .text,
+.night-shift-log .text {
+  max-height: 16rem;
+  overflow: auto;
+}
+.night-shift-files {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.2rem;
+}
+.night-shift-files li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.8em;
+  align-items: baseline;
+}
+.night-shift-files .label {
+  min-width: 5.5em;
+}
+.night-shift details > summary {
+  cursor: pointer;
+}
+.night-shift-note {
+  padding: 1rem;
+  background: var(--raised);
+  border-radius: var(--radius);
+}
+dialog.night-shift-agree {
+  width: min(36rem, calc(100vw - 2rem));
+}
+dialog.night-shift-log {
+  width: min(54rem, calc(100vw - 2rem));
+}
+dialog.night-shift-log .text {
+  max-height: 60vh;
+}
+
+@container panel (min-width: 42rem) {
+  .night-shift-choices {
+    grid-template-columns: 1fr 1fr;
+  }
+  .night-shift-columns {
+    grid-template-columns: 1fr 1fr;
+  }
+  .night-shift-choices-made {
+    grid-template-columns: 1fr 1fr;
+  }
+  .night-shift-folder {
+    grid-template-columns: minmax(8rem, auto) 1fr;
+    align-items: baseline;
+  }
+  .night-shift-folder .muted {
+    text-align: right;
+  }
+}

@@ -1,0 +1,343 @@
+.ramble {
+  display: grid;
+  gap: 1.4rem;
+  min-width: 0;
+}
+.ramble h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.ramble-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.4rem;
+  min-height: 2.6rem;
+}
+.ramble-head > .row {
+  flex: none;
+  margin-right: -0.8rem;
+}
+.ramble-head .btn {
+  padding-inline: 0.8em;
+}
+.ramble .btn.quiet {
+  color: var(--muted);
+}
+.ramble .btn.quiet:hover {
+  color: var(--fg);
+}
+.ramble-link {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.ramble-note {
+  max-width: none;
+  padding: 0.7rem 1rem;
+  background: var(--raised);
+  border-radius: var(--radius);
+}
+
+/* The page: ruled paper with a margin line. The lines move with the words. */
+.ramble-sheet {
+  --row: 2.3rem;
+  position: relative;
+  display: block;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 1.4);
+  overflow: hidden;
+  cursor: text;
+}
+.ramble-sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 1.6rem;
+  width: 1px;
+  background: color-mix(in oklab, var(--accent) 55%, transparent);
+}
+.ramble-sheet:focus-within {
+  border-color: color-mix(in oklab, var(--accent) 60%, var(--line));
+}
+.ramble textarea.ramble-page {
+  display: block;
+  width: 100%;
+  height: max(22rem, 100dvh - 21rem);
+  padding: calc(var(--row) * 0.75) 1.2rem 1.2rem 2.6rem;
+  resize: none;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  font-size: 1.2rem;
+  line-height: var(--row);
+  background: linear-gradient(transparent calc(var(--row) - 1px), var(--line) calc(var(--row) - 1px)) 0
+    calc(var(--row) * 0.6) / 100% var(--row) local;
+}
+.ramble-page::placeholder {
+  color: var(--muted);
+}
+.ramble-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.ramble-foot > .btn {
+  min-height: 3rem;
+  padding-inline: 1.5em;
+}
+
+/* The prompt next to what they said */
+.ramble-pair {
+  display: grid;
+  gap: 2rem;
+  align-items: start;
+}
+.ramble-pair > * {
+  min-width: 0;
+}
+.ramble-out,
+.ramble-mine {
+  display: grid;
+  gap: 0.7rem;
+  align-content: start;
+}
+.ramble-out > .row,
+.ramble-mine > .row {
+  min-height: 2.6rem;
+}
+.ramble-prompt,
+.ramble-out > .stack {
+  padding: clamp(1.1rem, 4cqi, 1.8rem);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 1.4);
+}
+.ramble-prompt {
+  display: grid;
+  gap: 0.7rem;
+}
+.ramble-prompt h3 {
+  font-size: clamp(1.7rem, 5cqi, 2.3rem);
+}
+.ramble-prompt h4 {
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.ramble-prompt ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ramble-prompt li {
+  position: relative;
+  padding-left: 1.1rem;
+}
+.ramble-prompt li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.ramble-prompt ul.open li::before {
+  background: none;
+  border: 1.5px solid var(--muted);
+}
+.ramble-line {
+  display: inline;
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: help;
+  border-radius: 2px;
+}
+.ramble-line:hover {
+  background: color-mix(in oklab, var(--accent) 16%, transparent);
+  box-shadow: 0 0 0 0.25rem color-mix(in oklab, var(--accent) 16%, transparent);
+}
+.ramble-from {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--muted);
+}
+.ramble-odd {
+  display: grid;
+  gap: 0.2rem;
+  padding-left: 0.7rem;
+  border-left: 2px solid var(--bad);
+}
+.ramble-words {
+  position: relative;
+  max-width: none;
+  max-height: 70vh;
+  overflow: auto;
+  padding: 0.2rem 0.6rem 0.2rem 0;
+  color: var(--muted);
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ramble-words mark {
+  background: none;
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--accent) 70%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.28em;
+  transition: background var(--quick);
+}
+.ramble-words mark.lit {
+  background: color-mix(in oklab, var(--accent) 30%, transparent);
+}
+.ramble textarea.ramble-edit {
+  height: 32rem;
+  max-height: 75vh;
+  padding: 1.2rem;
+  line-height: 1.6;
+}
+.ramble-changes {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ramble-changes s {
+  color: var(--muted);
+}
+
+/* Questions */
+.ramble-questions {
+  display: grid;
+  gap: 0.8rem;
+  padding: clamp(1rem, 3cqi, 1.4rem) clamp(1.1rem, 4cqi, 1.6rem);
+  border: 1px solid color-mix(in oklab, var(--accent) 45%, var(--line));
+  border-radius: calc(var(--radius) * 1.4);
+}
+.ramble-questions > .apart {
+  margin: -0.4rem -0.8rem -0.4rem 0;
+}
+.ramble-questions .btn.quiet {
+  min-height: 2.2rem;
+  padding: 0.3em 0.8em;
+}
+.ramble-question {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 4.4cqi, 1.8rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.ramble-answer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+.ramble-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.2rem;
+  padding: 0.8rem 0 1rem;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+/* Above the phone page's own row of tabs. */
+.ramble-onphone .ramble-bar {
+  bottom: calc(3.4rem + env(safe-area-inset-bottom));
+}
+
+/* Past ones */
+.ramble-past {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ramble-past li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  border-top: 1px solid var(--line);
+}
+.ramble-open {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.ramble-open > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ramble-past-title {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  line-height: 1.25;
+}
+.ramble-open:hover .ramble-past-title {
+  color: var(--accent);
+}
+
+@container panel (min-width: 40rem) {
+  .ramble-pair {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 2.4rem;
+  }
+  /* Their words stay beside the part of the prompt they are reading. */
+  .ramble-pair > :last-child {
+    position: sticky;
+    top: 5rem;
+  }
+  .ramble-words {
+    max-height: calc(100vh - 21rem);
+    min-height: 12rem;
+  }
+}
+@container panel (max-width: 30rem) {
+  .ramble-head:has(.ramble-tip) {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .ramble-head:has(.ramble-tip) > .row {
+    justify-content: end;
+    margin-top: -0.6rem;
+  }
+  .ramble-foot {
+    flex-wrap: wrap;
+  }
+  .ramble-foot > .btn {
+    width: 100%;
+  }
+  .ramble-bar .row {
+    flex: 1 1 100%;
+  }
+  .ramble-bar .btn {
+    flex: 1;
+  }
+  .ramble textarea.ramble-page {
+    height: max(15rem, 100dvh - 26rem);
+  }
+}

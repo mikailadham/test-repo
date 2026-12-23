@@ -1,0 +1,302 @@
+/* The desk fills the window. The list takes its place when it's asked for, or when 3D won't run. */
+.desk {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #2b2723;
+}
+.desk canvas {
+  display: block;
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+.desk-ready .desk canvas {
+  opacity: 1;
+}
+.as-list .desk,
+body:not(.as-list) > .list {
+  display: none;
+}
+.corner {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 5;
+}
+.corner[inert] {
+  visibility: hidden;
+}
+.tags {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--slow);
+}
+.desk-ready .tags {
+  opacity: 1;
+}
+.away .tags {
+  opacity: 0;
+  visibility: hidden;
+}
+.tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  justify-items: center;
+  max-width: 15rem;
+  padding: 0.3rem 0.7rem;
+  background: color-mix(in oklab, var(--bg) 86%, transparent);
+  color: var(--fg);
+  border: 0;
+  border-radius: calc(var(--radius) * 0.7);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  text-align: center;
+  cursor: pointer;
+  pointer-events: auto;
+  /* Without this a tag is still hidden for a moment when focus comes back to it. */
+  transition-property: none;
+}
+.tag[aria-disabled] {
+  opacity: 0.65;
+  cursor: default;
+}
+/* No room for every name, so only the one you point at shows. */
+@media (max-width: 62rem) {
+  .tag:not(.on) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+.tag.on {
+  z-index: 2;
+  background: var(--fg);
+  color: var(--bg);
+}
+.tag-blurb {
+  display: none;
+}
+.tag.on .tag-blurb {
+  display: block;
+}
+.tag.on .tag-name {
+  font-weight: 600;
+}
+
+/* The laptop's software. Sizes are parts of the screen's width, to match the picture on the model. */
+.os {
+  position: fixed;
+  z-index: 8;
+  overflow: hidden;
+  container: os / size;
+  background:
+    radial-gradient(85% 136% at 85% 110%, color-mix(in srgb, var(--accent) 34%, transparent), transparent),
+    radial-gradient(60% 96% at 10% -10%, color-mix(in srgb, var(--accent) 12%, transparent), transparent), var(--bg);
+  border-radius: 4px;
+  animation: arrive var(--slow);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+.os-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: 5.2cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2.2cqw;
+  font-size: max(0.8rem, 1.35cqw);
+}
+.os-brand {
+  font-weight: 600;
+}
+.os-right {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  font-variant-numeric: tabular-nums;
+}
+.os-shut {
+  padding: 0.35em 0.9em;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 0.7);
+  cursor: pointer;
+}
+.os-shut:hover {
+  border-color: var(--muted);
+}
+.os-home {
+  position: absolute;
+  inset: 5.2cqw 0 0;
+  padding: 4.3cqw 6cqw 3cqw;
+  overflow: auto;
+}
+.os-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-auto-rows: minmax(13.6cqw, auto);
+}
+.os-app {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.8cqw;
+  padding: 0;
+  background: none;
+  border: 0;
+  min-width: 0;
+  cursor: pointer;
+}
+.os-app:focus-visible {
+  border-radius: var(--radius);
+}
+.os-app:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.os-icon {
+  width: 7.4cqw;
+  height: 7.4cqw;
+  transition: transform var(--quick) var(--ease);
+}
+.os-app:hover:enabled .os-icon {
+  transform: translateY(-0.4cqw) scale(1.06);
+}
+.os-tile {
+  display: grid;
+  place-items: center;
+  border-radius: 24%;
+  color: #fff;
+  font-size: 2.66cqw;
+  font-weight: 600;
+}
+.os-name {
+  max-width: 94%;
+  font-size: max(0.75rem, 1.25cqw);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.os-none {
+  margin: 2cqw auto 0;
+  color: var(--muted);
+  text-align: center;
+  font-size: max(0.8rem, 1.2cqw);
+}
+.os-window {
+  position: absolute;
+  inset: 5.2cqw 1.4cqw 1.4cqw;
+  z-index: 2;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  animation: rise var(--slow) var(--ease);
+}
+.os-title {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0.7rem clamp(1rem, 3vw, 2rem);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.os-title h2:focus {
+  outline: none;
+}
+.os-skill {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+@container os (max-width: 46rem) {
+  .os-grid {
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: auto;
+    gap: 1.4rem 0.5rem;
+  }
+  .os-icon {
+    width: 4rem;
+    height: 4rem;
+  }
+  .os-tile {
+    font-size: 1.4rem;
+  }
+  .os-bar {
+    height: 3.2rem;
+  }
+  .os-home,
+  .os-window {
+    top: 3.2rem;
+  }
+}
+
+.list {
+  padding: clamp(1.2rem, 5vw, 4rem);
+  display: grid;
+  gap: 2rem;
+  max-width: 72rem;
+  margin-inline: auto;
+}
+.list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+.list li img {
+  width: 4.5rem;
+  height: 4.5rem;
+  object-fit: contain;
+}
+.list li > button {
+  width: 100%;
+  height: 100%;
+  text-align: left;
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+  cursor: pointer;
+}
+.list li > button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(100vw, max(38rem, min(58vw, 62rem)));
+  z-index: 10;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  border-left: 1px solid var(--line);
+  animation: slide var(--slow) var(--ease);
+}
+@keyframes slide {
+  from {
+    transform: translateX(3rem);
+    opacity: 0;
+  }
+}
+.panel-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 1rem clamp(1rem, 3vw, 2rem);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.panel-head h2:focus {
+  outline: none;
+}

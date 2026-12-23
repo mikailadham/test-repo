@@ -1,0 +1,68 @@
+# Workshop
+
+Eight tools on a 3D desk. It runs on your PC, opens in your browser and uses your own Claude plan. Nothing in this folder is part of the public site.
+
+## Start it
+
+1. Install [Node.js 22](https://nodejs.org) if you don't have it.
+2. Double-click `workshop/start.bat`. The first time takes a minute, because it downloads what it needs.
+3. Your browser opens on the desk. Keep the black window open while you use it, and close it to stop.
+
+Then press **Set up**. It checks that Claude Code is installed and signed in, and shows you what to do if it isn't. Claude Code is separate from the Claude app.
+
+You can also run `npm run workshop`.
+
+## The tools
+
+| On the desk      | Tool               | What it does                                                  |
+| ---------------- | ------------------ | ------------------------------------------------------------- |
+| Paint swatches   | Taste test         | Shows you pairs of designs and learns what you like           |
+| Robot            | Your Claude skill  | Turns your taste and your rules into a skill for Claude       |
+| Magnifying glass | Roast my site      | Photographs a page and circles what to fix                    |
+| Red button       | Bug button         | You circle what's broken, it writes the fix message           |
+| Phone            | Reel catcher       | Reads screenshots of effects and tells you which ones are new |
+| Notebook         | Rambling to prompt | Turns a long ramble into a clean prompt                       |
+| Lamp             | Night shift        | Does jobs while you sleep, in copies, never merged            |
+| Parcel           | Skill pack         | Makes one page of your skills to send to friends              |
+
+The laptop has all of them as apps, plus every Claude skill installed on your PC.
+
+## Your phone
+
+In **Set up**, press **Add a phone** and scan the code. Your phone and PC have to be on the same Wi-Fi.
+
+- Nothing can reach Workshop from outside your PC until you do this.
+- Each code works once and runs out in 5 minutes. You can forget a phone at any time.
+- A paired phone can only use the tools that have a phone page.
+- Phones are off each time Workshop starts. Tick the box in **Set up** to have them on by themselves. The iPhone Share menu needs that.
+- What goes between your phone and PC is protected by your Wi-Fi password, not by https. Turn phones off on Wi-Fi you share with strangers.
+
+## Where things are kept
+
+Everything you make is in `AppData\Local\Workshop` in your Windows user folder. **Set up** shows the full path. It's outside this project, so it's never uploaded and you can update or download the project again without losing it. Delete that folder to start fresh.
+
+Workshop only sends things to Claude, through your own Claude Code. The two exceptions are ones you start yourself: roasting a page opens that page, and night shift can upload a draft to GitHub if you let it.
+
+## Not tested yet
+
+It was built and tested on Linux, in Chromium. The tests use a stand-in for Claude. The real Claude was tried once or twice in Reel catcher, Rambling to prompt, Roast my site, Bug button and Night shift. These still need a real try:
+
+- Anything that is only on Windows: `start.bat`, the bug button's shortcut, keeping the PC awake for night shift, and opening folders.
+- A real iPhone and a real Android phone on home Wi-Fi, and the iPhone Share menu.
+- How smooth the desk is on a real graphics card.
+- A draft uploaded to GitHub by night shift.
+
+To check the bug button's shortcut by itself, run this in PowerShell from the project folder:
+
+```
+powershell -ExecutionPolicy Bypass -File workshop\tools\bug-button\helper.ps1 -SelfTest
+```
+
+## Working on it
+
+```
+npm run workshop:test    the tests
+npm run workshop:lab     refreshes lab.json after the lab's effects or laws change
+```
+
+[CONTRACT.md](CONTRACT.md) has the rules every tool follows. `desk/make-desk.py` models the desk in Blender and bakes its light.

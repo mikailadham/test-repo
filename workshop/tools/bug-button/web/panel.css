@@ -1,0 +1,334 @@
+.bug-button-over {
+  outline: 2px dashed var(--accent);
+  outline-offset: -0.6rem;
+}
+
+/* The button itself */
+.bug-button-start {
+  display: grid;
+  gap: 1.6rem;
+  justify-items: center;
+  text-align: center;
+  padding-block: 1rem 0.5rem;
+}
+.bug-button-start p {
+  text-wrap: balance;
+}
+.bug-button-big {
+  --deep: color-mix(in oklab, var(--accent) 62%, black);
+  position: relative;
+  width: 11rem;
+  height: 11rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, var(--line), var(--raised));
+  box-shadow:
+    inset 0 2px 1px color-mix(in oklab, var(--fg) 18%, transparent),
+    0 1.2rem 2rem -0.8rem rgb(0 0 0 / 0.5);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.bug-button-face {
+  position: absolute;
+  inset: 1.1rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 38% 28%,
+    color-mix(in oklab, var(--accent) 72%, white),
+    var(--accent) 45%,
+    var(--deep) 100%
+  );
+  box-shadow:
+    0 0.7rem 0 var(--deep),
+    0 1rem 1rem rgb(0 0 0 / 0.35);
+  color: var(--on-accent);
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  line-height: 1;
+  transform: translateY(-0.7rem);
+  transition:
+    transform var(--quick) var(--ease),
+    box-shadow var(--quick) var(--ease);
+  font-variant-numeric: tabular-nums;
+}
+.bug-button-big:hover .bug-button-face {
+  transform: translateY(-0.5rem);
+  box-shadow:
+    0 0.5rem 0 var(--deep),
+    0 0.8rem 0.9rem rgb(0 0 0 / 0.35);
+}
+.bug-button-big:active .bug-button-face {
+  transform: translateY(0);
+  box-shadow:
+    0 0 0 var(--deep),
+    0 0.1rem 0.3rem rgb(0 0 0 / 0.35);
+}
+.bug-button-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/* The shortcut */
+.bug-button-shortcut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.bug-button-keys {
+  display: flex;
+  gap: 0.35rem;
+}
+.bug-button-keys kbd {
+  min-width: 2rem;
+  padding: 0.25em 0.65em;
+  border: 1px solid var(--line);
+  border-bottom-width: 3px;
+  border-radius: calc(var(--radius) * 0.6);
+  background: var(--bg);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+}
+.bug-button-listen {
+  padding: 0.6em 1em;
+  border: 1px dashed var(--accent);
+  border-radius: calc(var(--radius) * 0.8);
+}
+
+/* Earlier ones */
+.bug-button-earlier {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+}
+.bug-button-earlier button {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+  text-align: left;
+  cursor: pointer;
+}
+.bug-button-earlier button:hover {
+  border-color: var(--muted);
+}
+.bug-button-earlier img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top left;
+  border-radius: calc(var(--radius) * 0.5);
+  margin-bottom: 0.3rem;
+}
+
+/* Drawing on the picture */
+.bug-button-editor {
+  display: grid;
+  gap: 0.7rem;
+}
+.bug-button-pens {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 3px;
+  gap: 3px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 0.8);
+}
+.bug-button-pens button {
+  min-height: 2.2rem;
+  padding: 0 clamp(0.6rem, 3cqi, 1rem);
+  background: none;
+  border: 0;
+  border-radius: calc(var(--radius) * 0.55);
+  color: var(--muted);
+  cursor: pointer;
+}
+.bug-button-pens button[aria-pressed='true'] {
+  background: var(--fg);
+  color: var(--bg);
+}
+.bug-button-view {
+  max-height: 70vh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+.bug-button-board {
+  position: relative;
+  width: 100%;
+  max-width: calc(70vh * 2.6);
+  margin-inline: auto;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+.bug-button-view.big .bug-button-board {
+  width: 220%;
+  max-width: none;
+}
+.bug-button-board > img {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.bug-button-layer,
+.bug-button-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.bug-button-layer {
+  overflow: hidden;
+}
+.bug-button-ink {
+  pointer-events: none;
+}
+.bug-button-ink polyline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.bug-button-ink rect {
+  fill: black;
+}
+.bug-button-shape {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: move;
+  touch-action: none;
+}
+.bug-button-shape.circle {
+  border: 4px solid var(--accent);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px white,
+    inset 0 0 0 2px white;
+}
+.bug-button-shape.new {
+  animation: bug-button-in var(--slow) var(--ease);
+}
+.bug-button-shape.cover {
+  background: black;
+}
+.bug-button-shape:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 4px;
+}
+@keyframes bug-button-in {
+  from {
+    transform: scale(1.08);
+    opacity: 0.4;
+  }
+}
+.bug-button-corner {
+  display: none;
+  position: absolute;
+  right: -0.55rem;
+  bottom: -0.55rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--fg);
+  cursor: nwse-resize;
+}
+/* On the line of the circle, not on the corner of the box around it. */
+.circle > .bug-button-corner {
+  right: calc(14.6% - 0.65rem);
+  bottom: calc(14.6% - 0.65rem);
+}
+.bug-button-shape.on .bug-button-corner {
+  display: block;
+}
+.bug-button-number {
+  position: absolute;
+  left: -0.4rem;
+  top: -0.4rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.bug-button-help {
+  display: none;
+}
+.bug-button-editor:has(:focus-visible) .bug-button-help {
+  display: block;
+}
+.bug-button-words {
+  min-height: 4.5rem;
+}
+.bug-button-private::before {
+  content: '';
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-right: 0.55em;
+  border-radius: 50%;
+  background: var(--good);
+}
+.bug-button-private.sent::before {
+  background: var(--muted);
+}
+
+/* The finished message */
+.bug-button-done {
+  display: grid;
+  gap: 1.4rem;
+}
+.bug-button-shot {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.bug-button-message {
+  min-height: 26rem;
+  max-height: 75vh;
+  field-sizing: content;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+@container panel (min-width: 34rem) {
+  .bug-button-start {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    justify-items: start;
+    text-align: left;
+    gap: 2.4rem;
+  }
+}
+@container panel (min-width: 50rem) {
+  .bug-button-done {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
