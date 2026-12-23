@@ -122,6 +122,8 @@ await page.locator('.roast-verdict').waitFor({ timeout: 120_000 });
 await page.screenshot({ path: path.join(PICTURES, 'roast.png'), timeout: 60_000 });
 say('a roast works with the browser on this PC');
 
+// Playwright takes downloads for itself unless it's told not to.
+await (await browser.newBrowserCDPSession()).send('Browser.setDownloadBehavior', { behavior: 'default' });
 await page.evaluate(() => (location.hash = 'my-skill'));
 await page.getByRole('button', { name: 'Download for the Claude app' }).click();
 const saved = path.join(os.homedir(), 'Downloads', 'my-style.zip');
