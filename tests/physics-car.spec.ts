@@ -279,6 +279,53 @@ test('every car loads, drives and can be picked with the keyboard', async ({ pag
   expect(errors).toEqual([]);
 });
 
+test('sound waits for the speaker button, then really plays', async ({ page }) => {
+  const errors = watchErrors(page);
+  const sounds: string[] = [];
+  page.on('request', (r) => r.url().endsWith('.mp3') && sounds.push(r.url()));
+  await open(page);
+  expect(sounds).toEqual([]);
+  await page.getByRole('button', { name: 'Sound off. Tap to turn it on' }).click();
+  await expect.poll(() => sounds.length).toBeGreaterThan(4);
+  await page.evaluate(() => window.R.hold('rev', true));
+  const level = () =>
+    page.evaluate(() => (window.go(0.2), (window as unknown as { LabSound: { level(): number } }).LabSound.level()));
+  await expect.poll(level, { timeout: 15_000 }).toBeGreaterThan(-60);
+  expect(errors).toEqual([]);
+});
+
+test('restarting again and again leaves nothing behind', async ({ page }) => {
+  await open(page);
+  const count = () =>
+    page.evaluate(() => {
+      const lab = window.physicsLab as unknown as {
+        stage: { renderer: { info: { memory: { geometries: number; textures: number } } } };
+        room(): {
+          world: { rapier: { bodies: { len(): number }; softBodies: { len(): number } } };
+          scene: { children: unknown[] };
+        };
+      };
+      const r = lab.room();
+      const { bodies, softBodies } = r.world.rapier;
+      return [bodies.len(), softBodies.len(), r.scene.children.length, lab.stage.renderer.info.memory.geometries];
+    });
+  const again = async () => {
+    await page.evaluate(() => (window.put(62, 0.02, 12, 0, 22), window.go(1.2)));
+    await page.getByRole('button', { name: 'Restart' }).click();
+    await expect.poll(() => page.evaluate(() => window.R.parked.length), { timeout: 30_000 }).toBeGreaterThan(0);
+    await go(page, 0.3);
+  };
+  await again();
+  const before = await count();
+  for (let i = 0; i < 4; i++) await again();
+  expect(await count()).toEqual(before);
+});
+
+test('the home page links here', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('a.btn[href="/physics"]')).toBeVisible();
+});
+
 test('without WebGL it says so', async ({ page }) => {
   await disableWebGL(page);
   await page.goto('/physics');

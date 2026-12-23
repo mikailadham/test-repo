@@ -90,6 +90,7 @@ const make: MakeRoom = async (stage, hud) => {
     car?.dispose();
     for (const c of parked.splice(0)) c.dispose();
     effects.clear();
+    effects.warm();
     yard.reset();
     const start = STARTS[picked('start')] ?? STARTS.roof;
     car = new Car({

@@ -9,6 +9,7 @@ import {
   PMREMGenerator,
   RepeatWrapping,
   Scene,
+  ShaderChunk,
   SRGBColorSpace,
   Texture,
   TextureLoader,
@@ -36,6 +37,13 @@ export interface Room {
 
 /** 0: phones that struggle, 1: phones, 2: computers. */
 export type Tier = 0 | 1 | 2;
+
+// A shiny edge can come out absurdly bright for one pixel, and the glow would turn that into a coloured flash.
+if (!ShaderChunk.opaque_fragment.includes('tooBright'))
+  ShaderChunk.opaque_fragment = `const float tooBright = 7.0;
+  outgoingLight = min(max(outgoingLight, vec3(0.0)), vec3(tooBright));
+  if (any(isnan(outgoingLight))) outgoingLight = vec3(0.0);
+  ${ShaderChunk.opaque_fragment}`;
 
 const TEX = '/physics/tex/';
 const loader = new TextureLoader();

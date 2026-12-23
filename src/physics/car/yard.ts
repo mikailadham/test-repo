@@ -994,7 +994,7 @@ export class Yard {
 
   /** Is this point on the press? */
   inPress(at: Vector3) {
-    return Math.abs(at.x - this.pressAt.x) < 1.7 && Math.abs(at.z - this.pressAt.z) < 1.9 && at.y < 2;
+    return Math.abs(at.x - this.pressAt.x) < 1.8 && Math.abs(at.z - this.pressAt.z) < 2.7 && at.y < 2;
   }
 
   /** A ball on a chain that never quite stops. */

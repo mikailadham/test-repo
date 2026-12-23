@@ -21,6 +21,8 @@ export const NET = { middle: 1.524, posts: 1.55, half: 3.05 };
 /** Room to spare over the tape. */
 const SPARE = 0.11;
 export const FASTEST = 95; // m/s, a very good smash
+/** Only to reach the far corners of the hall. The fastest ever measured was faster still. */
+const AT_MOST = 140;
 /** Keeps the highest lifts under the lamps. */
 const CEILING = 8.8;
 
@@ -136,8 +138,9 @@ export function solve(from: Point, to: { x: number; z: number }, strength: numbe
     const crosses = from.z > 0 !== target.z > 0;
     const net = crosses ? (reach * from.z) / (from.z - target.z) : Infinity;
     const clear = crosses ? tape(from.x + (dx * net) / reach) + SPARE : 0;
+    let most = FASTEST;
     const at = (degrees: number) => {
-      const speed = speedFor(from.y, degrees * RAD, reach, net);
+      const speed = speedFor(from.y, degrees * RAD, reach, net, most);
       if (speed === null) return null;
       const flight = fly(from.y, degrees * RAD, speed, net);
       if (crosses && flight.overNet < clear) return null;
@@ -146,9 +149,12 @@ export function solve(from: Point, to: { x: number; z: number }, strength: numbe
     // Soft: the steepest lift that needs hardly more speed than the gentlest way there, and stays under the lamps.
     const steep = reach < 1.6 ? mix(84, 68, clamp((reach - 0.2) / 1.4)) : 68;
     const lifts: { a: number; shot: NonNullable<ReturnType<typeof at>> }[] = [];
-    for (let a = crosses ? 88 : steep; a >= 20; a -= a > 68 ? 2 : 3) {
-      const shot = at(a);
-      if (shot && shot.flight.top < CEILING) lifts.push({ a, shot });
+    for (most of [FASTEST, AT_MOST]) {
+      for (let a = crosses ? 88 : steep; a >= 20; a -= a > 68 ? 2 : 3) {
+        const shot = at(a);
+        if (shot && shot.flight.top < CEILING) lifts.push({ a, shot });
+      }
+      if (lifts.length) break;
     }
     if (!lifts.length) {
       // Too close behind the net to drop onto, or further than anyone can hit: the nearest spot that works.

@@ -188,6 +188,7 @@ const make: MakeRoom = async (stage, hud) => {
   let pending: { shot: Shot; wait: number; strength: number } | null = null;
   let queued: { x: number; z: number } | null = null;
   let refill = 0;
+  let was = 0;
   let lean = 0;
   let leanTo = 0;
 
@@ -224,6 +225,10 @@ const make: MakeRoom = async (stage, hud) => {
       return;
     }
     reach = contactHeight(strength);
+    // Nobody can reach the very last corner, or drop it straight down behind the net. The mark goes to the
+    // nearest spot that works, so what you see is what you get.
+    const { lands } = plan();
+    if (Math.hypot(lands.x - target.x, lands.z - target.z) > 0.03) aimAt(lands.x, lands.z);
     getReady();
     const lead = racket.swing();
     sounds.play('swing', { gain: mix(0.18, 0.55, strength), rate: mix(0.85, 1.12, strength), at: spot });
@@ -484,14 +489,14 @@ const make: MakeRoom = async (stage, hud) => {
     slider.value = String(Math.round(strength * 100));
     const text =
       strength < 0.2
-        ? 'Very soft'
+        ? 'Very gentle'
         : strength < 0.42
-          ? 'Soft'
+          ? 'Gentle'
           : strength < 0.62
-            ? 'Medium'
+            ? 'In between'
             : strength < 0.85
-              ? 'Hard'
-              : 'Very hard';
+              ? 'Fast'
+              : 'Smash';
     slider.setAttribute('aria-valuetext', text);
     const name = hud.querySelector<HTMLElement>('[data-force]');
     if (name) name.textContent = text;
@@ -549,6 +554,10 @@ const make: MakeRoom = async (stage, hud) => {
     glow: 0.14,
     update(seconds) {
       world.advance(seconds);
+      // The racket keeps the world's time, so it always meets the cork.
+      const now = world.time + world.alpha * world.dt;
+      const passed = now - was;
+      was = now;
       if (hoverMark.on && !pending && followed?.state !== 'flying') {
         hoverMark.on = false;
         // Pointing only moves the mark. What you've just hit stays up until the next one.
@@ -568,7 +577,7 @@ const make: MakeRoom = async (stage, hud) => {
       v.set(0, 0.024, RIM.z * 0.9).applyQuaternion(next.quaternion);
       stand.stand.position.set(SPOT.x - stand.LONG + v.x, 0, SPOT.z + v.z);
       stand.move(reach + v.y, seconds);
-      racket.move(seconds);
+      racket.move(passed);
 
       for (const s of shuttles) if (s.state === 'flying' || !s.body.isSleeping()) grow(s.group);
 

@@ -141,6 +141,18 @@ export class Effects {
     scene.add(this.oil);
   }
 
+  /** Draws one of each out of sight, so the first real smoke or flame doesn't wait for the graphics card. */
+  warm() {
+    const at = new Vector3(0, -60, 0);
+    const velocity = new Vector3();
+    for (const p of [this.smoke, this.fire, this.sparks, this.shards])
+      p.add({ at, velocity, size: [0.01, 0.01], life: 0.4, floor: -99 });
+    this.oil.position.copy(at);
+    this.oil.scale.setScalar(0.001);
+    this.oil.visible = true;
+    this.oilSize = this.oilTo = 0.001;
+  }
+
   spread(amount: number) {
     return (this.rnd() - 0.5) * 2 * amount;
   }

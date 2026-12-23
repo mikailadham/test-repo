@@ -225,7 +225,7 @@ export class Drive {
     // Holding the button drives. A quick tap throws the engine to the red line: that's a hard rev.
     if (c.rev && !this.was) this.held = 0;
     if (c.rev) this.held += dt;
-    if (!c.rev && this.was && this.held < TAP && this.alive && this.flare <= 0) {
+    if (!c.rev && this.was && this.held < TAP && this.alive) {
       this.flare = 0.55;
       this.hardRevs++;
       this.onHardRev(this.hardRevs);
@@ -278,6 +278,8 @@ export class Drive {
     let drive = 0;
     if (this.alive && this.shifting <= 0 && driven.length) {
       drive = this.engineTorque(this.rpm) * this.throttle * ratio * 0.88;
+      // From standing still the clutch comes in once it's clear you're holding, so taps only make noise.
+      if (rolling < 2.5 && c.rev && this.flare <= 0) drive *= clamp((this.held - 0.1) / (TAP - 0.1));
       // A hard rev kicks a rolling car along. Standing still the clutch is in, and it only makes noise.
       if (this.flare > 0) drive *= rolling > 2.5 ? 1.35 : 0;
       // Ease off when the tyres start to spin, like a careful foot would. A hard rev doesn't.
