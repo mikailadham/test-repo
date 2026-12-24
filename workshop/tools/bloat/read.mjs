@@ -73,7 +73,7 @@ const latest = (all) => all.reduce((max, o) => (o.last > (max ?? '') ? o.last : 
 
 /** A name from "Maker.SomeApp_123", for apps that aren't in the Start menu. */
 const fromPackage = (id) =>
-  text(id.split('.').pop())
+  text(id.replace(/^[^.]+\.(com\.)?/i, '').replace(/\./g, ' '))
     .replace(/([a-z\d])([A-Z])/g, '$1 $2')
     .replace(/^\d+$/, '') || text(id);
 const makerOf = (p) => text(p.match(/^CN=([^,"]+)/i)?.[1] ?? '').replace(/^[0-9A-F-]{36}$/i, '');

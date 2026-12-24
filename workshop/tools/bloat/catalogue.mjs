@@ -4,6 +4,8 @@
  * `say` is `go` (most people can remove it), `ask` (keep it if you use it) or `stay` (Windows, a driver or another
  * program needs it, so it can't be ticked). Anything without a rule is `unknown`: Workshop says so and doesn't guess.
  *
+ * `called` is a name for an app that Windows only has a number for.
+ *
  * `app` is matched against a Store app's package name, `name` and `maker` against a program's own.
  */
 const app = (say, test, what, more) => ({ say, app: test, what, ...more });
@@ -51,7 +53,9 @@ export const RULES = [
   ),
   app('go', /^Microsoft\.MicrosoftSolitaireCollection$/i, 'Card games with adverts in them.'),
   app('go', /^Microsoft\.SkypeApp$/i, 'Skype closed in 2025, so this doesn’t do anything any more.'),
-  app('go', /^Microsoft\.549981C3F5F10$/i, 'Cortana, the old voice helper. Microsoft switched it off.'),
+  app('go', /^Microsoft\.549981C3F5F10$/i, 'Cortana, the old voice helper. Microsoft switched it off.', {
+    called: 'Cortana',
+  }),
   app('go', /^Microsoft\.Windows\.DevHome$/i, 'Dev Home, a page for programmers that Microsoft has stopped.'),
   app(
     'go',
@@ -139,10 +143,16 @@ export const RULES = [
     'A small everyday tool from Windows. Worth keeping.',
   ),
 
+  app(
+    'ask',
+    /WindowsSubsystemForLinux|CanonicalGroup/i,
+    'Runs Linux inside Windows. Only programmers need it, but some of their tools stop without it.',
+  ),
+
   // ---- programs that have to stay ----
   program(
     'stay',
-    /visual c\+\+|\.net (framework|core|runtime|host)|windows desktop runtime|asp\.net core|webview2|vulkan run|openal|directx|xna framework|gameinput/i,
+    /visual c\+\+|\.net (framework|core|runtime|host|sdk|apphost|targeting|standard|toolset|\d)|windows desktop runtime|asp\.net core|webview2|vulkan run|openal|directx|xna framework|gameinput/i,
     SHARED,
   ),
   program(
@@ -220,7 +230,7 @@ export const RULES = [
   ),
   program(
     'ask',
-    /^java |java\(tm\)|jre |development kit/i,
+    /^java |java\(tm\)|\bjre\b|\bjdk\b|java.* development kit/i,
     'Some games and work programs need it. Old versions aren’t safe, so keep only the newest.',
   ),
   program(
@@ -246,6 +256,6 @@ const fits = (rule, item) =>
 export function judge(item) {
   if (item.kind === 'app' && (item.fixed || item.system)) return { say: 'stay', what: 'Part of Windows.' };
   const rule = RULES.find((r) => fits(r, item));
-  if (rule) return { say: item.fixed ? 'stay' : rule.say, what: rule.what };
+  if (rule) return { say: item.fixed ? 'stay' : rule.say, what: rule.what, ...(rule.called && { name: rule.called }) };
   return item.fixed ? { say: 'stay', what: 'Windows says it can’t be removed.' } : { say: 'unknown', what: '' };
 }

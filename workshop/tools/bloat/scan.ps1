@@ -60,7 +60,9 @@ $apps = @(
 $startup = New-Object System.Collections.ArrayList
 function Allowed($hive, $list, $name) {
   $key = [Microsoft.Win32.RegistryKey]::OpenBaseKey($hive, 'Registry64').OpenSubKey("Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\$list")
-  $value = if ($key) { $key.GetValue($name) }
+  if (-not $key) { return $true }
+  # Assigned straight away: passing bytes through an if would turn them into a plain list.
+  $value = $key.GetValue($name)
   # Task Manager keeps its switch here. An odd first number means it was turned off.
   -not ($value -is [byte[]] -and $value.Length -gt 0 -and ($value[0] % 2) -eq 1)
 }

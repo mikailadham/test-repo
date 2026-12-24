@@ -1,6 +1,6 @@
 # Workshop: how it fits together
 
-Workshop is a local app for one person. It runs on their Windows PC, opens in the browser, and holds eight tools on a 3D desk. It lives in this repo because it uses the lab's effects and design laws, but nothing in `workshop/` is part of the public site: Astro only builds `src/` and `public/`.
+Workshop is a local app for one person. It runs on their Windows PC, opens in the browser, and holds nine tools on a 3D desk. It lives in this repo because it uses the lab's effects and design laws, but nothing in `workshop/` is part of the public site: Astro only builds `src/` and `public/`.
 
 Read this before you touch a tool. The base (`core/`, `web/`, `server.mjs`) is shared. A tool lives in its own folder and changes nothing outside it.
 
@@ -33,6 +33,7 @@ workshop/
 | `ramble`      | Rambling to prompt | notebook and pen   | yes            |
 | `night-shift` | Night shift        | desk lamp          | look only      |
 | `skill-pack`  | Skill pack         | taped-up parcel    | no             |
+| `bloat`       | Bloat finder       | paper bin          | no             |
 
 The laptop shows every tool as an app, and every installed skill as an app too.
 
@@ -136,7 +137,7 @@ In a test, `start({ port: 0, home, data, tools })` from `server.mjs` gives a run
 3. Start programs with a list of arguments, never through a shell. Text goes in through stdin or a file.
 4. Check that every path stays inside the folder it belongs in, after resolving it.
 5. Only night shift may let Claude change files, and only in its own copy. It never merges and never pushes to a branch it did not make.
-6. Nothing is deleted or replaced in the person's own folders without `app.confirm`. Back up what gets replaced.
+6. Nothing is deleted or replaced in the person's own folders without `app.confirm`. Back up what gets replaced. Only the Bloat finder may remove programs, only ones the person ticked and confirmed, and only with Windows' own uninstall.
 7. Send nothing anywhere except to Claude, unless the person started it and the screen says so.
 
 **Windows**
@@ -175,3 +176,5 @@ In a test, `start({ port: 0, home, data, tools })` from `server.mjs` gives a run
 **Night shift.** A list of jobs. Claude asks its questions when a job is added, and a job can't start until they are answered. Each job runs in its own copy on its own new branch, with a time limit, and the PC is kept awake. If the project is on GitHub it may push that branch and open a draft PR. The morning page shows what was built, with pictures, what failed and what it left out.
 
 **Skill pack.** Lists the person's skills. They pick some, and it makes one page they can send to friends that works offline, with a download for each skill and how to install it. Warns about anything that looks like a password, an email address or a personal path. Leaves out other people's skills unless their licence allows sharing.
+
+**Bloat finder.** Reads the list of installed programs and Store apps, and says in plain words what each one is, how big it is, when it was last opened and if it starts with Windows. Known bloat first, drivers and parts of Windows locked, and honest about what it doesn't know. The person ticks, confirms, and each program is removed by its own uninstaller, one at a time. It never picks by itself, never deletes files, and never cleans the registry. Claude can explain unknown programs, from their names only, and its answer is advice.

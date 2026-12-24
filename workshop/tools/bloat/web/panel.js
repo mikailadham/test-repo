@@ -297,7 +297,7 @@ export function mount(el, app) {
       title: `Remove ${count(list.length, 'program')}?`,
       text: `${names.join(', ')}${list.length > 8 ? ` and ${list.length - 8} more` : ''}. ${
         programs
-          ? `${programs === list.length ? 'Each one opens' : `${count(programs, 'of them opens', 'of them open')}`} its own uninstaller, and Windows may ask for permission.`
+          ? `${programs === list.length ? 'Each one opens its own uninstaller' : programs === 1 ? '1 of them opens its own uninstaller' : `${programs} of them open their own uninstallers`}, and Windows may ask for permission.`
           : 'You can get Store apps back from the Microsoft Store.'
       } Things saved inside a program can go with it.`,
       yes: 'Remove',

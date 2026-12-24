@@ -16,6 +16,7 @@ import { cleanTheme, contrast, DEFAULT } from '../core/theme.mjs';
 import { openBrowser } from '../core/browser.mjs';
 import { shrink } from '../core/images.mjs';
 import { makeZip } from '../core/zip.mjs';
+import { DESK } from '../core/tools.mjs';
 import { start } from '../server.mjs';
 import { BROWSER, openZip } from './this-pc.mjs';
 
@@ -182,7 +183,7 @@ test('routes, errors and broken tools behave', async () => {
   assert.equal(unknown.status, 500);
   assert.ok(!unknown.text.includes('private detail'));
   const { tools } = JSON.parse((await get('/api/_/state')).text);
-  assert.equal(tools.length, 8);
+  assert.equal(tools.length, DESK.length);
   assert.equal(tools.find((t) => t.id === 'reels').ready, true);
   assert.equal(tools.find((t) => t.id === 'roast').broken, true);
   assert.equal(tools.find((t) => t.id === 'ramble').ready, false);

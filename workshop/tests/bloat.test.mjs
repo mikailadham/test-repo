@@ -176,6 +176,7 @@ test('it knows common bloat, and never calls something important removable', () 
     'Python 3.12.1 (64-bit)',
     'Cooking Simulator',
     'Driver San Francisco',
+    'Windows Software Development Kit - Windows 10.0.26100',
   ])
     assert.equal(p(name), 'unknown', name);
   assert.equal(say({ kind: 'app', package: 'Microsoft.Print3D', system: true }), 'stay');
@@ -489,7 +490,9 @@ else spawn(process.execPath, [process.argv[1], 'really', process.argv[2]], { det
   const s = await call('POST /look');
   console.log(`a real look: ${s.items?.length} things, ${s.startup?.length} at startup, ${Date.now() - began} ms`);
   for (const i of s.items)
-    console.log(`  ${i.say.padEnd(8)} ${i.kind.padEnd(8)} ${i.name} | ${i.maker} | ${Math.round(i.bytes / MB)} MB`);
+    console.log(
+      `  ${i.say.padEnd(8)} ${i.kind.padEnd(8)} ${i.name} | ${i.maker} | ${Math.round(i.bytes / MB)} MB | ${i.last ?? 'no date'} | ${Math.round(i.memory / MB)} MB in memory`,
+    );
   assert.equal(s.status, 200);
   const dummy = named(s, 'Dummy Toolbar é');
   assert.ok(dummy, 'the dummy is in the list, with its accent');

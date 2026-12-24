@@ -1,6 +1,6 @@
 # Workshop
 
-Eight tools on a 3D desk. It runs on your PC and uses your own Claude plan. Nothing in this folder is part of the public site.
+Nine tools on a 3D desk. It runs on your PC and uses your own Claude plan. Nothing in this folder is part of the public site.
 
 [The guide](guide/workshop-guide.pdf) goes through everything, with pictures.
 
@@ -30,6 +30,7 @@ You can also run `npm run workshop`.
 | Notebook         | Rambling to prompt | Turns a long ramble into a clean prompt                       |
 | Lamp             | Night shift        | Does jobs while you sleep, in copies, never merged            |
 | Parcel           | Skill pack         | Makes one page of your skills to send to friends              |
+| Paper bin        | Bloat finder       | Finds programs you don’t need, and removes the ones you tick  |
 
 The laptop has all of them as apps, plus every Claude skill installed on your PC.
 
@@ -47,7 +48,7 @@ In **Set up**, press **Add a phone** and scan the code. Your phone and PC have t
 
 Everything you make is in `AppData\Local\Workshop` in your Windows user folder. **Set up** shows the full path. It's outside this project, so it's never uploaded and you can update or download the project again without losing it. Delete that folder to start fresh.
 
-Workshop only sends things to Claude, through your own Claude Code. The two exceptions are ones you start yourself: roasting a page opens that page, and night shift can upload a draft to GitHub if you let it.
+Workshop only sends things to Claude, through your own Claude Code. The exceptions are ones you start yourself: roasting a page opens that page, night shift can upload a draft to GitHub if you let it, and a program you remove may open its own website.
 
 ## Not tested yet
 
@@ -58,6 +59,7 @@ The tests run on Linux in Chromium and on Windows in Edge or Chrome. The install
 - A real iPhone and a real Android phone on home Wi-Fi, and the iPhone Share menu.
 - How smooth the desk is on a real graphics card.
 - A draft uploaded to GitHub by night shift.
+- Removing real programs with the Bloat finder. Its tests remove a dummy program and a dummy app on a real Windows PC.
 
 To check the bug button's shortcut by itself, run this in PowerShell from the project folder:
 
