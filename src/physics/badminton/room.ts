@@ -15,20 +15,18 @@ import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import type { MakeRoom } from '../app';
-import { drag } from '../engine/air';
 import { Sounds } from '../engine/audio';
 import { clamp, ease, mix, smooth } from '../engine/noise';
 import type { Room } from '../engine/stage';
-import { groups, RAPIER, World, WORLD, type Thing } from '../engine/world';
+import { RAPIER, World, type Thing } from '../engine/world';
 import { frame, freeSpace } from '../feather/framing';
 import { prefersReducedMotion } from '../../lib/reduced-motion';
+import { airOn, shuttleBody, solidCourt } from './court';
 import { buildHall, floorMarks, HALL } from './hall';
 import { makeRacket, makeStand } from './racket';
 import { contactHeight, SHUTTLE, solve, tape, type Shot } from './shot';
 import { RIM, shuttleModel } from './shuttle';
 
-/** Shuttlecocks fly past each other. They only meet the floor, the walls and the net. */
-const SHUTTLES = 2;
 const KEEP = 12;
 /** Where the shuttlecock waits to be hit. */
 const SPOT = { x: 0.72, z: 5.35 };
@@ -93,52 +91,7 @@ const make: MakeRoom = async (stage, hud) => {
   const looking = camera.quaternion.clone();
   sounds.listen(camera);
 
-  // The floor and walls.
-  const box = (hx: number, hy: number, hz: number, x: number, y: number, z: number) =>
-    world.rapier.createCollider(
-      RAPIER.ColliderDesc.cuboid(hx, hy, hz)
-        .setTranslation(x, y, z)
-        .setFriction(0.55)
-        .setRestitution(0.36)
-        .setCollisionGroups(groups(WORLD)),
-    );
-  box(12, 0.5, 16, 0, -0.5, 0);
-  box(12, 7, 0.5, 0, 6, HALL.back - 0.5);
-  box(12, 7, 0.5, 0, 6, HALL.front + 0.5);
-  box(0.5, 7, 16, -HALL.half - 0.5, 6, 0);
-  box(0.5, 7, 16, HALL.half + 0.5, 6, 0);
-
-  // The net is cloth, held along the top and at the posts.
-  const { NU, NV, rest } = hall;
-  const edges: number[] = [];
-  const sheet: number[] = [];
-  const pins: number[] = [];
-  for (let j = 0; j < NV; j++)
-    for (let i = 0; i < NU; i++) {
-      const a = j * NU + i;
-      if (j === 0 || i === 0 || i === NU - 1) pins.push(a);
-      if (i < NU - 1) edges.push(a, a + 1);
-      if (j < NV - 1) edges.push(a, a + NU);
-      if (i < NU - 1 && j < NV - 1) {
-        edges.push(a, a + NU + 1);
-        sheet.push(a, a + NU, a + 1, a + 1, a + NU, a + NU + 1);
-      }
-    }
-  const cord = RAPIER.SoftBodyMaterial.uniform(8, 0.18);
-  const net = world.rapier.createSoftBody(
-    new RAPIER.SoftBodyDesc(new Float32Array(rest.flatMap((p) => p.toArray())))
-      .setParticleMass(0.006)
-      .setEdges(new Uint32Array(edges))
-      .setSurface(new Uint32Array(sheet))
-      .setOriented(false)
-      .setPinnedParticles(new Uint32Array(pins))
-      .setMaterial(cord)
-      .setLinearDamping(1.2)
-      .setParticleRadius(0.012)
-      .setSurfaceCollider(
-        RAPIER.ColliderDesc.ball(0.01).setFriction(0.8).setRestitution(0).setCollisionGroups(groups(WORLD)),
-      ),
-  );
+  const net = solidCourt(world, hall);
 
   const model = shuttleModel();
   const racket = makeRacket();
@@ -200,8 +153,6 @@ const make: MakeRoom = async (stage, hud) => {
   const towards = new Quaternion();
   const v = new Vector3();
   const push = new Vector3();
-  const axis = new Vector3();
-  const spin = new Vector3();
   const q = new Quaternion();
 
   let planned: { key: string; shot: Shot } | null = null;
@@ -241,41 +192,7 @@ const make: MakeRoom = async (stage, hud) => {
   /** The strings meet the cork. */
   function strike({ shot, strength: s }: { shot: Shot; strength: number }) {
     const { from, velocity } = shot;
-    const body = world.rapier.createRigidBody(
-      RAPIER.RigidBodyDesc.dynamic()
-        .setTranslation(from.x, from.y, from.z)
-        .setLinvel(velocity.x, velocity.y, velocity.z)
-        .setCcdEnabled(true)
-        .setAngularDamping(0.4)
-        .setAdditionalMassProperties(
-          SHUTTLE.mass,
-          { x: 0, y: 0, z: 0 },
-          { x: 3.2e-6, y: 3.2e-6, z: 1.4e-6 },
-          { x: 0, y: 0, z: 0, w: 1 },
-        ),
-    );
-    const mine = groups(SHUTTLES, WORLD);
-    world.rapier.createCollider(
-      RAPIER.ColliderDesc.ball(0.0128)
-        .setDensity(0)
-        .setTranslation(0, 0, SHUTTLE.tip - 0.0128)
-        .setRestitution(0.42)
-        .setFriction(0.5)
-        .setCollisionGroups(mine),
-      body,
-    );
-    const rim: number[] = [];
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2;
-      rim.push(Math.cos(a) * RIM.r, Math.sin(a) * RIM.r, RIM.z);
-      if (i % 2) rim.push(Math.cos(a) * 0.012, Math.sin(a) * 0.012, 0);
-    }
-    const skirt = RAPIER.ColliderDesc.convexHull(new Float32Array(rim));
-    if (skirt)
-      world.rapier.createCollider(
-        skirt.setDensity(0).setRestitution(0.2).setFriction(0.35).setCollisionGroups(mine),
-        body,
-      );
+    const body = shuttleBody(world, from, velocity);
     // The cork was hit, so it leaves tail first and has to turn round in the air.
     q.setFromUnitVectors(Z, way.set(-velocity.x, -velocity.y, -velocity.z).normalize());
     body.setRotation(q, true);
@@ -343,33 +260,7 @@ const make: MakeRoom = async (stage, hud) => {
         }
       }
     }
-    for (const s of shuttles) {
-      if (s.body.isSleeping()) continue;
-      const lv = s.body.linvel();
-      v.set(lv.x, lv.y, lv.z);
-      drag(push, v, SHUTTLE.area, SHUTTLE.cd);
-      s.body.resetForces(false);
-      s.body.addForce(push, true);
-      // The feathers catch the air behind the cork, so it swings round to point the way it flies.
-      const speed = v.length();
-      if (speed < 0.4) continue;
-      const r = s.body.rotation();
-      q.set(r.x, r.y, r.z, r.w);
-      axis.copy(Z).applyQuaternion(q);
-      v.divideScalar(speed);
-      const pull = Math.min(9 * speed * speed, 13000);
-      const w = s.body.angvel();
-      spin.set(w.x, w.y, w.z);
-      const roll = spin.dot(axis);
-      const damp = s.state === 'flying' ? 0.44 * Math.sqrt(pull) : 0.9 * Math.sqrt(pull);
-      spin.addScaledVector(axis, -roll).multiplyScalar(1 / (1 + damp * dt));
-      spin.addScaledVector(axis.cross(v), pull * dt);
-      axis.copy(Z).applyQuaternion(q);
-      // It turns round its own middle as it flies, faster when it's faster.
-      const turning = s.state === 'flying' ? ease(roll, Math.min(60, 4 + speed * 1.6), 0.12, dt) : roll;
-      spin.addScaledVector(axis, turning);
-      s.body.setAngvel(spin, true);
-    }
+    for (const s of shuttles) airOn(s.body, s.state === 'flying', dt);
   });
 
   const offAfter = world.afterStep((dt) => {

@@ -1,13 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
-import BadmintonHud from '../physics/badminton/Hud.astro';
+import PracticeHud from '../physics/badminton/Hud.astro';
+import MatchHud from '../physics/badminton/match/Hud.astro';
 import CarHud from '../physics/car/Hud.astro';
 import FeatherHud from '../physics/feather/Hud.astro';
 ---
 
 <Base
   title="Physics · Components lab"
-  description="A 3D physics playground: wreck a car, hit a shuttlecock where you want it, and drop a feather in air and in a vacuum."
+  description="A 3D physics playground: wreck a car, play badminton against the computer, and drop a feather in air and in a vacuum."
 >
   <main class="physics" data-physics data-state="loading">
     <div class="view" data-view></div>
@@ -40,8 +41,11 @@ import FeatherHud from '../physics/feather/Hud.astro';
     <section class="hud" data-hud="car" aria-label="Car controls" hidden>
       <CarHud />
     </section>
-    <section class="hud" data-hud="badminton" aria-label="Badminton controls" hidden>
-      <BadmintonHud />
+    <section class="hud" data-hud="badminton" aria-label="Badminton match" hidden>
+      <MatchHud />
+    </section>
+    <section class="hud" data-hud="practice" aria-label="Badminton practice" hidden>
+      <PracticeHud />
     </section>
     <section class="hud" data-hud="feather" aria-label="Feather controls" hidden>
       <FeatherHud />
@@ -171,6 +175,10 @@ import FeatherHud from '../physics/feather/Hud.astro';
     .physics .sound {
       inset: auto auto calc(282px + env(safe-area-inset-bottom, 0px)) 50%;
       translate: -50% 0;
+    }
+    /* In the match your robot stands there, so it goes up under the score. */
+    .physics[data-room='badminton'] .sound {
+      inset: calc(150px + env(safe-area-inset-top, 0px)) auto auto 50%;
     }
   }
   .physics .hud {

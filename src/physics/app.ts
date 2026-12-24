@@ -1,17 +1,18 @@
-/** /physics: one screen, three rooms. Each room is loaded the first time it's opened. */
+/** /physics: one screen, three rooms, and practice next to the badminton match. Each room is loaded the first time it's opened. */
 import { onFrame } from '../lib/loop';
 import { webglSupported } from '../lib/gl/view';
 import { onSoundChange, soundOn } from '../lib/sound';
 import { startRapier } from './engine/world';
 import { Stage, type Room, type Tier } from './engine/stage';
 
-export type RoomName = 'car' | 'badminton' | 'feather';
+export type RoomName = 'car' | 'badminton' | 'practice' | 'feather';
 /** What every room is given: the screen, and its own controls from the page. */
 export type MakeRoom = (stage: Stage, hud: HTMLElement) => Promise<Room>;
 
 const rooms: Record<RoomName, () => Promise<{ default: MakeRoom }>> = {
   car: () => import('./car/room'),
-  badminton: () => import('./badminton/room'),
+  badminton: () => import('./badminton/match/room'),
+  practice: () => import('./badminton/room'),
   feather: () => import('./feather/room'),
 };
 
@@ -19,6 +20,7 @@ export function startPhysics(root: HTMLElement): () => void {
   const view = root.querySelector<HTMLElement>('[data-view]')!;
   const note = root.querySelector<HTMLElement>('[data-note]')!;
   const tabs = [...root.querySelectorAll<HTMLAnchorElement>('[data-tab]')];
+  const links = [...tabs, ...root.querySelectorAll<HTMLAnchorElement>('[data-go]')];
   const huds = [...root.querySelectorAll<HTMLElement>('[data-hud]')];
   if (!webglSupported()) {
     note.textContent = 'This needs 3D graphics (WebGL), and this browser has it turned off.';
@@ -38,8 +40,9 @@ export function startPhysics(root: HTMLElement): () => void {
     root.dataset.room = name;
     root.dataset.state = 'loading';
     note.textContent = 'Loading…';
+    const tab = name === 'practice' ? 'badminton' : name;
     for (const t of tabs) {
-      if (t.dataset.tab === name) t.setAttribute('aria-current', 'page');
+      if (t.dataset.tab === tab) t.setAttribute('aria-current', 'page');
       else t.removeAttribute('aria-current');
     }
     for (const h of huds) h.hidden = h.dataset.hud !== name;
@@ -74,20 +77,20 @@ export function startPhysics(root: HTMLElement): () => void {
 
   const wanted = (): RoomName => {
     const name = location.hash.slice(1);
-    return name === 'badminton' || name === 'feather' ? name : 'car';
+    return Object.hasOwn(rooms, name) ? (name as RoomName) : 'car';
   };
   const onHash = () => void open(wanted());
   addEventListener('hashchange', onHash);
   // The site's page transitions take over clicks on links, and then the browser never says the address changed.
   // So the tabs open their room themselves, and the address follows.
   const off = new AbortController();
-  for (const t of tabs)
+  for (const t of links)
     t.addEventListener(
       'click',
       (e) => {
         if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
-        const name = t.dataset.tab as RoomName;
+        const name = (t.dataset.go ?? t.dataset.tab) as RoomName;
         history.replaceState(history.state, '', `#${name}`);
         if (root.dataset.room !== name || root.dataset.state === 'failed') void open(name);
       },

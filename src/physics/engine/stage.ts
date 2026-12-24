@@ -97,6 +97,8 @@ export class Stage {
     this.composer?.setPixelRatio(this.ratio);
     this.composer?.setSize(this.width, this.height);
     this.room?.resize(this.width, this.height);
+    // A new size wipes the canvas, so draw at once. Otherwise you'd see one empty frame.
+    this.draw();
   }
 
   enter(room: Room) {
