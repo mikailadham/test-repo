@@ -393,6 +393,91 @@ finish('stamp', slab(0.014, 0.017, 0.0004, 0.001, 0.0001, 3, 1), 'accent', pc, (
 for i in range(3):
     finish('line', slab(0.03 - i * 0.006, 0.0022, 0.0003, 0.001, 0.0001, 3, 1), 'ink', pc, (0.027 - i * 0.003, -0.0708, 0.05 - i * 0.007), (90, 0, 0))
 
+# ---- Paper bin: bloat finder ---------------------------------------------------------------------
+# It stands half on the mat and half on the wood, so it leans forward a touch.
+crumple = np.random.default_rng(11)  # Its own dice, so the wood and the plant stay as they were.
+
+
+def own_space(o, place):
+    """Lays a part out for the light picture by hand, in metres. Blender would cut these into hundreds of crumbs."""
+    me = o.data
+    me.uv_layers.new(name='UVMap')
+    space = me.uv_layers.new(name='Own').uv
+    for p in me.polygons:
+        for i, xy in zip(p.loop_indices, place(list(p.vertices))):
+            space[i].vector = xy
+
+
+def paper_ball(r, parent, at, detail=2):
+    """A crumpled sheet: a ball pushed in from a few sides, then folded into sharp little creases."""
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=detail, radius=1)
+    sides = crumple.normal(size=(9, 3))
+    sides /= np.linalg.norm(sides, axis=1)[:, None]
+    depth = crumple.uniform(0.72, 0.9, 9)
+    folds = crumple.normal(size=(7, 3)) * 0.8
+    shift = crumple.uniform(0, 1, 7)
+    smooth = np.array([v.co for v in bm.verts])
+    for v in bm.verts:
+        p = np.array(v.co)
+        crease = np.abs((folds @ p + shift) % 1 - 0.5).mean() * 2  # Sharp ridges and valleys, at every angle.
+        for n, d in zip(sides, depth):
+            p -= n * max(0, p @ n - d) * 0.8
+        v.co = Vector(p * r * (0.55 + 0.9 * crease + crumple.uniform(-0.09, 0.09)))
+    o = finish('ball', bm, 'paper', parent, at, tuple(crumple.uniform(0, 360, 3)), smooth=12)
+
+    def six_sides(corners):
+        c = smooth[corners]
+        side = int(np.abs(c.mean(axis=0)).argmax())
+        sign = 1 if c.mean(axis=0)[side] > 0 else -1
+        a, b = (k for k in range(3) if k != side)
+        # Far enough apart that no two sides touch.
+        return [((v[a] / abs(v[side]) + 4 * side) * r, (v[b] / abs(v[side]) + 4 * sign) * r) for v in c]
+
+    own_space(o, six_sides)
+    return o
+
+
+bn = empty('bloat', (0.125, -0.337, 0.0018), (2, 0, 0), size=1.05)
+LOW, HIGH, TALL, WIRE = 0.044, 0.061, 0.13, 0.00125
+finish('base', lathe([(0, 0), (LOW, 0), (LOW + 0.0015, 0.0015), (LOW + 0.0015, 0.005), (LOW, 0.0065), (0, 0.0065)], 32), 'ink', bn)
+wires = bmesh.new()
+for i in range(30):
+    a = 2 * math.pi * i / 30
+    wire = tube([(r * math.cos(a), r * math.sin(a), z) for r, z in ((LOW, 0.004), (HIGH, TALL))], WIRE, 3)
+    bmesh.ops.delete(wire, geom=[f for f in wire.faces if len(f.verts) == 3], context='FACES_ONLY')  # The ends are never seen.
+    me = bpy.data.meshes.new('w')
+    wire.to_mesh(me)
+    wire.free()
+    wires.from_mesh(me)
+    bpy.data.meshes.remove(me)
+mesh_wires = finish('wire', wires, 'ink', bn, smooth=180)
+
+
+def strip(corners):
+    around = [v % 3 for v in corners]
+    if {0, 2} <= set(around):
+        around = [k or 3 for k in around]
+    return [(k * WIRE * 1.8, v % 6 // 3 * TALL) for k, v in zip(around, corners)]
+
+
+own_space(mesh_wires, strip)
+for z, thick, round_ in ((0.045, 0.0011, 5), (0.088, 0.0011, 5), (TALL, 0.0026, 8)):
+    r = LOW + (HIGH - LOW) * (z - 0.004) / (TALL - 0.004)
+    path = [(r * math.cos(2 * math.pi * i / 48), r * math.sin(2 * math.pi * i / 48), 0) for i in range(48)]
+    finish('hoop', tube(path, thick, round_, True), 'ink', bn, (0, 0, z), smooth=80)
+for r, x, y, z in (
+    (0.023, -0.018, -0.014, 0.027), (0.022, 0.021, -0.008, 0.026), (0.023, 0.0, 0.021, 0.028),
+    (0.024, 0.017, 0.016, 0.062), (0.025, -0.022, 0.006, 0.064), (0.023, 0.012, -0.024, 0.065),
+):
+    paper_ball(r, bn, (x, y, z))
+for r, x, y, z in ((0.027, -0.024, 0.017, 0.106), (0.028, 0.025, 0.004, 0.104), (0.023, -0.012, -0.026, 0.1)):
+    paper_ball(r, bn, (x, y, z), 3)
+loose = empty('part_ball', (-0.092, -0.012, 0), parent=bn)
+last = paper_ball(0.022, loose, (0, 0, 0), 3)
+turn = last.rotation_euler.to_matrix()
+loose.location.z = -0.0016 - min((turn @ v.co).z for v in last.data.vertices)  # Resting on the wood.
+
 # ---- Things that make it a desk, not a menu -----------------------------------------------------
 mug = empty('mug', (0.25, 0.27, 0), (0, 0, 30), parent=room)
 finish('cup', lathe([(0, 0), (0.034, 0), (0.038, 0.004), (0.04, 0.088), (0.0385, 0.09), (0.037, 0.088), (0.035, 0.008), (0, 0.007)], 48), 'cream', mug)
@@ -549,7 +634,7 @@ if args.preview:
 # Every surface gets its own spot in one shared light picture. The browser blends the day picture
 # into the night one, so shadows and bounced light look right without working them out live.
 NO_LIGHT = {'Screen', 'Glass', 'Glow', 'Eyes'}
-WEIGHT = {'wall': 0.27, 'desk_top': 1.0, 'mat': 0.9, 'keys': 0.55}
+WEIGHT = {'wall': 0.27, 'desk_top': 1.0, 'mat': 0.9, 'keys': 0.55, 'wire': 2.0, 'ball': 1.0}
 
 meshes = [o for o in root.objects if o.type == 'MESH' and o not in bars]
 bpy.context.view_layer.update()
@@ -577,6 +662,8 @@ whole = bmesh.new()
 weight = []
 for o in lit:
     me = o.data.copy()
+    if 'Own' in me.uv_layers:
+        me.uv_layers.remove(me.uv_layers['Own'])
     me.transform(o.matrix_world)
     before = len(whole.faces)
     whole.from_mesh(me)
@@ -610,6 +697,23 @@ uv = np.empty(len(me.loops) * 2, np.float32)
 layer.uv.foreach_get('vector', uv)
 counts = np.empty(len(me.polygons), np.int32)
 me.polygons.foreach_get('loop_total', counts)
+# Parts laid out by hand keep their own layout, at the size Blender gave everything else.
+first = lit.index(top)
+n = sum(len(o.data.loops) for o in lit[:first])
+flat_top = max(top.data.polygons, key=lambda p: p.area)
+corner = [top.data.vertices[top.data.loops[i].vertex_index].co for i in flat_top.loop_indices]
+seen = [Vector(uv[2 * (n + i) : 2 * (n + i) + 2]) for i in flat_top.loop_indices]
+half = len(corner) // 2
+per_metre = (seen[0] - seen[half]).length / (corner[0] - corner[half]).length
+at = 0
+for o in lit:
+    n = len(o.data.loops) * 2
+    if 'Own' in o.data.uv_layers:
+        by_hand = np.empty(n, np.float32)
+        o.data.uv_layers['Own'].uv.foreach_get('vector', by_hand)
+        uv[at : at + n] = by_hand * per_metre * o.matrix_world.to_scale().x
+        o.data.uv_layers.remove(o.data.uv_layers['Own'])
+    at += n
 uv *= np.repeat(np.array(weight, np.float32), counts * 2)
 layer.uv.foreach_set('vector', uv)
 bpy.ops.object.mode_set(mode='EDIT')

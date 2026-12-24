@@ -1,0 +1,1166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Workshop guide</title>
+    <style>
+      @font-face {
+        font-family: 'Instrument Serif';
+        src: url('../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2');
+      }
+      @font-face {
+        font-family: 'Inter Variable';
+        src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2');
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: 'JetBrains Mono Variable';
+        src: url('../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2');
+        font-weight: 100 800;
+      }
+      @page {
+        size: 210mm 297mm;
+        margin: 0;
+      }
+      :root {
+        --ink: #17160f;
+        --soft: #5d5a52;
+        --line: #dddad2;
+        --hot: #ff5c38;
+        --hot-ink: #bb3413;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        color: var(--ink);
+        font:
+          400 10.6pt/1.5 'Inter Variable',
+          sans-serif;
+        -webkit-print-color-adjust: exact;
+      }
+      .page {
+        position: relative;
+        width: 210mm;
+        height: 297mm;
+        padding: 17mm 18mm 20mm;
+        overflow: hidden;
+        break-after: page;
+        display: flex;
+        flex-direction: column;
+        gap: 6.5mm;
+      }
+      .page:last-child {
+        break-after: auto;
+      }
+      .page:not(.cover)::after {
+        content: var(--n);
+        position: absolute;
+        right: 18mm;
+        bottom: 9mm;
+        font-size: 9pt;
+        color: var(--soft);
+      }
+      .page:not(.cover)::before {
+        content: 'Workshop guide';
+        position: absolute;
+        left: 18mm;
+        bottom: 9mm;
+        font-size: 9pt;
+        color: var(--soft);
+      }
+      h1,
+      h2 {
+        font-family: 'Instrument Serif', serif;
+        font-weight: 400;
+        line-height: 1.04;
+        letter-spacing: -0.01em;
+      }
+      h1 {
+        font-size: 33pt;
+      }
+      h2 {
+        font-size: 17pt;
+        margin-bottom: 2.5mm;
+      }
+      p + p {
+        margin-top: 2.5mm;
+      }
+      a {
+        color: inherit;
+      }
+      .lead {
+        font-size: 12.5pt;
+        line-height: 1.45;
+        color: var(--soft);
+        max-width: 145mm;
+        margin-top: 2.5mm;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 6mm;
+      }
+      header > img {
+        width: 25mm;
+        height: 25mm;
+        object-fit: contain;
+        flex: none;
+      }
+      .shot {
+        display: block;
+        width: 100%;
+        border-radius: 3mm;
+        object-fit: cover;
+        object-position: right top;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 1.25fr 1fr;
+        gap: 10mm;
+      }
+      .even {
+        grid-template-columns: 1fr 1fr;
+      }
+      ol,
+      ul {
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 2.6mm;
+      }
+      ol {
+        counter-reset: step;
+      }
+      ol > li {
+        counter-increment: step;
+        position: relative;
+        padding-left: 9mm;
+      }
+      ol > li::before {
+        content: counter(step);
+        position: absolute;
+        left: 0;
+        top: 0.1mm;
+        width: 6mm;
+        height: 6mm;
+        border-radius: 50%;
+        background: var(--hot);
+        color: #1c0a04;
+        font-weight: 700;
+        font-size: 9pt;
+        line-height: 6mm;
+        text-align: center;
+      }
+      ul:not(.contents) > li {
+        position: relative;
+        padding-left: 4.5mm;
+      }
+      ul:not(.contents) > li::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 1.9mm;
+        width: 1.7mm;
+        height: 1.7mm;
+        border-radius: 50%;
+        background: var(--hot);
+      }
+      b {
+        font-weight: 640;
+      }
+      code {
+        font-family: 'JetBrains Mono Variable', monospace;
+        font-size: 9.4pt;
+      }
+      pre {
+        font-family: 'JetBrains Mono Variable', monospace;
+        font-size: 10.5pt;
+        background: #171610;
+        color: #f4f1e8;
+        border-radius: 2.5mm;
+        padding: 4mm 5mm;
+      }
+      .note {
+        background: #fff0eb;
+        border-radius: 3mm;
+        padding: 4.5mm 5.5mm;
+      }
+      .note b:first-child {
+        color: var(--hot-ink);
+      }
+      .needs {
+        margin-top: auto;
+        border-top: 0.3mm solid var(--line);
+        padding-top: 3.5mm;
+        display: flex;
+        gap: 9mm;
+        font-size: 9.6pt;
+        color: var(--soft);
+      }
+      .needs b {
+        color: var(--ink);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 2.9mm 5mm 2.9mm 0;
+        border-top: 0.3mm solid var(--line);
+      }
+      th {
+        font-weight: 640;
+        width: 37%;
+      }
+      kbd {
+        font: 600 9pt 'Inter Variable';
+        border: 0.3mm solid #b9b5aa;
+        border-radius: 1.2mm;
+        padding: 0.3mm 1.6mm;
+        white-space: nowrap;
+      }
+      .cover {
+        background: #0f0f0d;
+        color: #f6f3ec;
+        padding: 0;
+        gap: 0;
+      }
+      .cover .words {
+        padding: 0 18mm 20mm;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+      }
+      .cover h1 {
+        font-size: 104pt;
+        line-height: 0.95;
+      }
+      .cover p {
+        font-size: 16pt;
+        line-height: 1.4;
+        color: #bdb8ad;
+        max-width: 120mm;
+        margin-top: 7mm;
+      }
+      .cover .desk {
+        width: 210mm;
+        height: 100mm;
+        object-fit: cover;
+        object-position: 50% 100%;
+      }
+      .contents {
+        gap: 0;
+      }
+      .contents a {
+        display: flex;
+        justify-content: space-between;
+        text-decoration: none;
+        padding: 2.05mm 0;
+        border-top: 0.3mm solid var(--line);
+      }
+      .phones {
+        display: flex;
+        gap: 5mm;
+        justify-content: flex-end;
+      }
+      .phones img {
+        width: 34mm;
+        height: 57.8mm;
+        object-fit: cover;
+        object-position: top;
+        border-radius: 4.5mm;
+      }
+      .chain {
+        display: grid;
+        grid-template-columns: 25mm 1fr;
+        gap: 6mm;
+        align-items: center;
+        border-top: 0.3mm solid var(--line);
+        padding-top: 6mm;
+      }
+      .chain img {
+        width: 25mm;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="page cover" id="cover">
+      <div class="words">
+        <h1>Workshop</h1>
+        <p>The full guide. Installing it, connecting Claude and your phone, and using all nine tools.</p>
+      </div>
+      <img
+        class="desk"
+        src="pics/desk.jpg"
+        alt="The Workshop desk with a lamp, parcel, laptop, phone, robot, paper bin and more"
+      />
+    </section>
+
+    <section class="page" id="start">
+      <div>
+        <h1>What it is</h1>
+        <p class="lead">
+          Workshop is an app for your PC. It’s a desk with nine tools on it. Some teach Claude your style, some make
+          building things faster, and one tidies up your PC.
+        </p>
+      </div>
+      <div class="two even">
+        <div>
+          <h2>In this guide</h2>
+          <ul class="contents">
+            <li>
+              <a href="#install">Install it <span></span></a>
+            </li>
+            <li>
+              <a href="#claude">Connect Claude <span></span></a>
+            </li>
+            <li>
+              <a href="#desk">Around the desk <span></span></a>
+            </li>
+            <li>
+              <a href="#phone">Add your phone <span></span></a>
+            </li>
+            <li>
+              <a href="#taste-test">Taste test <span></span></a>
+            </li>
+            <li>
+              <a href="#my-skill">Your Claude skill <span></span></a>
+            </li>
+            <li>
+              <a href="#roast">Roast my site <span></span></a>
+            </li>
+            <li>
+              <a href="#bug-button">Bug button <span></span></a>
+            </li>
+            <li>
+              <a href="#reels">Reel catcher <span></span></a>
+            </li>
+            <li>
+              <a href="#ramble">Rambling to prompt <span></span></a>
+            </li>
+            <li>
+              <a href="#night-shift">Night shift <span></span></a>
+            </li>
+            <li>
+              <a href="#morning">The morning after <span></span></a>
+            </li>
+            <li>
+              <a href="#skill-pack">Skill pack <span></span></a>
+            </li>
+            <li>
+              <a href="#bloat">Bloat finder <span></span></a>
+            </li>
+            <li>
+              <a href="#together">Using them together <span></span></a>
+            </li>
+            <li>
+              <a href="#private">What stays private <span></span></a>
+            </li>
+            <li>
+              <a href="#trouble">If something goes wrong <span></span></a>
+            </li>
+            <li>
+              <a href="#keep">Shortcuts, updating and removing <span></span></a>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h2>What you need</h2>
+          <ul>
+            <li>A PC with Windows 10 or 11.</li>
+            <li>A Claude plan that includes Claude Code. Workshop uses your own plan and login.</li>
+            <li>For your phone: the same Wi-Fi as your PC.</li>
+            <li>For Night shift only: Git, a free program from git-scm.com.</li>
+          </ul>
+          <div class="note" style="margin-top: 7mm">
+            <b>Short on time?</b> Do pages 3 and 4, then take the taste test. Everything else gets better once Claude
+            knows what you like.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="install">
+      <div>
+        <h1>Install it</h1>
+        <p class="lead">It takes a minute or two. You don’t need an admin password.</p>
+      </div>
+      <ol style="font-size: 11.4pt; gap: 5mm">
+        <li>Double-click <b>Workshop-Setup.exe</b>.</li>
+        <li>
+          Windows may show a blue box that says <b>Windows protected your PC</b>. Press <b>More info</b>, then
+          <b>Run anyway</b>.
+        </li>
+        <li>Wait for the bar to finish. Workshop opens by itself.</li>
+        <li>Next time, open it from the robot icon on your desktop, or type Workshop in the Start menu.</li>
+      </ol>
+      <div class="note">
+        <b>Why the blue box?</b> Windows shows it for apps from makers it doesn’t know. Big companies pay for a
+        certificate, and Workshop doesn’t have one. Only press Run anyway if you got the file from someone you trust.
+      </div>
+      <div class="two even">
+        <div>
+          <h2>If your browser stops the download</h2>
+          <p>
+            Edge or Chrome may say the file isn’t downloaded often. Open the download list, press the three dots next to
+            the file and choose <b>Keep</b>.
+          </p>
+        </div>
+        <div>
+          <h2>Closing it</h2>
+          <p>
+            Close the window and everything stops, including the phone connection. If Night shift is working, Workshop
+            asks first. You can keep it going, and the window moves out of the way.
+          </p>
+        </div>
+      </div>
+      <img
+        class="shot"
+        src="pics/desk.jpg"
+        alt="Workshop just after it opens"
+        style="height: 78mm; object-position: 50% 60%; margin-top: auto"
+      />
+    </section>
+
+    <section class="page" id="claude">
+      <div>
+        <h1>Connect Claude</h1>
+        <p class="lead">
+          Workshop talks to Claude through Claude Code. That’s a separate program from the Claude app, and it uses the
+          same plan.
+        </p>
+      </div>
+      <p>Press <b>Set up</b> in the top right corner. If it says <b>Claude is ready</b>, skip to the next page.</p>
+      <ol>
+        <li>Press the Windows key, type <b>PowerShell</b> and open it.</li>
+        <li>
+          Paste this line, press Enter and wait until it’s done. Set up has a button that copies it for you.
+          <pre style="margin-top: 2.5mm">irm https://claude.ai/install.ps1 | iex</pre>
+        </li>
+        <li>
+          Paste this line and press Enter. Your browser opens, so you can sign in the way you do in the Claude app.
+          <pre style="margin-top: 2.5mm">&amp; "$env:USERPROFILE\.local\bin\claude.exe" auth login</pre>
+        </li>
+        <li>Go back to Workshop and press <b>Check again</b>.</li>
+      </ol>
+      <img class="shot" src="pics/setup.jpg" alt="Set up, saying Claude is ready" style="height: 98mm" />
+      <div class="note" style="margin-top: auto">
+        <b>Three tools work without it.</b> Taste test, Your Claude skill and Bloat finder don’t need Claude, so you can
+        start with those.
+      </div>
+    </section>
+
+    <section class="page" id="desk">
+      <div>
+        <h1>Around the desk</h1>
+        <p class="lead">Every tool is an object. Click one and it opens beside the desk.</p>
+      </div>
+      <table>
+        <tr>
+          <th>Paint swatches</th>
+          <td><b>Taste test.</b> Learns what you like.</td>
+        </tr>
+        <tr>
+          <th>Robot</th>
+          <td><b>Your Claude skill.</b> Your style and rules, in one file for Claude.</td>
+        </tr>
+        <tr>
+          <th>Magnifying glass</th>
+          <td><b>Roast my site.</b> Circles what to fix on a page.</td>
+        </tr>
+        <tr>
+          <th>Red button</th>
+          <td><b>Bug button.</b> You circle what’s broken, it writes the message.</td>
+        </tr>
+        <tr>
+          <th>Phone</th>
+          <td><b>Reel catcher.</b> Reads screenshots and tells you which effects are new.</td>
+        </tr>
+        <tr>
+          <th>Notebook</th>
+          <td><b>Rambling to prompt.</b> Turns a messy idea into a clean prompt.</td>
+        </tr>
+        <tr>
+          <th>Lamp</th>
+          <td><b>Night shift.</b> Builds things while you sleep.</td>
+        </tr>
+        <tr>
+          <th>Parcel</th>
+          <td><b>Skill pack.</b> One page of your skills to send to friends.</td>
+        </tr>
+        <tr>
+          <th>Paper bin</th>
+          <td><b>Bloat finder.</b> Finds programs you don’t need.</td>
+        </tr>
+      </table>
+      <div class="two" style="align-items: start">
+        <img class="shot" src="pics/laptop.jpg" alt="The laptop’s home screen with every tool as an app" />
+        <div>
+          <h2>The laptop</h2>
+          <p>
+            It has its own home screen. Every tool is an app there, and so is every Claude skill on your PC. Open a
+            skill to read it and to write a prompt that uses it.
+          </p>
+        </div>
+      </div>
+      <p>
+        <b>Going back:</b> press <kbd>Esc</kbd> or <b>Back to the desk</b>. <b>Slow PC?</b> Press
+        <b>Show as a list</b> to use plain cards in place of the 3D desk.
+      </p>
+    </section>
+
+    <section class="page" id="phone">
+      <div>
+        <h1>Add your phone</h1>
+        <p class="lead">Four tools work on your phone: Taste test, Reel catcher, Rambling to prompt and Night shift.</p>
+      </div>
+      <div class="two">
+        <div>
+          <ol>
+            <li>Put your phone on the same Wi-Fi as your PC.</li>
+            <li>On the PC, open <b>Set up</b> and press <b>Add a phone</b>.</li>
+            <li>
+              Windows may ask about <b>Node.js</b>. That’s the part of Workshop your phone talks to. Allow it on
+              <b>private networks</b> only.
+            </li>
+            <li>Point your phone’s camera at the code and open the link.</li>
+            <li>
+              Keep it handy. On Android, open the browser’s menu and choose <b>Add to Home screen</b>. On iPhone, tap
+              Share, then <b>Add to Home Screen</b>.
+            </li>
+          </ol>
+          <h2 style="margin-top: 8mm">Good to know</h2>
+          <ul>
+            <li>Workshop has to be open on your PC.</li>
+            <li>Each code works once and runs out after 5 minutes. Press the button again for a new one.</li>
+            <li>Phones are off each time Workshop starts. Tick the box in Set up if you want them on by themselves.</li>
+            <li>Lost a phone? Press <b>Forget</b> next to its name.</li>
+          </ul>
+        </div>
+        <div class="phones">
+          <img src="pics/phone.jpg" alt="The taste test on a phone" />
+          <img src="pics/phone-reels.jpg" alt="Reel catcher on a phone" />
+        </div>
+      </div>
+      <div class="note" style="margin-top: auto">
+        <b>Only at home.</b> Your Wi-Fi password protects what goes between your phone and PC. Turn phones off on Wi-Fi
+        you share with strangers, like in a café.
+      </div>
+    </section>
+
+    <section class="page" id="taste-test">
+      <header>
+        <img src="../web/desk/icon-taste-test.png" alt="" />
+        <div>
+          <h1>Taste test</h1>
+          <p class="lead">Two designs at a time. Tap the one you like, and it works out your style.</p>
+        </div>
+      </header>
+      <img class="shot" src="pics/taste.jpg" alt="Two designs side by side" style="height: 104mm" />
+      <div class="two">
+        <div>
+          <h2>How to use it</h2>
+          <ol>
+            <li>Tap the design you like more, or use the left and right arrow keys.</li>
+            <li>Not sure? <b>Neither</b> and <b>Can’t tell</b> are real answers.</li>
+            <li>Keep going for 32 taps. You can stop and carry on later.</li>
+            <li>See your result: what’s clear, what’s leaning and what’s too close to call.</li>
+          </ol>
+        </div>
+        <div>
+          <h2>Good to know</h2>
+          <ul>
+            <li>It covers websites and apps, movement, video edits and how Claude talks to you.</li>
+            <li><b>Hint</b> says what’s different. <b>Undo</b> goes back a tap.</li>
+            <li><b>Make Workshop look like this</b> restyles the whole app.</li>
+            <li>Tap at random and it tells you it can’t say.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="needs">
+        <span><b>Phone:</b> yes</span><span><b>Uses your Claude plan:</b> no</span
+        ><span><b>Next:</b> the result goes to Your Claude skill</span>
+      </div>
+    </section>
+
+    <section class="page" id="my-skill">
+      <header>
+        <img src="../web/desk/icon-my-skill.png" alt="" />
+        <div>
+          <h1>Your Claude skill</h1>
+          <p class="lead">One file that tells Claude how you like things, so you don’t have to repeat yourself.</p>
+        </div>
+      </header>
+      <img class="shot" src="pics/skill.jpg" alt="The list of rules" style="height: 104mm" />
+      <div class="two">
+        <div>
+          <h2>How to use it</h2>
+          <ol>
+            <li>Read the rules. Untick the ones you don’t want.</li>
+            <li><b>Reword</b> changes a rule. <b>Add a rule</b> adds your own.</li>
+            <li>Press <b>Install it</b>. Claude Code on this PC follows it from your next chat.</li>
+            <li>
+              For the Claude app, press <b>Download for the Claude app</b>. Then open Customize and Skills there, press
+              plus and choose <b>Upload a skill</b>.
+            </li>
+          </ol>
+        </div>
+        <div>
+          <h2>Good to know</h2>
+          <ul>
+            <li>Rules marked <b>Suggested</b> are guesses. The taste test replaces them.</li>
+            <li>Changed a rule? Press <b>Update it</b>, or Claude keeps the old one.</li>
+            <li>The Claude app has its own copy, so upload it again after changes.</li>
+            <li>Older versions are kept, and you can put one back.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="needs">
+        <span><b>Phone:</b> no</span><span><b>Uses your Claude plan:</b> no</span
+        ><span><b>Best after:</b> Taste test</span>
+      </div>
+    </section>
+
+    <section class="page" id="roast">
+      <header>
+        <img src="../web/desk/icon-roast.png" alt="" />
+        <div>
+          <h1>Roast my site</h1>
+          <p class="lead">Paste a link and get an honest look at the design, with every problem circled.</p>
+        </div>
+      </header>
+      <img class="shot" src="pics/roast.jpg" alt="A page with its problems circled" style="height: 104mm" />
+      <div class="two">
+        <div>
+          <h2>How to use it</h2>
+          <ol>
+            <li>Paste a link and press <b>Roast it</b>. It usually takes one to three minutes.</li>
+            <li>Read what’s good and what’s wrong. Switch between <b>Desktop</b> and <b>Phone</b>.</li>
+            <li>Untick anything you don’t agree with.</li>
+            <li>Press <b>Make the fix prompt</b> and paste it into Claude, or give it to Night shift.</li>
+          </ol>
+        </div>
+        <div>
+          <h2>Good to know</h2>
+          <ul>
+            <li>Numbers are Claude’s opinion. Letters are measured facts, like text that’s too faint.</li>
+            <li>It works on a site that’s still on your PC, before anyone else sees it.</li>
+            <li>Roast it again after fixing to see what changed.</li>
+            <li>It can’t see pages behind a login.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="needs">
+        <span><b>Phone:</b> no</span><span><b>Uses your Claude plan:</b> yes</span
+        ><span><b>Sent to Claude:</b> pictures and words from the page</span>
+      </div>
+    </section>
+
+    <section class="page" id="bug-button">
+      <header>
+        <img src="../web/desk/icon-bug-button.png" alt="" />
+        <div>
+          <h1>Bug button</h1>
+          <p class="lead">See something broken? Circle it, type a few words and get a clear message for Claude.</p>
+        </div>
+      </header>
+      <img class="shot" src="pics/bug-1.jpg" alt="A menu problem with a circle around it" style="height: 104mm" />
+      <div class="two">
+        <div>
+          <h2>How to use it</h2>
+          <ol>
+            <li>
+              Press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>B</kbd> anywhere in Windows. It takes a picture of the screen
+              your mouse is on.
+            </li>
+            <li>Draw a circle around the problem.</li>
+            <li>Use <b>Cover private stuff</b> to paint over anything Claude shouldn’t see.</li>
+            <li>Type what’s wrong and press <b>Send to Claude and write it</b>.</li>
+            <li>Copy the message and the picture, and paste both into Claude.</li>
+          </ol>
+        </div>
+        <div>
+          <h2>Good to know</h2>
+          <ul>
+            <li>The shortcut works while Workshop is open. You can change it if another app uses it.</li>
+            <li>You can also paste a picture or drop one in.</li>
+            <li>Nothing is sent until you press the button. Covered parts are really gone from the picture.</li>
+            <li>Read the message before you use it.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="needs">
+        <span><b>Phone:</b> no</span><span><b>Uses your Claude plan:</b> yes</span
+        ><span><b>Takes:</b> about half a minute</span>
+      </div>
+    </section>
+
+    <section class="page" id="reels">
+      <header>
+        <img src="../web/desk/icon-reels.png" alt="" />
+        <div>
+          <h1>Reel catcher</h1>
+          <p class="lead">Saw a reel that lists cool effects? Send the screenshots and see which ones are new.</p>
+        </div>
+      </header>
+      <img class="shot" src="pics/reels.jpg" alt="Six new effects found in two screenshots" style="height: 100mm" />
+      <div class="two">
+        <div>
+          <h2>How to use it</h2>
+          <ol>
+            <li>Screenshot the reel.</li>
+            <li>On your phone, open Reel catcher and tap <b>Pick screenshots</b>. On the PC, drop them in or paste.</li>
+            <li>Claude sorts each effect into <b>New</b>, <b>Close to it</b> or <b>You have it</b>.</li>
+            <li>Tick the ones you want, then press <b>Make a prompt</b> or <b>Give to Night shift</b>.</li>
+          </ol>
+        </div>
+        <div>
+          <h2>Good to know</h2>
+          <ul>
+            <li>“You have it” means it’s in the portfolio lab that Workshop was built beside.</li>
+            <li>Wrong answer? Press <b>Change</b>. It remembers.</li>
+            <li>New ones are kept in your <b>Wish list</b>.</li>
+            <li>
+              On iPhone you can send from the Share menu. It takes some setting up, and the <b>iPhone Share menu</b> tab
+              has every step.
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="needs">
+        <span><b>Phone:</b> yes</span><span><b>Uses your Claude plan:</b> yes</span
+        ><span><b>Takes:</b> usually under a minute</span>
+      </div>
+    </section>
+
+    <section class="page" id="ramble">
+      <header>
+        <img src="../web/desk/icon-ramble.png" alt="" />
+        <div>
+          <h1>Rambling to prompt</h1>
+          <p class="lead">Say your idea however it comes out. Get a clear prompt with nothing made up.</p>
+        </div>
+      </header>
+      <img class="shot" src="pics/ramble.jpg" alt="A ramble next to the prompt it became" style="height: 100mm" />
+      <div class="two">
+        <div>
+          <h2>How to use it</h2>
+          <ol>
+            <li>
+              Talk or type. On the PC, click the page and press <kbd>Windows</kbd> <kbd>H</kbd> to talk. On a phone, use
+              the microphone on the keyboard.
+            </li>
+            <li>Change your mind as much as you like. The last thing you said counts.</li>
+            <li>Press <b>Turn it into a prompt</b>.</li>
+            <li>Answer the questions, or press <b>You decide</b>.</li>
+            <li>Press <b>Copy the prompt</b> or <b>Give to Night shift</b>.</li>
+          </ol>
+        </div>
+        <div>
+          <h2>Good to know</h2>
+          <ul>
+            <li>Underlined words made it into the prompt. Check the rest in case something got lost.</li>
+            <li>A line that isn’t from your words is marked, and you can take it out.</li>
+            <li>Everything is saved as you go, and kept under <b>Past ones</b>.</li>
+            <li>With <kbd>Windows</kbd> <kbd>H</kbd>, Windows sends your voice to Microsoft to turn it into words.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="needs">
+        <span><b>Phone:</b> yes</span><span><b>Uses your Claude plan:</b> yes</span
+        ><span><b>Takes:</b> mostly under a minute</span>
+      </div>
+    </section>
+
+    <section class="page" id="night-shift">
+      <header>
+        <img src="../web/desk/icon-night-shift.png" alt="" />
+        <div>
+          <h1>Night shift</h1>
+          <p class="lead">Leave Claude a list of jobs, go to bed, and look at the results in the morning.</p>
+        </div>
+      </header>
+      <img class="shot" src="pics/night-list.jpg" alt="Two jobs ready for tonight" style="height: 88mm" />
+      <div class="two">
+        <div>
+          <h2>Before you sleep</h2>
+          <ol>
+            <li>Press <b>Add a job</b> and say what should be there in the morning.</li>
+            <li>Choose <b>A new project</b> or <b>A copy of my project</b>.</li>
+            <li>Answer Claude’s questions now, or press <b>Let Claude decide everything</b>.</li>
+            <li>Plug your PC in and press <b>Start the night shift</b>.</li>
+            <li>Leave Workshop open. It keeps the PC awake until the jobs are done.</li>
+          </ol>
+        </div>
+        <div>
+          <h2>What it needs</h2>
+          <ul>
+            <li><b>Git</b>, free from git-scm.com. Press Next through the installer.</li>
+            <li>
+              <b>Node.js</b> from nodejs.org, if your project uses npm. Without it, Claude can still build but nothing
+              gets tested.
+            </li>
+            <li>Room in your Claude plan. A long night can use a lot of it.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="note" style="margin-top: auto">
+        <b>Nobody is watching while it works.</b> It works in a copy, so your project stays as it is. It isn’t signed in
+        to GitHub and never merges. But it does run your project’s own scripts, and those can do anything you can do. So
+        only give it projects you trust.
+      </div>
+    </section>
+
+    <section class="page" id="morning">
+      <div>
+        <h1>The morning after</h1>
+        <p class="lead">Open Night shift and look at the Morning page, on your PC or your phone.</p>
+      </div>
+      <img class="shot" src="pics/night.jpg" alt="A finished job with pictures of the result" style="height: 92mm" />
+      <p>
+        Each job shows pictures of what was made, what Claude says it did, what was left out and what Workshop checked
+        by itself.
+      </p>
+      <table>
+        <tr>
+          <th>Keep it as a project</th>
+          <td>For new projects. Copies it to “Workshop projects” in your home folder.</td>
+        </tr>
+        <tr>
+          <th>Bring it into my project</th>
+          <td>
+            For a copy of your project. Adds the work as its own branch, so your files don’t change until you say so.
+          </td>
+        </tr>
+        <tr>
+          <th>Show the folder</th>
+          <td>Opens the files, so you can try it first.</td>
+        </tr>
+        <tr>
+          <th>Put it back on the list</th>
+          <td>So you can run it again, with the same answers.</td>
+        </tr>
+        <tr>
+          <th>Throw it away</th>
+          <td>Deletes the copy. Your own project isn’t touched.</td>
+        </tr>
+      </table>
+      <div class="note" style="margin-top: auto">
+        <b>Want to look from your phone?</b> When you add a job for a project that’s on GitHub, tick
+        <b>Upload it to GitHub as a draft</b>. If the project is public there, other people can see the draft too.
+      </div>
+    </section>
+
+    <section class="page" id="skill-pack">
+      <header>
+        <img src="../web/desk/icon-skill-pack.png" alt="" />
+        <div>
+          <h1>Skill pack</h1>
+          <p class="lead">Pick some of your Claude skills and get one page to send to friends.</p>
+        </div>
+      </header>
+      <img class="shot" src="pics/pack.jpg" alt="A finished pack with two skills" style="height: 104mm" />
+      <div class="two">
+        <div>
+          <h2>How to use it</h2>
+          <ol>
+            <li>Tick the skills you want to send.</li>
+            <li>Answer what it asks, like who made a skill, or if an email address in it is fine to share.</li>
+            <li>Give the page a title and a line for your friends, then press <b>Make the page</b>.</li>
+            <li>Press <b>Save the page</b> and send the file like any other.</li>
+          </ol>
+        </div>
+        <div>
+          <h2>Good to know</h2>
+          <ul>
+            <li>The page works offline. The skills are inside it, with how to add them.</li>
+            <li>It looks for passwords, keys and personal details first. It catches most, so look for yourself too.</li>
+            <li>Skills made by someone else only go in if their licence allows it, and they get the credit.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="needs">
+        <span><b>Phone:</b> no</span><span><b>Uses your Claude plan:</b> only if you ask it to write descriptions</span>
+      </div>
+    </section>
+
+    <section class="page" id="bloat">
+      <header>
+        <img src="../web/desk/icon-bloat.png" alt="" />
+        <div>
+          <h1>Bloat finder</h1>
+          <p class="lead">See what’s on your PC, and get rid of what you don’t need.</p>
+        </div>
+      </header>
+      <img class="shot" src="pics/bloat.jpg" alt="A list of programs with tick boxes" style="height: 100mm" />
+      <div class="two">
+        <div>
+          <h2>How to use it</h2>
+          <ol>
+            <li>Press <b>Look at my programs</b>. Looking changes nothing.</li>
+            <li>Read what each one is, how big it is and when you last opened it.</li>
+            <li>Tick what should go. Press <b>I use this</b> on what should stay out of the list.</li>
+            <li>Press <b>Remove them</b> and say yes. Some open their own uninstaller, so follow the steps there.</li>
+          </ol>
+        </div>
+        <div>
+          <h2>Good to know</h2>
+          <ul>
+            <li>Nothing is ticked for you. Drivers and parts of Windows can’t be ticked at all.</li>
+            <li>Things saved inside a program can go with it, so look before you remove it.</li>
+            <li>
+              <b>Starts with Windows</b> turns programs off without removing them. That can speed up starting your PC.
+            </li>
+            <li>Store apps can come back: open <b>Removed with Workshop</b> at the bottom.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="needs">
+        <span><b>Phone:</b> no</span
+        ><span><b>Uses your Claude plan:</b> only if you ask what an unknown program is</span>
+      </div>
+    </section>
+
+    <section class="page" id="together">
+      <div>
+        <h1>Using them together</h1>
+        <p class="lead">The tools pass things to each other. These are good ways to start.</p>
+      </div>
+      <div class="chain">
+        <img src="../web/desk/icon-taste-test.png" alt="" />
+        <div>
+          <h2>Teach Claude your style, once</h2>
+          <p>
+            Take the <b>Taste test</b>, check the rules in <b>Your Claude skill</b> and install it. From then on, Claude
+            Code and Rambling to prompt know your taste.
+          </p>
+        </div>
+      </div>
+      <div class="chain">
+        <img src="../web/desk/icon-reels.png" alt="" />
+        <div>
+          <h2>From a reel to a finished effect</h2>
+          <p>
+            Send screenshots to <b>Reel catcher</b> from the sofa. Tick the new ones and give them to
+            <b>Night shift</b>. Look at them over breakfast.
+          </p>
+        </div>
+      </div>
+      <div class="chain">
+        <img src="../web/desk/icon-ramble.png" alt="" />
+        <div>
+          <h2>From a messy idea to a project</h2>
+          <p>
+            Talk it out in <b>Rambling to prompt</b>, answer its questions, then copy the prompt into Claude or hand it
+            to <b>Night shift</b>.
+          </p>
+        </div>
+      </div>
+      <div class="chain">
+        <img src="../web/desk/icon-roast.png" alt="" />
+        <div>
+          <h2>Make a site better</h2>
+          <p>
+            Use <b>Roast my site</b> and send the fix prompt to Claude. Roast it again to see what changed. For small
+            things that break along the way, use the <b>Bug button</b>.
+          </p>
+        </div>
+      </div>
+      <div class="chain">
+        <img src="../web/desk/icon-skill-pack.png" alt="" />
+        <div>
+          <h2>Share with friends</h2>
+          <p>
+            Put your best skills in a <b>Skill pack</b>. Friends who want the whole desk can install Workshop too. They
+            get their own empty one, with nothing of yours in it.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="private">
+      <div>
+        <h1>What stays private</h1>
+        <p class="lead">Workshop runs on your PC. There’s no account, and nobody else can open it.</p>
+      </div>
+      <table>
+        <tr>
+          <th>Goes to Claude</th>
+          <td>
+            What you give a tool that uses Claude: your screenshots, your ramble, the page you roast, the picture you
+            circle, the names of programs you ask about, and the project in a night shift job. It goes through your own
+            Claude Code login.
+          </td>
+        </tr>
+        <tr>
+          <th>Goes to the internet</th>
+          <td>
+            Roast my site opens the page you ask for. Night shift gets the packages a project needs, and uploads a draft
+            only if you tick that.
+          </td>
+        </tr>
+        <tr>
+          <th>Stays on your PC</th>
+          <td>Everything else, including your taste test answers, your rules and your skills.</td>
+        </tr>
+        <tr>
+          <th>Other people on your Wi-Fi</th>
+          <td>
+            Can’t get in. Phones are off until you turn them on, and only a phone that scanned a code can connect.
+          </td>
+        </tr>
+      </table>
+      <div>
+        <h2>Where your things are</h2>
+        <p>Everything you make is in one folder:</p>
+        <pre style="margin: 3mm 0">C:\Users\YOUR NAME\AppData\Local\Workshop</pre>
+        <p>
+          The quick way there: press <kbd>Alt</kbd> in Workshop, then <b>Help</b>, then
+          <b>Open the folder with my things</b>. Copy that folder somewhere safe if you want a backup.
+        </p>
+      </div>
+      <div>
+        <h2>Outside that folder</h2>
+        <ul>
+          <li>Your Claude skill, once you install it: <code>.claude\skills\my-style</code> in your user folder.</li>
+          <li>Night shift projects you keep: <code>Workshop projects</code> in your user folder.</li>
+          <li>Things you save, like a skill pack: your Downloads folder.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="page" id="trouble">
+      <div>
+        <h1>If something goes wrong</h1>
+        <p class="lead">Closing Workshop and opening it again fixes most things. Your work is saved.</p>
+      </div>
+      <table>
+        <tr>
+          <th>It says Claude Code is too old, or isn’t installed or signed in</th>
+          <td>
+            Open Set up and follow the steps, then press <b>Check again</b>. You can have more than one Claude Code on
+            your PC. Workshop uses the newest.
+          </td>
+        </tr>
+        <tr>
+          <th>It says you’ve reached your plan’s limit</th>
+          <td>Claude plans have a limit that resets. Try again later. Taste test and Your Claude skill still work.</td>
+        </tr>
+        <tr>
+          <th>The phone can’t open the link</th>
+          <td>
+            Check that both are on the same Wi-Fi, not a guest network or mobile data. If you said no when Windows asked
+            about Node.js, search Windows for <b>Allow an app through Windows Firewall</b> and tick Node.js under
+            Private.
+          </td>
+        </tr>
+        <tr>
+          <th>The phone worked yesterday, not today</th>
+          <td>Phones are off when Workshop starts. Turn them on in Set up, or tick the box there.</td>
+        </tr>
+        <tr>
+          <th>The bug button’s shortcut does nothing</th>
+          <td>
+            Open Bug button and read the line under the shortcut. If another app uses it, pick different keys. Pasting a
+            picture always works.
+          </td>
+        </tr>
+        <tr>
+          <th>Night shift says Git isn’t installed</th>
+          <td>Get it from git-scm.com, then close Workshop and open it again.</td>
+        </tr>
+        <tr>
+          <th>The night stopped halfway</th>
+          <td>Closing the laptop lid can put a PC to sleep. Leave it open and plugged in.</td>
+        </tr>
+        <tr>
+          <th>A program won’t go away</th>
+          <td>
+            Its uninstaller may be waiting behind another window. If it still won’t go, open Windows settings, then
+            <b>Apps</b>, and remove it there.
+          </td>
+        </tr>
+        <tr>
+          <th>The desk is slow or black</th>
+          <td>Press <b>Show as a list</b>. All the tools work the same.</td>
+        </tr>
+        <tr>
+          <th>Roast my site can’t open a page</th>
+          <td>
+            It needs Edge or Chrome on your PC. Some sites block automatic visitors, and pages behind a login won’t
+            open.
+          </td>
+        </tr>
+      </table>
+    </section>
+
+    <section class="page" id="keep">
+      <div>
+        <h1>Shortcuts, updating and removing</h1>
+      </div>
+      <table>
+        <tr>
+          <th><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>B</kbd></th>
+          <td>Bug button, anywhere in Windows</td>
+        </tr>
+        <tr>
+          <th><kbd>Esc</kbd></th>
+          <td>Back to the desk</td>
+        </tr>
+        <tr>
+          <th><kbd>←</kbd> <kbd>→</kbd></th>
+          <td>Pick the left or right design in Taste test. <kbd>↑</kbd> is neither, <kbd>↓</kbd> is can’t tell.</td>
+        </tr>
+        <tr>
+          <th><kbd>Windows</kbd> <kbd>H</kbd></th>
+          <td>Talk instead of typing</td>
+        </tr>
+        <tr>
+          <th><kbd>F1</kbd></th>
+          <td>Open this guide</td>
+        </tr>
+        <tr>
+          <th><kbd>F11</kbd></th>
+          <td>Full screen, and back again</td>
+        </tr>
+        <tr>
+          <th><kbd>Alt</kbd></th>
+          <td>Show the menu</td>
+        </tr>
+      </table>
+      <div class="two even">
+        <div>
+          <h2>Updating</h2>
+          <p>
+            Close Workshop and run the newer Workshop-Setup.exe. It takes the place of the old one and keeps everything
+            you made. Workshop doesn’t update itself.
+          </p>
+        </div>
+        <div>
+          <h2>Moving to a new PC</h2>
+          <p>
+            Install Workshop there and open it once. Close it, then copy your Workshop folder (page 17) over the new
+            one.
+          </p>
+        </div>
+      </div>
+      <div>
+        <h2>Removing it</h2>
+        <ol>
+          <li>Open Windows <b>Settings</b>, then <b>Apps</b>, then <b>Installed apps</b>.</li>
+          <li>Find Workshop, press the three dots and choose <b>Uninstall</b>.</li>
+          <li>What you made is kept. To delete that too, delete the folder on page 17.</li>
+          <li>
+            Claude keeps following your skill until you delete <code>.claude\skills\my-style</code> in your user folder.
+          </li>
+        </ol>
+      </div>
+    </section>
+  </body>
+</html>

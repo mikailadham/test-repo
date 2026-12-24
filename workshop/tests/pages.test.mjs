@@ -54,7 +54,7 @@ before(async () => {
 });
 after(async () => {
   await app?.stop();
-  fs.rmSync(temp, { recursive: true, force: true });
+  fs.rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 });
 
 /** Runs one check with its own browser, and fails if the page logged an error. */

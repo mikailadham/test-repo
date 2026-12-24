@@ -50,6 +50,7 @@ export async function start({
   data = process.env.WORKSHOP_DATA || dataFolder(home),
   tools: toolsFolder = path.join(HERE, 'tools'),
   lanAddress = () => homeAddresses()[0],
+  open = openUrl,
   log = (...parts) => console.error('[workshop]', ...parts),
 } = {}) {
   const store = makeStore(data, '_base');
@@ -92,6 +93,13 @@ export async function start({
     Object.assign(lan, { server: null, address: null, port: null });
   }
 
+  // The port comes first. A copy that can't have it must not start the tools: they'd share their things
+  // with the copy that's already open, and on Windows the one that listens for the shortcut would stay.
+  let begin;
+  const begun = new Promise((resolve) => (begin = resolve));
+  const server = http.createServer(async (req, res) => (await begun)(req, res));
+  pcPort = await listen(server, port, '127.0.0.1');
+
   const tools = await loadTools({
     folder: toolsFolder,
     data,
@@ -125,8 +133,8 @@ export async function start({
         if (pairing.devices().some((d) => d.id === keyId && d.kind === 'key' && d.tool === id)) pairing.forget(keyId);
       },
       emit: (name, value) => web.emit(id, name, value),
-      openUrl,
-      /** Where the desk is on this PC. A function, because the port isn't known until it has started. */
+      openUrl: open,
+      /** Where the desk is on this PC. */
       url: () => `http://localhost:${pcPort}/`,
       log: (...parts) => log(`[${id}]`, ...parts),
       Problem,
@@ -207,8 +215,7 @@ export async function start({
     emit: (...args) => web.emit(...args),
   });
 
-  const server = http.createServer(web.handler('pc'));
-  pcPort = await listen(server, port, '127.0.0.1');
+  begin(web.handler('pc'));
   // Only when the person asked for it in Set up.
   if (phones().keep) await phonesOn().catch((err) => log('phones stayed off', err.message));
 
@@ -229,7 +236,7 @@ export async function start({
 /** True when the thing already using the port is Workshop. */
 async function alreadyRunning(port) {
   try {
-    const res = await fetch(`http://127.0.0.1:${port}/api/_/hello`, { signal: AbortSignal.timeout(2000) });
+    const res = await fetch(`http://127.0.0.1:${port}/api/_/hello`, { signal: AbortSignal.timeout(6000) });
     return (await res.json()).workshop === true;
   } catch {
     return false;
@@ -239,11 +246,13 @@ async function alreadyRunning(port) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const port = Number(args[args.indexOf('--port') + 1]) || 4747;
-  const open = !args.includes('--no-open');
+  // The Windows app starts this file with a line back to it, and has its own window to show things in.
+  const tell = process.send && ((message) => process.connected && process.send(message));
+  const show = tell ? (url) => tell({ open: url }) : args.includes('--no-open') ? () => {} : openUrl;
   try {
-    const app = await start({ port });
-    console.log(`\n  Workshop is open at ${app.url}\n  Keep this window open while you use it. Close it to stop.\n`);
-    if (open) openUrl(app.url);
+    const app = await start({ port, ...(tell && { open: show }) });
+    if (!tell)
+      console.log(`\n  Workshop is open at ${app.url}\n  Keep this window open while you use it. Close it to stop.\n`);
     let stopping = false;
     const stop = () => {
       if (stopping) return;
@@ -252,11 +261,19 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     };
     // SIGHUP is what Windows sends when the window is closed. It allows a few seconds to finish.
     for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, stop);
+    if (tell) {
+      process.on('message', (message) => message === 'stop' && stop());
+      process.on('disconnect', stop); // The app is gone, even if it crashed.
+      tell({ ready: app.url });
+    } else show(app.url);
   } catch (err) {
     if (err.code !== 'EADDRINUSE') throw err;
-    if (await alreadyRunning(port)) {
+    const ours = await alreadyRunning(port);
+    if (tell) {
+      process.send({ busy: port, ours }, () => process.disconnect());
+    } else if (ours) {
       console.log('\n  Workshop is already running. Opening it.\n');
-      if (open) openUrl(`http://localhost:${port}/`);
+      show(`http://localhost:${port}/`);
     } else {
       console.error(`\n  Another program is using port ${port}. Try: node workshop/server.mjs --port ${port + 10}\n`);
       process.exitCode = 1;

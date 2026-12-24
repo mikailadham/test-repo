@@ -14,6 +14,7 @@ export const DESK = [
   { id: 'ramble', name: 'Rambling to prompt', object: 'notebook' },
   { id: 'night-shift', name: 'Night shift', object: 'lamp' },
   { id: 'skill-pack', name: 'Skill pack', object: 'parcel' },
+  { id: 'bloat', name: 'Bloat finder', object: 'bin' },
 ];
 
 export async function loadTools({ folder, data, shared, log }) {
