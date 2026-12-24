@@ -350,6 +350,11 @@ const make: MakeRoom = async (stage, hud) => {
         whyPoint(e);
         // Caught by the net: there was no floor to call.
         if (e.reason === 'net') show.land.hidden = true;
+        // Inside the lines, but not where a serve has to go.
+        if (e.reason === 'short' || e.reason === 'wrong') {
+          show.land.textContent = e.reason === 'short' ? 'Too short' : 'Wrong box';
+          show.land.dataset.call = 'out';
+        }
         robots[e.to].mood('won');
         robots[e.to === 0 ? 1 : 0].mood('lost');
         break;
@@ -750,7 +755,7 @@ const make: MakeRoom = async (stage, hud) => {
   } catch {
     // No storage: start on easy.
   }
-  setLevel(saved && saved in LEVELS ? (saved as LevelName) : 'easy');
+  setLevel(saved && Object.hasOwn(LEVELS, saved) ? (saved as LevelName) : 'easy');
   robots[0].mood('serve');
   score();
   hint();

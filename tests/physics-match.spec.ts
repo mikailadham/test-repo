@@ -260,6 +260,28 @@ test.describe('badminton match', () => {
     await expect(page.locator('[data-say]')).toHaveText('Your serve. Tap inside the lit box.');
   });
 
+  test('a serve that falls short is called, and the point goes to the computer', async ({ page }) => {
+    await open(page);
+    const from = await page.evaluate(() => {
+      const { game } = window.physicsLab.room();
+      game.serve(0, { x: -1.2, z: -6 }, null);
+      return game.runners[0].swing!.stroke.from;
+    });
+    // The same serve, only just over the net: it comes down in front of the line.
+    const short = play('serve-short', from, { x: -1.2, z: -1.5 })!;
+    await page.evaluate((stroke) => {
+      const { game } = window.physicsLab.room();
+      game.runners[0].swing!.stroke = stroke;
+      // The computer lets it drop.
+      game.level = { ...game.level, speed: 0.01, react: 9 };
+      for (let i = 0; i < 300 && game.phase !== 'point'; i++) window.go(1 / 60);
+      window.go(1 / 60);
+    }, short);
+    await expect(page.locator('[data-tag="land"]').first()).toHaveText('Too short');
+    await expect(page.locator('[data-say]')).toHaveText('Computer’s point. Your serve was too short.');
+    await expect(page.locator('[data-out="pc"]')).toHaveText('1');
+  });
+
   test('switches between the match and practice', async ({ page }) => {
     const errors = watchErrors(page);
     await open(page);
