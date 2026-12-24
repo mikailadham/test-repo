@@ -221,7 +221,8 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
     "changes": "cut 0s to 2.6s, looped with a 0.4s crossfade, mono, levelled, MP3",
     "usedIn": [
-      "/skills/anatomy/01-f1-carbon-brakes/"
+      "/skills/anatomy/01-f1-carbon-brakes/",
+      "/physics"
     ],
     "bytes": 32018
   },

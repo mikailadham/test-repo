@@ -1,0 +1,205 @@
+---
+import Base from '../layouts/Base.astro';
+import PracticeHud from '../physics/badminton/Hud.astro';
+import MatchHud from '../physics/badminton/match/Hud.astro';
+import CarHud from '../physics/car/Hud.astro';
+import FeatherHud from '../physics/feather/Hud.astro';
+---
+
+<Base
+  title="Physics · Components lab"
+  description="A 3D physics playground: wreck a car, play badminton against the computer, and drop a feather in air and in a vacuum."
+>
+  <main class="physics" data-physics data-state="loading">
+    <div class="view" data-view></div>
+    <p class="note" data-note role="status">
+      Loading…
+    </p>
+
+    <header class="top">
+      <a class="home label" href="/">
+        ← Lab
+      </a>
+      <h1 class="visually-hidden">Physics</h1>
+      <nav class="tabs" aria-label="Rooms">
+        <a href="#car" data-tab="car">
+          Car
+        </a>
+        <a href="#badminton" data-tab="badminton">
+          Badminton
+        </a>
+        <a href="#feather" data-tab="feather">
+          Feather
+        </a>
+      </nav>
+    </header>
+
+    <button class="sound" type="button" data-sound hidden>
+      Turn on sound
+    </button>
+
+    <section class="hud" data-hud="car" aria-label="Car controls" hidden>
+      <CarHud />
+    </section>
+    <section class="hud" data-hud="badminton" aria-label="Badminton match" hidden>
+      <MatchHud />
+    </section>
+    <section class="hud" data-hud="practice" aria-label="Badminton practice" hidden>
+      <PracticeHud />
+    </section>
+    <section class="hud" data-hud="feather" aria-label="Feather controls" hidden>
+      <FeatherHud />
+    </section>
+  </main>
+</Base>
+
+<script>
+  let stop: (() => void) | null = null;
+  async function start() {
+    const root = document.querySelector<HTMLElement>('[data-physics]');
+    if (!root || stop) return;
+    let gone = false;
+    stop = () => (gone = true);
+    const { startPhysics } = await import('../physics/app');
+    if (!gone) stop = startPhysics(root);
+  }
+  document.addEventListener('astro:page-load', start);
+  document.addEventListener('astro:before-swap', () => {
+    stop?.();
+    stop = null;
+  });
+</script>
+
+<style is:global>
+  /* The page's own speaker button moves out of the way of the steering buttons. */
+  body:has(.physics) .lab-sound-btn:not(.inline) {
+    inset: calc(12px + env(safe-area-inset-top, 0px)) 12px auto auto !important;
+  }
+  body:has(.physics) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+</style>
+
+<style is:global>
+  .physics {
+    --pane: rgb(15 15 14 / 0.78);
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: #6b7885;
+    color: var(--fg);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .physics .view,
+  .physics canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+  .physics .note {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    margin: 0;
+    padding: 0.6em 1em;
+    border-radius: var(--radius);
+    background: var(--pane);
+    max-width: 80vw;
+  }
+  .physics .note:empty {
+    display: none;
+  }
+  .physics .top {
+    position: absolute;
+    inset: calc(12px + env(safe-area-inset-top, 0px)) auto auto 12px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .physics .home,
+  .physics .tabs {
+    height: 38px;
+    display: flex;
+    align-items: center;
+    border-radius: 999px;
+    background: var(--pane);
+    text-decoration: none;
+  }
+  .physics .home {
+    padding: 0 14px;
+    color: var(--fg);
+  }
+  .physics .tabs {
+    padding: 3px;
+    gap: 2px;
+  }
+  .physics .tabs a {
+    padding: 0 14px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    text-decoration: none;
+  }
+  .physics .tabs a[aria-current] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .physics .sound {
+    position: absolute;
+    z-index: 2;
+    inset: calc(12px + env(safe-area-inset-top, 0px)) 58px auto auto;
+    height: 38px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #160602;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .physics .sound[hidden],
+  .physics[data-state='failed'] .sound {
+    display: none;
+  }
+  /* No room for it next to the tabs on a phone, so it goes under the speaker, over the picture. */
+  @media (max-width: 760px) {
+    .physics .sound {
+      inset: auto auto calc(282px + env(safe-area-inset-bottom, 0px)) 50%;
+      translate: -50% 0;
+    }
+    /* In the match your robot stands there, so it goes up under the score. */
+    .physics[data-room='badminton'] .sound {
+      inset: calc(150px + env(safe-area-inset-top, 0px)) auto auto 50%;
+    }
+  }
+  .physics .hud {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .physics .hud[hidden],
+  .physics[data-state='failed'] .hud {
+    display: none;
+  }
+  .physics .hud > * {
+    pointer-events: auto;
+  }
+  .physics .panel {
+    position: absolute;
+    background: var(--pane);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .physics .hud p {
+    margin: 0;
+  }
+</style>

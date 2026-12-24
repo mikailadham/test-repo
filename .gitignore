@@ -7,3 +7,7 @@ playwright-report/
 workshop/data/
 workshop/app/out/
 workshop/app/stage/
+
+# Photos downloaded by scripts/physics
+scripts/physics/.downloads/
+__pycache__/
