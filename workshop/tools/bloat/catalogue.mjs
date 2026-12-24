@@ -70,16 +70,16 @@ export const RULES = [
   ),
   app(
     'go',
-    /^Microsoft\.(Wallet|OneConnect|NetworkSpeedTest|Messaging|People|Office\.Sway)$/i,
+    /^Microsoft\.(Wallet|OneConnect|NetworkSpeedTest|Messaging|Office\.Sway)$/i,
     'An old Microsoft app that hardly anyone uses.',
-  ),
-  app(
-    'go',
-    /^microsoft\.windowscommunicationsapps$/i,
-    'The old Mail and Calendar. Microsoft replaced them with Outlook, and they no longer send or receive.',
   ),
 
   // ---- Store apps that depend on you ----
+  app(
+    'ask',
+    /^microsoft\.windowscommunicationsapps$|^Microsoft\.People$/i,
+    'The old Mail, Calendar and People. They stopped working at the end of 2024, but old emails or contacts can still be saved in them. Look first.',
+  ),
   app('ask', /^Microsoft\.(GamingApp|XboxApp)$/i, 'The Xbox app. You need it for Game Pass.'),
   app(
     'ask',

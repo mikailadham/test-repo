@@ -19,7 +19,17 @@ const PICTURES = path.join(HERE, 'out', 'pictures');
 const APP = path.join(process.env.LOCALAPPDATA, 'Programs', 'workshop');
 const EXE = path.join(APP, 'Workshop.exe');
 const DATA = path.join(process.env.LOCALAPPDATA, 'Workshop');
-const TOOLS = ['taste-test', 'my-skill', 'roast', 'bug-button', 'reels', 'ramble', 'night-shift', 'skill-pack', 'bloat'];
+const TOOLS = [
+  'taste-test',
+  'my-skill',
+  'roast',
+  'bug-button',
+  'reels',
+  'ramble',
+  'night-shift',
+  'skill-pack',
+  'bloat',
+];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const say = (...parts) => console.log(new Date().toISOString().slice(11, 19), ...parts);
 const powershell = (script) =>
