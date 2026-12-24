@@ -19,7 +19,7 @@ const PICTURES = path.join(HERE, 'out', 'pictures');
 const APP = path.join(process.env.LOCALAPPDATA, 'Programs', 'workshop');
 const EXE = path.join(APP, 'Workshop.exe');
 const DATA = path.join(process.env.LOCALAPPDATA, 'Workshop');
-const TOOLS = ['taste-test', 'my-skill', 'roast', 'bug-button', 'reels', 'ramble', 'night-shift', 'skill-pack'];
+const TOOLS = ['taste-test', 'my-skill', 'roast', 'bug-button', 'reels', 'ramble', 'night-shift', 'skill-pack', 'bloat'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const say = (...parts) => console.log(new Date().toISOString().slice(11, 19), ...parts);
 const powershell = (script) =>
@@ -35,7 +35,7 @@ async function until(what, check, seconds = 60) {
 /** Everything that runs from the app's folder, and the bug button's script. */
 const left = () =>
   powershell(
-    `Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like '${APP}\\*' -or $_.CommandLine -like '*bug-button*helper.ps1*' } | Where-Object { $_.ProcessId -ne $PID } | ForEach-Object { $_.Name }`,
+    `Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like '${APP}\\*' -or $_.CommandLine -like '*bug-button*helper.ps1*' -or $_.CommandLine -like '*bloat*.ps1*' } | Where-Object { $_.ProcessId -ne $PID } | ForEach-Object { $_.Name }`,
   )
     .split(/\r?\n/)
     .filter(Boolean);
@@ -121,6 +121,15 @@ await page.getByRole('button', { name: 'Roast it' }).click();
 await page.locator('.roast-verdict').waitFor({ timeout: 120_000 });
 await page.screenshot({ path: path.join(PICTURES, 'roast.png'), timeout: 60_000 });
 say('a roast works with the browser on this PC');
+
+await page.evaluate(() => (location.hash = 'bloat'));
+await page.getByRole('button', { name: 'Look at my programs' }).click();
+await page.getByRole('button', { name: 'Look again' }).waitFor({ timeout: 150_000 });
+const programs = (await api('GET', 'bloat/state')).items;
+assert.ok(programs.length > 5);
+assert.ok(!programs.some((i) => i.name.startsWith('Workshop')), 'it leaves itself out');
+await page.screenshot({ path: path.join(PICTURES, 'bloat.png'), timeout: 60_000 });
+say(`the bloat finder sees ${programs.length} things on this PC`);
 
 // Playwright takes downloads for itself unless it's told not to.
 await (await browser.newBrowserCDPSession()).send('Browser.setDownloadBehavior', { behavior: 'default' });

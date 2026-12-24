@@ -37,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        file: [app, bug-button, core, my-skill, night-shift, pages, ramble, reels, roast, skill-pack, taste-test]
+        file: [app, bloat, bug-button, core, my-skill, night-shift, pages, ramble, reels, roast, skill-pack, taste-test]
     name: tests (${{ matrix.file }})
     steps:
       - uses: actions/checkout@v4
