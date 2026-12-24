@@ -105,7 +105,7 @@ export function fly(
 }
 
 /** The speed that lands it `reach` metres away at this angle, or null if even the hardest hit falls short. */
-function speedFor(height: number, angle: number, reach: number, net: number, most = FASTEST) {
+export function speedFor(height: number, angle: number, reach: number, net: number, most = FASTEST) {
   if (fly(height, angle, most, net).reach < reach) return null;
   let lo = 0.05;
   let hi = most;

@@ -4,13 +4,13 @@ import type { FeatherLab } from '../src/physics/feather/room';
 import { watchErrors } from './helpers';
 
 /**
- * The badminton and feather rooms at /physics. The clock is run on by hand, so a six-second fall takes a moment.
+ * Badminton practice and the feather room at /physics. The clock is run on by hand, so a six-second fall takes a moment.
  * `?tier=0` keeps the drawing light: these check what happens, not how fast it draws.
  */
 
 test.describe.configure({ timeout: 120_000 });
 
-async function open(page: Page, room: 'badminton' | 'feather') {
+async function open(page: Page, room: 'practice' | 'feather') {
   // Notes which sounds are asked for, without needing sound to be on.
   await page.addInitScript(() => {
     const played: string[] = [];
@@ -64,10 +64,10 @@ const chamber = <T, A>(page: Page, fn: (room: FeatherLab, arg: A) => T, arg: A) 
     [fn.toString(), arg] as const,
   );
 
-test.describe('badminton', () => {
+test.describe('badminton practice', () => {
   test('a tap picks where it lands, soft, medium and hard', async ({ page, isMobile }) => {
     const errors = watchErrors(page);
-    await open(page, 'badminton');
+    await open(page, 'practice');
     for (const [x, z, strength] of [
       [-1.6, -5.4, 0.05],
       [1.4, -4.2, 0.5],
@@ -101,7 +101,7 @@ test.describe('badminton', () => {
   });
 
   test('it also lands in your own court when that’s where you tap', async ({ page }) => {
-    await open(page, 'badminton');
+    await open(page, 'practice');
     for (const [x, z, s] of [
       [-1.5, 2.4, 0.1],
       [1.2, 3.4, 0.95],
@@ -121,7 +121,7 @@ test.describe('badminton', () => {
   });
 
   test('hard is faster, flatter and sounds different; the high and low points are shown', async ({ page }) => {
-    await open(page, 'badminton');
+    await open(page, 'practice');
     const slider = page.getByRole('slider');
     const shot = async (value: number) => {
       await slider.fill(String(value));
@@ -152,7 +152,7 @@ test.describe('badminton', () => {
 
   test('the keyboard aims, sets the strength and hits', async ({ page, isMobile }) => {
     test.skip(isMobile, 'keyboards are for desktops');
-    await open(page, 'badminton');
+    await open(page, 'practice');
     const before = await court(page, (room) => room.state(), null);
     for (const key of ['ArrowUp', 'ArrowUp', 'ArrowRight', '+', '+', '-']) await page.keyboard.press(key);
     const aimed = await court(page, (room) => room.state(), null);
@@ -173,7 +173,7 @@ test.describe('badminton', () => {
   });
 
   test('the next one is ready at once, and old ones are cleared away', async ({ page }) => {
-    await open(page, 'badminton');
+    await open(page, 'practice');
     const got = await court(
       page,
       (room) => {
@@ -315,4 +315,26 @@ test('going from room to room leaves nothing behind', async ({ page, isMobile })
   }
   expect(seen[2]).toBeLessThanOrEqual(seen[0]);
   expect(errors).toEqual([]);
+});
+
+test('the picture never goes blank when it changes size or sharpness', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the same on every size');
+  await page.goto('/physics?tier=1#feather');
+  await expect(page.locator('[data-physics]')).toHaveAttribute('data-state', 'ready', { timeout: 60_000 });
+  const drawn = await page.evaluate(() => {
+    const { stage } = (window as unknown as { physicsLab: { stage: { measure(s: number): void; draw(): void } } })
+      .physicsLab;
+    const canvas = document.querySelector<HTMLCanvasElement>('.physics canvas')!;
+    const small = Object.assign(document.createElement('canvas'), { width: 8, height: 8 });
+    const pen = small.getContext('2d', { willReadFrequently: true })!;
+    const wide = canvas.width;
+    stage.draw();
+    // Fifty slow frames: it gives up some sharpness, which gives the canvas a new size.
+    for (let i = 0; i < 101; i++) stage.measure(0.04);
+    pen.drawImage(canvas, 0, 0, 8, 8);
+    const solid = pen.getImageData(0, 0, 8, 8).data.filter((_, i) => i % 4 === 3);
+    return { smaller: canvas.width < wide, least: Math.min(...solid) };
+  });
+  expect(drawn.smaller).toBe(true);
+  expect(drawn.least).toBe(255);
 });

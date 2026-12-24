@@ -773,6 +773,50 @@ def racket_hard(i):
     return fade(room(drive(y, 1.9), 0.6, 0.2, 6000)[: int(0.95 * SR)], 0, 0.45)
 
 
+# One sound for each shot. A study of a world champion's hits put their main pitch in this order, high to low: smash,
+# clear, drop, drive, lift, net (Guo et al. 2021). They're all equally loud here. The page sets how loud each hit is from
+# how fast it leaves the racket, because that was measured: 81 dB for a smash, 61 dB for a drop (Hulsdunker et al. 2021).
+SHOTS = {
+    # name: (what, main pitch, how sharp the contact is, how much string ring, how much air and crack, length)
+    'smash': ('a shuttlecock smashed off the strings', 1500, 0.0004, 1.0, 1.0, 0.8),
+    'clear': ('a shuttlecock hit high and deep', 1240, 0.0006, 0.9, 0.62, 0.62),
+    'drop': ('a shuttlecock sliced softly off the strings', 1040, 0.0007, 0.85, 0.3, 0.4),
+    'drive': ('a shuttlecock punched flat over the net', 860, 0.0007, 0.8, 0.45, 0.45),
+    'lift': ('a shuttlecock scooped up from low down', 700, 0.001, 0.85, 0.28, 0.45),
+    'net': ('a shuttlecock nudged over the net', 540, 0.0013, 0.6, 0.1, 0.26),
+}
+
+
+def shot_sound(name, i):
+    what, f, edge, ring, crack, long = SHOTS[name]
+    k = (1, 0.955, 1.05)[i - 1]
+    f = f * k
+    # The strings ring at the main pitch and above it, and the frame hums underneath.
+    bed = hit(0.22, edge, [(f, 0.016 * ring, 1), (f * 1.63, 0.011 * ring, 0.62), (f * 2.41, 0.008 * ring, 0.4 * crack + 0.1), (f * 3.7, 0.005, 0.32 * crack), (f * 0.42, 0.013, 0.16)])
+    snap = noise(int(0.03 * SR)) * np.exp(-T(0.03) / (0.0016 + 0.0016 * crack))
+    cork = band(noise(int(0.02 * SR)), f * 0.5, f * 2.2) * np.exp(-T(0.02) / 0.004)
+    frame = hit(0.2, 0.002, [(176 * k, 0.026, 1), (342 * k, 0.018, 0.5)])
+    y = mix(0.24, (bed, 0, 1), (unit(cork), 0, 0.2), (unit(band(snap, 1400 + 2200 * crack, 5000 + 7500 * crack)), 0, 0.85 * crack * crack), (frame, 0.001, 0.06 + 0.07 * crack))
+    if crack > 0.4:
+        y = drive(y, 1 + crack)
+    return fade(room(band(y, 130, 3200 + 11000 * crack), 0.3 + 0.35 * crack, 0.06 + 0.13 * crack, 2600 + 3600 * crack)[: int(long * SR)], 0, long * 0.45)
+
+
+for shot_name, shot_spec in SHOTS.items():
+    sound(f'shot-{shot_name}', shot_spec[0], level=-13, takes=3)(lambda i, n=shot_name: shot_sound(n, i))
+
+
+@sound('shoe', 'a rubber sole squeaking on a sports hall floor', level=-22, takes=3)
+def shoe(i):
+    d = (0.11, 0.075, 0.15)[i - 1]
+    t = T(d)
+    u = t / d
+    f = (1250, 1580, 1050)[i - 1] * (1 + 0.16 * np.sin(np.pi * u) + 0.03 * np.sin(2 * np.pi * 61 * t))
+    grip = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.5 + np.sin(2 * np.pi * np.cumsum(f * 2.01) / SR) * 0.35
+    y = band(grip * (0.7 + 0.3 * band(noise(len(t)), 20, 140)), 700, 5200) + 0.12 * band(noise(len(t)), 1500, 6000)
+    return fade(room(y * np.sin(np.pi * u) ** 0.7, 0.5, 0.12, 4000)[: int((d + 0.25) * SR)], 0.004, 0.12)
+
+
 @sound('swing', 'a racket swished through the air', level=-20, takes=2)
 def swing(i):
     d = (0.3, 0.22)[i - 1]

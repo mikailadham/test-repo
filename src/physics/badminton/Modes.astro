@@ -1,0 +1,40 @@
+---
+/** Switches the badminton room between a match and practice. */
+interface Props {
+  now: 'match' | 'practice';
+}
+const { now } = Astro.props;
+---
+
+<nav class="modes" aria-label="Badminton">
+  <a href="#badminton" data-go="badminton" aria-current={now === 'match' ? 'page' : undefined}>
+    Match
+  </a>
+  <a href="#practice" data-go="practice" aria-current={now === 'practice' ? 'page' : undefined}>
+    Practice
+  </a>
+</nav>
+
+<style is:global>
+  .physics .modes {
+    display: flex;
+    justify-self: start;
+    padding: 3px;
+    border-radius: 9px;
+    background: rgb(0 0 0 / 0.3);
+  }
+  .physics .modes a {
+    height: 34px;
+    padding: 0 12px;
+    display: grid;
+    place-items: center;
+    border-radius: 7px;
+    font-size: 0.875rem;
+    text-decoration: none;
+    color: var(--fg);
+  }
+  .physics .modes a[aria-current] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+</style>
