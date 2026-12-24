@@ -209,7 +209,7 @@ test.describe('badminton match', () => {
       return { by: game.flying!.by, off, lands: game.flying!.stroke.lands };
     });
     expect(hit.by).toBe(0);
-    expect(hit.off, 'metres between the strings and the shuttlecock').toBeLessThan(0.05);
+    expect(hit.off, 'metres between the strings and the shuttlecock').toBeLessThan(0.01);
     expect(Math.abs(hit.lands.x - 1.4)).toBeLessThan(0.8);
     await expect(page.locator('[data-shot]')).toContainText('km/h');
     expect(errors).toEqual([]);

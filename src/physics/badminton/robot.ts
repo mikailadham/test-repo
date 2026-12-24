@@ -16,6 +16,10 @@ const G = 9.81;
 const HALF = Math.PI / 2;
 /** Hips this high mean the feet have left the floor. */
 const TIPTOE = 0.985;
+/** And this high, coming down, the feet are back on it. */
+const LANDS = 0.9;
+/** The hips of the deepest lunge. */
+const LOWEST = 0.44;
 const LEG = SIZE.thigh + SIZE.shin - 0.004;
 const ARM = SIZE.upper + SIZE.fore;
 
@@ -250,6 +254,8 @@ interface Swing {
   lunge: number;
   jump: boolean;
   took: boolean;
+  /** Where the hand was from the shoulder when it hit, once that's over. */
+  after: Vector3 | null;
 }
 
 /** A jump: when it leaves the floor, when it's at its best, and how high the hips are then. */
@@ -316,6 +322,10 @@ export class Robot {
   /** The shot it's getting into place for, and the seconds until then. */
   private coming: Swing | null = null;
   private left = 9;
+  private sure = false;
+  /** How far it has sunk into that, and what it was, so it can come back up gently. */
+  private sink = 0;
+  private aimed: Swing | null = null;
   private readonly flight = v(0, 0, 0);
   private readonly saw = v(0, 1.6, -5);
   private readonly now = pose({});
@@ -422,13 +432,15 @@ export class Robot {
 
   /**
    * Lift the racket early: a shot is coming about there. Call it every frame until the swing, and the lunge starts in
-   * time too. How many `seconds` there are left is worked out from the shuttlecock it watches, unless you say.
+   * time too. How many `seconds` there are left is worked out from the shuttlecock it watches, unless you say. If it's
+   * `sure` to be hit, it also takes off for a high one in time. Otherwise it waits for the swing.
    */
-  prepare(contact: Vector3, seconds?: number) {
+  prepare(contact: Vector3, seconds?: number, sure = false) {
     if (this.swinging && this.swinging.t < this.swinging.hit) return;
     const c = a0.set(contact.x * this.flip, contact.y, contact.z * this.flip);
     this.ready = c.y > 1.85 ? 'high' : c.x - this.mid.x < 0.15 ? 'hind' : 'fore';
     this.readyFor = 0;
+    this.sure = sure;
     this.left = seconds ?? this.guess(c);
     if (this.left > 0.5) {
       this.coming = null;
@@ -451,6 +463,7 @@ export class Robot {
   /** How long until the shuttlecock gets there: it slows down by a fifth with every metre. */
   private guess(c: Vector3) {
     const far = this.eyes.distanceTo(c);
+    if (this.flight.lengthSq() < 1) return 9;
     if (far < 0.12) return 0.02;
     const closing = a1.subVectors(c, this.eyes).dot(this.flight) / far;
     if (closing < 1) return 9;
@@ -464,7 +477,12 @@ export class Robot {
       v(out.x * this.flip, out.y, out.z * this.flip).normalize(),
       Math.max(seconds, 0.02),
     );
-    if (this.jump && this.jump.top - this.jump.from < 0.09) this.jump = null; // A split step makes way for the shot.
+    if (this.jump) {
+      // Already on the way up for it: carry on. A split step, or a jump for nothing, makes way for the shot.
+      const j = this.jump;
+      if (this.swinging.jump && j.top - j.from > 0.09 && j.t < j.up) this.swinging.took = true;
+      else this.jump = null;
+    }
     this.ready = this.coming = null;
   }
 
@@ -515,6 +533,7 @@ export class Robot {
       lunge: over || serve ? 0 : clamp(Math.max(low * 0.85, smooth(0.7, 1.35, far))),
       jump: false,
       took: false,
+      after: null,
     };
     swing.bodyAt = [...swing.at];
     if (!over) swing.bodyAt[1] = Math.max(swing.at[1], hit * 0.55);
@@ -638,7 +657,7 @@ export class Robot {
         0.26,
         long,
         Robot.EASY.low,
-        [-1.05, 0.47, -1.05, -1.3, -0.1, -0.55],
+        [-1.05, LOWEST + 0.03, -1.05, -1.3, -0.1, -0.55],
         [1.05, 0.95, 1.05, 1.9, 1.08, 0.55],
       );
     }
@@ -651,13 +670,24 @@ export class Robot {
       b[0] += a3.x;
       b[1] += a3.y;
       b[2] += a3.z;
+      if (b[1] < LOWEST) {
+        // Hips don't go through the floor. Go further out instead.
+        b[1] = LOWEST;
+        a3.subVectors(a1, shoulderOf(b, a2));
+        const wide = Math.hypot(a3.x, a3.z);
+        const can = Math.sqrt(Math.max(0, most * most - a3.y * a3.y));
+        if (wide > can) {
+          b[0] += (a3.x * (wide - can)) / wide;
+          b[2] += (a3.z * (wide - can)) / wide;
+        }
+      }
     }
   }
 
   private leave(j: Jump, wider: number) {
     this.jump = j;
     for (const f of this.feet) {
-      this.step(f, j.up + j.down + (f.s > 0 ? 0.0 : -0.012));
+      this.step(f, j.up - j.t + j.down + (f.s > 0 ? 0.0 : -0.012));
       f.jump = true;
       f.lift = 0.02;
       f.to.x += f.s * wider;
@@ -692,6 +722,11 @@ export class Robot {
   private get plan() {
     const s = this.swinging;
     return s && (s.t < s.hit + 0.13 || !this.coming) ? s : this.coming;
+  }
+
+  /** Will it take off for this before the swing starts? */
+  private leaping(s: Swing) {
+    return this.sure && s.over && s.body[1] > TIPTOE && s.body[1] < 1.4 && Math.hypot(s.body[0], s.body[2]) < 0.5;
   }
 
   private lunging(s: Swing) {
@@ -775,6 +810,11 @@ export class Robot {
       if (f.down) continue;
       f.t += dt;
       f.was.copy(f.at);
+      const j = this.jump;
+      if (f.jump && j) {
+        const air = j.up + Math.sqrt((2 * Math.max(0.01, j.top - LANDS)) / G) - j.t;
+        f.long = Math.max(f.t + 0.001, f.t + air + (f.s > 0 ? 0 : -0.012));
+      }
       const k = clamp(f.t / f.long);
       // The landing place follows the plan, less and less.
       if (k < 0.86) {
@@ -979,12 +1019,31 @@ export class Robot {
       p.lean + clamp(-this.push.z * 0.018 - this.speed.z * 0.04, -0.3, 0.4),
       clamp(-this.push.x * 0.016 - this.speed.x * 0.012, -0.24, 0.24),
     ];
-    const restHips = this.walkTurn + p.turn * 0.55;
+    let restHips = this.walkTurn + p.turn * 0.55;
+    if (this.coming) this.aimed = this.coming;
+    this.sink = ease(this.sink, this.coming ? 0.75 * smooth(0.45, 0.1, this.left) : 0, 0.045, dt);
+    const next = this.aimed;
+    if (next && this.sink > 0.004) {
+      // Sink and reach towards the next shot before the swing itself, or the last tenth of a second would be a jerk.
+      // Once it's off, it only has to come back up from where it was.
+      if (next === this.coming) {
+        this.solve(next, this.ahead(Math.max(0, this.left), a0));
+        next.body[0] = clamp(next.body[0], -0.8, 0.8);
+        next.body[2] = clamp(next.body[2], -0.8, 0.8);
+      }
+      const w = this.sink;
+      for (let i = 0; i < (next.over ? 3 : 6); i++)
+        rest[i] = mix(rest[i], i === 1 ? (this.leaping(next) ? 0.8 : Math.min(next.body[1], 0.955)) : next.body[i], w);
+      if (!next.over) restHips = mix(restHips, next.body[3] * SHARE.yaw, w);
+    }
     const b = this.frame;
     if (s) {
       // Near the hit, reckon with where the middle really is, not where it was going to be.
-      this.ahead(Math.max(0, s.hit - s.t), a0).lerp(this.mid, smooth(s.hit - 0.14, s.hit - 0.005, s.t));
-      this.solve(s, a0);
+      // After it the body only has to come back, however far away the spot is by then.
+      if (!s.after) {
+        this.ahead(Math.max(0, s.hit - s.t), a0).lerp(this.mid, smooth(s.hit - 0.14, s.hit - 0.005, s.t));
+        this.solve(s, a0);
+      }
       const w = s.style.twist;
       const wind: Reach = [...s.body];
       const on: Reach = [...s.body];
@@ -1040,6 +1099,12 @@ export class Robot {
     } else {
       for (let i = 0; i < 6; i++) b[i] = ease(b[i], rest[i], 0.05, dt);
       this.hipTurn = ease(this.hipTurn, restHips, 0.05, dt);
+      if (next && next === this.coming && !this.jump && this.leaping(next)) {
+        const up = Math.sqrt((2 * Math.max(0.05, next.body[1] - 0.88)) / G);
+        const down = Math.sqrt((2 * Math.max(0.05, next.body[1] - 0.86)) / G);
+        if (this.left <= up && this.left > 0.05)
+          this.leave({ t: 0, up: this.left, from: b[1], top: next.body[1], down }, 0.03);
+      }
     }
     if (this.jump) {
       const j = this.jump;
@@ -1047,16 +1112,18 @@ export class Robot {
         j.top = s.body[1];
         j.t = j.up - (s.hit - s.t);
       } else j.t += dt;
+      const plan = b[1];
       b[1] = this.rise(j);
-      if (j.t >= j.up && this.feet.every((f) => f.down || !f.jump)) {
+      if (j.t >= j.up && b[1] <= LANDS) {
         // Landing: the knees take it.
         this.dipSpeed += Math.min(2.4, G * (j.t - j.up)) * 0.75;
         this.jump = null;
         this.landed = 1;
+        this.above = b[1] - plan;
       }
     } else if (this.landed > 0) {
-      this.landed = Math.max(0, this.landed - dt / 0.2);
-      b[1] = mix(b[1], Math.min(b[1], this.last[1]), glide(this.landed));
+      this.landed = Math.max(0, this.landed - dt / 0.16);
+      b[1] += this.above * glide(this.landed);
     }
     for (let i = 0; i < 6; i++) {
       this.rate[i] = (b[i] - this.last[i]) / dt;
@@ -1064,6 +1131,7 @@ export class Robot {
     }
   }
   private landed = 0;
+  private above = 0;
   /** 0 in a deep lunge, 1 standing: from low down, feet skim the floor. */
   private tall = 1;
   /** How far the legs are apart in a run: 1 with the right one in front. */
@@ -1088,7 +1156,7 @@ export class Robot {
         f.tip = tip > f.tip ? ease(f.tip, tip, 0.012, dt) : ease(f.tip, tip, 0.05, dt);
         if (tip > f.tip && this.gap(f, f.tip) > LEG) f.tip = tip;
         const over = this.gap(f, f.tip) - LEG;
-        if (over > 0) this.hipsAt.y -= Math.min(0.12, over * 1.25) * free;
+        if (over > 0) this.hipsAt.y -= Math.min(0.12, over * 1.25, Math.max(0, this.hipsAt.y - 0.42)) * free;
       }
     }
     // A leg that's still too short has to let go of the floor, and trails along until it can stand again.
@@ -1110,6 +1178,19 @@ export class Robot {
         }
         if (far < 0.05) f.at.y += more * 1.1;
       }
+    }
+    // And it stays low: a leg behind never swings up level with the hips.
+    for (const f of this.feet) {
+      if (f.down || this.jump) continue;
+      this.gap(f, f.tip);
+      const far = Math.hypot(a2.x - a1.x, a2.z - a1.z);
+      const most = Math.max(0.12, (a2.y - a1.y) * 1.75);
+      if (far <= most) continue;
+      const drop = Math.min(f.at.y, (far - most) / 1.75);
+      f.at.y -= drop;
+      const pull = Math.max(0, far - most - drop * 1.75) / far;
+      f.at.x += (a2.x - a1.x) * pull;
+      f.at.z += (a2.z - a1.z) * pull;
     }
     stance(this.chestQ, b[3], b[4], b[5]);
     this.chestAt.set(0, SIZE.waist, 0).applyQuaternion(this.hipsQ).add(this.hipsAt);
@@ -1178,6 +1259,8 @@ export class Robot {
       const f = s.full;
       const before = s.t < s.hit;
       const hit = v(0, 0, 0).subVectors(s.wrist, this.shoulder);
+      if (s.after) hit.copy(s.after);
+      else if (s.t > s.hit) s.after = hit.clone();
       const wind = v(0, 0, 0);
       const on = v(0, 0, 0);
       const elbow = v(0, 0, 0);

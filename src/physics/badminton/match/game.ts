@@ -74,6 +74,8 @@ export interface Wish {
 export const REACH = 1.25;
 /** From deciding to hitting, at the quickest. */
 export const LEAD = 0.1;
+/** The same for a serve. A whole number of beats. */
+const SERVE = 39 * DT;
 const YOU = { speed: 5.6, react: 0.12 };
 const gauss = () => Math.sqrt(-2 * Math.log(Math.random() + 1e-9)) * Math.cos(Math.PI * 2 * Math.random());
 const RAD = Math.PI / 180;
@@ -205,8 +207,8 @@ export class Game {
     if (!stroke) return;
     const bad = side === 0 ? 0.35 : this.level.sloppy * 0.5;
     const s = wobble(stroke, gauss() * 0.4 * bad * RAD, gauss() * 0.01 * bad, gauss() * 0.7 * bad * RAD);
-    p.swing = { stroke: s, at: this.time + 0.32, grade: null };
-    this.news.push({ type: 'swing', side, stroke: s, seconds: 0.32 });
+    p.swing = { stroke: s, at: this.time + SERVE, grade: null };
+    this.news.push({ type: 'swing', side, stroke: s, seconds: SERVE });
   }
 
   private launch(side: Side, stroke: Stroke, grade: Grade | null) {
@@ -361,7 +363,8 @@ export class Game {
     }
 
     for (const p of runners)
-      if (p.swing && this.time >= p.swing.at) {
+      // Half a beat of slack: adding up beats leaves tiny rounding errors, and it must not go a beat late.
+      if (p.swing && this.time >= p.swing.at - DT / 2) {
         const { stroke, grade } = p.swing;
         this.launch(p.side, stroke, grade);
       }

@@ -295,7 +295,9 @@ const make: MakeRoom = async (stage, hud) => {
     switch (e.type) {
       case 'swing': {
         const { from, velocity } = e.stroke;
-        const seconds = Math.max(0.01, game.time + e.seconds - was);
+        // Your serve starts between two beats, so go by when it has to be there.
+        const until = game.runners[e.side].swing?.at ?? game.time + e.seconds;
+        const seconds = Math.max(0.01, until - was);
         robots[e.side].swing(
           e.stroke.kind,
           v.set(from.x, from.y, from.z).clone(),
@@ -646,7 +648,13 @@ const make: MakeRoom = async (stage, hud) => {
         const robot = robots[i];
         const back = (1 - world.alpha) * world.dt;
         robot.move(r.x - r.vx * back, r.z - r.vz * back, r.vx, r.vz);
-        if (r.meet && !r.swing) robot.prepare(meetAt.set(r.meet.at.x, r.meet.at.y, r.meet.at.z));
+        const coming = game.flying;
+        if (r.meet && !r.swing && coming) {
+          // Once it's certain there will be a hit, it can jump in time.
+          const sure = i === 0 ? !!game.wish : game.goingOut(coming) <= 0;
+          const left = (r.meet.beat - coming.beat) * world.dt;
+          robot.prepare(meetAt.set(r.meet.at.x, r.meet.at.y, r.meet.at.z), left, sure);
+        }
         robot.watch(at);
         robot.update(passed);
       });
