@@ -1,0 +1,53 @@
+# Builds the Workshop installer on a real Windows PC, then installs it, uses it and removes it again.
+name: Workshop on Windows
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['workshop/**', '.github/workflows/workshop-windows.yml']
+permissions:
+  contents: read
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm ci
+        working-directory: workshop/app
+      - name: Build the installer
+        run: npm run pack
+        working-directory: workshop/app
+      - name: Install it, use it, remove it
+        run: node try.mjs
+        working-directory: workshop/app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: workshop-installer
+          path: |
+            workshop/app/out/Workshop-Setup.exe
+            workshop/app/out/pictures
+          if-no-files-found: ignore
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        file: [app, bloat, bug-button, core, my-skill, night-shift, pages, ramble, reels, roast, skill-pack, taste-test]
+    name: tests (${{ matrix.file }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      # A stuck test ends by itself, so its log can be read.
+      - run: node --test --test-timeout=120000 --test-reporter=spec workshop/tests/${{ matrix.file }}.test.mjs
+        timeout-minutes: 8
+      - name: The bug button's shortcut and screen picture
+        if: matrix.file == 'bug-button'
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File workshop\tools\bug-button\helper.ps1 -SelfTest

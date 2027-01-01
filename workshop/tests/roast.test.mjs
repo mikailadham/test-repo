@@ -12,6 +12,7 @@ import { check, LAST_LINE, question, SYSTEM } from '../tools/roast/judge.mjs';
 import { isPrivateHost, look, readAddress, stops } from '../tools/roast/look.mjs';
 import { measure, number, readability } from '../tools/roast/measure.mjs';
 import { markPlaces, ringBox, ringPath, together } from '../tools/roast/web/ring.js';
+import { BROWSER } from './this-pc.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'work shop-roast-'));
@@ -117,7 +118,7 @@ export function reply({ prompt, images, system, schema }) {
 
 before(async () => {
   process.env.WORKSHOP_CLAUDE = path.join(HERE, 'fake-claude.mjs');
-  process.env.WORKSHOP_BROWSER = process.env.WORKSHOP_BROWSER || '/opt/pw-browsers/chromium';
+  process.env.WORKSHOP_BROWSER = process.env.WORKSHOP_BROWSER || BROWSER;
   process.env.WORKSHOP_FAKE = path.join(temp, 'fake.mjs');
   fs.writeFileSync(process.env.WORKSHOP_FAKE, FAKE);
   const pic = await sharp({ create: { width: 40, height: 20, channels: 3, background: '#2060c0' } })
@@ -144,7 +145,7 @@ after(async () => {
   await app.stop();
   site.close();
   site.closeAllConnections();
-  fs.rmSync(temp, { recursive: true, force: true });
+  fs.rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 });
 
 async function api(route, body) {

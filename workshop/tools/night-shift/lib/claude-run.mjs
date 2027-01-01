@@ -1,6 +1,6 @@
 /** Lets Claude Code work in a job's copy, with nobody there to ask. */
 import path from 'node:path';
-import { findClaude } from '../../../core/claude.mjs';
+import { findClaude, INSTALL } from '../../../core/claude.mjs';
 import { lockedEnv, run } from './programs.mjs';
 
 export const QUESTIONS = {
@@ -123,8 +123,8 @@ function sayTool(copy, { name, input = {} }) {
 
 const MESSAGES = {
   missing: 'Claude Code isn’t installed on this PC yet. Open Set up to see how.',
-  old: 'Claude Code on this PC is too old for night shift. Open PowerShell, type “claude update”, then start again.',
-  'signed-out': 'Claude Code isn’t signed in. Open PowerShell, type claude, and sign in.',
+  old: `Claude Code on this PC is too old for night shift. Open PowerShell, paste ${INSTALL} and press Enter. Then start again.`,
+  'signed-out': 'Claude Code isn’t signed in. Open Set up to see how.',
   limit: 'You reached your Claude plan’s limit.',
   timeout: 'It ran out of time.',
   stopped: 'You stopped it.',
@@ -135,7 +135,7 @@ export const STOPS_ALL = new Set(['missing', 'old', 'signed-out', 'limit']);
 
 /** The program and its settings, or why it can't start. */
 export async function ready(home, empty) {
-  const cmd = findClaude({ home });
+  const cmd = await findClaude({ home });
   if (!cmd) return { ok: false, code: 'missing', message: MESSAGES.missing };
   const help = await run(cmd.file, [...cmd.first, '--help'], {
     env: lockedEnv(empty, { claude: true }),

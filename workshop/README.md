@@ -1,8 +1,14 @@
 # Workshop
 
-Eight tools on a 3D desk. It runs on your PC, opens in your browser and uses your own Claude plan. Nothing in this folder is part of the public site.
+Nine tools on a 3D desk. It runs on your PC and uses your own Claude plan. Nothing in this folder is part of the public site.
 
-## Start it
+[The guide](guide/workshop-guide.pdf) goes through everything, with pictures.
+
+## Install it
+
+Run `Workshop-Setup.exe`. Windows warns about it, because the file isn't signed: press **More info**, then **Run anyway**. Workshop then has its own window and icon, and nothing else needs installing. Closing the window stops it.
+
+## Or start it from this folder
 
 1. Install [Node.js 22](https://nodejs.org) if you don't have it.
 2. Double-click `workshop/start.bat`. The first time takes a minute, because it downloads what it needs.
@@ -24,6 +30,7 @@ You can also run `npm run workshop`.
 | Notebook         | Rambling to prompt | Turns a long ramble into a clean prompt                       |
 | Lamp             | Night shift        | Does jobs while you sleep, in copies, never merged            |
 | Parcel           | Skill pack         | Makes one page of your skills to send to friends              |
+| Paper bin        | Bloat finder       | Finds programs you don’t need, and removes the ones you tick  |
 
 The laptop has all of them as apps, plus every Claude skill installed on your PC.
 
@@ -41,16 +48,18 @@ In **Set up**, press **Add a phone** and scan the code. Your phone and PC have t
 
 Everything you make is in `AppData\Local\Workshop` in your Windows user folder. **Set up** shows the full path. It's outside this project, so it's never uploaded and you can update or download the project again without losing it. Delete that folder to start fresh.
 
-Workshop only sends things to Claude, through your own Claude Code. The two exceptions are ones you start yourself: roasting a page opens that page, and night shift can upload a draft to GitHub if you let it.
+Workshop only sends things to Claude, through your own Claude Code. The exceptions are ones you start yourself: roasting a page opens that page, night shift can upload a draft to GitHub if you let it, and a program you remove may open its own website.
 
 ## Not tested yet
 
-It was built and tested on Linux, in Chromium. The tests use a stand-in for Claude. The real Claude was tried once or twice in Reel catcher, Rambling to prompt, Roast my site, Bug button and Night shift. These still need a real try:
+The tests run on Linux in Chromium and on Windows in Edge or Chrome. The installer, the window and the bug button’s shortcut are tried on a real Windows PC too. The tests use a stand-in for Claude. The real Claude was tried once or twice, on Linux, in Reel catcher, Rambling to prompt, Roast my site, Bug button and Night shift. These still need a real try:
 
-- Anything that is only on Windows: `start.bat`, the bug button's shortcut, keeping the PC awake for night shift, and opening folders.
+- The real Claude Code on Windows.
+- `start.bat`, keeping the PC awake for a whole night shift, and opening folders.
 - A real iPhone and a real Android phone on home Wi-Fi, and the iPhone Share menu.
 - How smooth the desk is on a real graphics card.
 - A draft uploaded to GitHub by night shift.
+- Removing real programs with the Bloat finder. Its tests remove a dummy program and a dummy app on a real Windows PC.
 
 To check the bug button's shortcut by itself, run this in PowerShell from the project folder:
 
@@ -59,6 +68,20 @@ powershell -ExecutionPolicy Bypass -File workshop\tools\bug-button\helper.ps1 -S
 ```
 
 ## Working on it
+
+`app/` turns Workshop into the Windows app. `main.cjs` is the window. It starts the same `server.mjs` with a copy of Node that comes along, and has no other powers over the pages. `pack.mjs` gathers the files and makes the installer, on Windows:
+
+```
+npm ci
+cd workshop/app
+npm ci
+npm run pack         makes out/Workshop-Setup.exe
+npm start            opens the app without installing it
+```
+
+GitHub does this for every pull request that touches Workshop. It installs the result on a real Windows PC, opens every tool, closes it and removes it (`app/try.mjs`). The installer and the screen pictures are attached to the run. The version number is in `app/package.json`.
+
+`node workshop/guide/make-guide.mjs` makes the guide again from `guide/guide.html`.
 
 ```
 npm run workshop:test    the tests

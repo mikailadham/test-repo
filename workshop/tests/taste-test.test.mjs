@@ -50,7 +50,7 @@ const taste = async (route, body) => (await call(route.replace(' /', ' taste-tes
 before(fresh);
 after(async () => {
   await app?.stop();
-  fs.rmSync(temp, { recursive: true, force: true });
+  fs.rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 });
 
 // ------------------------------------------------------------------ people who don't exist

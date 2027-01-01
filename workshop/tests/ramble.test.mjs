@@ -89,7 +89,7 @@ before(async () => {
 });
 after(async () => {
   await app.stop();
-  fs.rmSync(temp, { recursive: true, force: true });
+  fs.rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 });
 
 test('a ramble becomes a prompt that ends with the line, once', async () => {

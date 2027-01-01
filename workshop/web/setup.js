@@ -1,8 +1,6 @@
 /** Set up: is Claude ready, and which phones can join. Part of the base, so it isn't in tools/. */
 import { call, confirm, copy, fill, h, on, toast } from './app.js';
 
-const INSTALL = 'irm https://claude.ai/install.ps1 | iex';
-
 export function mountSetup(el) {
   const claude = h('div', { class: 'card stack' });
   const phones = h('div', { class: 'card stack' });
@@ -18,29 +16,36 @@ export function mountSetup(el) {
       return;
     }
     const again = h('button', { class: 'btn', type: 'button', onClick: showClaude }, 'Check again');
-    const step = (text) => h('li', {}, text);
+    const step = (...parts) => h('li', {}, h('div', { class: 'stack tight' }, ...parts));
+    const paste = (text, line) =>
+      step(
+        h('span', {}, text),
+        h('pre', { class: 'text' }, line),
+        h('div', {}, h('button', { class: 'btn', type: 'button', onClick: () => copy(line) }, 'Copy the line')),
+      );
+    const steps = [
+      s.install && paste('Paste this line, press Enter and wait until it’s done.', s.install),
+      s.signIn && paste('Paste this line and press Enter. Your browser opens, so you can sign in.', s.signIn),
+    ].filter(Boolean);
     fill(
       claude,
       h('h3', {}, 'Claude'),
       h('p', { class: s.signedIn ? 'good' : '' }, s.message),
-      ...(s.installed
-        ? []
-        : [
-            h(
-              'p',
-              { class: 'muted small' },
-              'Workshop uses Claude Code, which is separate from the Claude app. It uses your normal Claude plan.',
-            ),
-            h(
-              'ol',
-              { class: 'stack tight' },
-              step('Press the Windows key, type PowerShell and open it.'),
-              step('Paste this line and press Enter.'),
-              step('Type claude, press Enter and sign in.'),
-            ),
-            h('pre', { class: 'text' }, INSTALL),
-            h('button', { class: 'btn', type: 'button', onClick: () => copy(INSTALL) }, 'Copy the line'),
-          ]),
+      !s.installed &&
+        h(
+          'p',
+          { class: 'muted small' },
+          'Workshop uses Claude Code, which is separate from the Claude app. It uses your normal Claude plan.',
+        ),
+      steps.length > 0 &&
+        h(
+          'ol',
+          { class: 'stack' },
+          step(h('span', {}, 'Press the Windows key, type PowerShell and open it.')),
+          ...steps,
+          step(h('span', {}, 'Come back here and press Check again.')),
+        ),
+      s.install && h('p', { class: 'muted small' }, 'If it says something about your PATH, you can ignore that.'),
       h('div', { class: 'row' }, again, s.version && h('span', { class: 'label' }, `Version ${s.version}`)),
     );
   }

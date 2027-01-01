@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
@@ -9,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { start } from '../server.mjs';
 import { readLicence, readMaker } from '../tools/skill-pack/lib/licence.mjs';
 import { findings, readFiles } from '../tools/skill-pack/lib/read.mjs';
+import { BROWSER, openZip } from './this-pc.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'skill pack-')));
@@ -49,14 +49,14 @@ function unzip(page, n = 0) {
   );
   const dir = fs.mkdtempSync(path.join(temp, 'out-'));
   fs.writeFileSync(path.join(dir, 'a.zip'), zip);
-  execFileSync('unzip', ['-q', 'a.zip'], { cwd: dir });
+  openZip(path.join(dir, 'a.zip'), dir);
   fs.rmSync(path.join(dir, 'a.zip'));
   return {
     dir,
     names: fs
       .readdirSync(dir, { recursive: true, withFileTypes: true })
       .filter((f) => f.isFile())
-      .map((f) => path.relative(dir, path.join(f.parentPath, f.name)))
+      .map((f) => path.relative(dir, path.join(f.parentPath, f.name)).split(path.sep).join('/'))
       .sort(),
   };
 }
@@ -66,13 +66,13 @@ before(async () => {
   for (const id of ['skill-pack', 'night-shift'])
     fs.symlinkSync(path.join(HERE, '..', 'tools', id), path.join(tools, id));
   process.env.WORKSHOP_CLAUDE = path.join(HERE, 'fake-claude.mjs');
-  process.env.WORKSHOP_BROWSER = '/opt/pw-browsers/chromium';
+  process.env.WORKSHOP_BROWSER = BROWSER;
   fs.mkdirSync(skills, { recursive: true });
   app = await start({ port: 0, home, data, tools, log: () => {} });
 });
 after(async () => {
   await app.stop();
-  fs.rmSync(temp, { recursive: true, force: true });
+  fs.rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 });
 
 test('it asks who made a skill, then packs it with its files', async () => {
@@ -289,7 +289,7 @@ test('a nasty skill can’t run anything, and the downloads work offline from a 
   fs.writeFileSync(file, page);
 
   const { chromium } = createRequire(import.meta.url)('playwright-core');
-  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const browser = await chromium.launch({ executablePath: BROWSER });
   try {
     const context = await browser.newContext({
       offline: true,
@@ -318,7 +318,7 @@ test('a nasty skill can’t run anything, and the downloads work offline from a 
     ]);
     assert.equal(download.suggestedFilename(), 'paper-boats.zip');
     await download.saveAs(path.join(temp, 'got', 'p.zip'));
-    execFileSync('unzip', ['-q', 'p.zip'], { cwd: path.join(temp, 'got') });
+    openZip(path.join(temp, 'got', 'p.zip'), path.join(temp, 'got'));
     assert.equal(
       fs.readFileSync(path.join(temp, 'got', 'paper-boats', 'SKILL.md'), 'utf8'),
       fs.readFileSync(path.join(skills, 'paper-boats', 'SKILL.md'), 'utf8'),

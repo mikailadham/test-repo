@@ -1,0 +1,184 @@
+.bloat h2 {
+  font-size: clamp(2.1rem, 7cqi, 3.4rem);
+}
+.bloat-news {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.bloat ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Buttons that sit in a line of text, and small ones beside a row. */
+.btn.bloat-inline {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  color: var(--fg);
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.25em;
+}
+.btn.bloat-tiny {
+  min-height: 2.2rem;
+  padding: 0.2em 0.8em;
+  font-size: 0.875rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.btn.bloat-tiny:hover {
+  color: var(--fg);
+}
+
+/* The programs */
+.bloat-list {
+  border-bottom: 1px solid var(--line);
+}
+.bloat-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.2rem 0.9rem;
+  align-items: start;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--line);
+}
+.bloat-row.is-plain {
+  grid-template-columns: minmax(0, 1fr);
+}
+.bloat-row > input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.15rem 0 0;
+}
+.bloat-row > .btn,
+.bloat-row > .bloat-switch,
+.bloat-row > span {
+  grid-column: -2;
+  justify-self: start;
+}
+.bloat-row > .bloat-tiny {
+  margin-left: -0.8em;
+}
+.bloat-words {
+  display: grid;
+  gap: 0.15rem;
+}
+label.bloat-words {
+  cursor: pointer;
+}
+.bloat-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.bloat-name .muted {
+  font-weight: 400;
+}
+.bloat-what {
+  max-width: 62ch;
+}
+.bloat-what .chip {
+  margin-left: 0.5em;
+}
+.bloat-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.2em;
+}
+.bloat-facts:empty {
+  display: none;
+}
+.bloat-old {
+  color: var(--fg);
+}
+.bloat-claude {
+  display: grid;
+  gap: 0.3rem;
+}
+.bloat-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.2rem;
+  cursor: pointer;
+}
+.bloat-switch input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+}
+@container panel (min-width: 34rem) {
+  .bloat-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .bloat-row.is-plain {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .bloat-row > .btn,
+  .bloat-row > .bloat-switch,
+  .bloat-row > span {
+    grid-column: auto;
+    justify-self: end;
+    align-self: center;
+  }
+  .bloat-row > .bloat-tiny {
+    margin: 0;
+  }
+  .bloat-claude {
+    justify-items: end;
+  }
+}
+
+/* Removing, and what was removed */
+.bloat-steps {
+  display: grid;
+  gap: 0.9rem;
+}
+.bloat-steps li {
+  display: grid;
+  gap: 0.15rem;
+  justify-items: start;
+}
+.bloat-steps .busy {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+.bloat-fold {
+  border-top: 1px solid var(--line);
+}
+.bloat-fold > summary {
+  padding: 0.9rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bloat-fold > .stack {
+  padding-bottom: 1.4rem;
+}
+
+/* Stays in view while you go through the list. */
+.bloat-bar {
+  position: sticky;
+  bottom: 0.8rem;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-top: 1.5rem;
+  padding: 0.7rem 0.8rem 0.7rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 1.4);
+  background: var(--raised);
+  box-shadow: 0 0.6rem 2rem rgb(0 0 0 / 0.35);
+}

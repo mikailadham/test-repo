@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -8,7 +8,7 @@ import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { labJson } from '../../scripts/workshop-lab.mjs';
-import { findClaude, makeClaude } from '../core/claude.mjs';
+import { findClaude, findCopies, makeClaude, signInLine } from '../core/claude.mjs';
 import { homeAddresses, makePairing } from '../core/pairing.mjs';
 import { frontMatter, listSkills } from '../core/skills.mjs';
 import { inside, makeStore } from '../core/store.mjs';
@@ -16,7 +16,9 @@ import { cleanTheme, contrast, DEFAULT } from '../core/theme.mjs';
 import { openBrowser } from '../core/browser.mjs';
 import { shrink } from '../core/images.mjs';
 import { makeZip } from '../core/zip.mjs';
+import { DESK } from '../core/tools.mjs';
 import { start } from '../server.mjs';
+import { BROWSER, openZip } from './this-pc.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FAKE = path.join(HERE, 'fake-claude.mjs');
@@ -73,7 +75,7 @@ before(async () => {
 });
 after(async () => {
   await app.stop();
-  fs.rmSync(temp, { recursive: true, force: true });
+  fs.rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 });
 
 test('other websites and other addresses are turned away', async () => {
@@ -181,7 +183,7 @@ test('routes, errors and broken tools behave', async () => {
   assert.equal(unknown.status, 500);
   assert.ok(!unknown.text.includes('private detail'));
   const { tools } = JSON.parse((await get('/api/_/state')).text);
-  assert.equal(tools.length, 8);
+  assert.equal(tools.length, DESK.length);
   assert.equal(tools.find((t) => t.id === 'reels').ready, true);
   assert.equal(tools.find((t) => t.id === 'roast').broken, true);
   assert.equal(tools.find((t) => t.id === 'ramble').ready, false);
@@ -208,18 +210,102 @@ test('Claude answers in the shape asked for, and failures say what to do', async
 
 test('Claude Code is found where Windows installers put it', () => {
   const home = path.join(temp, 'winhome');
-  const look = (env = {}) => findClaude({ env, home, platform: 'win32' });
-  assert.equal(look(), null);
-  const npm = path.join(temp, 'appdata', 'npm');
-  const exe = path.join(npm, 'node_modules', '@anthropic-ai', 'claude-code', 'bin', 'claude.exe');
-  fs.mkdirSync(path.dirname(exe), { recursive: true });
-  fs.writeFileSync(exe, '');
-  fs.writeFileSync(path.join(npm, 'claude.cmd'), '');
-  assert.equal(look({ APPDATA: path.join(temp, 'appdata') }).file, exe);
-  const native = path.join(home, '.local', 'bin', 'claude.exe');
-  fs.mkdirSync(path.dirname(native), { recursive: true });
-  fs.writeFileSync(native, '');
-  assert.equal(look({ APPDATA: path.join(temp, 'appdata') }).file, native);
+  const look = (env = {}) => findCopies({ env, home, platform: 'win32' }).map((c) => c.first[0] ?? c.file);
+  assert.deepEqual(look(), []);
+  const put = (...at) => {
+    const file = path.join(...at);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, '');
+    return file;
+  };
+  const APPDATA = path.join(temp, 'appdata');
+  const npm = put(APPDATA, 'npm', 'node_modules', '@anthropic-ai', 'claude-code', 'bin', 'claude.exe');
+  put(APPDATA, 'npm', 'claude.cmd');
+  assert.deepEqual(look({ APPDATA }), [npm]);
+  const native = put(home, '.local', 'bin', 'claude.exe');
+  const other = put(temp, 'other tools', 'claude.exe');
+  const app = put(temp, 'Microsoft', 'WindowsApps', 'Claude.exe');
+  put(temp, 'Microsoft', 'WindowsApps', 'claude.exe');
+  const PATH = [path.dirname(app), path.dirname(other), path.dirname(native), path.dirname(other)].join(';');
+  assert.deepEqual(look({ APPDATA, PATH }), [other, native, npm], 'each once, and never the Claude app');
+  assert.deepEqual(look({ APPDATA, PATH, WORKSHOP_CLAUDE: native }), [native]);
+});
+
+/** A Claude Code from npm that says it's this version, and writes down what it was asked. */
+function oldCopy(name, version) {
+  const dir = path.join(temp, name);
+  const file = path.join(dir, 'node_modules', '@anthropic-ai', 'claude-code', 'cli.js');
+  const say = (v) =>
+    fs.writeFileSync(
+      file,
+      `const args = process.argv.slice(2);
+      require('fs').appendFileSync(${JSON.stringify(path.join(dir, 'asked.txt'))}, args.join(' ') + '\\n');
+      if (args[0] === '--version') console.log(${JSON.stringify(`${v} (Claude Code)`)});`,
+    );
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(path.join(path.dirname(file), 'package.json'), '{}');
+  fs.writeFileSync(path.join(dir, 'claude.cmd'), '');
+  say(version);
+  return { dir, file, say, asked: () => fs.readFileSync(path.join(dir, 'asked.txt'), 'utf8').trim().split('\n') };
+}
+
+test('with two copies of Claude Code, the newest is used and not the first', async () => {
+  const [first, second, silent] = [
+    oldCopy('first', '2.1.34'),
+    oldCopy('second', '2.1.357'),
+    oldCopy('silent', 'What?'),
+  ];
+  const where = {
+    home: path.join(temp, 'nobody'),
+    platform: 'win32',
+    env: { PATH: [silent.dir, first.dir, second.dir].join(';') },
+  };
+  const found = await findClaude(where);
+  assert.deepEqual([found.first, found.version], [[second.file], '2.1.357']);
+  await findClaude(where);
+  assert.deepEqual(first.asked(), ['--version'], 'asked once');
+
+  first.say('2.10.0'); // Updated. 10 is more than 1, though it sorts before it as text.
+  assert.deepEqual((await findClaude(where)).first, [first.file]);
+  const picked = await findClaude({ ...where, env: { ...where.env, WORKSHOP_CLAUDE: second.file } });
+  assert.deepEqual(picked.first, [second.file]);
+  assert.equal(await findClaude({ ...where, env: {} }), null);
+});
+
+test('a Claude Code that is too old is told apart from one that isn’t signed in', async () => {
+  const was = process.env.WORKSHOP_CLAUDE;
+  const old = oldCopy('too old', '2.1.40');
+  const status = () => makeClaude({ home: temp, folder: path.join(temp, 'claude'), log: quiet }).status();
+  try {
+    process.env.WORKSHOP_CLAUDE = old.file;
+    const got = await status();
+    assert.deepEqual([got.state, got.signedIn, got.version], ['old', false, '2.1.40']);
+    assert.match(got.message, /too old.*2\.1\.41/);
+    assert.match(got.install, /install\.ps1/);
+    assert.deepEqual(old.asked(), ['--version'], 'it would take “auth status” as a question for Claude');
+
+    old.say('2.1.41');
+    assert.equal((await status()).state, 'ready');
+    assert.equal(old.asked().at(-1), 'auth status');
+
+    process.env.WORKSHOP_CLAUDE = FAKE;
+    process.env.WORKSHOP_FAKE_STATE = 'signed-out';
+    const out = await status();
+    assert.equal(out.state, 'signed-out');
+    assert.ok(out.signIn.includes(FAKE) && out.signIn.endsWith(' auth login'));
+
+    process.env.WORKSHOP_CLAUDE = path.join(temp, 'not there');
+    const none = await status();
+    assert.deepEqual([none.state, none.installed], ['missing', false]);
+    assert.match(none.signIn, /\.local\\bin\\claude\.exe" auth login$/);
+  } finally {
+    process.env.WORKSHOP_CLAUDE = was;
+    delete process.env.WORKSHOP_FAKE_STATE;
+  }
+  assert.equal(
+    signInLine({ file: "C:\\Users\\O'Neil $x\\claude.exe", first: [] }, 'win32'),
+    "& 'C:\\Users\\O\'\'Neil $x\\claude.exe' auth login",
+  );
 });
 
 test('the store survives a damaged file and refuses odd names', () => {
@@ -283,7 +369,7 @@ test('phones stay off after a restart, unless the person asked to keep them on',
   await one.stop();
 });
 
-test('closing the window stops it properly, and what they made is outside the repo', async () => {
+test('closing the window stops it properly, and what they made is outside the repo', async (t) => {
   const mine = fs.mkdtempSync(path.join(temp, 'person-'));
   const env = { ...process.env, WORKSHOP_HOME: mine };
   delete env.WORKSHOP_DATA;
@@ -300,10 +386,31 @@ test('closing the window stops it properly, and what they made is outside the re
       path.join(mine, ...(process.platform === 'win32' ? ['AppData', 'Local', 'Workshop'] : ['.workshop'])),
     );
     assert.ok(fs.existsSync(folder));
+    // On Windows one program can't send this to another. The console window can.
+    if (process.platform === 'win32') return t.diagnostic('Closing it was not tried here');
     child.kill('SIGHUP');
     assert.deepEqual(await ended, [0, null]);
   } finally {
     child.kill('SIGKILL');
+  }
+});
+
+test('a copy that can’t have the port starts none of the tools', async () => {
+  const folder = path.join(temp, 'second');
+  const sign = path.join(temp, 'second-started');
+  fs.mkdirSync(path.join(folder, 'bug-button'), { recursive: true });
+  fs.writeFileSync(
+    path.join(folder, 'bug-button', 'tool.mjs'),
+    `import fs from 'node:fs';
+    export default { id: 'bug-button', name: 'x', blurb: 'x', setup() { fs.appendFileSync(${JSON.stringify(sign)}, 'x'); return {}; } };`,
+  );
+  const options = { home: temp, data: path.join(temp, 'second-data'), tools: folder, log() {} };
+  const first = await start({ port: 0, ...options });
+  try {
+    await assert.rejects(start({ ...options, port: first.port }), { code: 'EADDRINUSE' });
+    assert.equal(fs.readFileSync(sign, 'utf8'), 'x');
+  } finally {
+    await first.stop();
   }
 });
 
@@ -333,7 +440,7 @@ test('zips open and hold what went in', () => {
     ]),
   );
   const out = path.join(temp, 'unzipped');
-  execFileSync('unzip', ['-q', file, '-d', out]);
+  openZip(file, out);
   assert.equal(fs.readFileSync(path.join(out, 'my-style', 'SKILL.md'), 'utf8'), text);
   assert.deepEqual([...fs.readFileSync(path.join(out, 'my-style', 'é.bin'))], [0, 1, 2]);
   assert.throws(() => makeZip([{ name: '../x', data: '' }]));
@@ -351,7 +458,7 @@ test('pictures are shrunk, and other files are turned down', async () => {
 test('a hidden browser opens, or says it can’t', async () => {
   process.env.WORKSHOP_BROWSER = path.join(temp, 'nothing');
   assert.equal(await openBrowser(), null);
-  process.env.WORKSHOP_BROWSER = '/opt/pw-browsers/chromium';
+  process.env.WORKSHOP_BROWSER = BROWSER;
   const browser = await openBrowser();
   delete process.env.WORKSHOP_BROWSER;
   assert.ok(browser);

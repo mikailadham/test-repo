@@ -261,7 +261,7 @@ export async function makeDesk(el, { tools, skills, theme, onOpen }) {
       ...to,
       ...more,
       onUpdate: () => place(p),
-      onComplete: () => place(p),
+      onComplete: () => (place(p), more.onComplete?.()),
     });
   }
 
@@ -306,6 +306,20 @@ export async function makeDesk(el, { tools, skills, theme, onOpen }) {
       move('skill-pack', { y: 0.02, ry: 0.07 }, 0.18, {
         ease: 'power2.out',
         onComplete: () => move('skill-pack', { y: 0, ry: s === 2 ? 0.1 : 0.04 }, 0.4, { ease: 'bounce.out' }),
+      });
+    },
+    bloat: (s) => {
+      // The loose paper ball hops into the bin, and back out when you look away. One whole turn, so the side
+      // the light was baked on ends up on top again.
+      const to = s ? { x: 0.094, y: 0.119, z: -0.012, rz: -2 * Math.PI } : { x: 0, y: 0, z: 0, rz: 0 };
+      const { x, y } = part('part_ball').v;
+      const drop = () => move('part_ball', { y: to.y }, s ? 0.24 : 0.42, { ease: s ? 'power2.in' : 'bounce.out' });
+      move('part_ball', { x: to.x, z: to.z, rz: to.rz }, 0.5, { ease: 'sine.inOut' });
+      if (Math.abs(x - to.x) < 0.004) drop();
+      else move('part_ball', { y: Math.max(y, 0.12) + 0.065 }, 0.26, { ease: 'power2.out', onComplete: drop });
+      move('bloat', { rz: s === 2 ? -0.05 : 0 }, 0.14, {
+        ease: 'power2.out',
+        ...(s === 2 && { onComplete: () => move('bloat', { rz: 0 }, 0.5) }),
       });
     },
     laptop: (s) => move('part_lid', { rx: [0, 0.03, 0][s] }),

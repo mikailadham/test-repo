@@ -97,7 +97,7 @@ before(async () => {
   process.env.WORKSHOP_FAKE = path.join(temp, 'claude.mjs');
   process.env.WORKSHOP_BUG_HELPER = FAKE_HELPER;
 });
-after(() => fs.rmSync(temp, { recursive: true, force: true }));
+after(() => fs.rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }));
 
 const helper = (over = {}) => {
   const folder = path.join(temp, 'in');
